@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-2372161e8f17';
+const V = 'fb-e4263302ba80';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -105,8 +105,8 @@ const PRE = [
   '/meihua/data/yao_detail.json',
   '/meihua/data/yao.js',
   '/meihua/data/yao.js?v=3',
-  '/meihua/js/app.js?v=9',
-  '/meihua/styles/main.css?v=7',
+  '/meihua/js/app.js?v=10',
+  '/meihua/styles/main.css?v=8',
   '/qimen/core.js?v=5',
   '/qimen/jieqi.js?v=1',
   '/qizheng/qizheng.js?v=4',

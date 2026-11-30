@@ -500,16 +500,17 @@
   }
 
   const LEAN = [
-    [3, '吉', 'good'], [1, '偏吉', 'good'], [-1, '平', 'warn'], [-3, '偏凶', 'bad'], [-Infinity, '凶', 'bad']
+    [2.5, '吉', 'good'], [1, '偏吉', 'good'], [-0.5, '平', 'warn'], [-2.5, '偏凶', 'bad'], [-Infinity, '凶', 'bad']
   ];
-  // 本卦用为主（×2），变卦为结局（×1.5），互卦为过程（各 ×0.5），再看体卦得不得月令
+  // 本、互、变三卦同权：本看用卦、互看两经卦（取平均）、变看变出的用卦，各对体论生克；月令只作半分参考
   function judge(r, date) {
     const ty = tiYong(r.ti, r.yong);
     const rb = relTo(r.ti, r.yong), rv = relTo(r.ti, r.bianYong), ru = relTo(r.ti, r.huUp), rl = relTo(r.ti, r.huLow);
     const ling = monthLing(date), ws = ling ? wangShuai(r.ti.wuxing, ling.wx) : null;
-    const score = rb.s * 2 + rv.s * 1.5 + (ru.s + rl.s) * 0.5 + (ws ? ws.s : 0);
+    const rh = (ru.s + rl.s) / 2;
+    const score = rb.s + rh + rv.s + (ws ? ws.s * 0.5 : 0);
     const lean = LEAN.find(x => score >= x[0]);
-    return { ty, rb, rv, ru, rl, ling, ws, score, lean: lean[1], cls: lean[2] };
+    return { ty, rb, rv, ru, rl, rh, ling, ws, score, lean: lean[1], cls: lean[2] };
   }
 
   const PAIR_KEY = 'meihua.pair';
@@ -527,11 +528,34 @@
     }).join('')}</div>`;
   }
 
+  // 三卦各自的辞：本卦取动爻，变卦取变爻（同位），互卦无动爻取卦辞
+  function ciOf(hex, idx) {
+    const T = window.YAO_TEXT && window.YAO_TEXT[hex.name];
+    if (!T) return null;
+    if (idx == null) return T.gua ? ['卦辞', T.gua] : null;
+    const y = T.yao[idx];
+    return y ? [y[0], y[1]] : null;
+  }
+  const huCls = j => j.rh >= 1 ? 'good' : j.rh >= 0 ? 'warn' : j.rh <= -1.5 ? 'bad' : 'warn';
+  const huText = j => j.ru === j.rl ? j.ru.t : `${j.ru.t}·${j.rl.t}`;
+  // 三段：名、对体生克、辞
+  function threeOf(r, j) {
+    const d = r.cast.dong - 1;
+    return [
+      { k: '本', hex: r.ben, sk: `体${wxName(r.ti)} 用${wxName(r.yong)}`, rel: { t: j.ty.text, cls: j.ty.cls }, ci: ciOf(r.ben, d) },
+      { k: '互', hex: r.hu, sk: `${wxName(r.huUp)}、${wxName(r.huLow)}`, rel: { t: huText(j), cls: huCls(j) }, ci: ciOf(r.hu, null) },
+      { k: '变', hex: r.bian, sk: `变出${wxName(r.bianYong)}`, rel: j.rv, ci: ciOf(r.bian, d) }
+    ];
+  }
+
   function sideHTML(r, j, name, i) {
     const tiLow = r.cast.dong > 3;
-    const T = window.YAO_TEXT && window.YAO_TEXT[r.ben.name];
-    const y = T && T.yao[r.cast.dong - 1];
-    const row = (k, txt, rel) => `<div class="pr"><i>${k}</i><span>${txt}</span>${rel ? `<b class="${rel.cls}">${rel.t}</b>` : ''}</div>`;
+    const blocks = threeOf(r, j).map(b => `
+      <div class="pb pb-${b.k}">
+        <div class="pb-h"><i>${b.k}</i><strong>${b.hex.short}</strong><b class="${b.rel.cls}">${b.rel.t}</b></div>
+        <div class="pb-sk">${b.sk}</div>
+        ${b.ci ? `<div class="pb-ci"><span>${b.ci[0]}</span>${b.ci[1]}</div>` : ''}
+      </div>`).join('');
     return `
       <article class="pair-side${i === pairPick ? ' on' : ''}" data-side="${i}" tabindex="0" role="button" aria-pressed="${i === pairPick}" aria-label="${esc(name)}：${r.ben.name}之${r.bian.name}，${j.lean}。点开在下方逐爻细看">
         <div class="ps-head">
@@ -544,14 +568,8 @@
           ${miniGua(r.bianLines, r.cast.dong, tiLow, '')}
         </div>
         <div class="ps-key"><strong>${r.ben.short}</strong> 之 <strong>${r.bian.short}</strong><small>${r.dongName}动 · 互${r.hu.short}</small></div>
-        <div class="ps-ty ${j.ty.cls}">体${wxName(r.ti)} 用${wxName(r.yong)}<br>${j.ty.text}，${j.ty.verdict}</div>
-        <div class="ps-rows">
-          ${row('互', `${wxName(r.huUp)}、${wxName(r.huLow)}`, null)}
-          <div class="pr sub"><i></i><span>过程</span><b class="${r.huUp === r.huLow ? j.ru.cls : (j.ru.s + j.rl.s >= 0 ? 'good' : (j.ru.s + j.rl.s <= -2 ? 'bad' : 'warn'))}">${j.ru === j.rl ? j.ru.t : j.ru.t + '·' + j.rl.t}</b></div>
-          ${row('变', `${wxName(r.bianYong)}`, j.rv)}
-          ${j.ws ? row('令', `${j.ling.zhi}月${WX_LABEL[j.ling.wx]}`, { t: '体' + j.ws.t, cls: j.ws.cls }) : ''}
-        </div>
-        ${y ? `<div class="ps-ci"><span>${y[0]}</span>${y[1]}</div>` : ''}
+        ${blocks}
+        ${j.ws ? `<div class="pr ps-ling"><i>令</i><span>${j.ling.zhi}月${WX_LABEL[j.ling.wx]}</span><b class="${j.ws.cls}">体${j.ws.t}</b></div>` : ''}
       </article>`;
   }
 
@@ -615,13 +633,11 @@
       L.push(`- **卦**：${r.ben.name} 之 ${r.bian.name} · ${r.dongName}动 · 互 ${r.hu.name}`);
       if (r.cast.formula) L.push(`- **数**：${r.cast.formula}`);
       else if (r.cast.method === 'num') L.push(`- **数**：${r.cast.label}`);
-      L.push(`- **体用**：体 ${wxName(r.ti)} · 用 ${wxName(r.yong)} — ${j.ty.text}，${j.ty.verdict}`);
-      L.push(`- **互（过程）**：${wxName(r.huUp)}${j.ru.t}、${wxName(r.huLow)}${j.rl.t}`);
-      L.push(`- **变（结局）**：${wxName(r.bianYong)}${j.rv.t}`);
+      threeOf(r, j).forEach(b => {
+        L.push(`- **${b.k}卦 ${b.hex.name}**：${b.sk}，${b.rel.t}${b.k === '本' ? `（${j.ty.verdict}）` : ''}`);
+        if (b.ci) L.push(`  - ${b.ci[0]}：${b.ci[1]}`);
+      });
       if (j.ws) L.push(`- **月令**：${j.ling.zhi}月${WX_LABEL[j.ling.wx]}，体${j.ws.t}`);
-      const T = window.YAO_TEXT && window.YAO_TEXT[r.ben.name], y = T && T.yao[r.cast.dong - 1];
-      if (T && T.gua) L.push(`- **卦辞**：${T.gua}`);
-      if (y) L.push(`- **动爻爻辞**：${y[0]} ${y[1]}`);
       L.push(`- **合看**：${j.lean}`);
     });
     L.push('', `- **对参**：${pairVerdict(pairData, names).t}`);

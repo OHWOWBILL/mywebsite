@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=10">
-  <link rel="stylesheet" href="styles/main.css?v=7">
+  <link rel="stylesheet" href="styles/main.css?v=8">
 </head>
 <body data-tool="meihua">
 
@@ -129,7 +129,7 @@
 <script src="data/yao.js?v=3"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/qimen/jieqi.js?v=1"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 <script>
 // 问 AI：借「复制」的卦例文字（app.js 的 caseMarkdown），再补卦辞与动爻爻辞，连同本页口径一并复制
 (function () {
@@ -158,7 +158,7 @@
     const pair = window.MeihuaPair && window.MeihuaPair();
     if (pair) {
       Fabao.askAI('梅花易数', pair + '\n- **所问**：（未写；贴给 AI 时在这里补上所问之事与两个选项）', RULES
-        + '\n二选一：两个选项各起一卦，各自断体用、互卦（过程）、变卦（结局）与体卦月令旺衰，再两相比较。');
+        + '\n二选一：两个选项各起一卦；本、互、变三卦同等看待，各论对体卦的生克，并参本卦动爻、互卦卦辞、变卦变爻之辞，月令旺衰为辅，再两相比较。');
       return;
     }
     const ben = nameOf('ben');
