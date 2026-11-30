@@ -176,3 +176,90 @@
   .card-head { padding: 16px 16px 12px; }
   .card-body { padding: 16px; max-height: none; }
 }
+
+/* =========================================================
+   二选一：两卦并排对参（app.js renderPair）
+   ========================================================= */
+body:not(.pair-mode) .pair-only { display: none !important; }
+.mode-row { margin-bottom: 2px; }
+.pair-names input { text-align: center; font-family: var(--font-title); letter-spacing: .1em; }
+.pair-vs { color: var(--faint); font-family: var(--font-title); font-size: 13px; flex-shrink: 0; }
+.num-tag {
+  flex: 0 0 auto; min-width: 2.6em; max-width: 5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-title); font-size: 13px; color: var(--muted); letter-spacing: .1em; text-align: center;
+}
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.pair:empty { display: none !important; }
+.pair-side {
+  position: relative; min-width: 0; padding: 14px 16px 16px; cursor: pointer;
+  background: var(--bg-2); border: 1px solid var(--rule); border-radius: var(--r-lg);
+  transition: border-color .2s, background .2s; animation: fbIn .35s;
+}
+.pair-side:hover { border-color: var(--rule-2); }
+.pair-side.on { border-color: color-mix(in oklab, var(--zi-2) 60%, var(--rule-2)); background: color-mix(in oklab, var(--zi) 7%, var(--bg-2)); }
+.pair-side:focus-visible { outline: 2px solid var(--zi-2); outline-offset: 2px; }
+.ps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ps-name {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-title); font-weight: 600; font-size: 18px; letter-spacing: .2em; color: var(--fg);
+}
+.ps-lean {
+  flex-shrink: 0; padding: 2px 10px; border-radius: var(--r-xs);
+  font-family: var(--font-title); font-size: 14px; letter-spacing: .15em; border: 1px solid currentColor;
+}
+.ps-lean.good, .pr b.good { color: var(--lv); }
+.ps-lean.warn, .pr b.warn { color: var(--wx-tu); }
+.ps-lean.bad,  .pr b.bad  { color: var(--zhu); }
+
+.ps-gua { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 10px; }
+.ps-arrow { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
+.pg { display: flex; flex-direction: column; gap: 4px; width: 46px; }
+.pg i { position: relative; display: block; height: 6px; font-style: normal; }
+.pg i::before, .pg i::after { content: ""; position: absolute; top: 0; height: 6px; border-radius: 1px; background: var(--fg-2); opacity: .7; }
+.pg i.y::before { left: 0; right: 0; }
+.pg i.n::before { left: 0; width: calc(50% - 5px); }
+.pg i.n::after  { right: 0; width: calc(50% - 5px); }
+.pg i.ti::before, .pg i.ti::after { background: var(--jin); opacity: .85; }
+.pg i.d::before, .pg i.d::after { background: var(--zhu); opacity: 1; }
+.pg i.d { color: var(--zhu); font-size: 11px; line-height: 6px; }
+.pg i.d { text-indent: 52px; white-space: nowrap; }
+
+.ps-key { text-align: center; font-family: var(--font-title); font-size: 15px; letter-spacing: .1em; color: var(--fg-2); }
+.ps-key strong { color: var(--fg); font-size: 17px; }
+.ps-key small { display: block; margin-top: 2px; font-size: 12px; color: var(--faint); letter-spacing: .1em; }
+.ps-ty {
+  margin: 10px 0 8px; padding: 8px 10px; border-left: 2px solid var(--rule-2); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--bg-3); font-size: 13px; line-height: 1.7; color: var(--fg-2);
+}
+.ps-ty.good { border-left-color: var(--lv); }
+.ps-ty.warn { border-left-color: var(--wx-tu); }
+.ps-ty.bad  { border-left-color: var(--zhu); }
+.ps-rows { display: flex; flex-direction: column; gap: 2px; }
+.pr { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.7; color: var(--fg-2); }
+.pr > i { flex: 0 0 1.4em; font-style: normal; font-family: var(--font-title); font-size: 12px; color: var(--faint); }
+.pr > span { flex: 1; min-width: 0; }
+.pr.sub > span { color: var(--faint); font-size: 12px; }
+.pr b { flex-shrink: 0; font-weight: 400; font-family: var(--font-title); font-size: 13px; letter-spacing: .05em; }
+.ps-ci { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--rule-2); font-size: 13px; line-height: 1.75; color: var(--muted); }
+.ps-ci span { margin-right: 6px; font-family: var(--font-title); color: var(--zhu); }
+
+/* 下方三卡显示的是哪一边 */
+.pair-mode .dashboard[data-side] { position: relative; padding-top: 30px; scroll-margin-top: calc(var(--top-h) + 10px); }
+.pair-mode .dashboard[data-side]::before {
+  content: "细看 · " attr(data-side); position: absolute; top: 0; left: 2px;
+  font-family: var(--font-title); font-size: 13px; letter-spacing: .25em; color: var(--zi-2);
+}
+
+@media (max-width: 860px) {
+  .pair { gap: 10px; }
+  .pair-side { padding: 12px 11px 13px; }
+  .ps-name { font-size: 16px; letter-spacing: .12em; }
+  .ps-lean { padding: 1px 7px; font-size: 13px; letter-spacing: .08em; }
+  .ps-gua { gap: 8px; }
+  .pg { width: 38px; }
+  .pg i.d { text-indent: 42px; }
+  .pr { gap: 6px; }
+  .pr b { font-size: 12px; }
+  .pair-names .fb-btn { padding-left: 8px; padding-right: 8px; }
+}

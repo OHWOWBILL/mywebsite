@@ -295,18 +295,19 @@
     };
   }
 
-  function castByTime(date) {
+  // seq：二选一时按心念先后再加的序数（先念者一、后念者二），像物数占那样加进上卦数；一卦时为 0
+  function castByTime(date, seq) {
     const L = lunarLabel(date);
     if (!L) return null;
-    const Y = L.yearZhi + 1, M = L.lunar.month, D = L.lunar.day, H = L.hourZhi + 1;
-    const upperSum = Y + M + D, lowerSum = upperSum + H;
+    const Y = L.yearZhi + 1, M = L.lunar.month, D = L.lunar.day, H = L.hourZhi + 1, K = seq || 0;
+    const upperSum = Y + M + D + K, lowerSum = upperSum + H;
     return {
       method: 'time', date,
       upper: (upperSum % 8) || 8,
       lower: (lowerSum % 8) || 8,
       dong: (lowerSum % 6) || 6,
       label: L.text,
-      formula: `年${ZHI[L.yearZhi]}(${Y}) + 月(${M}) + 日(${D}) = ${upperSum}，÷8 余 ${(upperSum % 8) || 8} → 上卦；`
+      formula: `年${ZHI[L.yearZhi]}(${Y}) + 月(${M}) + 日(${D})${K ? ` + 序(${K})` : ''} = ${upperSum}，÷8 余 ${(upperSum % 8) || 8} → 上卦；`
         + `再加时${ZHI[L.hourZhi]}(${H}) = ${lowerSum}，÷8 余 ${(lowerSum % 8) || 8} → 下卦；÷6 余 ${(lowerSum % 6) || 6} → 动爻`
     };
   }
@@ -354,7 +355,7 @@
   const METHOD_NAME = { time: '时间起卦', num: '报数起卦', random: '随机起卦' };
   let lastCast = null;
 
-  function applyCast(cast) {
+  function applyCast(cast, fromPair) {
     const upper = TRIGRAMS[cast.upper - 1], lower = TRIGRAMS[cast.lower - 1];
     const benLines = [...lower.lines, ...upper.lines];
     const huLines = [benLines[1], benLines[2], benLines[3], benLines[2], benLines[3], benLines[4]];
@@ -383,6 +384,7 @@
       manual: false
     });
 
+    if (fromPair) return;          // 二选一：上方信息栏写的是两卦对参
     const info = document.getElementById('qiguaInfo');
     info.innerHTML = `
       <div class="fb-when">
@@ -401,7 +403,7 @@
 
   function markManual() {
     const info = document.getElementById('qiguaInfo');
-    if (lastCast && !lastCast.manual) {
+    if (lastCast && !lastCast.manual && !document.body.classList.contains('pair-mode')) {
       lastCast.manual = true;
       const note = document.createElement('div');
       note.className = 'fb-fine';
@@ -438,6 +440,195 @@
     return lines.join('\n');
   }
 
+  // =========================================================
+  // 二选一：两件事各起一卦，体用、互、变、月令并排对参
+  // =========================================================
+
+  // 某卦对体的关系：比和、生体、克体、体生、体克
+  const REL = {
+    bi:  { t: '比和', s: 1,   cls: 'good' },
+    sh:  { t: '生体', s: 2,   cls: 'good' },
+    tk:  { t: '体克', s: 0.5, cls: 'good' },
+    xie: { t: '泄体', s: -1,  cls: 'warn' },
+    ke:  { t: '克体', s: -2,  cls: 'bad' }
+  };
+  function relTo(ti, x) {
+    const a = ti.wuxing, b = x.wuxing;
+    if (a === b) return REL.bi;
+    if (SHENG[b] === a) return REL.sh;
+    if (KE[a] === b) return REL.tk;
+    if (SHENG[a] === b) return REL.xie;
+    return REL.ke;
+  }
+  // 月令：按节交月（立春起寅月），节气表外退回农历月
+  const JIE_WX = { 立春: 'mu', 惊蛰: 'mu', 清明: 'tu', 立夏: 'huo', 芒种: 'huo', 小暑: 'tu',
+    立秋: 'jin', 白露: 'jin', 寒露: 'tu', 立冬: 'shui', 大雪: 'shui', 小寒: 'tu' };
+  const JIE_ZHI = { 立春: '寅', 惊蛰: '卯', 清明: '辰', 立夏: '巳', 芒种: '午', 小暑: '未', 立秋: '申', 白露: '酉', 寒露: '戌', 立冬: '亥', 大雪: '子', 小寒: '丑' };
+  function monthLing(date) {
+    const T = window.QM_JIEQI && window.QM_JIEQI.terms, ms = date.getTime();
+    if (T && ms >= T[0].t && ms < T[T.length - 1].t) {
+      let lo = 0, hi = T.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (T[mid].t <= ms) lo = mid; else hi = mid - 1; }
+      for (let k = lo; k >= 0; k--) if (JIE_WX[T[k].n]) return { wx: JIE_WX[T[k].n], zhi: JIE_ZHI[T[k].n] };
+    }
+    const L = lunarDate(date);
+    if (!L) return null;
+    const zhi = ZHI[(L.month + 1) % 12];
+    return { wx: { 寅: 'mu', 卯: 'mu', 巳: 'huo', 午: 'huo', 申: 'jin', 酉: 'jin', 亥: 'shui', 子: 'shui' }[zhi] || 'tu', zhi };
+  }
+  function wangShuai(wx, ling) {
+    if (wx === ling) return { t: '旺', s: 1, cls: 'good' };
+    if (SHENG[ling] === wx) return { t: '相', s: 1, cls: 'good' };
+    if (SHENG[wx] === ling) return { t: '休', s: 0, cls: 'warn' };
+    if (KE[wx] === ling) return { t: '囚', s: -0.5, cls: 'warn' };
+    return { t: '死', s: -1, cls: 'bad' };
+  }
+
+  // 不碰页面上的卦卡，只算一卦的本互变与体用
+  function readCast(cast) {
+    const upper = TRIGRAMS[cast.upper - 1], lower = TRIGRAMS[cast.lower - 1];
+    const ben = [...lower.lines, ...upper.lines];
+    const hu = [ben[1], ben[2], ben[3], ben[2], ben[3], ben[4]];
+    const bian = ben.slice(); bian[cast.dong - 1] = 1 - bian[cast.dong - 1];
+    const hex = lines => window.HEXAGRAMS.find(h => h.lines.every((v, i) => v === lines[i]));
+    const low = cast.dong <= 3, ti = low ? upper : lower, yong = low ? lower : upper;
+    const bianYong = trigramOf(low ? bian.slice(0, 3) : bian.slice(3));
+    const huUp = trigramOf(hu.slice(3)), huLow = trigramOf(hu.slice(0, 3));
+    const benH = hex(ben);
+    return { cast, upper, lower, ti, yong, bianYong, huUp, huLow, benLines: ben, bianLines: bian,
+      ben: benH, hu: hex(hu), bian: hex(bian), dongName: yaoName(benH, cast.dong - 1) };
+  }
+
+  const LEAN = [
+    [3, '吉', 'good'], [1, '偏吉', 'good'], [-1, '平', 'warn'], [-3, '偏凶', 'bad'], [-Infinity, '凶', 'bad']
+  ];
+  // 本卦用为主（×2），变卦为结局（×1.5），互卦为过程（各 ×0.5），再看体卦得不得月令
+  function judge(r, date) {
+    const ty = tiYong(r.ti, r.yong);
+    const rb = relTo(r.ti, r.yong), rv = relTo(r.ti, r.bianYong), ru = relTo(r.ti, r.huUp), rl = relTo(r.ti, r.huLow);
+    const ling = monthLing(date), ws = ling ? wangShuai(r.ti.wuxing, ling.wx) : null;
+    const score = rb.s * 2 + rv.s * 1.5 + (ru.s + rl.s) * 0.5 + (ws ? ws.s : 0);
+    const lean = LEAN.find(x => score >= x[0]);
+    return { ty, rb, rv, ru, rl, ling, ws, score, lean: lean[1], cls: lean[2] };
+  }
+
+  const PAIR_KEY = 'meihua.pair';
+  const PRESETS = [['做', '不做'], ['A', 'B']];
+  let pairData = null, pairPick = 0;
+  const pairNames = () => [0, 1].map(i => (document.getElementById(i ? 'pairB' : 'pairA').value.trim() || PRESETS[1][i]));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const wxName = t => `${t.name}${WX_LABEL[t.wuxing]}`;
+
+  function miniGua(lines, dong, tiLow, mark) {
+    // 上爻在上；体所在的三爻淡金底
+    return `<div class="pg">${[5, 4, 3, 2, 1, 0].map(i => {
+      const isTi = tiLow ? i < 3 : i >= 3;
+      return `<i class="${lines[i] ? 'y' : 'n'}${isTi ? ' ti' : ''}${dong === i + 1 ? ' d' : ''}">${dong === i + 1 ? mark : ''}</i>`;
+    }).join('')}</div>`;
+  }
+
+  function sideHTML(r, j, name, i) {
+    const tiLow = r.cast.dong > 3;
+    const T = window.YAO_TEXT && window.YAO_TEXT[r.ben.name];
+    const y = T && T.yao[r.cast.dong - 1];
+    const row = (k, txt, rel) => `<div class="pr"><i>${k}</i><span>${txt}</span>${rel ? `<b class="${rel.cls}">${rel.t}</b>` : ''}</div>`;
+    return `
+      <article class="pair-side${i === pairPick ? ' on' : ''}" data-side="${i}" tabindex="0" role="button" aria-pressed="${i === pairPick}" aria-label="${esc(name)}：${r.ben.name}之${r.bian.name}，${j.lean}。点开在下方逐爻细看">
+        <div class="ps-head">
+          <span class="ps-name">${esc(name)}</span>
+          <span class="ps-lean ${j.cls}">${j.lean}</span>
+        </div>
+        <div class="ps-gua">
+          ${miniGua(r.benLines, r.cast.dong, tiLow, r.benLines[r.cast.dong - 1] ? '○' : '×')}
+          <span class="ps-arrow">之</span>
+          ${miniGua(r.bianLines, r.cast.dong, tiLow, '')}
+        </div>
+        <div class="ps-key"><strong>${r.ben.short}</strong> 之 <strong>${r.bian.short}</strong><small>${r.dongName}动 · 互${r.hu.short}</small></div>
+        <div class="ps-ty ${j.ty.cls}">体${wxName(r.ti)} 用${wxName(r.yong)}<br>${j.ty.text}，${j.ty.verdict}</div>
+        <div class="ps-rows">
+          ${row('互', `${wxName(r.huUp)}、${wxName(r.huLow)}`, null)}
+          <div class="pr sub"><i></i><span>过程</span><b class="${r.huUp === r.huLow ? j.ru.cls : (j.ru.s + j.rl.s >= 0 ? 'good' : (j.ru.s + j.rl.s <= -2 ? 'bad' : 'warn'))}">${j.ru === j.rl ? j.ru.t : j.ru.t + '·' + j.rl.t}</b></div>
+          ${row('变', `${wxName(r.bianYong)}`, j.rv)}
+          ${j.ws ? row('令', `${j.ling.zhi}月${WX_LABEL[j.ling.wx]}`, { t: '体' + j.ws.t, cls: j.ws.cls }) : ''}
+        </div>
+        ${y ? `<div class="ps-ci"><span>${y[0]}</span>${y[1]}</div>` : ''}
+      </article>`;
+  }
+
+  function pairVerdict(d, names) {
+    const [a, b] = d.map(x => x.j.score), diff = a - b;
+    if (Math.abs(diff) < 1.5) return { t: `两卦相近，${names[0]}${d[0].j.lean}、${names[1]}${d[1].j.lean}，宜看动爻爻辞再定`, cls: 'warn' };
+    const w = diff > 0 ? 0 : 1;
+    return { t: `${names[w]}较顺（${names[w]}${d[w].j.lean}，${names[1 - w]}${d[1 - w].j.lean}）`, cls: d[w].j.cls === 'bad' ? 'warn' : 'good' };
+  }
+
+  function renderPair() {
+    const view = document.getElementById('pairView');
+    if (!pairData) { view.innerHTML = ''; return; }
+    const names = pairNames();
+    view.innerHTML = pairData.map((x, i) => sideHTML(x.r, x.j, names[i], i)).join('');
+    view.querySelectorAll('.pair-side').forEach(el => {
+      const go = () => { pickSide(+el.dataset.side, true); };
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    const v = pairVerdict(pairData, names), c0 = pairData[0].r.cast;
+    const fine = pairData.map((x, i) => x.r.cast.formula ? `${esc(names[i])}：${x.r.cast.formula}` : '').filter(Boolean);
+    document.getElementById('qiguaInfo').innerHTML = `
+      <div class="fb-when">
+        <span class="fb-tag">二选一 · ${METHOD_NAME[c0.method]}</span>
+        <span>${c0.method === 'num' ? (lunarLabel(c0.date) || {}).text || '' : c0.label}</span>
+      </div>
+      <div class="fb-key"><strong>${esc(names[0])}</strong> ${pairData[0].r.ben.name} <span class="sep">·</span> <strong>${esc(names[1])}</strong> ${pairData[1].r.ben.name}</div>
+      <div class="fb-note ${v.cls}">${esc(v.t)}</div>
+      ${fine.map(f => `<div class="fb-fine">${f}</div>`).join('')}
+    `;
+    document.querySelectorAll('[data-side-name]').forEach(el => { el.textContent = names[+el.dataset.sideName]; });
+  }
+
+  // 下方三张卦卡换成这一边的卦，可逐爻看辞
+  function pickSide(i, scroll) {
+    pairPick = i;
+    if (!pairData) return;
+    applyCast(pairData[i].r.cast, true);
+    document.querySelectorAll('.pair-side').forEach(el => {
+      const on = +el.dataset.side === i;
+      el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+    });
+    const lbl = document.querySelector('.dashboard');
+    lbl.dataset.side = pairNames()[i];
+    if (scroll) lbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function castPair(casts) {
+    pairData = casts.map(c => { const r = readCast(c); return { r, j: judge(r, c.date) }; });
+    renderPair();
+    pickSide(pairPick, false);
+  }
+
+  function pairMarkdown() {
+    if (!pairData) return null;
+    const names = pairNames(), c0 = pairData[0].r.cast;
+    const L = [`## 梅花二选一 · ${Fabao.fmt(c0.date)}`, '', `- **起法**：${METHOD_NAME[c0.method]}，两事各起一卦`];
+    pairData.forEach(({ r, j }, i) => {
+      L.push('', `### ${names[i]}`, '');
+      L.push(`- **卦**：${r.ben.name} 之 ${r.bian.name} · ${r.dongName}动 · 互 ${r.hu.name}`);
+      if (r.cast.formula) L.push(`- **数**：${r.cast.formula}`);
+      else if (r.cast.method === 'num') L.push(`- **数**：${r.cast.label}`);
+      L.push(`- **体用**：体 ${wxName(r.ti)} · 用 ${wxName(r.yong)} — ${j.ty.text}，${j.ty.verdict}`);
+      L.push(`- **互（过程）**：${wxName(r.huUp)}${j.ru.t}、${wxName(r.huLow)}${j.rl.t}`);
+      L.push(`- **变（结局）**：${wxName(r.bianYong)}${j.rv.t}`);
+      if (j.ws) L.push(`- **月令**：${j.ling.zhi}月${WX_LABEL[j.ling.wx]}，体${j.ws.t}`);
+      const T = window.YAO_TEXT && window.YAO_TEXT[r.ben.name], y = T && T.yao[r.cast.dong - 1];
+      if (T && T.gua) L.push(`- **卦辞**：${T.gua}`);
+      if (y) L.push(`- **动爻爻辞**：${y[0]} ${y[1]}`);
+      L.push(`- **合看**：${j.lean}`);
+    });
+    L.push('', `- **对参**：${pairVerdict(pairData, names).t}`);
+    return L.join('\n');
+  }
+  window.MeihuaPair = () => (document.body.classList.contains('pair-mode') ? pairMarkdown() : null);
+
   function initPaipan() {
     ['ben', 'hu', 'bian'].forEach(renderTriPickers);
     ['ben', 'hu', 'bian'].forEach(updateHexagram);
@@ -461,6 +652,7 @@
       try { localStorage.setItem(METHOD_KEY, m); } catch (e) { /* 无痕模式 */ }
     }
     function cast() {
+      if (mode === 'pair') return cast2();
       if (method === 'num') {
         const a = parseInt(document.getElementById('numA').value, 10);
         const b = parseInt(document.getElementById('numB').value, 10);
@@ -473,6 +665,55 @@
       }
     }
 
+    // —— 二选一 ——
+    let mode = 'one';
+    const MODE_KEY = 'meihua.mode';
+    const modeSeg = document.getElementById('modeSeg');
+    function cast2() {
+      if (method === 'num') {
+        const v = ['numA', 'numB', 'numC', 'numD'].map(id => parseInt(document.getElementById(id).value, 10));
+        if (!v.every(x => x > 0)) { Fabao.toast('两边各报两个正整数'); return; }
+        castPair([castByNumber(v[0], v[1], when), castByNumber(v[2], v[3], when)]);
+      } else if (method === 'random') {
+        castPair([castRandom(), castRandom()]);
+      } else {
+        const a = castByTime(when, 1), b = castByTime(when, 2);
+        castPair(a && b ? [a, b] : [castRandom(), castRandom()]);
+      }
+    }
+    function setMode(m, recast) {
+      mode = m;
+      document.body.classList.toggle('pair-mode', m === 'pair');
+      modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+      try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* 无痕模式 */ }
+      if (!recast) return;
+      if (m === 'one') { delete document.querySelector('.dashboard').dataset.side; pairData = null; }
+      if (method === 'num' && m === 'pair') {
+        const ok = ['numA', 'numB', 'numC', 'numD'].every(id => parseInt(document.getElementById(id).value, 10) > 0);
+        if (!ok) { document.getElementById(document.getElementById('numA').value ? 'numC' : 'numA').focus(); return; }
+      }
+      cast();
+    }
+    modeSeg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode, true); }));
+    const pA = document.getElementById('pairA'), pB = document.getElementById('pairB'), preset = document.getElementById('pairPreset');
+    const syncPreset = () => {
+      const k = PRESETS.findIndex(p => p[0] === pA.value.trim() && p[1] === pB.value.trim());
+      preset.textContent = k === 1 ? '做 / 不做' : 'A / B';
+    };
+    try { const sv = JSON.parse(localStorage.getItem(PAIR_KEY) || 'null'); if (sv && sv.length === 2) { pA.value = sv[0]; pB.value = sv[1]; } } catch (e) { /* 无痕模式 */ }
+    const saveNames = () => {
+      try { localStorage.setItem(PAIR_KEY, JSON.stringify([pA.value, pB.value])); } catch (e) { /* 无痕模式 */ }
+      syncPreset(); renderPair();
+      if (pairData) document.querySelector('.dashboard').dataset.side = pairNames()[pairPick];
+    };
+    [pA, pB].forEach(el => el.addEventListener('input', saveNames));
+    preset.addEventListener('click', () => {
+      const p = PRESETS[preset.textContent.startsWith('A') ? 1 : 0];
+      pA.value = p[0]; pB.value = p[1]; saveNames();
+    });
+    syncPreset();
+    ['numC', 'numD'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') cast(); }));
+
     seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       setMethod(b.dataset.m);
       if (b.dataset.m === 'num') document.getElementById('numA').focus();
@@ -480,8 +721,14 @@
     }));
     ['numA', 'numB'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') cast(); }));
     document.getElementById('castBtn').addEventListener('click', cast);
-    document.getElementById('clearBtn').addEventListener('click', clearAll);
-    document.getElementById('copyBtn').addEventListener('click', () => Fabao.copy(caseMarkdown(), '卦例已复制，可贴入笔记'));
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (mode === 'pair') { pairData = null; renderPair(); delete document.querySelector('.dashboard').dataset.side; }
+      clearAll();
+    });
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      if (mode === 'pair' && pairData) Fabao.copy(pairMarkdown() + '\n\n### 所问\n\n### 断\n\n#卜部/梅花卦例\n', '两卦已复制，可贴入笔记');
+      else Fabao.copy(caseMarkdown(), '卦例已复制，可贴入笔记');
+    });
     window.MeihuaCase = caseMarkdown;     // 「问 AI」取卦例文字用
 
     // 旧版把十二长生放在本页的分页里，现已独立成页
@@ -490,8 +737,14 @@
     try { saved = localStorage.getItem(METHOD_KEY); } catch (e) { /* 无痕模式 */ }
     // 从文章卦印链进来（?t=…）时一定按那一刻的时间起卦
     setMethod(saved === 'random' && !(Fabao.linkedTime && Fabao.linkedTime()) ? 'random' : 'time');
-    // 打开页面即按此刻起一卦（浏览器不支持农历时退回随机）
-    if (method === 'random') applyCast(castRandom());
+    // ?pair=1 直接进二选一；不然沿用上回的选择
+    let savedMode = null;
+    try { savedMode = localStorage.getItem(MODE_KEY); } catch (e) { /* 无痕模式 */ }
+    if (/[?&]pair=1/.test(location.search)) savedMode = 'pair';
+    setMode(savedMode === 'pair' ? 'pair' : 'one', false);
+    // 打开页面即按此刻起卦（浏览器不支持农历时退回随机）
+    if (mode === 'pair') cast2();
+    else if (method === 'random') applyCast(castRandom());
     else applyCast(castByTime(when) || castRandom());
   }
 
