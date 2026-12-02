@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-e4263302ba80';
+const V = 'fb-107edb8eb7d9';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -41,6 +41,7 @@ const PRE = [
   '/apple-touch-icon.png',
   '/bazi/bazi.js?v=4',
   '/bazi/dupan.json',
+  '/bazi/michuan.js?v=1',
   '/bazi/qiongtong.js?v=1',
   '/dayan/dayan.js?v=1',
   '/fabao/app.webmanifest',

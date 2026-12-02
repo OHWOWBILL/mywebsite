@@ -218,6 +218,85 @@
     #dpOut { margin-top: 18px; }
     #dpOut:empty { display: none; }
 
+    /* —— 秘传模式：十二宫环盘（纸本） —— */
+    .bz-mode { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+    .bz-mode .fb-btn { padding: 4px 12px; font-size: 12.5px; }
+    .mc { --pp: #EFE7D4; --pp-2: #E6DCC4; --ink: #2B2620; --ink-2: #5A5146; --lan: #2F4C8A; --zhu-i: #A23A2E; --ln: #BFB197;
+      background: var(--pp); color: var(--ink); border-radius: var(--r); padding: 12px; font-family: var(--font-title); }
+    .mc-ring { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; border: 1.5px solid var(--ink); }
+    .mc-p { position: relative; min-height: 118px; padding: 6px 7px 7px; border: .5px solid var(--ln); display: flex; flex-direction: column; gap: 4px; }
+    .mc-p .z { font-size: 26px; line-height: 1; font-weight: 600; }
+    .mc-p .g { font-family: var(--font-body); font-size: 14px; color: var(--ink-2); letter-spacing: .12em; }
+    .mc-p .hd { display: flex; align-items: baseline; gap: 8px; }
+    .mc-p .st { position: absolute; top: 5px; right: 6px; font-size: 12px; color: var(--lan); }
+    .mc-p .mo, .mc-p .lan { display: flex; flex-wrap: wrap; gap: 1px 7px; font-size: 13px; line-height: 1.45; }
+    .mc-p .lan { color: var(--lan); font-family: var(--font-body); font-size: 12.5px; }
+    .mc-p .tags { display: flex; gap: 4px; margin-top: auto; }
+    .mc-p .tags i { font-style: normal; font-size: 12px; padding: 0 5px; border: 1px solid var(--ink-2); border-radius: var(--r-xs); color: var(--ink-2); }
+    .mc-p.ming { background: rgba(162, 58, 46, .07); }
+    .mc-p.ming .g { color: var(--zhu-i); font-weight: 600; }
+    .mc-p.tai .z { color: var(--zhu-i); }
+    .mc-core { grid-area: 2 / 2 / 4 / 4; border: 1px solid var(--ink); padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; background: var(--pp); }
+    .mc-seal { display: none; }
+    .mc-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mc-title b { font-size: 18px; letter-spacing: .2em; }
+    .mc-title em { font-style: normal; font-size: 12px; color: var(--zhu-i); border: 1px solid var(--zhu-i); padding: 1px 6px; letter-spacing: .25em; border-radius: 2px; }
+    .mc table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    .mc td, .mc th { border: .5px solid var(--ln); text-align: center; padding: 3px 1px; font-weight: 400; vertical-align: middle; }
+    .mc .sz tr.hd th { font-size: 12.5px; color: var(--ink-2); letter-spacing: .3em; }
+    .mc .sz td.big { font-size: 24px; font-weight: 600; line-height: 1.15; }
+    .mc .sz td.big small, .mc .yn small { display: block; font-size: 12px; font-weight: 400; color: var(--lan); font-family: var(--font-body); }
+    .mc .sz .ss, .mc .yn .ss { font-family: var(--font-body); font-size: 12.5px; color: var(--ink-2); }
+    .mc .sz .cg span, .mc .yn .cg span { display: inline-block; margin: 0 2px; font-size: 13px; }
+    .mc .sz .cg i, .mc .yn .cg i { display: block; font-style: normal; font-size: 12px; color: var(--ink-2); font-family: var(--font-body); }
+    .mc .yn td.big { font-size: 19px; font-weight: 600; }
+    .mc .yn .age { font-family: var(--font-mark); font-size: 12px; color: var(--ink-2); text-align: left; padding-left: 4px; }
+    .mc .yn td.now { background: rgba(47, 76, 138, .1); }
+    .mc .wx th { font-size: 17px; font-weight: 700; letter-spacing: .1em; }
+    .mc .wx td { font-size: 13px; }
+    .mc .wx td span { display: inline-block; margin: 0 3px; }
+    .mc .wx td i { display: block; font-style: normal; font-size: 12px; color: var(--ink-2); font-family: var(--font-body); }
+    .mc .wx th.lab, .mc .wx td.lab { width: 3em; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+    .mc-notes { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); font-family: var(--font-body); }
+    .mc-notes b { color: var(--ink); font-family: var(--font-title); }
+    .mc-ln { margin-top: 12px; }
+    .mc-ln h4 { margin: 0 0 6px; font-size: 13px; font-weight: 400; letter-spacing: .3em; color: var(--ink-2); }
+    .mc-ln table { direction: rtl; }
+    .mc-ln td { font-size: 13px; padding: 2px 0; direction: ltr; }
+    .mc-ln td.born { color: var(--zhu-i); font-weight: 700; }
+    .mc-ln td.now { background: rgba(47, 76, 138, .14); font-weight: 700; }
+    .mc-blank .mc-d, .mc-blank .mc-d * { color: transparent !important; border-color: var(--ln); }
+    .mc-blank .tags i { border-color: transparent !important; }
+    .mc-blank .ming, .mc-blank .now, .mc-blank td.born { background: none !important; }
+    .mc-blank .tai .z { color: var(--ink) !important; }
+    .mc-blank .mc-p { min-height: 190px; }
+    @media (max-width: 640px) {
+      .mc { padding: 8px; }
+      .mc-p { min-height: 96px; padding: 4px 4px 5px; }
+      .mc-p .z { font-size: 20px; }
+      .mc-p .g { font-size: 12px; letter-spacing: 0; }
+      .mc-p .hd { flex-direction: column; gap: 2px; }
+      .mc-p .mo, .mc-p .lan { font-size: 11px; gap: 0 4px; line-height: 1.35; }
+      .mc-p .st { font-size: 11px; }
+      .mc-p .tags i { font-size: 11px; padding: 0 3px; }
+      .mc-seal { display: flex; grid-area: 2 / 2 / 4 / 4; align-items: center; justify-content: center; flex-direction: column; gap: 4px; border: .5px solid var(--ln); font-size: 14px; letter-spacing: .3em; color: var(--zhu-i); }
+      .mc-seal small { color: var(--ink-2); letter-spacing: .1em; font-size: 12px; }
+      .mc-core { grid-area: 5 / 1 / 6 / 5; border-width: 1.5px 0 0; padding: 10px 2px 2px; }
+      .mc .sz td.big { font-size: 20px; }
+      .mc .yn td.big { font-size: 16px; }
+      .mc .sz .cg span, .mc .yn .cg span { margin: 0; font-size: 12px; }
+      .mc .wx th { font-size: 14px; }
+      .mc-ln td { font-size: 11px; }
+    }
+    @media print {
+      html, body { background: #fff !important; }
+      body * { visibility: hidden !important; }
+      #board, #board * { visibility: visible !important; }
+      #board .bz-mode, #board .bz-mode * { visibility: hidden !important; }
+      #board .bz-mode { display: none; }
+      #board { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; box-shadow: none; border: 0; }
+      .mc, .mc-core { background: #fff; }
+    }
     @media (max-width: 1100px) {
       .bz-wrap { grid-template-columns: 1fr; }
       .bz-side { position: static; display: grid; grid-template-columns: 1fr 1fr; }
@@ -354,6 +433,7 @@
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/qiongtong.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
+<script src="/bazi/michuan.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/fabao.js?v=19"></script>
 <script>
@@ -375,7 +455,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 无痕模式 */ } }
 };
 const guessCity = window.QJ_CITIES.guess();
-let view = Object.assign({ city: guessCity[0], lon: guessCity[1], lat: guessCity[2], tz: guessCity[3], sun: false, zi: 'next' }, store.get(LS_VIEW, {}));
+let view = Object.assign({ city: guessCity[0], lon: guessCity[1], lat: guessCity[2], tz: guessCity[3], sun: false, zi: 'next', mode: 'std' }, store.get(LS_VIEW, {}));
 if (view.lat == null) { const c0 = CITY_LIST.find(c => c[0] === view.city); view.lat = c0 ? c0[2] : null; }
 let form = { cal: 'solar', male: true, name: '' };
 let C = null, A = null;          // 当前命盘与分析
@@ -606,8 +686,9 @@ function render() {
     ? `<div class="bz-sha">${list.map(s => `<span class="${GUI_SHA.test(s.name) && !XIONG_SHA.test(s.name) ? 'gui' : XIONG_SHA.test(s.name) ? 'xiong' : ''}" title="${esc(s.name)}：${esc(s.how)}${s.why ? '（' + esc(s.why) + '）' : ''}">${s.name}</span>`).join('')}</div>`
     : '<span class="bz-empty-sha">—</span>';
   const gender = C.male ? '乾造' : '坤造';
+  if (view.mode === 'mc') { $('board').innerHTML = modeBar() + michuanHTML(); renderYun(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan(); return; }
   const solarTxt = `${B.fmtF(C.wall)}${C.input.dst ? '（夏令时）' : ''}`;
-  $('board').innerHTML = `
+  $('board').innerHTML = modeBar() + `
     <div class="bz-title"><h2>${gender}${C.name ? ' · ' + esc(C.name) : ''}</h2><small>${solarTxt} · ${tzLabel(C.tz)}${C.solar ? ` · 真太阳时 ${pad(C.clock.h)}:${pad(C.clock.mi)}` : ''}</small></div>
     <table class="bz-t">
       <thead><tr><th class="lab"></th>${head}</tr></thead>
@@ -628,6 +709,81 @@ function render() {
 
 $('board').addEventListener('click', e => { const s = e.target.closest('.bz-sha span[title]'); if (s) toast(s.title, 5000); });
 
+/* ================ 秘传模式 ================ */
+const MC = window.BZ_MC;
+const MC_POS = { 5: [1, 1], 6: [1, 2], 7: [1, 3], 8: [1, 4], 9: [2, 4], 10: [3, 4], 11: [4, 4], 0: [4, 3], 1: [4, 2], 2: [4, 1], 3: [3, 1], 4: [2, 1] };
+const WS_ORDER = ['旺', '相', '死', '囚', '休'];
+function modeBar() {
+  return `<div class="bz-mode"><div class="fb-seg" id="modeSeg" role="group" aria-label="盘式"><button data-v="std"${view.mode !== 'mc' ? ' class="on"' : ''}>常规</button><button data-v="mc"${view.mode === 'mc' ? ' class="on"' : ''}>秘传模式</button></div>${view.mode === 'mc' ? '<button class="fb-btn" type="button" id="mcBlank" title="印一张空白纸样，可手填">空白纸样</button>' : ''}</div>`;
+}
+function michuanHTML() {
+  const P = C.pillars, dg = P[2].gan, R = MC.ring(C, A);
+  const role = {}; ['年', '月', '日', '时'].forEach((r, i) => { (role[P[i].zhi] = role[P[i].zhi] || []).push(r); });
+  const cells = R.cells.map(c => {
+    const [r, col] = MC_POS[c.zhi];
+    return `<div class="mc-p${c.zhi === R.ming ? ' ming' : ''}${c.tai ? ' tai' : ''}" style="grid-area:${r}/${col}">
+      <div class="hd"><span class="z">${ZHI[c.zhi]}</span><span class="g mc-d">${c.gong}</span></div>
+      <span class="st mc-d">${c.stage}</span>
+      <div class="mo mc-d">${c.mo.map(n => `<span>${n}</span>`).join('')}</div>
+      <div class="lan mc-d">${c.lan.map(n => `<span>${n}</span>`).join('')}</div>
+      <div class="tags mc-d">${(role[c.zhi] || []).map(t => `<i>${t}</i>`).join('')}</div>
+    </div>`;
+  }).join('');
+  // 四柱：自右而左 年 月 日 时
+  const cols = A.cols.slice(0, 4).reverse();
+  const cg = c => `<div class="cg">${c.cang.map(h => `<span>${h.name}<i>${B.SS_SHORT[h.ss]}</i></span>`).join('')}</div>`;
+  const sz = `<table class="sz"><tbody>
+    <tr class="hd">${cols.map(c => `<th>${c.role}</th>`).join('')}</tr>
+    <tr class="mc-d">${cols.map(c => `<td class="ss">${c.role === '日' ? '日元' : c.ganSS}</td>`).join('')}</tr>
+    <tr class="mc-d">${cols.map(c => `<td class="big">${GAN[c.gan]}<small>${B.stage(c.gan, c.zhi)}</small></td>`).join('')}</tr>
+    <tr class="mc-d">${cols.map(c => `<td class="big">${ZHI[c.zhi]}<small>${B.stage(dg, c.zhi)}</small></td>`).join('')}</tr>
+    <tr class="mc-d">${cols.map(c => `<td>${cg(c)}</td>`).join('')}</tr>
+  </tbody></table>`;
+  // 大运：干管前五年、支管后五年
+  const Y = C.yun, dy = Y.dayun.slice(0, 8).reverse();
+  const now = d => NOW_Y >= d.startYear && NOW_Y <= d.endYear ? ' now' : '';
+  const yn = `<table class="yn mc-d"><tbody>
+    <tr>${dy.map(d => `<td class="age${now(d)}">${d.startAge}</td>`).join('')}</tr>
+    <tr>${dy.map(d => `<td class="ss${now(d)}">${B.shishen(dg, d.gan)}</td>`).join('')}</tr>
+    <tr>${dy.map(d => `<td class="big${now(d)}">${GAN[d.gan]}<small>${B.stage(d.gan, d.zhi)}</small></td>`).join('')}</tr>
+    <tr>${dy.map(d => `<td class="age${now(d)}">${d.startAge + 5}</td>`).join('')}</tr>
+    <tr>${dy.map(d => `<td class="big${now(d)}">${ZHI[d.zhi]}</td>`).join('')}</tr>
+    <tr>${dy.map(d => `<td class="${now(d)}">${cg({ cang: B.CANG[d.zhi].map(g => ({ name: GAN[g], ss: B.shishen(dg, g) })) })}</td>`).join('')}</tr>
+  </tbody></table>`;
+  // 五行旺相休囚死（月令）
+  const ling = ZHI_WX[P[1].zhi], byWS = {};
+  for (let w = 0; w < 5; w++) byWS[B.wangshuai(w, ling)] = w;
+  const wx = `<table class="wx"><tbody>
+    <tr><th class="lab">五行</th>${WS_ORDER.map(k => `<th>${k}</th>`).join('')}</tr>
+    <tr class="mc-d"><td class="lab">月令</td>${WS_ORDER.map(k => `<td>${[byWS[k] * 2, byWS[k] * 2 + 1].map(g => `<span>${GAN[g]}<i>${B.SS_SHORT[B.shishen(dg, g)]}</i></span>`).join('')}</td>`).join('')}</tr>
+  </tbody></table>`;
+  const s0 = Y.start, g0 = B.yearGZ(s0.y) % 10, ys = [GAN[g0 % 5], GAN[g0 % 5 + 5]];
+  const notes = `<div class="mc-notes mc-d">
+    <span>命宫 <b>${A.minggong.name}</b></span><span>胎元 <b>${A.taiyuan.name}</b></span><span>胎息 <b>${A.taixi.name}</b></span>
+    <span>空亡 月 <b>${A.cols[1].kong.map(z => ZHI[z]).join('')}</b> 日 <b>${A.dayKong.map(z => ZHI[z]).join('')}</b></span>
+    <span>${ys.join('')}年 ${s0.mo}月${s0.d}日后交运</span>
+  </div>`;
+  const core = `<div class="mc-core">
+    <div class="mc-title"><b class="mc-d">${C.male ? '乾造' : '坤造'}</b><em>秘传</em></div>
+    ${sz}${yn}${wx}${notes}
+  </div>`;
+  const seal = `<div class="mc-seal">秘传<small class="mc-d">命宫 ${A.minggong.name}</small></div>`;
+  const born = C.std.y, LN = MC.liunian(born, Math.min(10, Math.max(7, Math.floor((NOW_Y - born) / 10) + 2)));
+  const ln = `<div class="mc-ln mc-d"><h4>流年花甲</h4><table><tbody>${Array.from({ length: 11 }, (_, r) => `<tr>${LN.map(col => { const x = col[r]; return `<td class="${x.y === born ? 'born' : ''}${x.y === NOW_Y ? ' now' : ''}" title="${x.y} · ${x.y - born + 1}岁">${x.name}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="mc" id="mcBox"><div class="mc-ring">${cells}${seal}${core}</div>${ln}</div>`;
+}
+$('board').addEventListener('click', e => {
+  const m = e.target.closest('#modeSeg button');
+  if (m) { if (view.mode !== m.dataset.v) { view.mode = m.dataset.v; saveView(); render(); } return; }
+  if (e.target.closest('#mcBlank')) {
+    const box = $('mcBox'); if (!box) return;
+    box.classList.add('mc-blank');
+    const off = () => { box.classList.remove('mc-blank'); window.removeEventListener('afterprint', off); };
+    window.addEventListener('afterprint', off);
+    window.print();
+    setTimeout(off, 60000);
+  }
+});
 /* ================ 大运 · 流年 · 流月 ================ */
 function renderYun() {
   const Y = C.yun, sp = Y.span, dg = C.pillars[2].gan;
