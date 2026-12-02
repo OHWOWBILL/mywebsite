@@ -16,9 +16,9 @@
     ['太阳', '天空', '晦气'],
     ['丧门', '地丧', '披头', '囚狱'],
     ['太阴', '贯索', '勾绞'],
-    ['官符', '五鬼', '飞符'],
-    ['死符', '小耗'],
-    ['岁破', '大耗', '阑干'],
+    ['官符', '五鬼', '飞符', '三台', '将星'],
+    ['死符', '小耗', '月德'],
+    ['岁破', '大耗', '阑干', '地解', '月空'],
     ['龙德', '紫微'],
     ['白虎', '破碎', '浮沉', '血刃'],
     ['天德', '卷舌', '绞杀'],
@@ -56,6 +56,7 @@
   var GUOYIN = [10, 11, 1, 2, 1, 2, 4, 5, 7, 8];
   var LIUXIA = [9, 10, 7, 8, 5, 6, 4, 3, 11, 2];
   var HONGYAN = [6, 8, 2, 7, 4, 4, 10, 9, 0, 8];
+  var REN = [3, 4, 6, 7, 6, 7, 9, 10, 0, 1];               // 常用羊刃表，飞刃取其冲
   var XUEREN = [1, 7, 2, 8, 3, 9, 4, 10, 5, 11, 6, 0];   // 自寅月起
 
   function daySha(dg, dz, mz) {
@@ -63,6 +64,7 @@
     TIANYI[dg].forEach(function (z) { out.push({ name: '天乙', zhi: z }); });
     out.push({ name: '禄神', zhi: LU[dg] });
     out.push({ name: '羊刃', zhi: wangOf(dg) });
+    out.push({ name: '飞刃', zhi: mod(REN[dg] + 6, 12) });
     out.push({ name: '文昌', zhi: WENCHANG[dg] });
     out.push({ name: '福星', zhi: FUXING[dg] });
     TAIJI[dg].forEach(function (z) { out.push({ name: '太极', zhi: z }); });
