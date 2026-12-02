@@ -1,0 +1,106 @@
+/* 秘传模式：十二宫环盘
+   命宫取八字命宫之支，逆布十二宫；各宫按地支注神煞：
+   墨书（年支起）：岁前诸神及其从神、劫煞一系、红鸾天喜孤寡等；
+   蓝书（日干、日支、月支起）：天乙、禄、刃、文昌、福星、太极、国印、流霞、红艳、桃花、天医、血刃。
+   角上小字：日干在该支的十二长生。 */
+(function (root) {
+  var isNode = typeof module !== 'undefined' && module.exports;
+  var B = isNode ? require('./bazi.js') : root.BZ;
+  var mod = function (a, n) { return ((a % n) + n) % n; };
+
+  var GONG = ['命宫', '财帛', '兄弟', '田宅', '男女', '奴仆', '夫妻', '疾厄', '迁移', '官禄', '福德', '相貌'];
+
+  // 岁前十二神（自太岁顺行），每位带从神
+  var SUIQIAN = [
+    ['太岁', '剑锋', '伏尸', '的煞'],
+    ['太阳', '天空', '晦气'],
+    ['丧门', '地丧', '披头', '囚狱'],
+    ['太阴', '贯索', '勾绞'],
+    ['官符', '五鬼', '飞符', '三台', '将星'],
+    ['死符', '小耗', '月德'],
+    ['岁破', '大耗', '阑干', '地解', '月空'],
+    ['龙德', '紫微'],
+    ['白虎', '破碎', '浮沉', '血刃'],
+    ['天德', '卷舌', '绞杀'],
+    ['吊客', '天狗'],
+    ['病符', '陌越']
+  ];
+
+  // 三合局之首：申子辰→0（水局），亥卯未→1，寅午戌→2，巳酉丑→3
+  var SAN = function (z) { return [0, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 1][z]; };
+  // 各三合局的 劫煞、灾煞、指背、咸池、攀鞍、驿马、华盖
+  var JIE0 = [5, 8, 11, 2];                               // 劫煞起处，余者依次相隔
+  var JIESHA = { 劫煞: 0, 灾煞: 1, 指背: 3, 咸池: 4, 攀鞍: 8, 驿马: 9, 华盖: 11 };
+  var jie = function (name, s) { return mod(JIE0[s] + JIESHA[name], 12); };
+
+  function yearSha(yz) {
+    var out = [], s = SAN(yz), k;
+    for (k in JIESHA) out.push({ name: k, zhi: jie(k, s) });
+    out.push({ name: '黄幡', zhi: jie('华盖', s) });
+    var hl = mod(3 - yz, 12);
+    out.push({ name: '红鸾', zhi: hl }, { name: '天喜', zhi: mod(hl + 6, 12) });
+    var g = Math.floor(mod(yz + 1, 12) / 3);              // 亥子丑、寅卯辰、巳午未、申酉戌
+    out.push({ name: '孤辰', zhi: [2, 5, 8, 11][g] }, { name: '寡宿', zhi: [10, 1, 4, 7][g] });
+    out.push({ name: '天哭', zhi: mod(6 - yz, 12) });
+    out.push({ name: '披麻', zhi: mod(yz - 3, 12) });
+    out.push({ name: '六厄', zhi: [3, 6, 9, 0][s] });
+    out.push({ name: '岁合', zhi: mod(1 - yz, 12) });
+    return out;
+  }
+
+  var TIANYI = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [6, 2], [5, 3], [5, 3]];
+  var LU = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
+  var WENCHANG = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
+  var FUXING = [2, 1, 0, 9, 8, 7, 6, 5, 4, 3];
+  var TAIJI = [[0, 6], [0, 6], [3, 9], [3, 9], [4, 10], [1, 7], [2, 11], [2, 11], [5, 8], [5, 8]];
+  var GUOYIN = [10, 11, 1, 2, 1, 2, 4, 5, 7, 8];
+  var LIUXIA = [9, 10, 7, 8, 5, 6, 4, 3, 11, 2];
+  var HONGYAN = [6, 8, 2, 7, 4, 4, 10, 9, 0, 8];
+  var REN = [3, 4, 6, 7, 6, 7, 9, 10, 0, 1];               // 常用羊刃表，飞刃取其冲
+  var XUEREN = [1, 7, 2, 8, 3, 9, 4, 10, 5, 11, 6, 0];   // 自寅月起
+
+  function daySha(dg, dz, mz) {
+    var out = [];
+    TIANYI[dg].forEach(function (z) { out.push({ name: '天乙', zhi: z }); });
+    out.push({ name: '禄神', zhi: LU[dg] });
+    out.push({ name: '羊刃', zhi: wangOf(dg) });
+    out.push({ name: '飞刃', zhi: mod(REN[dg] + 6, 12) });
+    out.push({ name: '文昌', zhi: WENCHANG[dg] });
+    out.push({ name: '福星', zhi: FUXING[dg] });
+    TAIJI[dg].forEach(function (z) { out.push({ name: '太极', zhi: z }); });
+    out.push({ name: '国印', zhi: GUOYIN[dg] });
+    out.push({ name: '流霞', zhi: LIUXIA[dg] });
+    out.push({ name: '红艳', zhi: HONGYAN[dg] });
+    out.push({ name: '桃花', zhi: jie('咸池', SAN(dz)) });
+    out.push({ name: '天医', zhi: mod(mz - 1, 12) });
+    out.push({ name: '血刃', zhi: XUEREN[mod(mz - 2, 12)] });
+    return out;
+  }
+  function wangOf(g) { for (var z = 0; z < 12; z++) if (B.stage(g, z) === '帝旺') return z; return -1; }
+
+  // C：bazi.js chart()；A：analyze()
+  function ring(C, A) {
+    var P = C.pillars, yz = P[0].zhi, dg = P[2].gan, dz = P[2].zhi, mz = P[1].zhi;
+    var mgZ = B.parseGZ(A.minggong.name) % 12;
+    var cells = [];
+    for (var z = 0; z < 12; z++) cells.push({ zhi: z, gong: GONG[mod(mgZ - z, 12)], mo: [], lan: [], stage: B.stage(dg, z), tai: false });
+    SUIQIAN.forEach(function (names, k) { var c = cells[mod(yz + k, 12)]; c.mo = c.mo.concat(names); if (!k) c.tai = true; });
+    yearSha(yz).forEach(function (s) { if (cells[s.zhi].mo.indexOf(s.name) < 0) cells[s.zhi].mo.push(s.name); });
+    daySha(dg, dz, mz).forEach(function (s) { cells[s.zhi].lan.push(s.name); });
+    return { cells: cells, ming: mgZ };
+  }
+
+  // 十年一列的流年表：自出生年所在之旬起，每列十一年（庚至庚，首尾相接）
+  function liunian(y0, cols) {
+    var start = y0 - mod(y0, 10), out = [];
+    for (var c = 0; c < (cols || 6); c++) {
+      var col = [];
+      for (var r = 0; r <= 10; r++) { var y = start + c * 10 + r; col.push({ y: y, name: B.gzName(B.yearGZ(y)) }); }
+      out.push(col);
+    }
+    return out;
+  }
+
+  var api = { GONG: GONG, SUIQIAN: SUIQIAN, ring: ring, liunian: liunian, yearSha: yearSha, daySha: daySha };
+  if (isNode) module.exports = api; else root.BZ_MC = api;
+})(this);
