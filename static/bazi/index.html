@@ -231,6 +231,7 @@
     .mc-p .st { position: absolute; top: 5px; right: 6px; font-size: 12px; color: var(--lan); }
     .mc-p .mo, .mc-p .lan { display: flex; flex-wrap: wrap; gap: 1px 7px; font-size: 13px; line-height: 1.45; }
     .mc-p .lan { color: var(--lan); font-family: var(--font-body); font-size: 12.5px; }
+    .mc-p .mo span, .mc-p .lan span { cursor: pointer; }
     .mc-p .tags { display: flex; gap: 4px; margin-top: auto; }
     .mc-p .tags i { font-style: normal; font-size: 12px; padding: 0 5px; border: 1px solid var(--ink-2); border-radius: var(--r-xs); color: var(--ink-2); }
     .mc-p.ming { background: rgba(162, 58, 46, .07); }
@@ -433,7 +434,7 @@
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/qiongtong.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
-<script src="/bazi/michuan.js?v=2"></script>
+<script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/fabao.js?v=19"></script>
 <script>
@@ -724,8 +725,8 @@ function michuanHTML() {
     return `<div class="mc-p${c.zhi === R.ming ? ' ming' : ''}${c.tai ? ' tai' : ''}" style="grid-area:${r}/${col}">
       <div class="hd"><span class="z">${ZHI[c.zhi]}</span><span class="g mc-d">${c.gong}</span></div>
       <span class="st mc-d">${c.stage}</span>
-      <div class="mo mc-d">${c.mo.map(n => `<span>${n}</span>`).join('')}</div>
-      <div class="lan mc-d">${c.lan.map(n => `<span>${n}</span>`).join('')}</div>
+      <div class="mo mc-d">${c.mo.map(n => `<span title="${n}：${MC.shi(n)}">${n}</span>`).join('')}</div>
+      <div class="lan mc-d">${c.lan.map(n => `<span title="${n}：${MC.shi(n, true)}">${n}</span>`).join('')}</div>
       <div class="tags mc-d">${(role[c.zhi] || []).map(t => `<i>${t}</i>`).join('')}</div>
     </div>`;
   }).join('');
@@ -775,6 +776,8 @@ function michuanHTML() {
 $('board').addEventListener('click', e => {
   const m = e.target.closest('#modeSeg button');
   if (m) { if (view.mode !== m.dataset.v) { view.mode = m.dataset.v; saveView(); render(); } return; }
+  const sh = e.target.closest('.mc-p .mo span[title], .mc-p .lan span[title]');
+  if (sh && !sh.closest('.mc-blank')) { toast(sh.title, 5000); return; }
   if (e.target.closest('#mcBlank')) {
     const box = $('mcBox'); if (!box) return;
     box.classList.add('mc-blank');
