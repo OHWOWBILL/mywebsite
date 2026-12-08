@@ -3,6 +3,7 @@ title: "《飞龙宴·同舟》"
 date: 2026-05-11
 description: "古镇蟠龙，艳阳照瓦城暮"
 categories: ["诗词"]
+fabao: ["/tianci/"]
 ---
 
 阑珊粉艳墟，孤身往赴，唯愿如故。

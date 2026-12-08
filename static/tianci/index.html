@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17131F">
+<title>填词器 · 潜蛟阁法宝库</title>
+<meta name="description" content="按《钦定词谱》逐字填词：每个字上面显示该位平仄、句读、韵脚，随打随校，平水韵定平仄、标入声，词林正韵校韵部；收八百余词牌两千余体，先从水调歌头起。">
+<!-- seo:begin 由 scripts/seo/tool-meta.js 生成，勿手改 -->
+<link rel="canonical" href="https://ohwowbill.com/tianci/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="潜蛟阁" />
+<meta property="og:title" content="填词器 · 潜蛟阁法宝库" />
+<meta property="og:description" content="按《钦定词谱》逐字填词：每个字上面显示该位平仄、句读、韵脚，随打随校，平水韵定平仄、标入声，词林正韵校韵部；收八百余词牌两千余体，先从水调歌头起。" />
+<meta property="og:url" content="https://ohwowbill.com/tianci/" />
+<meta property="og:image" content="https://ohwowbill.com/img/og-card.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- seo:end -->
+<link rel="icon" href="/favicon-32x32.png">
+<link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
+  <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/fabao/fabao.css?v=10">
+<style>
+/* 填词器 · 谱与字（外框见 /fabao/fabao.css） */
+.tc-pick{display:flex;gap:8px;flex-wrap:wrap}
+.tc-pick input{flex:1 1 9em;min-width:0}
+.tc-pick select{flex:2 1 14em;min-width:0}
+.tc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.tc-chips button{padding:2px 10px;border:1px solid var(--rule-2);border-radius:var(--r-sm);font-family:var(--font-title);font-size:12px;letter-spacing:.1em;color:var(--muted)}
+.tc-chips button:hover{color:var(--fg);border-color:var(--zi-2)}
+.tc-chips button.on{color:var(--fg);border-color:var(--zi-2);background:var(--bg-3)}
+@media (min-width:861px){.fb-now{grid-template-columns:minmax(0,1fr) minmax(0,440px)}}
+.fb-now-ctrl .tc-title{width:100%}
+.fb-key .bad{color:var(--zhu)}
+.fb-key .ok{color:var(--lv)}
+
+.tc-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.tc-h{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:12px}
+.tc-h h2{font-family:var(--font-title);font-weight:600;font-size:16px;letter-spacing:.2em}
+.tc-h small{font-size:12px;color:var(--faint);letter-spacing:.06em}
+.tc-card{padding:16px 18px}
+
+/* ---------- 谱 ---------- */
+.tc-pu{display:flex;flex-direction:column;gap:10px}
+.tc-line{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 2px}
+.tc-line.duan-end{padding-bottom:14px;margin-bottom:4px;border-bottom:1px dashed var(--rule-2)}
+.tc-chunk{display:inline-flex;align-items:flex-end}
+.tc-c{position:relative;display:flex;flex-direction:column;align-items:center;width:38px;padding:3px 0 2px;border-radius:var(--r-xs);color:var(--fg)}
+.tc-c:hover{background:var(--bg-3)}
+.tc-c .sym{font-style:normal;font-size:13px;line-height:16px;color:var(--fg-2);font-family:var(--font-title)}
+.tc-c.t-c .sym{color:var(--faint)}
+.tc-c .ch{display:block;width:30px;height:32px;line-height:30px;font-family:var(--font-title);font-weight:400;font-size:22px;border-bottom:1px solid var(--rule-2)}
+.tc-c .ch:empty::before{content:"";}
+.tc-c .tn{display:block;height:15px;font-size:11px;line-height:15px;text-decoration:none;color:var(--faint);letter-spacing:-.5px;white-space:nowrap}
+.tc-c{scroll-margin:70px 0 40px}
+.tc-c.rh .ch{border-bottom:2px solid var(--zi-2)}
+.tc-c.ye .ch{border-bottom:2px dashed var(--zi-2)}
+.tc-c.bad .ch{color:var(--zhu);background:rgba(224,122,98,.12);border-radius:3px 3px 0 0}
+.tc-c.bad .tn{color:var(--zhu)}
+.tc-c.both .tn{color:var(--muted)}
+.tc-c.unk .ch{color:var(--faint)}
+.tc-c.ru .tn{color:var(--qing)}
+.tc-c.rbad .ch{border-bottom-color:var(--zhu);color:var(--zhu)}
+.tc-c.cur .ch{background:rgba(169,148,224,.16);border-radius:3px 3px 0 0}
+.tc-c.cur .ch:empty{animation:tcBlink 1.1s steps(2) infinite}
+@keyframes tcBlink{50%{background:transparent}}
+.tc-p{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-start;padding:0 4px 15px 0;min-width:16px}
+.tc-p b{font-family:var(--font-title);font-weight:400;font-size:18px;color:var(--muted);line-height:1}
+.tc-p small{font-size:11px;color:var(--faint);letter-spacing:.1em;line-height:1.4}
+.tc-p.rh small{color:var(--zi-2)}
+.tc-extra{margin-top:12px;font-size:13px;color:var(--zhu);letter-spacing:.06em}
+
+.tc-edit{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+.tc-edit .fb-row{margin-bottom:8px}
+.tc-edit input{width:100%}
+.tc-edit textarea{display:block;width:100%;min-height:7.5em;resize:vertical;font-family:var(--font-title);font-size:17px;line-height:1.8;letter-spacing:.08em}
+.tc-tip{display:none}
+.tc-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tc-acts .fb-btn{flex:1 1 5.5em}
+
+/* ---------- 字 · 韵 · 稿 ---------- */
+.tc-side{display:flex;flex-direction:column;gap:14px}
+.tc-zi .big{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.tc-zi .big b{font-family:var(--font-title);font-weight:600;font-size:40px;line-height:1;width:1.2em;text-align:center}
+.tc-zi .big b.bad{color:var(--zhu)}
+.tc-zi .big div{font-size:13px;color:var(--fg-2);line-height:1.7}
+.tc-zi .big em{font-style:normal;color:var(--muted)}
+.tc-reads{list-style:none;font-size:13px;color:var(--fg-2);line-height:1.9}
+.tc-reads li span{display:inline-block;min-width:1.6em;margin-right:6px;padding:0 4px;border-radius:var(--r-xs);border:1px solid var(--rule-2);text-align:center;font-family:var(--font-title);font-size:12px;color:var(--muted)}
+.tc-reads li span.ru{border-color:var(--qing);color:var(--qing)}
+.tc-reads li span.p{color:var(--fg)}
+.tc-note{font-size:13px;color:var(--fg-2);line-height:1.8;margin-top:6px}
+.tc-note .bad{color:var(--zhu)}
+.tc-yun .fb-row{margin-bottom:8px}
+.tc-yun select{flex:1;min-width:0}
+.tc-yun .list{max-height:220px;overflow:auto;display:flex;flex-wrap:wrap;gap:2px;padding:2px;scrollbar-width:thin}
+.tc-yun .list button{width:30px;height:30px;font-family:var(--font-title);font-size:17px;border-radius:var(--r-xs);color:var(--fg-2)}
+.tc-yun .list button:hover{background:var(--zi);color:#fff}
+.tc-yun .list button.used{color:var(--jin)}
+.tc-gao ul{list-style:none}
+.tc-gao li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--rule)}
+.tc-gao li:first-child{border-top:none}
+.tc-gao li button.ld{flex:1;min-width:0;text-align:left;padding:8px 0;font-size:13px;color:var(--fg-2);line-height:1.5}
+.tc-gao li button.ld b{display:block;font-family:var(--font-title);font-weight:600;color:var(--fg);letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-gao li button.ld small{color:var(--faint);font-size:12px}
+.tc-gao li.on button.ld b{color:var(--zi-2)}
+.tc-gao li .x{padding:6px;color:var(--faint);font-size:16px}
+.tc-gao li .x:hover{color:var(--zhu)}
+
+@media (max-width:980px){
+  .tc-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+}
+@media (max-width:860px){
+  .tc-card{padding:12px}
+  .tc-c{width:31px}
+  .tc-c .ch{width:27px;height:29px;line-height:27px;font-size:19px}
+  .tc-c .sym{font-size:12px}
+  .tc-p{padding-right:2px;min-width:12px}
+  .tc-p b{font-size:16px}
+  .tc-p small{display:none}
+  /* 手机上输入框贴在屏幕下沿（底栏之上），谱在上面滚 */
+  .tc-c{scroll-margin:70px 0 230px}
+  .tc-c .tn{font-size:10px}
+  .tc-edit{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));z-index:5;margin:14px -12px -12px;padding:10px 12px 12px;background:var(--bg-2);border-top:1px solid var(--rule-2);border-radius:0 0 var(--r-lg) var(--r-lg)}
+  .tc-tip{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px;color:var(--fg-2);white-space:nowrap;overflow:hidden}
+  .tc-tip b{font-family:var(--font-title);font-size:18px;color:var(--fg)}
+  .tc-tip .bad{color:var(--zhu)}
+  .tc-tip span{overflow:hidden;text-overflow:ellipsis}
+  .tc-tip a{margin-left:auto;flex-shrink:0;font-size:12px;text-decoration:none}
+  .tc-edit textarea{min-height:3.2em;height:3.6em;font-size:16px;line-height:1.6;padding:6px 10px}
+  .tc-acts{gap:4px;margin-top:8px;flex-wrap:nowrap}
+  .tc-acts .fb-btn{flex:1 1 0;min-width:0;padding:7px 2px;font-size:13px;letter-spacing:.04em}
+}
+</style>
+</head>
+<body data-tool="tianci">
+
+<main class="fb-main">
+  <header class="fb-head">
+    <div class="fb-seal" aria-hidden="true">词</div>
+    <div>
+      <h1 class="fb-title">填词器</h1>
+      <p class="fb-sub">依《钦定词谱》· 平水韵定平仄 · 词林正韵校韵</p>
+    </div>
+  </header>
+
+  <section class="fb-now" aria-label="词牌">
+    <div class="fb-now-info">
+      <div class="fb-when"><span class="fb-tag">词牌</span><span id="tuneTxt">水调歌头</span></div>
+      <div class="fb-key" id="keyLine" aria-live="polite">谱未载入</div>
+      <div class="tc-chips" id="chips" aria-label="常用词牌"></div>
+    </div>
+    <div class="fb-now-ctrl">
+      <div class="tc-pick">
+        <input type="search" id="tuneIn" list="tuneList" placeholder="换词牌，如 念奴娇" aria-label="词牌" autocomplete="off">
+        <datalist id="tuneList"></datalist>
+        <select id="fmtSel" aria-label="体"></select>
+      </div>
+      <input type="text" id="titleIn" class="tc-title" maxlength="40" placeholder="词题（可空），如 中秋" aria-label="词题">
+    </div>
+  </section>
+
+  <div class="tc-layout">
+    <section class="fb-card tc-card" aria-label="谱">
+      <div class="tc-h"><h2>谱</h2><small>○ 平　● 仄　◐ 可平可仄　字下划线为韵，虚线为叶</small></div>
+      <div class="tc-pu" id="pu"><p class="fb-empty">谱载入中</p></div>
+      <div class="tc-extra" id="extra" hidden></div>
+      <div class="tc-edit">
+        <div class="tc-tip" id="tip" aria-live="polite"></div>
+        <textarea id="txt" spellcheck="false" autocomplete="off" placeholder="在此填字，标点、空格、换行随意，只认汉字，按顺序落进上面的格子" aria-label="词稿"></textarea>
+        <div class="tc-acts">
+          <button type="button" class="fb-btn primary" id="saveBtn">存稿</button>
+          <button type="button" class="fb-btn" id="fmtBtn" title="按谱加标点、分段，写回框里">排版</button>
+          <button type="button" class="fb-btn" id="copyBtn">复制</button>
+          <button type="button" class="fb-btn" id="aiBtn" title="把词稿连同逐字格律打包复制，贴给任意 AI 请它推敲">问 AI</button>
+          <button type="button" class="fb-btn ghost" id="exBtn" hidden>例词</button>
+          <button type="button" class="fb-btn ghost" id="newBtn">新稿</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="tc-side">
+      <section class="fb-card tc-card tc-zi" id="ziBox" aria-label="字"></section>
+      <section class="fb-card tc-card tc-yun" id="yunBox" aria-label="韵"></section>
+      <section class="fb-card tc-card tc-gao" id="gaoBox" aria-label="稿本"></section>
+    </aside>
+  </div>
+
+  <p class="fb-foot">潜蛟阁 · 法宝库 · 谱据《钦定词谱》（搜韵整理），字表据平水韵、词林正韵（charlesix59/chinese_word_rhyme，MIT）</p>
+</main>
+
+<script src="/tianci/tianci.js?v=1"></script>
+<script src="/tianci/app.js?v=1"></script>
+<script src="/fabao/fabao.js?v=19"></script>
+</body>
+</html>

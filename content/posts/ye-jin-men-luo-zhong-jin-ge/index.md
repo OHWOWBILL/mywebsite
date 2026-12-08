@@ -3,6 +3,7 @@ title: "谒金门·洛中金阁"
 date: 2026-07-12
 description: "金阁访，涉水跋山寻藏"
 categories: ["诗词"]
+fabao: ["/tianci/"]
 vertical: true
 ---
 
