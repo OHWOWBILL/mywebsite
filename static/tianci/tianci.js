@@ -104,7 +104,26 @@
   }
 
   // 逐字校：chars 为已填的字（只含汉字）
-  function check(P, chars, Z) {
+  // 一字在某声类下可押的平水韵韵目
+  function ymsOf(reads, kind) {
+    const out = new Set();
+    (reads || []).forEach(r => { if (kind === 'p' ? r.s === '平' : r.s !== '平') out.add(r.y); });
+    return out;
+  }
+  // 多数为准；一样多时取先押的那字所在的那一组
+  function pickMajor(filled, setOf) {
+    const cnt = new Map();
+    filled.forEach(i => setOf(i).forEach(k => cnt.set(k, (cnt.get(k) || 0) + 1)));
+    let key = '', best = 0;
+    filled.forEach(i => setOf(i).forEach(k => { if (cnt.get(k) > best) { best = cnt.get(k); key = k; } }));
+    return key;
+  }
+
+  // 逐字校：chars 为每格的字（空格为 ''）；opt.yun = 'ps' 平水韵（默认）| 'cl' 词林正韵
+  //   平水韵：同一韵目为合；不同韵目而同在词林正韵一部的（如先、寒、删）算「通押」，只提示不算错；其余出韵
+  //   词林正韵：同部为合
+  function check(P, chars, Z, opt) {
+    const yun = (opt && opt.yun) || 'ps';
     const res = P.slots.map((s, i) => {
       const ch = chars[i] || '';
       const reads = ch ? (Z[ch] || []) : [];
@@ -117,29 +136,35 @@
       }
       return { ch, reads, tone, ok, ru: reads.length > 0 && reads.every(r => r.s === '入') ? 'all' : reads.some(r => r.s === '入') ? 'some' : '' };
     });
-    // 韵
     const groups = rhymeGroups(P).map(g => {
-      const filled = g.idx.filter(i => res[i].ch);
-      const cnt = new Map();
-      filled.forEach(i => busOf(res[i].reads, g.kind).forEach(b => cnt.set(b, (cnt.get(b) || 0) + 1)));
-      let bu = 0, best = 0;
-      // 多数为准；一样多时取先押的那字所在部
-      filled.forEach(i => busOf(res[i].reads, g.kind).forEach(b => { if (cnt.get(b) > best) { best = cnt.get(b); bu = b; } }));
-      g.bu = bu;
-      g.bad = [];
-      filled.forEach(i => {
-        const bs = busOf(res[i].reads, g.kind);
-        res[i].rhyme = { g: g, inBu: bu && res[i].reads.length ? bs.has(bu) : null };
-        if (bu && res[i].reads.length && !bs.has(bu)) g.bad.push(i);
+      const filled = g.idx.filter(i => res[i].ch && res[i].reads.length);
+      g.bu = +pickMajor(filled, i => [...busOf(res[i].reads, g.kind)].map(String)) || 0;
+      g.ym = yun === 'ps' ? pickMajor(filled, i => ymsOf(res[i].reads, g.kind)) : '';
+      if (g.ym) {
+        // 部跟着韵目走
+        const r0 = filled.map(i => res[i].reads.find(r => r.y === g.ym)).find(Boolean);
+        if (r0) g.bu = r0.b;
+      }
+      g.bad = []; g.tong = [];
+      g.idx.forEach(i => {
+        const r = res[i];
+        if (!r.ch || !r.reads.length || !g.bu) { r.rhyme = { g, inBu: null }; return; }
+        const inBu = busOf(r.reads, g.kind).has(g.bu);
+        if (yun === 'ps') {
+          const inYm = ymsOf(r.reads, g.kind).has(g.ym);
+          r.rhyme = { g, inBu: inYm ? true : inBu ? 'tong' : false };
+          if (!inYm && inBu) g.tong.push(i);
+        } else r.rhyme = { g, inBu };
+        if (r.rhyme.inBu === false) g.bad.push(i);
       });
-      g.idx.forEach(i => { if (!res[i].rhyme) res[i].rhyme = { g: g, inBu: null }; });
       return g;
     });
     const filled = res.filter(r => r.ch).length;
     const toneBad = res.filter(r => r.ok === false).length;
     const unknown = res.filter(r => r.ch && !r.tone).length;
     const rhymeBad = groups.reduce((a, g) => a + g.bad.length, 0);
-    return { res, groups, filled, toneBad, unknown, rhymeBad };
+    const rhymeTong = groups.reduce((a, g) => a + g.tong.length, 0);
+    return { res, groups, filled, toneBad, unknown, rhymeBad, rhymeTong, yun };
   }
 
   // 按谱排版：一句一断，每段一行行地排
@@ -170,5 +195,5 @@
     return duan + '第' + cnNum(s.sent - first + 1) + '句第' + cnNum(pos) + '字';
   }
 
-  return { buildZi, toneOf, parse, check, layout, where, rhymeGroups, isRhyme, isHan, BU_NAME, MARK_TXT, PUNCT, cnNum };
+  return { ymsOf, buildZi, toneOf, parse, check, layout, where, rhymeGroups, isRhyme, isHan, BU_NAME, MARK_TXT, PUNCT, cnNum };
 });

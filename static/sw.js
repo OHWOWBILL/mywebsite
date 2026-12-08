@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-ee472378de23';
+const V = 'fb-e3c1e460836c';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -114,9 +114,9 @@ const PRE = [
   '/qimen/jieqi.js?v=1',
   '/qizheng/qizheng.js?v=4',
   '/taiyi/taiyi.js?v=1',
-  '/tianci/app.js?v=1',
+  '/tianci/app.js?v=2',
   '/tianci/pu.json',
-  '/tianci/tianci.js?v=1',
+  '/tianci/tianci.js?v=2',
   '/tianci/zi.json',
   '/tizhi/tizhi.js?v=1',
   '/xingming/data/kangxi.js?v=1',
