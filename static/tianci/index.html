@@ -77,6 +77,12 @@
 .tc-edit input{width:100%}
 .tc-edit textarea{display:block;width:100%;min-height:7.5em;resize:vertical;font-family:var(--font-title);font-size:17px;line-height:1.8;letter-spacing:.08em}
 .tc-tip{display:none}
+.tc-yunrow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint);letter-spacing:.1em}
+.tc-yunrow .fb-seg button{padding:3px 12px;font-size:13px}
+.tc-pu-wrap{position:relative}
+.fb-main .tc-pu-wrap input.tc-in{position:absolute;z-index:3;width:30px;height:32px;padding:0;margin:0;border:none;border-radius:3px;background:transparent;color:transparent;caret-color:var(--zi-2);font-family:var(--font-title);font-size:22px;line-height:30px;text-align:center;outline:none}
+.fb-main .tc-pu-wrap input.tc-in.ing{width:5em;color:var(--fg);background:var(--bg-3);box-shadow:0 0 0 1px var(--zi-2);text-align:left;padding:0 4px;font-size:18px}
+.tc-c.rtong .ch{border-bottom-style:dotted;border-bottom-color:var(--qing)}
 .tc-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .tc-acts .fb-btn{flex:1 1 5.5em}
 
@@ -121,15 +127,15 @@
   .tc-p b{font-size:16px}
   .tc-p small{display:none}
   /* 手机上输入框贴在屏幕下沿（底栏之上），谱在上面滚 */
-  .tc-c{scroll-margin:70px 0 230px}
+  .tc-c{scroll-margin:70px 0 120px}
   .tc-c .tn{font-size:10px}
-  .tc-edit{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));z-index:5;margin:14px -12px -12px;padding:10px 12px 12px;background:var(--bg-2);border-top:1px solid var(--rule-2);border-radius:0 0 var(--r-lg) var(--r-lg)}
-  .tc-tip{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px;color:var(--fg-2);white-space:nowrap;overflow:hidden}
+  .fb-main .tc-pu-wrap input.tc-in{width:27px;height:29px;font-size:19px;line-height:27px}
+  .tc-tip{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));z-index:5;margin:10px -12px 0;padding:8px 12px;background:var(--bg-2);border-top:1px solid var(--rule-2);display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--fg-2);white-space:nowrap;overflow:hidden}
   .tc-tip b{font-family:var(--font-title);font-size:18px;color:var(--fg)}
   .tc-tip .bad{color:var(--zhu)}
   .tc-tip span{overflow:hidden;text-overflow:ellipsis}
   .tc-tip a{margin-left:auto;flex-shrink:0;font-size:12px;text-decoration:none}
-  .tc-edit textarea{min-height:3.2em;height:3.6em;font-size:16px;line-height:1.6;padding:6px 10px}
+  .tc-edit textarea{min-height:4.5em;font-size:16px;line-height:1.6;padding:6px 10px}
   .tc-acts{gap:4px;margin-top:8px;flex-wrap:nowrap}
   .tc-acts .fb-btn{flex:1 1 0;min-width:0;padding:7px 2px;font-size:13px;letter-spacing:.04em}
 }
@@ -142,7 +148,7 @@
     <div class="fb-seal" aria-hidden="true">词</div>
     <div>
       <h1 class="fb-title">填词器</h1>
-      <p class="fb-sub">依《钦定词谱》· 平水韵定平仄 · 词林正韵校韵</p>
+      <p class="fb-sub">依《钦定词谱》· 平水韵定平仄 · 格中直接落字</p>
     </div>
   </header>
 
@@ -158,6 +164,7 @@
         <datalist id="tuneList"></datalist>
         <select id="fmtSel" aria-label="体"></select>
       </div>
+      <div class="tc-yunrow"><span>韵书</span><div class="fb-seg" id="yunSeg" role="group" aria-label="韵书"><button type="button" data-y="ps">平水韵</button><button type="button" data-y="cl">词林正韵</button></div></div>
       <input type="text" id="titleIn" class="tc-title" maxlength="40" placeholder="词题（可空），如 中秋" aria-label="词题">
     </div>
   </section>
@@ -165,11 +172,14 @@
   <div class="tc-layout">
     <section class="fb-card tc-card" aria-label="谱">
       <div class="tc-h"><h2>谱</h2><small>○ 平　● 仄　◐ 可平可仄　字下划线为韵，虚线为叶</small></div>
-      <div class="tc-pu" id="pu"><p class="fb-empty">谱载入中</p></div>
+      <div class="tc-pu-wrap">
+        <div class="tc-pu" id="pu"><p class="fb-empty">谱载入中</p></div>
+        <input type="text" class="tc-in" id="cellIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="在此格填字" hidden>
+      </div>
       <div class="tc-extra" id="extra" hidden></div>
+      <div class="tc-tip" id="tip" aria-live="polite"></div>
       <div class="tc-edit">
-        <div class="tc-tip" id="tip" aria-live="polite"></div>
-        <textarea id="txt" spellcheck="false" autocomplete="off" placeholder="在此填字，标点、空格、换行随意，只认汉字，按顺序落进上面的格子" aria-label="词稿"></textarea>
+        <textarea id="txt" spellcheck="false" autocomplete="off" placeholder="点上面的格子直接填；也可在此整段贴入或修改，标点换行随意，只认汉字，□ 为空格" aria-label="词稿"></textarea>
         <div class="tc-acts">
           <button type="button" class="fb-btn primary" id="saveBtn">存稿</button>
           <button type="button" class="fb-btn" id="fmtBtn" title="按谱加标点、分段，写回框里">排版</button>
@@ -191,8 +201,8 @@
   <p class="fb-foot">潜蛟阁 · 法宝库 · 谱据《钦定词谱》（搜韵整理），字表据平水韵、词林正韵（charlesix59/chinese_word_rhyme，MIT）</p>
 </main>
 
-<script src="/tianci/tianci.js?v=1"></script>
-<script src="/tianci/app.js?v=1"></script>
+<script src="/tianci/tianci.js?v=2"></script>
+<script src="/tianci/app.js?v=2"></script>
 <script src="/fabao/fabao.js?v=19"></script>
 </body>
 </html>

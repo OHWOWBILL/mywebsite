@@ -1,7 +1,9 @@
 // =========================================================
 // 填词器 · 页面
-// 框里随手填，只认汉字，按顺序落进谱的格子；每格上面是该位平仄，下面是这字的声调（入声标青）。
-// 点一格：框里选中那个字，右边列出它的平水韵、词林正韵读音；是韵脚的，再列同部的字，点了就换上。
+// 点格子直接填（一枚浮在当前格上的输入框，输入法打出几个字就落几格，退格回删）；
+// 下面的大框是同一份词稿的全文，整段贴入、改字都行，只认汉字，□ 为空格。
+// 每格上面是该位平仄，下面是这字的声调（入声标青）。右栏列读音；是韵脚的，再列同韵的字，点了就换上。
+// 韵书：平水韵（默认，同韵目为合，同属词林正韵一部的邻韵算通押）或词林正韵（同部为合）。
 // 本机存：当前词稿随打随存（tianci.v1），「存稿」另入稿本。
 // =========================================================
 (function () {
@@ -16,7 +18,7 @@
   };
   const DEFAULT_CHIPS = ['水调歌头', '念奴娇', '满江红', '浣溪沙', '临江仙', '谒金门', '少年游'];
 
-  let Z = null, ZB = null, PU = null;
+  let Z = null, ZB = null, PU = null, YM = null;
   let st = load();
   let P = null, R = null, curSlot = 0;
 
@@ -27,13 +29,18 @@
     s.cur = s.cur || { tune: '水调歌头', fi: -1, title: '', text: '', id: '' };
     s.drafts = s.drafts || [];
     s.recent = s.recent || [];
+    s.yun = s.yun === 'cl' ? 'cl' : 'ps';
     return s;
   }
   function save() { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) { /* 无痕 */ } }
 
   // —— 文本 ↔ 格 ——
-  const hanIdx = text => { const out = []; let i = 0; for (const c of text) { if (TC.isHan(c)) out.push(i); i += c.length; } return out; };
-  const hanChars = text => [...text].filter(TC.isHan);
+  const isTok = c => c === '□' || TC.isHan(c);
+  // 每格在全文里的位置与长度（汉字或 □）
+  const tokIdx = text => { const out = []; let i = 0; for (const c of text) { if (isTok(c)) out.push([i, c.length]); i += c.length; } return out; };
+  const hanIdx = text => tokIdx(text).map(x => x[0]);
+  const hanChars = text => [...text].filter(isTok).map(c => c === '□' ? '' : c);
+  const realCount = text => hanChars(text).filter(Boolean).length;
 
   // —— 词牌与体 ——
   function fmtLabel(f, i) {
@@ -70,7 +77,8 @@
   function refresh() {
     if (!P) return;
     const chars = hanChars($('txt').value);
-    R = TC.check(P, chars, Z);
+    R = TC.check(P, chars, Z, { yun: st.yun });
+    document.querySelectorAll('#yunSeg button').forEach(b => b.classList.toggle('on', b.dataset.y === st.yun));
     renderPu(chars);
     renderKey(chars);
     renderSide();
@@ -84,6 +92,7 @@
       else if (r.ok === 'both') c.push('both');
       if (r.ru) c.push('ru');
       if (r.rhyme && r.rhyme.inBu === false) c.push('rbad');
+      if (r.rhyme && r.rhyme.inBu === 'tong') c.push('rtong');
     }
     if (i === curSlot) c.push('cur');
     return c.join(' ');
@@ -106,18 +115,19 @@
       return `<span class="tc-chunk">${cells}${p}</span>`;
     }).join('')}</div>`).join('');
     $('pu').innerHTML = html;
+    placeIn();
     const extra = chars.length - P.n;
     $('extra').hidden = extra <= 0;
     if (extra > 0) $('extra').textContent = `多出 ${extra} 字：${chars.slice(P.n).join('')}`;
   }
   function renderKey(chars) {
-    const n = Math.min(chars.length, P.n);
+    const n = R.filled;
     const parts = [`<span>${n} / ${P.n} 字</span>`];
     if (n) {
       parts.push(R.toneBad ? `<span class="bad">平仄不合 ${R.toneBad} 处</span>` : '<span class="ok">平仄皆合</span>');
       if (R.rhymeBad) parts.push(`<span class="bad">出韵 ${R.rhymeBad} 处</span>`);
       const main = R.groups.find(g => !g.ye && g.bu);
-      if (main) parts.push(`韵 <strong>${TC.BU_NAME(main.bu)}</strong>${main.kind === 'p' ? '平' : main.bu >= 15 ? '入' : '仄'}`);
+      if (main) parts.push(st.yun === 'ps' && main.ym ? `韵 <strong>${main.ym}</strong>${R.rhymeTong ? `<small>（通押 ${R.rhymeTong}）</small>` : ''}` : `韵 <strong>${TC.BU_NAME(main.bu)}</strong>${main.kind === 'p' ? '平' : main.bu >= 15 ? '入' : '仄'}`);
       if (R.unknown) parts.push(`<span>未收 ${R.unknown} 字</span>`);
     }
     $('keyLine').innerHTML = parts.join('<span class="sep">·</span>');
@@ -127,11 +137,13 @@
   function renderSide() {
     const i = Math.min(curSlot, P.n - 1), s = P.slots[i], r = R.res[i];
     const role = TC.isRhyme(s.m) ? (s.m === ';' ? '叶韵' : '韵脚') : s.m === '/' ? '读' : s.m ? '句末' : '';
+    const filled = realCount($('txt').value);
     let h = `<div class="tc-h"><h2>字</h2><small>${TC.where(P, i)}</small></div>`;
     h += `<div class="big"><b class="${r.ok === false || (r.rhyme && r.rhyme.inBu === false) ? 'bad' : ''}">${esc(r.ch) || '　'}</b><div>此位应<em>${SNAME[s.t]}</em>${role ? '，为' + role : ''}<br>${r.ch ? verdict(r, s) : '尚未填字'}</div></div>`;
     if (r.ch && r.reads.length) {
       h += '<ul class="tc-reads">' + r.reads.map(x => `<li><span class="${x.s === '入' ? 'ru' : x.s === '平' ? 'p' : ''}">${x.s}</span>平水韵 ${esc(x.y)} · 词林正韵${TC.BU_NAME(x.b)}</li>`).join('') + '</ul>';
     } else if (r.ch) h += '<p class="tc-note">字表未收此字（繁体、异体请换通行简体再看）</p>';
+    else if (!filled) h += '<p class="tc-note">点谱上的格子直接打字，打满一格自动跳下一格；退格回删，← → 移格。</p>';
     $('ziBox').innerHTML = h;
     // 手机：输入框上方一行，免得往下翻
     const rd = r.reads.length ? [...new Set(r.reads.map(x => x.s + ' ' + x.y.replace(/^(上平|下平|上声|去声|入声)/, '') + '·' + TC.BU_NAME(x.b).replace('第', '').replace('部', '部')))].join('；') : '';
@@ -140,25 +152,37 @@
   }
   function verdict(r, s) {
     if (!r.tone) return '字表未收';
-    const rb = r.rhyme && r.rhyme.inBu === false ? `，<span class="bad">不在${TC.BU_NAME(r.rhyme.g.bu)}，出韵</span>` : '';
+    const g = r.rhyme && r.rhyme.g;
+    const rb = !g ? '' : r.rhyme.inBu === false ? `，<span class="bad">不在${st.yun === 'ps' && g.ym ? g.ym : TC.BU_NAME(g.bu)}，出韵</span>`
+      : r.rhyme.inBu === 'tong' ? `，与${g.ym}通押（同属词林${TC.BU_NAME(g.bu)}）` : '';
     if (r.ok === false) return `<span class="bad">此字${r.tone === 'p' ? '平' : '仄'}，不合</span>${rb}`;
     if (r.ok === 'both') return `此字平仄两读，看字义${rb}`;
     return `合${rb}`;
   }
 
   // 右栏：韵（当前格是韵脚时，列本部字；否则列全词的韵脚）
-  let yunBu = 0;
+  let yunBu = 0;   // 手选的部（词林）或韵目（平水），0/'' 为随韵脚
   function renderYun(i) {
     const s = P.slots[i];
     const g = R.res[i].rhyme ? R.res[i].rhyme.g : (R.groups.find(x => !x.ye) || null);
     const kind = g ? g.kind || 'p' : 'p';
-    const bu = (TC.isRhyme(s.m) && yunBu) || (g && g.bu) || yunBu || 0;
-    let h = `<div class="tc-h"><h2>韵</h2><small>${R.groups.length ? R.groups.map(x => (x.ye ? '叶' : x.kind === 'p' ? '平' : '仄') + ' ' + (x.bu ? TC.BU_NAME(x.bu) : '未定') + ' ' + x.idx.filter(k => R.res[k].ch).length + '/' + x.idx.length).join('　') : '此体无韵'}</small></div>`;
-    h += `<div class="fb-row"><select id="buSel" aria-label="韵部">${Array.from({ length: 19 }, (_, k) => k + 1).filter(n => kind === 'p' ? n < 15 : true).map(n => `<option value="${n}"${n === bu ? ' selected' : ''}>${TC.BU_NAME(n)}${kind === 'p' ? ' 平声' : n >= 15 ? ' 入声' : ' 上去'}</option>`).join('')}${bu ? '' : '<option value="0" selected>选一部看字</option>'}</select></div>`;
-    if (bu && ZB[bu]) {
+    const ps = st.yun === 'ps';
+    const sum = R.groups.length ? R.groups.map(x => (x.ye ? '叶' : x.kind === 'p' ? '平' : '仄') + ' ' + (ps && x.ym ? x.ym : x.bu ? TC.BU_NAME(x.bu) : '未定') + ' ' + x.idx.filter(k => R.res[k].ch).length + '/' + x.idx.length).join('　') : '此体无韵';
+    let h = `<div class="tc-h"><h2>韵</h2><small>${sum}</small></div>`;
+    let list = '';
+    if (ps) {
+      const cur = yunBu || (g && g.ym) || '';
+      const opts = YM.filter(y => kind === 'p' ? y.s === '平' : y.s !== '平');
+      h += `<div class="fb-row"><select id="buSel" aria-label="韵目">${cur ? '' : '<option value="" selected>选一韵看字</option>'}${opts.map(y => `<option value="${y.y}"${y.y === cur ? ' selected' : ''}>${y.y}</option>`).join('')}</select></div>`;
+      if (cur) { const y = YM.find(x => x.y === cur); list = y ? y.c : ''; }
+    } else {
+      const bu = +yunBu || (g && g.bu) || 0;
+      h += `<div class="fb-row"><select id="buSel" aria-label="韵部">${Array.from({ length: 19 }, (_, k) => k + 1).filter(n => kind === 'p' ? n < 15 : true).map(n => `<option value="${n}"${n === bu ? ' selected' : ''}>${TC.BU_NAME(n)}${kind === 'p' ? ' 平声' : n >= 15 ? ' 入声' : ' 上去'}</option>`).join('')}${bu ? '' : '<option value="0" selected>选一部看字</option>'}</select></div>`;
+      if (bu && ZB[bu]) list = (kind === 'p' ? ZB[bu].p : ZB[bu].z) || '';
+    }
+    if (list) {
       const used = new Set(R.res.map(r => r.ch));
-      const list = (kind === 'p' ? ZB[bu].p : (ZB[bu].z || '')) || '';
-      h += `<div class="list" role="list">${[...list].map(c => `<button type="button" data-c="${c}" class="${used.has(c) ? 'used' : ''}" title="${TC.isRhyme(s.m) ? '换到这一格' : '填到当前格'}">${c}</button>`).join('')}</div>`;
+      h += `<div class="list" role="list">${[...list].map(c => `<button type="button" data-c="${c}" class="${used.has(c) ? 'used' : ''}" title="填到当前格">${c}</button>`).join('')}</div>`;
     }
     $('yunBox').innerHTML = h;
   }
@@ -182,48 +206,111 @@
     const pos = ta.selectionStart;
     let k = idx.findIndex(x => x >= pos);
     if (k < 0) k = idx.length;
-    // 选中了一个字：停在那个字上
     if (ta.selectionEnd > pos) { const j = idx.indexOf(pos); if (j >= 0) k = j; }
-    k = Math.min(k, P ? P.n - 1 : 0);
-    if (k !== curSlot) { curSlot = k; yunBu = 0; if (R) { refreshCurOnly(); } }
+    setCur(k);
+  }
+  function setCur(k) {
+    k = Math.max(0, Math.min(k, P ? P.n - 1 : 0));
+    if (k === curSlot) return;
+    curSlot = k; yunBu = 0;
+    if (R) refreshCurOnly();
   }
   function refreshCurOnly() {
     document.querySelectorAll('.tc-c.cur').forEach(el => el.classList.remove('cur'));
     const el = document.querySelector(`.tc-c[data-i="${curSlot}"]`);
-    if (el) { el.classList.add('cur'); if (document.activeElement === $('txt')) el.scrollIntoView({ block: 'nearest' }); }
+    if (el) el.classList.add('cur');
+    placeIn();
     renderSide();
   }
+
+  // —— 格中落字 ——
+  // 一枚输入框浮在当前格上：字落下去马上清空，输入法拼音在框里显出（.ing）
+  let inOn = false;
+  function placeIn() {
+    const inp = $('cellIn'), el = document.querySelector(`.tc-c[data-i="${curSlot}"] .ch`);
+    if (!inp || !el || !inOn) { if (inp) inp.hidden = true; return; }
+    const wrap = inp.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect();
+    inp.hidden = false;
+    inp.style.left = (r.left - wrap.left) + 'px';
+    inp.style.top = (r.top - wrap.top) + 'px';
+  }
+  function focusIn() {
+    inOn = true; placeIn();
+    const inp = $('cellIn');
+    inp.focus({ preventScroll: true });
+    const el = document.querySelector('.tc-c.cur');
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  }
   function pickSlot(i) {
-    const ta = $('txt'), idx = hanIdx(ta.value);
     curSlot = i; yunBu = 0;
-    ta.focus({ preventScroll: true });
-    if (i < idx.length) ta.setSelectionRange(idx[i], idx[i] + 1);
-    else ta.setSelectionRange(ta.value.length, ta.value.length);
     refreshCurOnly();
+    focusIn();
+  }
+  // 改第 k 格：ch 为 '' 即清空成 □；超出已填的，先补 □
+  function setSlot(k, ch) {
+    const ta = $('txt'), idx = tokIdx(ta.value);
+    let v = ta.value;
+    const put = ch || '□';
+    if (k < idx.length) v = v.slice(0, idx[k][0]) + put + v.slice(idx[k][0] + idx[k][1]);
+    else if (ch) v = v + '□'.repeat(k - idx.length) + put;
+    ta.value = v.replace(/□+$/, '');
+  }
+  function commitIn() {
+    const inp = $('cellIn');
+    const cs = [...inp.value].filter(c => TC.isHan(c));
+    inp.value = ''; inp.classList.remove('ing');
+    if (!cs.length) return;
+    cs.forEach((c, j) => setSlot(curSlot + j, c));
+    curSlot = Math.min(curSlot + cs.length, P.n - 1 + (curSlot + cs.length >= P.n ? 0 : 0));
+    onText(true);
   }
   function putChar(c) {
-    const ta = $('txt'), idx = hanIdx(ta.value), i = curSlot;
-    let v = ta.value, at;
-    if (i < idx.length) { v = v.slice(0, idx[i]) + c + v.slice(idx[i] + 1); at = idx[i]; }
-    else { at = v.length; v += c; }
-    ta.value = v;
-    onText();
-    ta.focus({ preventScroll: true });
-    ta.setSelectionRange(at, at + 1);
-    refreshCurOnly();
+    setSlot(curSlot, c);
+    onText(true);
   }
+  function bindIn() {
+    const inp = $('cellIn');
+    let composing = false;
+    inp.addEventListener('compositionstart', () => { composing = true; inp.classList.add('ing'); });
+    inp.addEventListener('compositionend', () => { composing = false; setTimeout(commitIn, 0); });
+    inp.addEventListener('input', e => {
+      if (composing || e.isComposing) { inp.classList.add('ing'); return; }
+      // 拼音字母（未经输入法）留在框里，等输入法；汉字立刻落格
+      if (/\p{Script=Han}/u.test(inp.value)) commitIn();
+      else inp.classList.toggle('ing', !!inp.value);
+    });
+    inp.addEventListener('keydown', e => {
+      if (composing || e.isComposing || inp.value) return;
+      const res = R && R.res;
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (res[curSlot] && res[curSlot].ch) setSlot(curSlot, '');
+        else if (curSlot > 0) { curSlot--; setSlot(curSlot, ''); }
+        onText(true);
+      } else if (e.key === 'Delete') { e.preventDefault(); setSlot(curSlot, ''); onText(true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); setCur(curSlot - 1); }
+      else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); setCur(curSlot + 1); }
+      else if (e.key === 'Home') { e.preventDefault(); setCur(0); }
+      else if (e.key === 'End') { e.preventDefault(); setCur(realCount($('txt').value)); }
+      else if (e.key === 'Escape') { inp.blur(); }
+    });
+    inp.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== inp) { inOn = false; inp.hidden = true; } }, 120); });
+    window.addEventListener('resize', placeIn);
+  }
+
   let saveTimer = 0;
-  function onText() {
+  function onText(fromGrid) {
     st.cur.text = $('txt').value;
     clearTimeout(saveTimer); saveTimer = setTimeout(save, 400);
     refresh();
-    syncCaret();
+    if (fromGrid !== true) syncCaret();
     const el = document.querySelector('.tc-c.cur');
-    if (el && document.activeElement === $('txt')) el.scrollIntoView({ block: 'nearest' });
+    if (el && (document.activeElement === $('txt') || inOn)) el.scrollIntoView({ block: 'nearest' });
+    if (inOn) $('cellIn').focus({ preventScroll: true });
   }
   function storeDraft() {
     const c = st.cur;
-    if (!hanChars($('txt').value).length) { toast('词稿还空着'); return; }
+    if (!realCount($('txt').value)) { toast('词稿还空着'); return; }
     if (!c.id) c.id = Date.now().toString(36);
     const d = { id: c.id, tune: c.tune, fi: c.fi, title: c.title, text: $('txt').value, t: Date.now() };
     st.drafts = [d].concat(st.drafts.filter(x => x.id !== c.id)).slice(0, 40);
@@ -243,7 +330,7 @@
       return `${TC.where(P, i)}：${r.ch}（应${SNAME[s.t]}${TC.isRhyme(s.m) ? '，' + TC.MARK_TXT[s.m] : ''}；此字${r.tone === 'pz' ? '平仄两读' : r.tone === 'p' ? '平' : r.tone === 'z' ? '仄' : '未收'}）${bad}${rb}`;
     }).filter(r => r && /【/.test(r));
     const f = PU[st.cur.tune][st.cur.fi];
-    return `你是精于宋词格律的老师。下面是我按《钦定词谱》${st.cur.tune}（${fmtLabel(f, st.cur.fi)}）填的词，平仄依平水韵、用韵依词林正韵。
+    return `你是精于宋词格律的老师。下面是我按《钦定词谱》${st.cur.tune}（${fmtLabel(f, st.cur.fi)}）填的词，平仄依平水韵、用韵依${st.yun === 'ps' ? '平水韵' : '词林正韵'}。
 请这样帮我：
 1. 先指出格律上的问题（下面已列出机器校出的不合处，请复核，并留意两读字在句中该读哪一声）；
 2. 每处给两三个改法，尽量不伤原意；
@@ -259,12 +346,15 @@ ${rows.length ? rows.join('\n') : '无'}`;
 
   function bind() {
     const ta = $('txt');
-    ta.addEventListener('input', onText);
+    ta.addEventListener('input', () => onText());
+    bindIn();
+    $('yunSeg').addEventListener('click', e => { const b = e.target.closest('button[data-y]'); if (!b || b.dataset.y === st.yun) return; st.yun = b.dataset.y; yunBu = 0; save(); refresh(); });
     ['keyup', 'click', 'select', 'focus'].forEach(e => ta.addEventListener(e, syncCaret));
     document.addEventListener('selectionchange', () => { if (document.activeElement === ta) syncCaret(); });
+    $('pu').addEventListener('mousedown', e => { if (e.target.closest('.tc-c')) e.preventDefault(); });   // 不让按钮抢焦点
     $('pu').addEventListener('click', e => { const b = e.target.closest('.tc-c'); if (b) pickSlot(+b.dataset.i); });
     $('yunBox').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) putChar(b.dataset.c); });
-    $('yunBox').addEventListener('change', e => { if (e.target.id === 'buSel') { yunBu = +e.target.value; renderYun(Math.min(curSlot, P.n - 1)); } });
+    $('yunBox').addEventListener('change', e => { if (e.target.id === 'buSel') { yunBu = st.yun === 'ps' ? e.target.value : +e.target.value; renderYun(Math.min(curSlot, P.n - 1)); } });
     $('fmtSel').addEventListener('change', e => setTune(st.cur.tune, +e.target.value));
     const tuneIn = $('tuneIn');
     const tryTune = () => { const v = tuneIn.value.trim(); if (PU[v] && v !== st.cur.tune) { setTune(v); tuneIn.value = ''; tuneIn.blur(); } };
@@ -277,20 +367,20 @@ ${rows.length ? rows.join('\n') : '无'}`;
     $('fmtBtn').onclick = () => {
       const chars = hanChars(ta.value);
       if (!chars.length) return;
-      ta.value = TC.layout(P, chars).replace(/□/g, '');
+      ta.value = TC.layout(P, chars).replace(/(?:□+[，。、]?\s*)+$/, '');
       onText(); toast('已按谱排版');
     };
-    $('copyBtn').onclick = () => { const chars = hanChars(ta.value); if (!chars.length) { toast('词稿还空着'); return; } copy(TC.layout(P, chars, fullTitle()).replace(/□+/g, '□'), '已复制'); };
-    $('aiBtn').onclick = () => { if (!hanChars(ta.value).length) { toast('词稿还空着'); return; } copy(aiText(), '已复制，贴给任意 AI 即可'); };
+    $('copyBtn').onclick = () => { const chars = hanChars(ta.value); if (!realCount(ta.value)) { toast('词稿还空着'); return; } copy(TC.layout(P, chars, fullTitle()).replace(/□+/g, '□'), '已复制'); };
+    $('aiBtn').onclick = () => { if (!realCount(ta.value)) { toast('词稿还空着'); return; } copy(aiText(), '已复制，贴给任意 AI 即可'); };
     $('exBtn').onclick = () => {
       const ex = EXAMPLES[st.cur.tune];
       if (!ex) return;
-      if (hanChars(ta.value).length) { toast('框里有字，先存稿或点「新稿」'); return; }
+      if (realCount(ta.value)) { toast('框里有字，先存稿或点「新稿」'); return; }
       ta.value = ex.s; $('titleIn').value = ''; st.cur.title = '';
       onText(); toast(`${ex.a}《${st.cur.tune}》（${ex.t}）`, 3000);
     };
     $('newBtn').onclick = () => {
-      if (hanChars(ta.value).length && !st.drafts.some(d => d.id === st.cur.id && d.text === ta.value)) storeDraft();
+      if (realCount(ta.value) && !st.drafts.some(d => d.id === st.cur.id && d.text === ta.value)) storeDraft();
       st.cur = { tune: st.cur.tune, fi: st.cur.fi, title: '', text: '', id: '' };
       ta.value = ''; $('titleIn').value = ''; curSlot = 0;
       save(); onText(); renderGao();
@@ -315,6 +405,10 @@ ${rows.length ? rows.join('\n') : '无'}`;
   function start() {
     Promise.all([fetch('/tianci/zi.json').then(r => r.json()), fetch('/tianci/pu.json').then(r => r.json())]).then(([zi, pu]) => {
       Z = TC.buildZi(zi); ZB = zi.bu; PU = pu.t;
+      // 平水韵各韵目的字（韵脚备选）：按源表次序合并同一韵目的几组
+      const ym = new Map();
+      for (const k in zi.g) { const [sh, y] = k.split('|'); if (!ym.has(y)) ym.set(y, { y, s: sh, c: '' }); ym.get(y).c += zi.g[k]; }
+      YM = [...ym.values()];
       $('tuneList').innerHTML = Object.keys(PU).map(k => `<option value="${esc(k)}">`).join('');
       // ?p=词牌 直接开那一牌
       const q = new URLSearchParams(location.search).get('p');
