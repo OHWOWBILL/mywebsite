@@ -3,6 +3,7 @@ title: "游历尾声"
 date: 2026-03-29
 description: "游历尾声以词终之 —— 《梦游仙·旅粤》《少年游·塞北行》"
 categories: ["诗词"]
+fabao: ["/tianci/"]
 ---
 
 游历尾声以词终之
