@@ -1,0 +1,71 @@
+{{ define "main" }}
+{{- /* ===========================================================
+     一部书的门面：书名、导读、分卷目录、书内搜索。/guji/<书>/
+     导读写在 content/guji/<书>/_index.md 正文里；各卷提要在其 front matter 的 juan。
+     正文每篇一页（_content.gotmpl 登记，layouts/guji/pian.html 排版）。
+     =========================================================== */ -}}
+{{- $slug := .Params.book -}}
+{{- $d := index hugo.Data.guji $slug -}}
+{{- $base := .RelPermalink -}}
+{{- $gist := dict }}{{ range .Params.juan }}{{ $gist = merge $gist (dict .name .) }}{{ end -}}
+{{- $order := slice }}{{ range $d.pian }}{{ if not (in $order .juan) }}{{ $order = $order | append .juan }}{{ end }}{{ end -}}
+{{- $chars := 0 }}{{ $que := 0 }}{{ range $d.pian }}{{ if .que }}{{ $que = add $que 1 }}{{ end }}{{ range .p }}{{ $chars = add $chars (strings.RuneCount .t) }}{{ end }}{{ end -}}
+{{- $first := index $d.pian 0 -}}
+
+<header class="qj-head gj-book-head">
+  <p class="gj-crumb"><a href="{{ "guji/" | relURL }}">汲玄楼</a></p>
+  <h1 class="qj-h1">{{ .Title }}</h1>
+  {{- with .Params.byline }}<p class="gj-by">{{ . }}</p>{{ end }}
+  {{- with .Description }}<p class="qj-lede">{{ . }}。</p>{{ end }}
+  <p class="qj-tally">{{ .Params.juan_line | default (printf "%d 卷" (len $order)) }} · {{ len $d.pian }} 篇 · 约 {{ div $chars 10000 }} 万字{{ if $que }} · 缺页 {{ $que }} 篇{{ end }}</p>
+  <div class="gj-acts">
+    <a class="gj-btn gj-btn-main" href="{{ $base }}{{ $first.slug }}/">开卷</a>
+    <span class="gj-resume" data-gj-resume="{{ $slug }}" hidden></span>
+    <a class="gj-btn" href="#gj-mulu">目录</a>
+  </div>
+  <form class="gj-seek" role="search" data-gj-seek="{{ partial "guji-index.html" $slug }}" data-gj-base="{{ $base }}" onsubmit="return false">
+    <input type="search" placeholder="书内搜索，如：月令、羊刃、紫气" aria-label="在《{{ .Title }}》中搜索" autocomplete="off">
+    <div class="gj-hits" aria-live="polite"></div>
+  </form>
+</header>
+
+<section class="qj-sec gj-daodu" id="gj-daodu">
+  <div class="qj-sec-hd">
+    <span class="qj-seal" aria-hidden="true">导</span>
+    <h2 class="qj-sec-name">导读</h2>
+    <span class="qj-rule"></span>
+    <span class="qj-num">AI 起稿</span>
+  </div>
+  <div class="gj-prose prose dark:prose-invert">{{ .Content }}</div>
+</section>
+
+<section class="gj-mulu" id="gj-mulu" aria-label="目录">
+  {{- range $i, $j := $order }}
+  {{- $g := index $gist $j -}}
+  {{- $ps := where $d.pian "juan" $j }}
+  <section class="qj-sec gj-juan" id="juan-{{ $i }}">
+    <div class="qj-sec-hd">
+      <span class="qj-seal" aria-hidden="true">{{ replaceRE `^卷` "" $j | default $j }}</span>
+      <h2 class="qj-sec-name">{{ $j }}</h2>
+      <span class="qj-rule"></span>
+      <span class="qj-num">{{ len $ps }} 篇</span>
+    </div>
+    {{- with $g }}
+    {{- with .gist }}<p class="qj-blurb">{{ . }}</p>{{ end }}
+    {{- with .q }}<ul class="gj-q">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{- end }}
+    <ol class="gj-pians">
+      {{- range $ps }}
+      <li><a href="{{ $base }}{{ .slug }}/"><span class="gj-pn">{{ .n }}</span>{{ replace .title "／" "　" }}{{ if .que }}<em class="gj-que-tag">缺页</em>{{ end }}</a></li>
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+</section>
+
+<p class="qj-foot">
+  底本：{{ .Params.source }}，逐篇对读精校；每篇末附原页链接。导读据 AI 初稿整理。
+  回 <a href="{{ "guji/" | relURL }}">汲玄楼</a>。
+</p>
+{{- partial "guji-js.html" . }}
+{{ end }}

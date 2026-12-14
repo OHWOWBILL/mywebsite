@@ -1,0 +1,39 @@
+{{ define "main" }}
+{{- /* ===========================================================
+     汲玄楼 · /guji/ 古籍书柜
+     一部书一函。书目即 content/guji/ 下的子目录，正文在 data/guji/<书>.json。
+     「续读」由 assets/js/qj/guji.js 从本机的读书记录里取。
+     =========================================================== */ -}}
+{{- $books := .Sections -}}
+{{- $nPian := 0 -}}
+{{- range $books }}{{ with index hugo.Data.guji .Params.book }}{{ $nPian = add $nPian (len .pian) }}{{ end }}{{ end -}}
+<header class="qj-head">
+  <h1 class="qj-h1">{{ .Title }}</h1>
+  {{- with .Description }}<p class="qj-lede">{{ . }}。</p>{{ end }}
+  <p class="qj-tally">藏书 {{ len $books }} 部 · {{ $nPian }} 篇</p>
+</header>
+
+<div class="gj-shelf">
+  {{- range $books }}
+  {{- $d := index hugo.Data.guji .Params.book -}}
+  {{- $juan := slice }}{{ range $d.pian }}{{ if not (in $juan .juan) }}{{ $juan = $juan | append .juan }}{{ end }}{{ end -}}
+  {{- $que := slice }}{{ range $d.pian }}{{ if .que }}{{ $que = $que | append . }}{{ end }}{{ end }}
+  <a class="gj-han" href="{{ .RelPermalink }}">
+    <span class="gj-han-spine" aria-hidden="true"><span class="gj-han-qian">{{ .Params.spine | default .Title }}</span></span>
+    <span class="gj-han-body">
+      <span class="gj-han-t">{{ .Title }}</span>
+      {{- with .Params.byline }}<span class="gj-han-by">{{ . }}</span>{{ end }}
+      {{- with .Description }}<span class="gj-han-s">{{ . }}。</span>{{ end }}
+      <span class="gj-han-meta">{{ with .Params.tags_line }}{{ . }} · {{ end }}{{ .Params.juan_line | default (printf "%d 卷" (len $juan)) }} · {{ len $d.pian }} 篇 · 精校{{ with $que }} · 缺页 {{ len . }} 篇{{ end }}</span>
+      <span class="gj-resume" data-gj-resume="{{ .Params.book }}" hidden></span>
+    </span>
+  </a>
+  {{- end }}
+  <div class="gj-han gj-han-empty" aria-hidden="true"><span class="gj-han-spine"><span class="gj-han-qian">虚位</span></span><span class="gj-han-body"><span class="gj-han-s">此格待书。</span></span></div>
+</div>
+
+<p class="qj-foot">
+  读书所得，另成文字者，见 <a href="{{ "posts/" | relURL }}">万法归一</a>；用书中法起盘，见 <a href="{{ "tools/" | relURL }}">法宝库</a>。
+</p>
+{{- partial "guji-js.html" . }}
+{{ end }}
