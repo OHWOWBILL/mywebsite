@@ -1,0 +1,98 @@
+{{ define "main" }}
+{{- /* ===========================================================
+     阅读器 · 一篇一页 /guji/<书>/<篇号>/
+     段落编号（079-003 = 第79篇第3段）是稳定的锚，网址可带 #079-003 直达。
+     随笔挂钩：文章 front matter 写
+         guji:
+           - book: xing-ping-hui-hai
+             at: "079-003"
+     该段下方即出现「随笔」一行，链到那篇文章。
+     字号、竖排、上次读到都存在读者本机（assets/js/qj/guji.js）。
+     =========================================================== */ -}}
+{{- $slug := .Params.book -}}
+{{- $d := index hugo.Data.guji $slug -}}
+{{- $bookPage := .Parent -}}
+{{- $base := $bookPage.RelPermalink -}}
+{{- $n := int .Params.n -}}
+{{- $pian := index $d.pian $n -}}
+{{- $total := len $d.pian -}}
+{{- $prev := cond (gt $n 0) (index $d.pian (sub $n 1)) nil -}}
+{{- $next := cond (lt (add $n 1) $total) (index $d.pian (add $n 1)) nil -}}
+
+{{- /* 随笔：凡文章挂在本篇某段者，按段归拢 */ -}}
+{{- $sui := dict -}}
+{{- $suiAll := slice -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+  {{- $post := . -}}
+  {{- range .Params.guji -}}
+    {{- if and (eq .book $slug) (hasPrefix .at (printf "%s-" $pian.slug)) -}}
+      {{- $sui = merge $sui (dict .at ((index $sui .at | default slice) | append $post)) -}}
+      {{- $suiAll = $suiAll | append $post -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="gj-reader" id="gj-reader" data-gj-book="{{ $slug }}" data-gj-slug="{{ $pian.slug }}" data-gj-title="{{ $pian.title }}" data-gj-juan="{{ $pian.juan }}"
+     {{- with $prev }} data-gj-prev="{{ $base }}{{ .slug }}/"{{ end }}{{ with $next }} data-gj-next="{{ $base }}{{ .slug }}/"{{ end }}>
+
+<nav class="gj-bar" aria-label="阅读器">
+  <a class="gj-bar-book" href="{{ $base }}">《{{ $bookPage.Title }}》</a>
+  <span class="gj-bar-sp"></span>
+  <button type="button" class="gj-tool" data-gj="mulu" aria-expanded="false" aria-controls="gj-drawer" title="目录与搜索">目</button>
+  <button type="button" class="gj-tool" data-gj="smaller" title="字小些" aria-label="字小些">小</button>
+  <button type="button" class="gj-tool" data-gj="bigger" title="字大些" aria-label="字大些">大</button>
+  <button type="button" class="gj-tool" data-gj="vert" aria-pressed="false" title="竖排／横排">竖</button>
+</nav>
+
+<aside class="gj-drawer" id="gj-drawer" hidden>
+  <form class="gj-seek" role="search" data-gj-seek="{{ partial "guji-index.html" $slug }}" data-gj-base="{{ $base }}" onsubmit="return false">
+    <input type="search" placeholder="书内搜索" aria-label="在《{{ $bookPage.Title }}》中搜索" autocomplete="off">
+    <div class="gj-hits" aria-live="polite"></div>
+  </form>
+  <ol class="gj-toc">
+    {{- $last := "" }}
+    {{- range $d.pian }}
+    {{- if ne .juan $last }}<li class="gj-toc-j">{{ .juan }}</li>{{ $last = .juan }}{{ end }}
+    <li><a href="{{ $base }}{{ .slug }}/"{{ if eq .n $n }} aria-current="page"{{ end }}>{{ replace .title "／" "　" }}{{ if .que }}<em class="gj-que-tag">缺</em>{{ end }}</a></li>
+    {{- end }}
+  </ol>
+</aside>
+
+<header class="gj-pian-head">
+  <p class="gj-juan-tag">{{ $pian.juan }} · 第 {{ $n }} 篇</p>
+  <h1 class="gj-pian-t">{{ range $i, $t := split $pian.title "／" }}{{ if $i }}<br>{{ end }}{{ $t }}{{ end }}</h1>
+</header>
+
+<article class="gj-text" id="gj-text" lang="zh-Hans">
+  {{- range $pian.p }}
+  {{- $t := .t | htmlEscape -}}
+  {{- $zhu := eq .k "z" -}}
+  {{- if not $zhu }}{{ $t = replaceRE `〔([^〕]*)〕` `<span class="gj-an">〔$1〕</span>` $t }}{{ end -}}
+  {{- $t = replaceRE `(□+)` `<span class="gj-que" title="原字不可辨">$1</span>` $t }}
+  <p id="{{ .id }}" class="gj-p{{ with .k }} gj-{{ . }}{{ end }}"><a class="gj-pid" href="#{{ .id }}" data-n="{{ index (split .id "-") 1 | strings.TrimLeft "0" }}" aria-label="第 {{ .id }} 段"></a>{{ $t | safeHTML }}</p>
+  {{- with index $sui .id }}
+  <aside class="gj-sui">{{ range . }}<a href="{{ .RelPermalink }}">随笔 · {{ .Title }}</a>{{ end }}</aside>
+  {{- end }}
+  {{- end }}
+  {{- with $pian.que }}
+  <p class="gj-quebox">以下缺页，待补。<span>原页凡 {{ . }} 页，今只得第一页。</span></p>
+  {{- end }}
+</article>
+
+<nav class="gj-pager" aria-label="上下篇">
+  {{- with $prev }}<a class="gj-pg gj-pg-prev" href="{{ $base }}{{ .slug }}/" rel="prev"><small>上一篇</small>{{ replace .title "／" "　" }}</a>{{ else }}<span class="gj-pg"></span>{{ end }}
+  {{- with $next }}<a class="gj-pg gj-pg-next" href="{{ $base }}{{ .slug }}/" rel="next"><small>下一篇</small>{{ replace .title "／" "　" }}</a>{{ else }}<span class="gj-pg"></span>{{ end }}
+</nav>
+
+{{- with $suiAll | uniq }}
+<section class="gj-suilist">
+  <h2>本篇随笔</h2>
+  {{- range . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+</section>
+{{- end }}
+
+<p class="gj-src">底本：<a href="{{ $pian.src }}" rel="noopener nofollow" target="_blank">{{ $bookPage.Params.source }} · 原页</a>。〔　〕内为校者语，□ 为原字不可辨。</p>
+</div>
+<div class="gj-toast" id="gj-toast" role="status" aria-live="polite"></div>
+{{- partial "guji-js.html" . }}
+{{ end }}

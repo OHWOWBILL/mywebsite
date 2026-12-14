@@ -1,0 +1,4 @@
+{{- /* 一部书的全文索引（书内搜索用），按书名出一份带指纹的 JSON，返回其网址。 */ -}}
+{{- $d := index hugo.Data.guji . -}}
+{{- $r := resources.FromString (printf "guji/%s.json" .) ($d | jsonify) | fingerprint "md5" -}}
+{{- return $r.RelPermalink -}}
