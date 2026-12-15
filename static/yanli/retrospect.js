@@ -1,13 +1,13 @@
 /* =========================================================
    观象演理台 · Phase 3 模块 C「带对照组的以事溯盘」（反附会校准器）
    ---------------------------------------------------------
-   三大防附会机制：
-     1. 核心骨架锁定：只开放【行限主 + 目标领域主宫/宫主 + 流年主星守冲 + 五行生克恩难】，
+   三大防附会机制 + 细推到月：
+     1. 核心骨架锁定：仅开放【洞微大限 + 小限 + 目标领域主宫/宫主 + 流年主星守冲】，
         默认锁死边缘神煞，杜绝硬拼解释；
-     2. 诚实摊手兜底：核心信号低于阈值时明确提示「信号较弱，或在模型分辨率之外」，
-        绝不强行编造理由；
-     3. 对照组年份反问：用户指认某个诱因后，自动从过去十余年真实星历中检索出现相似
-        流年相位但行限/恩星不同的 1～2 个对照组年份，并排对比并反问。
+     2. 诚实摊手兜底：核心信号低于阈值时明确提示「信号较弱，或在模型分辨率之外」；
+     3. 对照组年份反问：用户指认诱因后，自动检索近十余年相似流年相位但行限/恩星
+        不同的 1～2 个对照组年份并排对比反问，同时标出各自高峰月份便于记忆核对；
+     4. 细推到月：支持点选目标年的 12 个月份，定位具体太阳填实与火星/主星精确合冲月。
    ========================================================= */
 (function (root) {
   'use strict';
@@ -43,6 +43,7 @@
       year: 2023,
       domainKey: 'career',
       pickedTriggerId: null,
+      activeMonth: null,
       lastChartKey: ''
     };
 
@@ -61,11 +62,17 @@
         s.lastChartKey = cKey;
         s.year = Math.max(minYear, Math.min(maxYear, 2023));
         s.pickedTriggerId = null;
+        s.activeMonth = null;
       }
       if (s.year < minYear) s.year = minYear;
       if (s.year > maxYear) s.year = maxYear;
 
-      var ev = NATAL.evalDomainYear(chart, s.year, s.domainKey);
+      var ev = NATAL.evalDomainYear(chart, s.year, s.domainKey, true);
+      var moData = ev.monthly;
+      if (!s.activeMonth && moData && moData.peaks.length) {
+        s.activeMonth = moData.peaks[0].month;
+      }
+      var curMonthObj = (moData && s.activeMonth) ? moData.months[s.activeMonth - 1] : null;
       var picked = ev.triggers.find(function (t) { return t.id === s.pickedTriggerId; }) || null;
       var ctrlResult = (!ev.lowSignal && picked)
         ? NATAL.findControlYears(chart, s.year, s.domainKey, picked, 2026)
@@ -75,12 +82,11 @@
       var ctrlEl = host.ctrlEl;
       var noteEl = host.noteEl;
 
-      // 1. 绘制核心骨架盘面（仅展示目标领域宫位、行限宫、宫主星与核心流年引动星）
+      // 1. 绘制核心骨架盘面
       var R1 = 196, R2 = 166, R3 = 132, R4 = 64;
-      var starts = QZ.xiuStarts(Date.UTC(s.year, 5, 15, 12, 0));
+      var starts = QZ.xiuStarts(curMonthObj ? curMonthObj.utc : Date.UTC(s.year, 5, 15, 12, 0));
       var svg = '<svg class="yl-disc" id="retroSvg" viewBox="0 0 420 420" role="img" aria-label="以事溯盘核心骨架盘">';
 
-      // 二十八宿外环
       for (var i = 0; i < 28; i++) {
         var a0 = starts[i], w = mod(starts[(i + 1) % 28] - a0, 360);
         var isHi = picked && picked.transitXiu === i;
@@ -92,16 +98,20 @@
       }
       svg += `<circle class="ring-soft" cx="${CX}" cy="${CY}" r="${R1}"/><circle class="ring" cx="${CX}" cy="${CY}" r="${R2}"/>`;
 
-      // 十二宫：标出目标领域主宫 + 当年洞微大限宫
       for (var k = 0; k < 12; k++) {
         var ga0 = k * 30, zhi = mod(10 - k, 12), g = chart.gongs[zhi];
         var isDom = ev.domainZhis.indexOf(zhi) >= 0;
-        var isLim = zhi === ev.base.daxian.zhi;
+        var isXiao = zhi === ev.base.xiaoxian.zhi;
+        var isSunMo = curMonthObj && curMonthObj.sunZhi === zhi;
         svg += `<path class="gong-seg${isDom ? ' focus' : ''}" d="${arcPath(ga0, ga0 + 30, R2, R3)}"/>`;
         var zp = wheelPt(ga0 + 15, R2 - 12);
         var hp = wheelPt(ga0 + 15, R3 + 11);
         svg += `<text class="gong-zhi${isDom ? ' focus' : ''}" x="${f1(zp[0])}" y="${f1(zp[1])}">${QZ.ZHI[zhi]}</text>`;
-        svg += `<text x="${f1(hp[0])}" y="${f1(hp[1])}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="9.5" fill="${isDom ? 'var(--gold)' : isLim ? 'var(--ink-2)' : 'var(--ink-faint)'}">${g.house}${isLim ? '·限' : ''}</text>`;
+        svg += `<text x="${f1(hp[0])}" y="${f1(hp[1])}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="9.2" fill="${isDom ? 'var(--gold)' : isXiao ? 'var(--ink-2)' : 'var(--ink-faint)'}">${g.house}${isXiao ? '·限' : ''}</text>`;
+        if (isSunMo) {
+          var sp = wheelPt(ga0 + 25, R2 - 10);
+          svg += `<text x="${f1(sp[0])}" y="${f1(sp[1])}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="9" fill="var(--gold)">日</text>`;
+        }
       }
       svg += `<circle class="ring" cx="${CX}" cy="${CY}" r="${R3}"/>`;
       svg += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="rgba(22,19,17,0.82)" stroke="var(--paper-rule)"/>`;
@@ -111,7 +121,6 @@
       svg += '<marker id="rArrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--cinnabar)"/></marker>';
       svg += '</defs>';
 
-      // 绘制原局领域宫主星（其余原局星淡化，体现核心骨架锁定）
       var domLordIds = {};
       ev.domainZhis.forEach(function (z) { domLordIds[chart.gongs[z].lord] = true; });
       domLordIds[ev.base.limitLordId] = true;
@@ -130,7 +139,6 @@
         svg += '</g>';
       });
 
-      // 绘制本年流年触发星（可点击指认）
       ev.triggers.forEach(function (tr, idx) {
         if (tr.kind === 'daxian') return;
         var pt = wheelPt(tr.transitLon, R4 + 22 + (idx % 2) * 14);
@@ -155,15 +163,14 @@
         svg += '</g>';
       });
 
-      // 盘心读数
-      svg += `<text x="${CX}" y="${CY - 18}" text-anchor="middle" font-family="var(--font-serif)" font-size="11" fill="var(--ink-muted)">溯盘 · ${ev.domain.name}</text>`;
+      svg += `<text x="${CX}" y="${CY - 18}" text-anchor="middle" font-family="var(--font-serif)" font-size="10.5" fill="var(--ink-muted)">${curMonthObj ? curMonthObj.name + ' · ' : ''}溯盘 · ${ev.domain.name}</text>`;
       svg += `<text x="${CX}" y="${CY + 7}" text-anchor="middle" font-family="var(--font-num)" font-size="24" font-weight="600" fill="${ev.lowSignal ? 'var(--ink-muted)' : 'var(--gold)'}">${s.year}</text>`;
       svg += `<text x="${CX}" y="${CY + 27}" text-anchor="middle" font-family="var(--font-serif)" font-size="10.5" fill="${ev.lowSignal ? 'var(--ink-faint)' : 'var(--ink-2)'}">${ev.lowSignal ? '核心信号偏弱' : '主干分 ' + ev.score.toFixed(1)}</text>`;
       svg += '</svg>';
 
       stageEl.innerHTML = svg;
 
-      // 2. 下方控件：选择任意过去年份 + 粗粒度领域标签 + 核心骨架锁定提示
+      // 2. 控件：年份选择 + 粗粒度领域 + 锁定提示
       var years = [];
       for (var y = maxYear; y >= minYear; y--) years.push(y);
       ctrlEl.innerHTML = `
@@ -181,9 +188,9 @@
             return `<button type="button" class="yl-chip${dk === s.domainKey ? ' on' : ''}" data-domain="${dk}">${dm.name}</button>`;
           }).join('')}
         </div>
-        <p class="yl-hint">${esc(ev.domain.desc)}；若信号不足系统将诚实提示，绝不强行附会。</p>`;
+        <p class="yl-hint">${esc(ev.domain.desc)}；支持点选下方十二月节律细查具体月份。</p>`;
 
-      // 3. 右侧面板：诚实摊手兜底 OR 诱因指认 + 对照组年份反问
+      // 3. 右侧面板：诚实摊手兜底 OR 诱因指认 + 细推到月 + 对照组反问
       if (ev.lowSignal) {
         noteEl.innerHTML = `
           <div class="yl-verdict-head">
@@ -191,7 +198,7 @@
             <h2 class="yl-verdict-title">${s.year} 年「${ev.domain.name}」核心信号较弱</h2>
           </div>
           <div class="yl-readout">
-            <span>大限<b>${ev.base.daxian.house}（${QZ.ZHI[ev.base.daxian.zhi]}）</b></span>
+            <span>行年小限<b>${ev.base.xiaoxian.house}（${QZ.ZHI[ev.base.xiaoxian.zhi]}）</b></span>
             <span>核心信号分<b>${ev.score.toFixed(1)} / 阈值 ${ev.threshold}</b></span>
             <span>杂煞图层<b>已锁定</b></span>
           </div>
@@ -211,10 +218,11 @@
             <h2 class="yl-verdict-title">${s.year} 年「${ev.domain.name}」结构检视</h2>
           </div>
           <div class="yl-readout">
-            <span>洞微大限<b>${ev.base.daxian.house}（限主${ev.base.limitLord.n}）</b></span>
+            <span>行年小限<b>${ev.base.xiaoxian.house}（${QZ.ZHI[ev.base.xiaoxian.zhi]}）</b></span>
             <span>领域主宫<b>${ev.primaryGong.house}（宫主${ev.primaryLord.n}）</b></span>
             <span>核心分<b>${ev.score.toFixed(1)}</b></span>
           </div>
+          ${moData ? renderMonthStrip(moData, s.activeMonth) : ''}
           <div class="yl-section">
             <span class="yl-section-label">第一步 · 指认你怀疑的盘面诱因（仅限主干）</span>
             <div class="yl-actor-list">
@@ -228,10 +236,10 @@
             </div>
           </div>
           ${picked ? renderControlSection(s.year, ev, picked, ctrlResult, cRec) : `
-          <p class="yl-imagery">请先在上方或左侧盘面上点选一条你认为可能触发当年「${ev.domain.name}」事件的盘面诱因，系统将自动检索过去十余年里出现相似流年相位的<strong>对照组年份</strong>，向你发起反附会核验。</p>`}`;
+          <p class="yl-imagery">请先在上方或左侧盘面上点选一条你怀疑触发当年「${ev.domain.name}」事件的盘面诱因，系统将自动检索近十余年出现相似流年相位的<strong>对照组年份</strong>，向你发起反附会核验。</p>`}`;
       }
 
-      // 4. 同步上方真实天幕与「天人连线」
+      // 4. 同步天幕
       var focusLon, focusXiu, skyPlanets = [], tetherObj = null;
       if (picked && picked.transitLon != null) {
         focusLon = picked.transitLon;
@@ -274,7 +282,7 @@
 
       host.skyDome.setState({
         mode: 'ecliptic',
-        utc: Date.UTC(s.year, 5, 15, 12, 0),
+        utc: curMonthObj ? curMonthObj.utc : Date.UTC(s.year, 5, 15, 12, 0),
         targetLon: focusLon,
         activeXiu: focusXiu,
         highlightXius: [focusXiu],
@@ -287,23 +295,52 @@
       bindEvents(chart, ev);
     }
 
+    function renderMonthStrip(moData, activeMonth) {
+      var cur = moData.months[(activeMonth || 1) - 1] || moData.months[0];
+      return `
+        <div class="yl-month-box" aria-label="目标年份十二月领域引动节律">
+          <div class="yl-month-head">
+            <span class="yl-section-label">细推到月 · 领域实历引动</span>
+            <span class="yl-month-peak">高峰月：${esc(moData.peakLabel)}</span>
+          </div>
+          <div class="yl-month-strip">
+            ${moData.months.map(function (m) {
+              var hPx = Math.max(4, Math.round(m.norm * 34));
+              var isOn = m.month === cur.month;
+              var cls = 'yl-mo-btn' + (m.isPeak ? ' peak' : '') + (m.tone === 'cinnabar' ? ' cinnabar' : '') + (isOn ? ' on' : '');
+              return `<button type="button" class="${cls}" data-retro-month="${m.month}" title="${m.name}（${m.jieqi}）· 强度 ${m.score.toFixed(1)}">
+                <span class="yl-mo-bar-wrap"><span class="yl-mo-bar" style="height:${hPx}px"></span></span>
+                <span class="yl-mo-lbl">${m.month}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="yl-mo-detail">
+            <b>${cur.name}（${cur.jieqi}）</b>${cur.events.length ? cur.events.map(function (e) { return esc(e.text); }).join('；') + '。' : esc(cur.summary)}
+          </div>
+        </div>`;
+    }
+
     function renderControlSection(year, ev, picked, ctrlResult, cRec) {
       var ctrls = ctrlResult.controls;
+      var tPeaks = ev.monthly && ev.monthly.peaks.length ? ev.monthly.peaks.map(function (p) { return p.month + '月'; }).join('、') : '—';
       var tableHtml = ctrls.length ? `
         <div class="yl-ctrl-grid">
           <div class="yl-ctrl-col target">
             <div class="yl-ctrl-head"><b>${year} 年</b><span>目标年（${ev.base.age}岁）</span></div>
-            <p><em>大限：</em>${ev.base.daxian.house}（${QZ.ZHI[ev.base.daxian.zhi]}·${ev.base.limitLord.n}主）</p>
-            <p><em>小限：</em>${ev.base.xiaoxian.house}（${QZ.ZHI[ev.base.xiaoxian.zhi]}）</p>
-            <p><em>恩星救应：</em>${ev.base.hasEnRescue ? '有恩星照拂' : '无明显恩星救应'}</p>
+            <p><em>行年小限：</em>${ev.base.xiaoxian.house}（${QZ.ZHI[ev.base.xiaoxian.zhi]}）</p>
+            <p><em>洞微大限：</em>${ev.base.daxian.house}</p>
+            <p><em>高峰月：</em>${tPeaks}</p>
+            <p><em>恩星救应：</em>${ev.base.hasEnRescue ? '有恩星照拂' : '无明显救应'}</p>
             <p><em>诱因：</em>${esc(picked.title)}</p>
           </div>
           ${ctrls.map(function (c) {
+            var cPeaks = c.monthly && c.monthly.peaks.length ? c.monthly.peaks.map(function (p) { return p.month + '月'; }).join('、') : '—';
             return `<div class="yl-ctrl-col">
               <div class="yl-ctrl-head"><b>${c.year} 年</b><span>对照组（${c.age}岁）</span></div>
-              <p><em>大限：</em>${c.base.daxian.house}（${QZ.ZHI[c.base.daxian.zhi]}·${c.base.limitLord.n}主）</p>
-              <p><em>小限：</em>${c.base.xiaoxian.house}（${QZ.ZHI[c.base.xiaoxian.zhi]}）</p>
-              <p><em>恩星救应：</em>${c.base.hasEnRescue ? '有恩星照拂' : '无明显恩星救应'}</p>
+              <p><em>行年小限：</em>${c.base.xiaoxian.house}（${QZ.ZHI[c.base.xiaoxian.zhi]}）</p>
+              <p><em>洞微大限：</em>${c.base.daxian.house}</p>
+              <p><em>高峰月：</em>${cPeaks}</p>
+              <p><em>恩星救应：</em>${c.base.hasEnRescue ? '有恩星照拂' : '无明显救应'}</p>
               <p><em>相似流年：</em>${esc(c.matchReason)}</p>
             </div>`;
           }).join('')}
@@ -345,6 +382,7 @@
         ySel.onchange = function () {
           s.year = +ySel.value;
           s.pickedTriggerId = null;
+          s.activeMonth = null;
           render();
         };
       }
@@ -353,6 +391,14 @@
         btn.onclick = function () {
           s.domainKey = btn.dataset.domain;
           s.pickedTriggerId = null;
+          s.activeMonth = null;
+          render();
+        };
+      });
+
+      host.noteEl.querySelectorAll('[data-retro-month]').forEach(function (btn) {
+        btn.onclick = function () {
+          s.activeMonth = +btn.dataset.retroMonth;
           render();
         };
       });
@@ -371,6 +417,7 @@
           if (foundKey) {
             s.domainKey = foundKey;
             s.pickedTriggerId = null;
+            s.activeMonth = null;
             render();
           }
         };

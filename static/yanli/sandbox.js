@@ -93,6 +93,46 @@
     if (localStorage.getItem('yanli.nv') === '1') setNightVision(true);
   } catch (e) {}
 
+  /* ================ 天幕穹顶开关（收起后腾出整屏推演空间） ================ */
+  var skyOpen = true;
+  var skyUserPref = {}; // 按阶段记忆用户手动开关：'sandbox' | 'deduce'
+  try { skyUserPref = JSON.parse(localStorage.getItem('yanli.skyPref.v1') || '{}'); } catch (e) { skyUserPref = {}; }
+
+  function applySkyOpen(open) {
+    skyOpen = !!open;
+    document.body.classList.toggle('sky-collapsed', !skyOpen);
+    var btn = $('skyToggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', skyOpen ? 'true' : 'false');
+      btn.textContent = skyOpen ? '收起天幕' : '抬头观星';
+    }
+    if (skyOpen) {
+      requestAnimationFrame(function () {
+        if (skyDome._resize) skyDome._resize();
+        drawTether();
+      });
+    } else {
+      $('tetherOverlay').innerHTML = '';
+    }
+  }
+
+  function syncSkyForPhase(phase) {
+    var group = phase === 'sandbox' ? 'sandbox' : 'deduce';
+    if (skyUserPref[group] != null) applySkyOpen(skyUserPref[group]);
+    // 默认：Phase 1 沙盘保留天幕；Phase 2/3 推演默认收起天幕，不遮挡宣纸案头，随时可一键「抬头观星」
+    else applySkyOpen(group === 'sandbox');
+  }
+
+  if ($('skyToggle')) {
+    $('skyToggle').addEventListener('click', function () {
+      var next = !skyOpen;
+      var group = currentPhase === 'sandbox' ? 'sandbox' : 'deduce';
+      skyUserPref[group] = next;
+      try { localStorage.setItem('yanli.skyPref.v1', JSON.stringify(skyUserPref)); } catch (e) {}
+      applySkyOpen(next);
+    });
+  }
+
   /* ================ 上下分栏拖拽手柄 ================ */
   (function initSplitter() {
     var handle = $('splitHandle');
@@ -139,6 +179,10 @@
 
   function drawTether() {
     var svg = $('tetherOverlay');
+    if (!skyOpen) {
+      if (svg.childNodes.length) svg.innerHTML = '';
+      return;
+    }
     var target = state.hoverTarget || activeTether;
     if (!target || !target.selector) {
       if (svg.childNodes.length) svg.innerHTML = '';
@@ -1273,6 +1317,7 @@
   function renderCurrentPhase() {
     state.hoverTarget = null;
     skyDome.setState({ hoverXiu: -1 });
+    syncSkyForPhase(currentPhase);
 
     $('expBar').hidden = currentPhase !== 'sandbox';
     $('birthStrip').hidden = currentPhase === 'sandbox';

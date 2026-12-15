@@ -94,24 +94,33 @@ check(mEve.classical.code === 'evening' && mEve.elong > 18, '实验三 2026-06 �
 check(mComb.classical.code === 'combust' || mComb.classical.code === 'hidden', '实验三 2026-07 水星下合伏日/灼烧', `(距日 ${mComb.elong.toFixed(1)}°)`);
 check(mMorn.classical.code === 'morning' && mMorn.elong > 15, '实验三 2026-08 水星西大距晨见', `(距日 ${mMorn.elong.toFixed(1)}°)`);
 
-// 6. Phase 2：洞微大限总年限 + 过去十年静默扫描与象意光谱卡校验
+// 6. Phase 2：洞微大限总年限 + 过去十年不同宫位扫描 + 细推到月校验
 const sumYears = NATAL.DONGWEI_SEQ.reduce((a, b) => a + b.years, 0);
 check(Math.abs(sumYears - 100) < 1e-6, 'Phase 2 洞微大限十二宫总年限合百年', `(${sumYears} 年)`);
 
 const sampleC = QZ.chart(NATAL.SAMPLE_PROFILES[0]);
 const scan = NATAL.scanPastTenYears(sampleC, 2026);
-check(scan.allYears.length === 10 && scan.targets.length >= 1 && scan.targets.length <= 2, 'Phase 2 过去十年信号扫描锁定 1~2 个强信号年', `(${scan.targets.map(t => t.year).join('、')})`);
-const t0 = scan.targets[0];
-check(t0.keyActors.length >= 1 && t0.distractors.length >= 1 && t0.spectrum.keywords.length >= 4, 'Phase 2 目标年含核心受力星、干扰星与开放象意光谱卡', `(${t0.year}年 限主${t0.limitLord.n})`);
+const uniqueZhis = new Set(scan.targets.map(t => t.focusPalace.zhi));
+check(scan.allYears.length === 10 && scan.targets.length >= 2 && scan.targets.length <= 3, 'Phase 2 过去十年信号扫描锁定 2~3 个强信号年', `(${scan.targets.map(t => t.year + '·' + t.focusPalace.house).join('、')})`);
+check(uniqueZhis.size === scan.targets.length, 'Phase 2 锁定年份分布于不同行年宫位（不再全部卡在同一大限宫）');
 
-// 7. Phase 3：反附会低信号诚实摊手 + 对照组年份反问校验
+const youngC = QZ.chart({ y: 2002, mo: 4, d: 10, h: 9, mi: 0, tz: 8, lat: 39.9, lon: 116.4, luoji: 'qing' });
+const youngScan = NATAL.scanPastTenYears(youngC, 2026);
+check(new Set(youngScan.targets.map(t => t.focusPalace.zhi)).size >= 2, 'Phase 2 青年生辰（2002）亦可覆盖多个不同行年宫位', `(${youngScan.targets.map(t => t.focusPalace.house).join('、')})`);
+
+const t0 = scan.targets[0];
+check(t0.keyActors.length >= 1 && t0.distractors.length >= 1 && t0.spectrum.keywords.length >= 4, 'Phase 2 目标年含核心受力星、干扰星与开放象意光谱卡', `(${t0.year}年 宫主${t0.limitLord.n})`);
+check(t0.monthly && t0.monthly.months.length === 12 && t0.monthly.peaks.length >= 1, 'Phase 2 细推到月产出 12 月实历节律与高峰月', `(${t0.monthly.peakLabel})`);
+
+// 7. Phase 3：反附会低信号诚实摊手 + 对照组年份反问 + 月度峰值校验
 const retroLow = NATAL.evalDomainYear(sampleC, 2023, 'health');
 check(retroLow.lowSignal === true && retroLow.honestMessage.includes('信号较弱'), 'Phase 3 低信号年份触发诚实摊手兜底', `(score=${retroLow.score} < ${retroLow.threshold})`);
 
 const retroHi = NATAL.evalDomainYear(sampleC, 2023, 'career');
 check(retroHi.lowSignal === false && retroHi.triggers.length >= 1, 'Phase 3 显著信号年份产出核心骨架诱因', `(score=${retroHi.score}, ${retroHi.triggers[0].title})`);
+check(retroHi.monthly && retroHi.monthly.months.length === 12 && retroHi.monthly.peaks.length >= 1, 'Phase 3 细推到月产出 12 月领域实历高峰', `(${retroHi.monthly.peakLabel})`);
 const ctrl = NATAL.findControlYears(sampleC, 2023, 'career', retroHi.triggers[0], 2026);
-check(ctrl.controls.length >= 1 && ctrl.controls.every(c => Math.abs(c.year - 2023) > 2), 'Phase 3 自动检索真实对照组年份且排除同一次慢星过宫', `(${ctrl.controls.map(c => c.year + '年').join('、')})`);
+check(ctrl.controls.length >= 1 && ctrl.controls.every(c => Math.abs(c.year - 2023) > 2 && c.monthly && c.monthly.months.length === 12), 'Phase 3 自动检索真实对照组年份并附高峰月', `(${ctrl.controls.map(c => c.year + '年').join('、')})`);
 
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);
