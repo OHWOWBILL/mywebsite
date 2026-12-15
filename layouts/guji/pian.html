@@ -7,6 +7,7 @@
            - book: xing-ping-hui-hai
              at: "079-003"
      该段下方即出现「随笔」一行，链到那篇文章。
+     阁主模式（?owner=1）下每段右侧有支小笔：点开 GitHub 新建随笔，锚点与引文已预填。
      字号、竖排、上次读到都存在读者本机（assets/js/qj/guji.js）。
      =========================================================== */ -}}
 {{- $slug := .Params.book -}}
@@ -32,7 +33,7 @@
   {{- end -}}
 {{- end -}}
 
-<div class="gj-reader" id="gj-reader" data-gj-book="{{ $slug }}" data-gj-slug="{{ $pian.slug }}" data-gj-title="{{ $pian.title }}" data-gj-juan="{{ $pian.juan }}"
+<div class="gj-reader" id="gj-reader" data-gj-book="{{ $slug }}" data-gj-bookt="{{ $bookPage.Title }}" data-gj-slug="{{ $pian.slug }}" data-gj-title="{{ $pian.title }}" data-gj-juan="{{ $pian.juan }}"
      {{- with $prev }} data-gj-prev="{{ $base }}{{ .slug }}/"{{ end }}{{ with $next }} data-gj-next="{{ $base }}{{ .slug }}/"{{ end }}>
 
 <nav class="gj-bar" aria-label="阅读器">

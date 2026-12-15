@@ -149,6 +149,26 @@
     else say(id);
   });
 
+  // 阁主小笔：每段右侧一支，点开 GitHub 新建随笔，front matter 与引文预填
+  if (root.classList.contains('qj-owner')) {
+    var bookT = reader.dataset.gjBookt || '', pianT = (reader.dataset.gjTitle || '').replace(/／/g, '·');
+    $$('.gj-p', text).forEach(function (p) {
+      var pen = document.createElement('a');
+      pen.className = 'gj-pen'; pen.textContent = '✎';
+      pen.setAttribute('aria-label', '就此段写随笔'); pen.title = '就此段写随笔';
+      pen.target = '_blank'; pen.rel = 'noopener';
+      pen.addEventListener('click', function () {
+        var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
+        var today = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+        var quote = p.textContent.replace(/[\s✎]+/g, '').trim();
+        var fm = '---\ntitle: ""\ndate: ' + today + '\ncategories: ["随笔"]\nguji:\n  - book: ' + book + '\n    at: "' + p.id + '"\n---\n\n'
+          + '> ' + quote + '\n>\n> ——《' + bookT + '·' + pianT + '》\n\n';
+        pen.href = 'https://github.com/ohwowbill/mywebsite/new/main?filename=content/posts/guji-' + book + '-' + p.id + '/index.md&value=' + encodeURIComponent(fm);
+      });
+      p.appendChild(pen);
+    });
+  }
+
   function mark(p) {
     $$('.gj-p.is-at', text).forEach(function (x) { x.classList.remove('is-at'); });
     p.classList.add('is-at');
