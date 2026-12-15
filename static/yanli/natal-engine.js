@@ -7,12 +7,14 @@
      · /yanli/qizheng-logic.js (window.QZ_LOGIC)
 
    设计底线：
-     1. 仅用主干骨架：洞微大限（《星平会海·卷首》正宗年限）、流年小限、
-        原局核心格局与恩难用仇、流年实历慢星/四余（土火木罗计孛气）守冲三合；
-        绝不堆砌边缘神煞。
+     1. 仅用主干骨架：流年小限（每年行一宫，管当年具体应事之宫）+ 洞微大限
+        （《星平会海·卷首》正宗百年年限，管十年大势背景）+ 原局核心恩难 +
+        流年实历主星/四余（土火木罗计孛气）守冲三合；绝不堆砌边缘神煞。
      2. 权重透明可追溯：依《论洞微大限要秘》「本宫十分、对照七分、三合四分」建模。
-     3. 严禁铁口直断：象意光谱卡只出力学体感、触发领域与开放意象词云。
-     4. 反附会机制：Phase 3 设核心信号阈值（低信号诚实摊手）+ 自动检索真实
+     3. 细推到月：按全年 24 个半月真实星历节点，结合太阳过宫填实/对冲、火星及
+        核心引动星精确合冲容许度与留守状态，定位当年最易触发体感的高峰月份。
+     4. 严禁铁口直断：象意光谱卡只出力学体感、触发领域、高峰月份与开放意象词云。
+     5. 反附会机制：Phase 3 设核心信号阈值（低信号诚实摊手）+ 自动检索真实
         「对照组年份」（相同流年诱因、不同行限/恩星救应）并排反问。
    ========================================================= */
 (function (root) {
@@ -23,12 +25,10 @@
   var LOGIC = isNode ? require('./qizheng-logic.js') : root.QZ_LOGIC;
 
   function mod(a, n) { return ((a % n) + n) % n; }
-  function n360(x) { return mod(x, 360); }
   function wrap180(x) { return mod(x + 180, 360) - 180; }
 
   /* ================ 一、洞微大限与流年小限 ================ */
-  // 正宗《星平会海·定行限度分秒诀》十二宫大限年限，自命宫顺数地支（即 QZ.HOUSES 逆序）
-  // 顺序：命宫15 → 相貌10 → 福德11 → 官禄15 → 迁移8 → 疾厄7 → 夫妻11 → 奴仆4.5 → 男女4.5 → 田宅4.5 → 兄弟5 → 财帛4.5（合百年）
+  // 正宗《星平会海·定行限度分秒诀》十二宫大限年限，自命宫顺数地支（合百年）
   var DONGWEI_SEQ = [
     { houseK: 0,  name: '命宫', years: 15 },
     { houseK: 11, name: '相貌', years: 10 },
@@ -44,17 +44,15 @@
     { houseK: 1,  name: '财帛', years: 4.5 }
   ];
 
-  // 计算某周岁（虚岁/实岁连续浮点 age >= 0）的洞微大限所在宫位、宫主、行限度与是否交限年
   function dongweiAtAge(chart, age) {
     var a = Math.max(0, age);
-    // 命宫自上升点宫内余度起行：若上升在宫内 gdeg，则命宫初段按剩余比例折算（更贴近果老行限度）
     var firstRatio = Math.max(0.2, (30 - chart.ming.gdeg) / 30);
     var acc = 0;
     for (var idx = 0; idx < DONGWEI_SEQ.length * 2; idx++) {
       var item = DONGWEI_SEQ[idx % 12];
       var span = idx === 0 ? item.years * firstRatio : item.years;
       if (a < acc + span || idx === DONGWEI_SEQ.length * 2 - 1) {
-        var zhi = mod(chart.ming.zhi + idx, 12); // 自命宫顺数地支
+        var zhi = mod(chart.ming.zhi + idx, 12);
         var g = chart.gongs[zhi];
         var prog = span > 0 ? Math.min(1, Math.max(0, (a - acc) / span)) : 0;
         var isTransition = (a - acc) < 1.05 || (acc + span - a) < 0.85;
@@ -76,7 +74,7 @@
     }
   }
 
-  // 小限：一岁起命宫，每年逆行一宫（与果老传统行年小限一致，自命宫逆推地支）
+  // 流年小限：每年换一宫（自命宫逆推地支，12 年周游十二宫，避免十年都卡在同一大限宫）
   function xiaoxianAtAge(chart, age) {
     var yr = Math.max(0, Math.floor(age));
     var zhi = mod(chart.ming.zhi - yr, 12);
@@ -93,12 +91,11 @@
     return null;
   }
 
-  /* ================ 二、流年实历采样 ================ */
-  // 主干推运流年星：慢星（土、木、火）+ 四余（罗、计、孛、气）
+  /* ================ 二、流年与十二月实历采样 ================ */
   var TRANSIT_IDS = ['tu', 'mu', 'huo', 'luo', 'ji', 'bo', 'qi'];
-  var SAMPLE_DATES = [
-    [0, 20], [2, 20], [4, 20], [6, 20], [8, 22], [10, 20]
-  ]; // 全年 6 个均匀节气节点采样
+  var SAMPLE_DATES = [[0, 20], [2, 20], [4, 20], [6, 20], [8, 22], [10, 20]];
+  var MONTH_NAMES = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+  var JIEQI_HINTS = ['小寒·大寒', '立春·雨水', '惊蛰·春分', '清明·谷雨', '立夏·小满', '芒种·夏至', '小暑·大暑', '立秋·处暑', '白露·秋分', '寒露·霜降', '立冬·小雪', '大雪·冬至'];
 
   var annualCache = {};
   function sampleAnnualTransits(year, luoji) {
@@ -110,7 +107,7 @@
       byId[id] = { id: id, star: QZ.STAR[id], zhis: {}, samples: [], mainZhi: 0, mainLon: 0, retroAny: false, stillAny: false };
     });
 
-    SAMPLE_DATES.forEach(function (md, sIdx) {
+    SAMPLE_DATES.forEach(function (md) {
       var utc = Date.UTC(year, md[0], md[1], 12, 0);
       var L = QZ.lonsAt(utc, opt);
       var L0 = QZ.lonsAt(utc - 3600e3, opt);
@@ -147,6 +144,181 @@
     return (annualCache[key] = res);
   }
 
+  // 细推到月：对目标年份按 12 个月（每月采样月初 5 日、月中 18 日两个真实星历点）计算实历引动峰值
+  // 依据：1) 太阳过宫填实/对冲目标宫或合冲目标宫主（月令发用）；
+  //       2) 火星及本年核心流年星（土/木/罗/计/孛/气）在该月过目标宫、精确合冲目标宫主或留守；
+  //       3) 金星/水星动星（仅作辅助填实）精准合冲本命目标宫主（orb <= 5°）。
+  var monthSampleCache = {};
+  function getYearSemiMonthly(year, luoji) {
+    var key = year + ':' + (luoji || 'qing');
+    if (monthSampleCache[key]) return monthSampleCache[key];
+    var opt = { luoji: luoji === 'ming' ? 'ming' : 'qing' };
+    var out = [];
+    for (var m = 0; m < 12; m++) {
+      var pts = [5, 18].map(function (day) {
+        var utc = Date.UTC(year, m, day, 12, 0);
+        var L = QZ.lonsAt(utc, opt);
+        var L0 = QZ.lonsAt(utc - 3600e3, opt);
+        var L1 = QZ.lonsAt(utc + 3600e3, opt);
+        var sp = {};
+        ['huo', 'mu', 'tu', 'jin', 'shui'].forEach(function (id) {
+          sp[id] = wrap180(L1[id] - L0[id]) * 12;
+        });
+        return { day: day, utc: utc, L: L, sp: sp, starts: QZ.xiuStarts(utc) };
+      });
+      out.push({ month: m + 1, name: MONTH_NAMES[m], jieqi: JIEQI_HINTS[m], pts: pts });
+    }
+    return (monthSampleCache[key] = out);
+  }
+
+  function scanYearMonths(chart, year, focusZhis, focusLordId, keyActorIds) {
+    var zhis = Array.isArray(focusZhis) ? focusZhis : [focusZhis];
+    var primaryZhi = zhis[0];
+    var lord = chart.byId[focusLordId];
+    var semi = getYearSemiMonthly(year, chart.luoji);
+    var focusIds = {};
+    (keyActorIds || []).forEach(function (id) { focusIds[id] = true; });
+
+    var months = semi.map(function (mo) {
+      var mScore = 0;
+      var events = [];
+      var seenEvt = {};
+      var bestSunZhi = QZ.gongOf(mo.pts[1].L.ri).zhi;
+      var bestMarsZhi = QZ.gongOf(mo.pts[1].L.huo).zhi;
+      var nanWeight = 0, enWeight = 0;
+
+      function addEvt(key, w, tone, text, starId, lon) {
+        if (seenEvt[key] && seenEvt[key] >= w) return;
+        if (seenEvt[key]) mScore -= seenEvt[key];
+        seenEvt[key] = w;
+        mScore += w;
+        if (tone === 'cinnabar') nanWeight += w;
+        else if (tone === 'gold') enWeight += w;
+        var existing = events.find(function (e) { return e.key === key; });
+        if (existing) { existing.w = w; existing.text = text; }
+        else events.push({ key: key, w: w, tone: tone, text: text, starId: starId, lon: lon });
+      }
+
+      mo.pts.forEach(function (pt) {
+        // 1. 太阳过宫填实/对冲目标宫，或精确合冲目标宫主（太阳每月一宫，是最直观的「引爆扳机」）
+        var sunLon = pt.L.ri, sunZhi = QZ.gongOf(sunLon).zhi;
+        var sunAspP = palaceAspect(sunZhi, primaryZhi);
+        if (sunAspP && (sunAspP.code === 'shou' || sunAspP.code === 'chong')) {
+          addEvt('sun:palace', sunAspP.code === 'shou' ? 2.4 : 1.7, 'gold',
+            `太阳${sunAspP.code === 'shou' ? '入宫填实' : '对宫正冲'}${chart.gongs[primaryZhi].house}（${QZ.ZHI[sunZhi]}宫），把全年格局点亮发用`,
+            'ri', sunLon);
+        }
+        var sunOrb0 = Math.abs(wrap180(sunLon - lord.lon));
+        var sunOrb180 = Math.abs(Math.abs(wrap180(sunLon - lord.lon)) - 180);
+        var sunOrb = Math.min(sunOrb0, sunOrb180);
+        if (sunOrb <= 8.5) {
+          var isOpp = sunOrb180 < sunOrb0;
+          addEvt('sun:lord', sunOrb <= 4 ? 2.5 : 1.6, 'gold',
+            `太阳精确${isOpp ? '对冲' : '合'}原局宫主${lord.n}（距 ${sunOrb.toFixed(1)}°）`,
+            'ri', sunLon);
+        }
+
+        // 2. 流年火星与本年核心慢星/四余（土、木、火、罗、计、孛、气）精确过宫或合冲宫主
+        TRANSIT_IDS.forEach(function (id) {
+          var st = QZ.STAR[id];
+          var lon = pt.L[id];
+          var zhi = QZ.gongOf(lon).zhi;
+          var role = LOGIC.enNanRole(lord.wx, st.wx);
+          var tone = role.id === 'nan' ? 'cinnabar' : role.id === 'en' ? 'gold' : 'muted';
+          var isFastTrigger = id === 'huo';
+          var isKey = !!focusIds[id];
+
+          // 精确合/冲原局宫主星
+          var orb0 = Math.abs(wrap180(lon - lord.lon));
+          var orb180 = Math.abs(Math.abs(wrap180(lon - lord.lon)) - 180);
+          var orb = Math.min(orb0, orb180);
+          var orbLim = isFastTrigger ? 10 : 6.5;
+          if (orb <= orbLim && (role.id === 'nan' || role.id === 'en' || isFastTrigger || isKey)) {
+            var tight = 1 + (orbLim - orb) / orbLim;
+            var w = (role.id === 'nan' ? 2.2 : role.id === 'en' ? 1.8 : 1.5) * tight;
+            if (isKey) w += 0.6;
+            var isOpp = orb180 < orb0;
+            addEvt(`${id}:lord`, Math.round(w * 10) / 10, tone,
+              `流年${st.n}（${role.name}）本月精确${isOpp ? '正冲' : '合度'}宫主${lord.n}（最近 ${orb.toFixed(1)}°）`,
+              id, lon);
+          }
+
+          // 火星入目标宫或对宫（火星约 2 个月一宫，是极清晰的月度引动点）
+          if (isFastTrigger) {
+            var hAsp = palaceAspect(zhi, primaryZhi);
+            if (hAsp && (hAsp.code === 'shou' || hAsp.code === 'chong')) {
+              var hw = (hAsp.code === 'shou' ? 2.3 : 1.6) * (role.id === 'nan' ? 1.2 : 1.0);
+              addEvt('huo:palace', Math.round(hw * 10) / 10, tone === 'muted' ? 'cinnabar' : tone,
+                `流年火星${hAsp.code === 'shou' ? '进驻' : '对冲'}${chart.gongs[primaryZhi].house}（${QZ.ZHI[zhi]}宫）`,
+                'huo', lon);
+            }
+          }
+
+          // 慢星/火星本月留守（速度趋零，停留压迫/凝聚显著放大）
+          var spd = pt.sp[id];
+          if (spd != null && Math.abs(spd) < ({ huo: 0.06, mu: 0.018, tu: 0.012 }[id] || 0)) {
+            var stAsp = palaceAspect(zhi, primaryZhi);
+            if (stAsp && (stAsp.code === 'shou' || stAsp.code === 'chong' || isKey)) {
+              addEvt(`${id}:still`, 2.0, tone === 'muted' ? 'gold' : tone,
+                `流年${st.n}本月于${QZ.ZHI[zhi]}宫「留守」停驻，影响力高度凝聚`,
+                id, lon);
+            }
+          }
+        });
+
+        // 3. 金星过目标宫（尤其当目标宫主喜金或金为恩/难星时）
+        var jinLon = pt.L.jin, jinZhi = QZ.gongOf(jinLon).zhi;
+        var jinRole = LOGIC.enNanRole(lord.wx, '金');
+        var jinOrb = Math.min(Math.abs(wrap180(jinLon - lord.lon)), Math.abs(Math.abs(wrap180(jinLon - lord.lon)) - 180));
+        if (jinOrb <= 6 && (jinRole.id === 'en' || jinRole.id === 'nan')) {
+          addEvt('jin:lord', 1.4, jinRole.id === 'en' ? 'gold' : 'cinnabar',
+            `流年金星（${jinRole.name}）本月合冲宫主${lord.n}（距 ${jinOrb.toFixed(1)}°）`,
+            'jin', jinLon);
+        }
+      });
+
+      events.sort(function (a, b) { return b.w - a.w; });
+      var tone = nanWeight > enWeight * 1.15 ? 'cinnabar' : enWeight > nanWeight * 1.15 ? 'gold' : 'mixed';
+      return {
+        month: mo.month,
+        name: mo.name,
+        jieqi: mo.jieqi,
+        utc: mo.pts[1].utc,
+        score: Math.round(mScore * 10) / 10,
+        tone: tone,
+        sunZhi: bestSunZhi,
+        marsZhi: bestMarsZhi,
+        events: events.slice(0, 3),
+        summary: events.length ? events[0].text : `本月太阳行经${QZ.ZHI[bestSunZhi]}宫，无显著精确填实，以平缓过渡为主。`
+      };
+    });
+
+    // 标出最突出的 1～2 个高峰月份（间隔 >= 2 个月，或取最高 2 个峰）
+    var ranked = months.slice().sort(function (a, b) { return b.score - a.score; });
+    var peaks = [];
+    for (var i = 0; i < ranked.length && peaks.length < 2; i++) {
+      if (ranked[i].score < 1.5) break;
+      if (peaks.every(function (p) { return Math.abs(p.month - ranked[i].month) >= 2; })) {
+        peaks.push(ranked[i]);
+      }
+    }
+    if (!peaks.length && ranked[0] && ranked[0].score > 0) peaks.push(ranked[0]);
+    peaks.sort(function (a, b) { return a.month - b.month; });
+    peaks.forEach(function (p) { p.isPeak = true; });
+
+    var maxScore = ranked[0] ? Math.max(ranked[0].score, 3) : 3;
+    months.forEach(function (m) { m.norm = Math.min(1, m.score / maxScore); });
+
+    return {
+      year: year,
+      months: months,
+      peaks: peaks,
+      peakLabel: peaks.length
+        ? peaks.map(function (p) { return `${p.month}月（${p.jieqi}）`; }).join('、')
+        : '全年分布较均匀（无单一尖峰月）'
+    };
+  }
+
   /* ================ 三、象意光谱词库（去算命套话，重质感与空间隐喻） ================ */
   var HOUSE_DOMAINS = {
     '命宫': { area: '自我方向 · 处境重心', words: ['转向', '承压', '重塑', '主动破局'] },
@@ -171,12 +343,12 @@
     '木': ['生发', '顶破', '舒展', '枝节横生']
   };
 
-  function buildSpectrum(daxian, xiaoxian, lordStar, actors, hasTongguan, polarity) {
-    var d1 = HOUSE_DOMAINS[daxian.house] || HOUSE_DOMAINS['命宫'];
-    var d2 = HOUSE_DOMAINS[xiaoxian.house] || HOUSE_DOMAINS['官禄'];
-    var domains = daxian.house === xiaoxian.house
-      ? `${daxian.house}（${d1.area}）`
-      : `${daxian.house} · ${xiaoxian.house}（${d1.area.split(' · ')[0]} / ${d2.area.split(' · ')[0]}）`;
+  function buildSpectrum(focusPalace, daxian, lordStar, actors, hasTongguan, polarity) {
+    var d1 = HOUSE_DOMAINS[focusPalace.house] || HOUSE_DOMAINS['命宫'];
+    var d2 = HOUSE_DOMAINS[daxian.house] || HOUSE_DOMAINS['官禄'];
+    var domains = focusPalace.house === daxian.house
+      ? `${focusPalace.house}（${d1.area}）`
+      : `${focusPalace.house}（当年行年） · ${daxian.house}（大限底色）`;
 
     var mainActor = actors[0];
     var actWx = mainActor ? mainActor.star.wx : lordStar.wx;
@@ -185,17 +357,17 @@
     var sensation;
     if (polarity === 'tension') {
       sensation = hasTongguan
-        ? `有一股${actFeel[0]}而${actFeel[2]}的外力正面向你所在的「${daxian.house}」轨道逼近；但盘中尚有通关或恩星居中承接，冲突虽有顿挫，却能在转折处借力卸压。`
-        : `原本按惯性平稳推进的「${daxian.house}」节奏，遭遇了一股${actFeel[0]}、${actFeel[2]}的正面阻力或顶撞。旧的平衡被强行切开，迫使你在压力下重新划定边界。`;
+        ? `有一股${actFeel[0]}而${actFeel[2]}的外力正面向你当年「${focusPalace.house}」的轨道逼近；但盘中尚有恩星居中承接，冲突虽有顿挫，仍能在转折处借力卸压。`
+        : `原本按惯性平稳推进的「${focusPalace.house}」节奏，遭遇了一股${actFeel[0]}、${actFeel[2]}的正面阻力或顶撞。旧的平衡被强行切开，迫使你在压力下重新划定边界。`;
     } else if (polarity === 'support') {
-      sensation = `「${daxian.house}」方向得到温润而持续的托举与滋养（恩星生扶），原本卡顿之处显现松动与借力之感，适合顺势铺展、承接积累。`;
+      sensation = `当年「${focusPalace.house}」方向得到温润而持续的托举与滋养（恩星生扶），原本卡顿之处显现松动与借力之感，适合顺势铺展、承接积累。`;
     } else {
-      sensation = `「${daxian.house}」与「${xiaoxian.house}」同时被点亮：一面是${actFeel[0]}的外部推力催促变轨，一面又有内在托底稳住骨架，呈现「先紧后松、破中有立」的双向张力。`;
+      sensation = `当年「${focusPalace.house}」被双向力场同时点亮：一面是${actFeel[0]}的外部推力催促变轨，一面又有内在托底稳住骨架，呈现「先紧后松、破中有立」的节奏。`;
     }
 
     var kwSet = [];
     function pushW(w) { if (w && kwSet.indexOf(w) < 0 && kwSet.length < 8) kwSet.push(w); }
-    if (daxian.isTransition) pushW('换轨交界');
+    if (daxian.isTransition) pushW('换限交界');
     d1.words.slice(0, 2).forEach(pushW);
     actFeel.slice(0, 2).forEach(pushW);
     if (polarity === 'tension') { pushW('外部顶撞'); pushW('边界校准'); }
@@ -206,15 +378,19 @@
     return { domains: domains, sensation: sensation, keywords: kwSet };
   }
 
-  /* ================ 四、单年核心骨架打分（Phase 2 盲推核心） ================ */
+  /* ================ 四、单年核心骨架打分（以当年小限宫为年度焦点 + 洞微大限为十年背景） ================ */
   function analyzeYear(chart, year) {
     var birthYear = chart.input.y;
-    var age = year - birthYear + 0.5; // 取当年年中岁数
+    var age = year - birthYear + 0.5;
     var daxian = dongweiAtAge(chart, age);
     var xiaoxian = xiaoxianAtAge(chart, age);
     var transits = sampleAnnualTransits(year, chart.luoji);
 
-    var limitLordId = daxian.lord;
+    // 核心改进：以每年轮转一宫的「流年小限宫」作为当年具体引动宫（focusPalace），
+    // 彻底避免过去十年全部卡在同一个 10~15 年的洞微大限宫（如相貌宫）里！
+    // 同时叠加洞微大限交限/同宫/对冲加成。
+    var focusPalace = xiaoxian;
+    var limitLordId = focusPalace.lord;
     var limitLord = chart.byId[limitLordId];
     var factors = [];
     var actorMap = {};
@@ -225,44 +401,39 @@
       }
     }
 
-    // 1. 行限主变动分
     var score = 0;
+    // 1. 洞微大限背景叠加分
     if (daxian.isTransition) {
-      score += 2.8;
-      factors.push({ type: 'limit', weight: 2.8, text: `洞微大限正值交宫换限之际（行入${daxian.house}·${QZ.ZHI[daxian.zhi]}宫，限主${limitLord.n}）` });
+      score += 2.4;
+      factors.push({ type: 'limit', weight: 2.4, text: `洞微大限正值换宫交界（${daxian.house}·${QZ.ZHI[daxian.zhi]}宫），底色切换` });
     }
-    var dxAsp = palaceAspect(daxian.zhi, xiaoxian.zhi);
+    var dxAsp = palaceAspect(daxian.zhi, focusPalace.zhi);
     if (dxAsp && (dxAsp.code === 'shou' || dxAsp.code === 'chong')) {
-      var dxW = dxAsp.code === 'shou' ? 2.2 : 1.5;
+      var dxW = dxAsp.code === 'shou' ? 2.4 : 1.6;
       score += dxW;
-      factors.push({ type: 'limit', weight: dxW, text: `流年小限（${xiaoxian.house}·${QZ.ZHI[xiaoxian.zhi]}宫）与大限${dxAsp.name}` });
+      factors.push({ type: 'limit', weight: dxW, text: `当年小限（${focusPalace.house}·${QZ.ZHI[focusPalace.zhi]}宫）与洞微大限（${daxian.house}）${dxAsp.name}` });
     }
 
-    // 2. 原局核心星曜对大限宫与限主星的作用（仅恩星/难星，依本宫10/对照7/三合4）
+    // 2. 原局核心星曜对当年行年宫与限主星的作用（本宫10 / 对照7 / 三合4）
     var hasEnRescue = false;
     var hasTongguan = false;
     var nanStarsInPalace = [];
-    var enStarsInPalace = [];
 
     chart.stars.forEach(function (st) {
       if (st.id === limitLordId) return;
       var role = LOGIC.enNanRole(limitLord.wx, st.wx);
       if (role.id !== 'en' && role.id !== 'nan') return;
-      var asp = palaceAspect(st.zhi, daxian.zhi);
+      var asp = palaceAspect(st.zhi, focusPalace.zhi);
       if (!asp) return;
-      var base = role.id === 'nan' ? 2.6 : 2.0;
-      if (st.yu && asp.code === 'sanhe') base *= 0.65; // 《元守星迟流等论》四余三合轻、对照重
+      var base = role.id === 'nan' ? 2.5 : 2.0;
+      if (st.yu && asp.code === 'sanhe') base *= 0.65;
       var w = Math.round(base * asp.weight * 10) / 10;
       if (w < 0.8) return;
-      if (role.id === 'en') { hasEnRescue = true; enStarsInPalace.push(st); }
+      if (role.id === 'en') hasEnRescue = true;
       else nanStarsInPalace.push(st);
       score += w;
-      factors.push({
-        type: 'natal',
-        role: role.id,
-        weight: w,
-        text: `原局${st.n}（${role.name}）在${QZ.ZHI[st.zhi]}宫${asp.name}大限${daxian.house}`
-      });
+      var txt = `原局${st.n}（${role.name}）落${QZ.ZHI[st.zhi]}宫${asp.name}当年行年「${focusPalace.house}」`;
+      factors.push({ type: 'natal', role: role.id, weight: w, text: txt });
       registerActor('natal:' + st.id, {
         key: 'natal:' + st.id,
         source: 'natal',
@@ -276,16 +447,15 @@
         aspect: asp,
         score: w,
         label: `原局${st.n}（${role.name} · ${asp.short}限）`,
-        reason: `原局${st.n}属${st.wx}，${role.id === 'nan' ? '克制' : '生扶'}限主${limitLord.n}（${limitLord.wx}），且落${QZ.ZHI[st.zhi]}宫${asp.name}当年大限。`
+        reason: `原局${st.n}属${st.wx}，五行上${role.id === 'nan' ? '克制' : '生扶'}当年限主${limitLord.n}（属${limitLord.wx}），且位于${QZ.ZHI[st.zhi]}宫与当年行年「${focusPalace.house}（${QZ.ZHI[focusPalace.zhi]}宫）」构成${asp.name}（权重 ${Math.round(asp.weight * 10)} 分）。`
       });
     });
 
-    // 3. 流年实历慢星/四余（土、火、木、罗、计、孛、气）对大限宫 & 限主星本体的强引动
+    // 3. 流年实历慢星/四余（土、火、木、罗、计、孛、气）对当年行年宫 & 限主星本体的强引动
     transits.list.forEach(function (tr) {
       var st = tr.star;
       var role = LOGIC.enNanRole(limitLord.wx, st.wx);
-      // 检查流年星是否守/冲大限宫，或紧密合/冲原局限主星本体
-      var aspLimit = palaceAspect(tr.mainZhi, daxian.zhi);
+      var aspLimit = palaceAspect(tr.mainZhi, focusPalace.zhi);
       var aspLord = palaceAspect(tr.mainZhi, limitLord.zhi);
       var minOrb = 180;
       tr.samples.forEach(function (sp) {
@@ -296,30 +466,26 @@
 
       var hitKind = null, hitAsp = null, baseW = 0;
       if (aspLimit && (aspLimit.code === 'shou' || aspLimit.code === 'chong') && (role.id === 'nan' || role.id === 'en')) {
-        hitKind = 'limit';
-        hitAsp = aspLimit;
+        hitKind = 'limit'; hitAsp = aspLimit;
         baseW = (role.id === 'nan' ? 3.4 : 2.6) * aspLimit.weight;
       } else if (aspLord && (aspLord.code === 'shou' || aspLord.code === 'chong') && (role.id === 'nan' || role.id === 'en') && minOrb <= 15) {
-        hitKind = 'lord';
-        hitAsp = aspLord;
+        hitKind = 'lord'; hitAsp = aspLord;
         baseW = (role.id === 'nan' ? 3.2 : 2.4) * aspLord.weight;
       } else if (aspLimit && aspLimit.code === 'shou' && (st.id === 'tu' || st.id === 'huo' || st.id === 'mu')) {
-        // 慢星/火星直接填实大限本宫（即便为比/用/泄也构成清晰天象触发）
-        hitKind = 'fill';
-        hitAsp = aspLimit;
+        hitKind = 'fill'; hitAsp = aspLimit;
         baseW = 1.9;
       }
 
       if (!hitKind) return;
-      if (tr.stillAny) baseW += 0.6; // 留守放大权重
+      if (tr.stillAny) baseW += 0.6;
       var w = Math.round(baseW * 10) / 10;
       score += w;
       if (role.id === 'en') hasEnRescue = true;
 
       var roleTag = role.id === 'nan' ? '难星' : role.id === 'en' ? '恩星' : '引动星';
       var desc = hitKind === 'lord'
-        ? `流年${st.n}（${roleTag}）${hitAsp.name}原局限主${limitLord.n}（最近距 ${minOrb.toFixed(1)}°${tr.retroAny ? '，含逆行' : ''}）`
-        : `流年${st.n}（${roleTag}）行至${QZ.ZHI[tr.mainZhi]}宫${hitAsp.name}大限${daxian.house}${tr.retroAny ? '（含逆行留守）' : ''}`;
+        ? `流年${st.n}（${roleTag}）在${QZ.ZHI[tr.mainZhi]}宫${hitAsp.name}原局限主${limitLord.n}（最近距 ${minOrb.toFixed(1)}°${tr.retroAny ? '，含逆行' : ''}）`
+        : `流年${st.n}（${roleTag}）行至${QZ.ZHI[tr.mainZhi]}宫${hitAsp.name}当年行年「${focusPalace.house}」${tr.retroAny ? '（含逆行留守）' : ''}`;
 
       factors.push({ type: 'transit', role: role.id, weight: w, text: desc });
       registerActor('transit:' + st.id, {
@@ -337,25 +503,22 @@
         stillAny: tr.stillAny,
         minOrb: minOrb,
         score: w,
-        label: `流年${st.n}（${roleTag} · ${hitAsp.short}${hitKind === 'lord' ? '限主' : '大限'}）`,
-        reason: desc + `。${st.n}属${st.wx}，对限主${limitLord.n}（${limitLord.wx}）形成${role.desc}。`
+        label: `流年${st.n}（${roleTag} · ${hitAsp.short}${hitKind === 'lord' ? '限主' : '行年'}）`,
+        reason: desc + `。${st.n}属${st.wx}，对限主${limitLord.n}（属${limitLord.wx}）形成「${role.name}」（${role.desc}），是当年最直接的外部触发源。`
       });
     });
 
-    // 检查是否存在五行通关（例如难星克限主，同时场内存在难星所生且生限主的恩星）
     if (hasEnRescue && nanStarsInPalace.length > 0) hasTongguan = true;
 
-    // 整理前 2 位核心作用星（Step 2 必须亲手点出）
     var actors = Object.keys(actorMap).map(function (k) { return actorMap[k]; })
       .sort(function (a, b) { return b.score - a.score; });
     var keyActors = actors.slice(0, 2);
 
-    // 判定整体力学极性
     var nanSum = 0, enSum = 0;
     keyActors.forEach(function (a) { if (a.role === 'nan') nanSum += a.score; else enSum += a.score; });
     var polarity = nanSum > enSum * 1.35 ? 'tension' : enSum > nanSum * 1.35 ? 'support' : 'mixed';
 
-    // 构建 Step 2 候选星（1–2 颗真实关键星 + 2 颗非核心干扰星，避免无脑全选）
+    // 构建 Step 2 干扰星（避开与关键星重复的星曜）
     var usedIds = {};
     usedIds[limitLordId] = true;
     keyActors.forEach(function (a) { usedIds[a.id] = true; });
@@ -363,7 +526,7 @@
     chart.stars.forEach(function (st) {
       if (usedIds[st.id] || distractors.length >= 2) return;
       var role = LOGIC.enNanRole(limitLord.wx, st.wx);
-      var asp = palaceAspect(st.zhi, daxian.zhi);
+      var asp = palaceAspect(st.zhi, focusPalace.zhi);
       if (!asp && (role.id === 'bi' || role.id === 'cai' || role.id === 'xie')) {
         distractors.push({
           key: 'distract:' + st.id,
@@ -374,12 +537,11 @@
           lon: st.lon,
           xiu: st.xiu,
           isCorrect: false,
-          hint: `${st.n}（${st.wx}）落${QZ.ZHI[st.zhi]}宫，既未守冲大限${QZ.ZHI[daxian.zhi]}宫，对限主${limitLord.n}（${limitLord.wx}）亦非直接恩难，属于背景星曜。`
+          hint: `${st.n}（属${st.wx}）落${QZ.ZHI[st.zhi]}宫，既未守冲当年行年${QZ.ZHI[focusPalace.zhi]}宫，对限主${limitLord.n}（属${limitLord.wx}）亦非直接恩难，属于背景星曜。`
         });
         usedIds[st.id] = true;
       }
     });
-    // 兜底补满 2 个干扰星
     chart.stars.forEach(function (st) {
       if (usedIds[st.id] || distractors.length >= 2) return;
       distractors.push({
@@ -391,17 +553,18 @@
         lon: st.lon,
         xiu: st.xiu,
         isCorrect: false,
-        hint: `${st.n}今年对限主${limitLord.n}的主干引动力度次于核心星曜，请聚焦与大限${QZ.ZHI[daxian.zhi]}宫同宫、对冲或直生直克限主的星。`
+        hint: `${st.n}今年对限主${limitLord.n}的主干引动力度次于核心星曜，请聚焦与行年${QZ.ZHI[focusPalace.zhi]}宫同宫、对冲或直生直克限主的星。`
       });
       usedIds[st.id] = true;
     });
 
-    var spectrum = buildSpectrum(daxian, xiaoxian, limitLord, keyActors, hasTongguan, polarity);
+    var spectrum = buildSpectrum(focusPalace, daxian, limitLord, keyActors, hasTongguan, polarity);
 
     return {
       year: year,
       age: Math.floor(age),
-      daxian: daxian,
+      focusPalace: focusPalace,  // 当年行年小限宫（每年轮转不同宫位）
+      daxian: daxian,            // 洞微大限（十年大势背景宫）
       xiaoxian: xiaoxian,
       limitLordId: limitLordId,
       limitLord: limitLord,
@@ -417,7 +580,7 @@
     };
   }
 
-  // Phase 2：静默扫描过去 10 年，锁定信号最清晰的 1～2 个目标年份（间隔 >= 2 年）
+  // Phase 2：静默扫描过去 10 年，锁定 2～3 个不同宫位、信号最清晰的目标年份，并附 12 个月实历峰值
   function scanPastTenYears(chart, currentYear) {
     currentYear = currentYear || 2026;
     var endY = currentYear - 1;
@@ -427,7 +590,6 @@
       all.push(analyzeYear(chart, y));
     }
     var ranked = all.slice().sort(function (a, b) {
-      // 优先选择有明确核心作用星（keyActors >= 1）且主干权重最高的年份
       var ca = a.keyActors.length > 0 ? 1 : 0;
       var cb = b.keyActors.length > 0 ? 1 : 0;
       if (cb !== ca) return cb - ca;
@@ -435,14 +597,22 @@
     });
 
     var targets = [];
-    for (var i = 0; i < ranked.length && targets.length < 2; i++) {
+    for (var i = 0; i < ranked.length && targets.length < 3; i++) {
       var cand = ranked[i];
-      if (targets.every(function (t) { return Math.abs(t.year - cand.year) >= 2; })) {
+      // 保证每个入选目标年既间隔 >= 2 年，又落在不同宫位，避免连续刷到同一个宫
+      if (targets.every(function (t) {
+        return Math.abs(t.year - cand.year) >= 2 && t.focusPalace.zhi !== cand.focusPalace.zhi;
+      })) {
         targets.push(cand);
       }
     }
     if (!targets.length && ranked.length) targets.push(ranked[0]);
     targets.sort(function (a, b) { return a.year - b.year; });
+
+    // 为选中的目标年预算 12 个月真实引动节律
+    targets.forEach(function (t) {
+      t.monthly = scanYearMonths(chart, t.year, [t.focusPalace.zhi, t.daxian.zhi], t.limitLordId, t.keyActors.map(function (a) { return a.id; }));
+    });
 
     return {
       range: [startY, endY],
@@ -460,7 +630,7 @@
     wealth: { id: 'wealth', name: '财务', houses: ['财帛', '田宅'], subHouses: ['福德'], desc: '主看财帛宫、田宅宫及宫主生克' }
   };
 
-  var SIGNAL_THRESHOLD = 2.6; // 低于此值则诚实摊手，严禁强行编造解释
+  var SIGNAL_THRESHOLD = 2.6;
 
   function houseZhisForDomain(chart, domain) {
     var zhis = [];
@@ -472,8 +642,7 @@
     return zhis;
   }
 
-  // 评估某年对指定领域的核心结构信号与可指认诱因清单
-  function evalDomainYear(chart, year, domainKey) {
+  function evalDomainYear(chart, year, domainKey, includeMonthly) {
     var domain = DOMAINS[domainKey] || DOMAINS.career;
     var base = analyzeYear(chart, year);
     var domainZhis = houseZhisForDomain(chart, domain);
@@ -484,7 +653,7 @@
     var triggers = [];
     var score = 0;
 
-    // 1. 大限 / 小限是否直接落入或对冲该领域核心宫
+    // 1. 大限 / 小限是否落入或对冲该领域核心宫
     domainZhis.forEach(function (dz, idx) {
       var mult = idx === 0 ? 1.0 : 0.75;
       var dg = chart.gongs[dz];
@@ -504,13 +673,13 @@
         });
       }
       var xa = palaceAspect(base.xiaoxian.zhi, dz);
-      if (xa && xa.code === 'shou') {
-        var xw = Math.round(1.4 * mult * 10) / 10;
+      if (xa && (xa.code === 'shou' || xa.code === 'chong')) {
+        var xw = Math.round((xa.code === 'shou' ? 1.8 : 1.1) * mult * 10) / 10;
         score += xw;
       }
     });
 
-    // 2. 流年慢星/四余（土、火、木、罗、计、孛、气）是否守/冲该领域宫位或宫主星
+    // 2. 流年慢星/四余守/冲该领域宫位或宫主星
     base.transits.list.forEach(function (tr) {
       var st = tr.star;
       for (var i = 0; i < domainZhis.length; i++) {
@@ -522,7 +691,6 @@
         var aspLord = palaceAspect(tr.mainZhi, dlord.zhi);
         var mult = i === 0 ? 1.0 : 0.8;
 
-        // 优先记录：流年星守/冲领域宫位，或守/冲领域宫主星
         if (aspPalace && (aspPalace.code === 'shou' || aspPalace.code === 'chong')) {
           var isKey = role.id === 'nan' || role.id === 'en' || st.id === 'tu' || st.id === 'huo' || st.id === 'mu';
           if (!isKey) continue;
@@ -583,7 +751,6 @@
     score = Math.round(score * 10) / 10;
     var lowSignal = score < SIGNAL_THRESHOLD || triggers.length === 0;
 
-    // 若低信号，帮用户看一眼当年其他哪个领域的结构信号相对更强（绝不强扯当前领域）
     var strongerAlt = null;
     if (lowSignal) {
       var bestK = null, bestS = score + 1.0;
@@ -592,7 +759,7 @@
         var dzs = houseZhisForDomain(chart, DOMAINS[dk]);
         var s2 = 0;
         if (dzs.indexOf(base.daxian.zhi) >= 0) s2 += 2.6;
-        if (dzs.indexOf(base.xiaoxian.zhi) >= 0) s2 += 1.4;
+        if (dzs.indexOf(base.xiaoxian.zhi) >= 0) s2 += 1.8;
         base.transits.list.forEach(function (tr) {
           if (dzs.some(function (z) { var a = palaceAspect(tr.mainZhi, z); return a && (a.code === 'shou' || a.code === 'chong'); })) {
             s2 += 1.5;
@@ -602,6 +769,10 @@
       });
       if (bestK) strongerAlt = DOMAINS[bestK].name;
     }
+
+    var monthly = includeMonthly !== false
+      ? scanYearMonths(chart, year, domainZhis, primaryGong.lord, triggers.map(function (t) { return t.starId; }))
+      : null;
 
     return {
       year: year,
@@ -616,24 +787,23 @@
       lowSignal: lowSignal,
       strongerAlt: strongerAlt,
       triggers: triggers.slice(0, 4),
+      monthly: monthly,
       honestMessage: lowSignal
-        ? `按当前核心理法骨架（洞微大限 + 主宫宫主 + 流年主星守冲，已锁定边缘神煞），${year} 年在「${domain.name}」领域的结构信号较弱（得分 ${score.toFixed(1)} < 阈值 ${SIGNAL_THRESHOLD}）。可能诱因源自其他关联宫位${strongerAlt ? `（例如同期「${strongerAlt}」宫位信号相对更活跃）` : ''}，或该事件处于当前命理模型的分辨率之外。`
+        ? `按当前核心理法骨架（洞微大限 + 小限 + 主宫宫主 + 流年主星守冲，已锁定边缘神煞），${year} 年在「${domain.name}」领域的结构信号较弱（得分 ${score.toFixed(1)} < 阈值 ${SIGNAL_THRESHOLD}）。可能诱因源自其他关联宫位${strongerAlt ? `（例如同期「${strongerAlt}」宫位信号相对更活跃）` : ''}，或该事件处于当前命理模型的分辨率之外。`
         : ''
     };
   }
 
-  // 反附会核心：为指定年份与用户指认的诱因检索 1～2 个真实「对照组年份」
   function findControlYears(chart, targetYear, domainKey, trigger, currentYear) {
     currentYear = currentYear || 2026;
     var startY = Math.max(chart.input.y + 1, currentYear - 14);
     var endY = currentYear - 1;
-    var targetEval = evalDomainYear(chart, targetYear, domainKey);
+    var targetEval = evalDomainYear(chart, targetYear, domainKey, false);
     var targetBase = targetEval.base;
 
     var candidates = [];
     for (var y = startY; y <= endY; y++) {
       if (y === targetYear) continue;
-      // 若为慢星，跳过同一次过宫的紧邻年份（土星约 2.5 年一宫跳过 ±2 年，木/罗/计跳过 ±1 年）
       var gapSkip = trigger && trigger.starId === 'tu' ? 2 : (trigger && (trigger.starId === 'mu' || trigger.starId === 'luo' || trigger.starId === 'ji') ? 1 : 0);
       if (gapSkip && Math.abs(y - targetYear) <= gapSkip) continue;
 
@@ -645,7 +815,6 @@
       if (trigger && (trigger.kind === 'transit_palace' || trigger.kind === 'transit_lord')) {
         var tr = yTrans.byId[trigger.starId];
         var asp = tr ? palaceAspect(tr.mainZhi, trigger.targetZhi) : null;
-        // 情况 A：同一颗流年星再次守/冲/拱同一目标宫或宫主（如火星每2年、木土三方四正）
         if (asp && (asp.code === 'shou' || asp.code === 'chong')) {
           matchQuality = asp.code === trigger.aspectCode ? 3.0 : 2.4;
           matchReason = `流年${tr.star.n}同样${asp.name}该${trigger.kind === 'transit_lord' ? '宫主' : '宫位'}（落${QZ.ZHI[tr.mainZhi]}宫）`;
@@ -653,7 +822,6 @@
           matchQuality = 1.6;
           matchReason = `流年${tr.star.n}三合拱照同一位置（落${QZ.ZHI[tr.mainZhi]}宫）`;
         } else {
-          // 情况 B：同五行另一颗流年主星（如火星与罗睺同属火、土星与计都同属土）守/冲同一位置
           var sameWxStar = yTrans.list.find(function (other) {
             if (other.id === trigger.starId || other.star.wx !== trigger.star.wx) return false;
             var a2 = palaceAspect(other.mainZhi, trigger.targetZhi);
@@ -666,7 +834,6 @@
           }
         }
       } else {
-        // 若用户指认的是「大限行经某宫」，找同一大限内的其他年份，对比流年引动与恩星差异
         if (yBase.daxian.zhi === targetBase.daxian.zhi && Math.abs(y - targetYear) >= 2) {
           matchQuality = 2.5;
           matchReason = `同处于${yBase.daxian.house}（${QZ.ZHI[yBase.daxian.zhi]}宫）洞微大限之内`;
@@ -675,15 +842,14 @@
 
       if (!matchReason) continue;
 
-      // 优先选择「行限宫/恩星救应与目标年存在本质差异」的对照组年份，最具教学启发性
-      var yDomEval = evalDomainYear(chart, y, domainKey);
+      var yDomEval = evalDomainYear(chart, y, domainKey, false);
       var diffScore = 0;
       var diffs = [];
       if (yBase.daxian.zhi !== targetBase.daxian.zhi) {
         diffScore += 2.0;
-        diffs.push(`洞微大限不同：${targetYear}年在${targetBase.daxian.house}（限主${targetBase.limitLord.n}），${y}年在${yBase.daxian.house}（限主${yBase.limitLord.n}）`);
+        diffs.push(`洞微大限不同：${targetYear}年在${targetBase.daxian.house}，${y}年在${yBase.daxian.house}`);
       } else {
-        diffs.push(`同处${yBase.daxian.house}大限，但流年小限不同（${targetYear}年${targetBase.xiaoxian.house} vs ${y}年${yBase.xiaoxian.house}）`);
+        diffs.push(`同处${yBase.daxian.house}大限，但当年行年小限不同（${targetYear}年${targetBase.xiaoxian.house} vs ${y}年${yBase.xiaoxian.house}）`);
         diffScore += 0.8;
       }
       if (yBase.hasEnRescue !== targetBase.hasEnRescue) {
@@ -706,11 +872,8 @@
       });
     }
 
-    candidates.sort(function (a, b) {
-      return (b.matchQuality + b.diffScore) - (a.matchQuality + a.diffScore);
-    });
+    candidates.sort(function (a, b) { return (b.matchQuality + b.diffScore) - (a.matchQuality + a.diffScore); });
 
-    // 选出最多 2 个不相邻的对照组年份
     var controls = [];
     for (var k = 0; k < candidates.length && controls.length < 2; k++) {
       var c = candidates[k];
@@ -719,10 +882,15 @@
       }
     }
 
+    // 为选出的对照组年份补算最明显月份
+    controls.forEach(function (c) {
+      c.monthly = scanYearMonths(chart, c.year, targetEval.domainZhis, targetEval.primaryGong.lord, [trigger ? trigger.starId : 'huo']);
+    });
+
     var primaryCtrl = controls[0];
     var question = primaryCtrl
-      ? `在 ${primaryCtrl.year} 年（${primaryCtrl.age}岁），你的盘上同样出现了「${primaryCtrl.matchReason}」。那一年在「${targetEval.domain.name}」上也发生了同样的事吗？如果没有，请对比这两年的【行限主 / 恩星救应】有何本质差异。`
-      : `近十余年中该流年配置重复较少（属罕见慢星周期），建议重点核查当年【洞微大限限主】与【原局恩星救应】是否构成完整因果链，切勿仅凭单一流年星下断语。`;
+      ? `在 ${primaryCtrl.year} 年（${primaryCtrl.age}岁，高峰约在 ${primaryCtrl.monthly.peakLabel}），你的盘上同样出现了「${primaryCtrl.matchReason}」。那一年在「${targetEval.domain.name}」上也发生了同样的事吗？如果没有，请对比这两年的【行限主 / 恩星救应】有何本质差异。`
+      : `近十余年中该流年配置重复较少（属罕见慢星周期），建议重点核查当年【洞微大限与小限限主】及【原局恩星救应】是否构成完整因果链，切勿仅凭单一流年星下断语。`;
 
     return {
       targetYear: targetYear,
@@ -732,7 +900,6 @@
     };
   }
 
-  // 内置示例生辰（供无须立即输入隐私的用户体验 Phase 2 / 3）
   var SAMPLE_PROFILES = [
     { name: '示例甲（1994·北京）', y: 1994, mo: 8, d: 18, h: 14, mi: 20, tz: 8, dst: false, lat: 39.9, lon: 116.4, city: '北京', luoji: 'qing' },
     { name: '示例乙（1990·上海）', y: 1990, mo: 5, d: 17, h: 10, mi: 30, tz: 8, dst: false, lat: 31.23, lon: 121.47, city: '上海', luoji: 'qing' }
@@ -747,6 +914,7 @@
     xiaoxianAtAge: xiaoxianAtAge,
     palaceAspect: palaceAspect,
     sampleAnnualTransits: sampleAnnualTransits,
+    scanYearMonths: scanYearMonths,
     analyzeYear: analyzeYear,
     scanPastTenYears: scanPastTenYears,
     evalDomainYear: evalDomainYear,
