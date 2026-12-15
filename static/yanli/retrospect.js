@@ -83,7 +83,7 @@
       var noteEl = host.noteEl;
 
       // 1. 绘制核心骨架盘面
-      var R1 = 196, R2 = 166, R3 = 132, R4 = 64;
+      var R1 = 196, R2 = 166, R3 = 130, R4 = 64;
       var starts = QZ.xiuStarts(curMonthObj ? curMonthObj.utc : Date.UTC(s.year, 5, 15, 12, 0));
       var svg = '<svg class="yl-disc" id="retroSvg" viewBox="0 0 420 420" role="img" aria-label="以事溯盘核心骨架盘">';
 
@@ -104,13 +104,12 @@
         var isXiao = zhi === ev.base.xiaoxian.zhi;
         var isSunMo = curMonthObj && curMonthObj.sunZhi === zhi;
         svg += `<path class="gong-seg${isDom ? ' focus' : ''}" d="${arcPath(ga0, ga0 + 30, R2, R3)}"/>`;
-        var zp = wheelPt(ga0 + 15, R2 - 12);
-        var hp = wheelPt(ga0 + 15, R3 + 11);
-        svg += `<text class="gong-zhi${isDom ? ' focus' : ''}" x="${f1(zp[0])}" y="${f1(zp[1])}">${QZ.ZHI[zhi]}</text>`;
-        svg += `<text x="${f1(hp[0])}" y="${f1(hp[1])}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="9.2" fill="${isDom ? 'var(--gold)' : isXiao ? 'var(--ink-2)' : 'var(--ink-faint)'}">${g.house}${isXiao ? '·限' : ''}</text>`;
+        var mp = wheelPt(ga0 + 15, (R2 + R3) / 2);
+        svg += `<text class="gong-zhi${isDom ? ' focus' : ''}" x="${f1(mp[0])}" y="${f1(mp[1] - 6.5)}">${QZ.ZHI[zhi]}</text>`;
+        svg += `<text x="${f1(mp[0])}" y="${f1(mp[1] + 7.2)}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="8.8" fill="${isDom ? 'var(--gold)' : isXiao ? 'var(--ink-2)' : 'var(--ink-faint)'}">${g.house}${isXiao ? '·限' : ''}</text>`;
         if (isSunMo) {
-          var sp = wheelPt(ga0 + 25, R2 - 10);
-          svg += `<text x="${f1(sp[0])}" y="${f1(sp[1])}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="9" fill="var(--gold)">日</text>`;
+          var sp = wheelPt(ga0 + 25, R2 - 9);
+          svg += `<text x="${f1(sp[0])}" y="${f1(sp[1])}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="8.5" fill="var(--gold)">日</text>`;
         }
       }
       svg += `<circle class="ring" cx="${CX}" cy="${CY}" r="${R3}"/>`;
@@ -298,24 +297,44 @@
     function renderMonthStrip(moData, activeMonth) {
       var cur = moData.months[(activeMonth || 1) - 1] || moData.months[0];
       return `
-        <div class="yl-month-box" aria-label="目标年份十二月领域引动节律">
+        <div class="yl-month-box" aria-label="目标年份十二月双维领域引动节律">
           <div class="yl-month-head">
-            <span class="yl-section-label">细推到月 · 领域实历引动</span>
+            <span class="yl-section-label">细推到月 · 活跃度与恩难拆解</span>
             <span class="yl-month-peak">高峰月：${esc(moData.peakLabel)}</span>
+          </div>
+          <div class="yl-month-legend" aria-hidden="true">
+            <span><i class="yl-leg-dot en"></i>恩星托底/缓冲</span>
+            <span><i class="yl-leg-dot nan"></i>难星实压</span>
+            <span><i class="yl-leg-dot tg"></i>通关折减</span>
+            <span>柱高＝活跃度</span>
           </div>
           <div class="yl-month-strip">
             ${moData.months.map(function (m) {
-              var hPx = Math.max(4, Math.round(m.norm * 34));
+              var enPx = m.supportScore > 0 ? Math.max(3, Math.round((m.supportNorm || 0) * 34)) : 0;
+              var nanPx = m.pressureScore > 0 ? Math.max(3, Math.round((m.pressureNorm || 0) * 34)) : 0;
               var isOn = m.month === cur.month;
-              var cls = 'yl-mo-btn' + (m.isPeak ? ' peak' : '') + (m.tone === 'cinnabar' ? ' cinnabar' : '') + (isOn ? ' on' : '');
-              return `<button type="button" class="${cls}" data-retro-month="${m.month}" title="${m.name}（${m.jieqi}）· 强度 ${m.score.toFixed(1)}">
-                <span class="yl-mo-bar-wrap"><span class="yl-mo-bar" style="height:${hPx}px"></span></span>
+              var hasTg = !!(m.tongguan && m.tongguan.active);
+              var cls = 'yl-mo-btn' + (m.isPeak ? ' peak' : '') + (m.quality === 'hard_press' ? ' cinnabar' : '') + (isOn ? ' on' : '');
+              var segs = (enPx === 0 && nanPx === 0)
+                ? '<span class="yl-mo-seg idle" style="height:3px"></span>'
+                : `${nanPx > 0 ? `<span class="yl-mo-seg nan" style="height:${nanPx}px"></span>` : ''}${enPx > 0 ? `<span class="yl-mo-seg en" style="height:${enPx}px"></span>` : ''}`;
+              return `<button type="button" class="${cls}" data-retro-month="${m.month}" title="${m.name}（${m.jieqi}）· ${m.qualityLabel} · 活跃 ${m.activityScore.toFixed(1)}（托底 ${m.supportScore.toFixed(1)} / 实压 ${m.pressureScore.toFixed(1)}）">
+                <span class="yl-mo-bar-wrap">
+                  ${hasTg ? '<span class="yl-mo-tg-mark" title="五行通关折减"></span>' : ''}
+                  <span class="yl-mo-stack">${segs}</span>
+                </span>
                 <span class="yl-mo-lbl">${m.month}</span>
               </button>`;
             }).join('')}
           </div>
           <div class="yl-mo-detail">
-            <b>${cur.name}（${cur.jieqi}）</b>${cur.events.length ? cur.events.map(function (e) { return esc(e.text); }).join('；') + '。' : esc(cur.summary)}
+            <div class="yl-mo-detail-head">
+              <b>${cur.name}（${cur.jieqi}）</b>
+              <span class="yl-mo-qual ${esc(cur.quality)}">${esc(cur.qualityLabel)}</span>
+            </div>
+            <div class="yl-mo-scores">活跃 ${cur.activityScore.toFixed(1)} · <em>托底 ${cur.supportScore.toFixed(1)}</em> · <i>实压 ${cur.pressureScore.toFixed(1)}</i>${cur.tongguan ? `（原克 ${cur.rawNan.toFixed(1)} 经通关折减）` : ''}</div>
+            ${cur.tongguan ? `<div class="yl-mo-tg-note">通关救应：${esc(cur.tongguan.detail)}。</div>` : ''}
+            <div>${cur.events.length ? cur.events.map(function (e) { return esc(e.text); }).join('；') + '。' : esc(cur.summary)}</div>
           </div>
         </div>`;
     }

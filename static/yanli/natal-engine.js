@@ -180,134 +180,233 @@
     (keyActorIds || []).forEach(function (id) { focusIds[id] = true; });
 
     var months = semi.map(function (mo) {
-      var mScore = 0;
       var events = [];
-      var seenEvt = {};
+      var evtMap = {}; // key -> { key, w, cat: 'en'|'nan'|'neutral', tone, text, starId, starWx, lon, zhi, isOpp, isRetro, isStill }
       var bestSunZhi = QZ.gongOf(mo.pts[1].L.ri).zhi;
       var bestMarsZhi = QZ.gongOf(mo.pts[1].L.huo).zhi;
-      var nanWeight = 0, enWeight = 0;
 
-      function addEvt(key, w, tone, text, starId, lon) {
-        if (seenEvt[key] && seenEvt[key] >= w) return;
-        if (seenEvt[key]) mScore -= seenEvt[key];
-        seenEvt[key] = w;
-        mScore += w;
-        if (tone === 'cinnabar') nanWeight += w;
-        else if (tone === 'gold') enWeight += w;
-        var existing = events.find(function (e) { return e.key === key; });
-        if (existing) { existing.w = w; existing.text = text; }
-        else events.push({ key: key, w: w, tone: tone, text: text, starId: starId, lon: lon });
+      function addEvt(key, w, cat, tone, text, meta) {
+        if (evtMap[key] && evtMap[key].w >= w) return;
+        evtMap[key] = Object.assign({ key: key, w: w, cat: cat, tone: tone, text: text }, meta || {});
       }
 
       mo.pts.forEach(function (pt) {
-        // 1. 太阳过宫填实/对冲目标宫，或精确合冲目标宫主（太阳每月一宫，是最直观的「引爆扳机」）
+        // 1. 太阳过宫填实/对冲目标宫，或精确合冲目标宫主（太阳兼具火性：对土主构成火生土恩星，对金主构成火克金难星）
         var sunLon = pt.L.ri, sunZhi = QZ.gongOf(sunLon).zhi;
+        var sunRole = LOGIC.enNanRole(lord.wx, '火');
         var sunAspP = palaceAspect(sunZhi, primaryZhi);
         if (sunAspP && (sunAspP.code === 'shou' || sunAspP.code === 'chong')) {
-          addEvt('sun:palace', sunAspP.code === 'shou' ? 2.4 : 1.7, 'gold',
-            `太阳${sunAspP.code === 'shou' ? '入宫填实' : '对宫正冲'}${chart.gongs[primaryZhi].house}（${QZ.ZHI[sunZhi]}宫），把全年格局点亮发用`,
-            'ri', sunLon);
+          var sCat = sunRole.id === 'en' ? 'en' : (sunRole.id === 'nan' && sunAspP.code === 'chong' ? 'nan' : 'neutral');
+          addEvt('sun:palace', sunAspP.code === 'shou' ? 2.2 : 1.6, sCat, sCat === 'nan' ? 'cinnabar' : 'gold',
+            `太阳${sunAspP.code === 'shou' ? '入宫填实' : '对宫正冲'}${chart.gongs[primaryZhi].house}（${QZ.ZHI[sunZhi]}宫）`,
+            { starId: 'ri', starWx: '火', lon: sunLon, zhi: sunZhi, isOpp: sunAspP.code === 'chong', isFast: true });
         }
         var sunOrb0 = Math.abs(wrap180(sunLon - lord.lon));
         var sunOrb180 = Math.abs(Math.abs(wrap180(sunLon - lord.lon)) - 180);
         var sunOrb = Math.min(sunOrb0, sunOrb180);
         if (sunOrb <= 8.5) {
-          var isOpp = sunOrb180 < sunOrb0;
-          addEvt('sun:lord', sunOrb <= 4 ? 2.5 : 1.6, 'gold',
-            `太阳精确${isOpp ? '对冲' : '合'}原局宫主${lord.n}（距 ${sunOrb.toFixed(1)}°）`,
-            'ri', sunLon);
+          var isOppS = sunOrb180 < sunOrb0;
+          var slCat = sunRole.id === 'en' ? 'en' : sunRole.id === 'nan' ? 'nan' : 'neutral';
+          addEvt('sun:lord', sunOrb <= 4 ? 2.4 : 1.6, slCat, slCat === 'nan' ? 'cinnabar' : 'gold',
+            `太阳精确${isOppS ? '对冲' : '合'}原局宫主${lord.n}（距 ${sunOrb.toFixed(1)}°）`,
+            { starId: 'ri', starWx: '火', lon: sunLon, zhi: sunZhi, isOpp: isOppS, isFast: true, hitLord: true });
         }
 
-        // 2. 流年火星与本年核心慢星/四余（土、木、火、罗、计、孛、气）精确过宫或合冲宫主
+        // 2. 流年主星/四余（土、木、火、罗、计、孛、气）精确合冲宫主、进驻目标宫或留守
         TRANSIT_IDS.forEach(function (id) {
           var st = QZ.STAR[id];
           var lon = pt.L[id];
           var zhi = QZ.gongOf(lon).zhi;
           var role = LOGIC.enNanRole(lord.wx, st.wx);
-          var tone = role.id === 'nan' ? 'cinnabar' : role.id === 'en' ? 'gold' : 'muted';
+          var cat = role.id === 'nan' ? 'nan' : role.id === 'en' ? 'en' : 'neutral';
+          var tone = cat === 'nan' ? 'cinnabar' : cat === 'en' ? 'gold' : 'muted';
           var isFastTrigger = id === 'huo';
           var isKey = !!focusIds[id];
+          var spd = pt.sp[id];
+          var isRetro = spd != null && spd < 0;
+          var isStill = spd != null && Math.abs(spd) < ({ huo: 0.06, mu: 0.018, tu: 0.012 }[id] || 0);
 
           // 精确合/冲原局宫主星
           var orb0 = Math.abs(wrap180(lon - lord.lon));
           var orb180 = Math.abs(Math.abs(wrap180(lon - lord.lon)) - 180);
           var orb = Math.min(orb0, orb180);
-          var orbLim = isFastTrigger ? 10 : 6.5;
-          if (orb <= orbLim && (role.id === 'nan' || role.id === 'en' || isFastTrigger || isKey)) {
+          var orbLim = isFastTrigger ? 10 : 7.5;
+          if (orb <= orbLim && (cat === 'nan' || cat === 'en' || isFastTrigger || isKey)) {
             var tight = 1 + (orbLim - orb) / orbLim;
-            var w = (role.id === 'nan' ? 2.2 : role.id === 'en' ? 1.8 : 1.5) * tight;
-            if (isKey) w += 0.6;
+            var w = (cat === 'nan' ? 2.3 : cat === 'en' ? 2.0 : 1.4) * tight;
+            if (isKey) w += 0.5;
             var isOpp = orb180 < orb0;
-            addEvt(`${id}:lord`, Math.round(w * 10) / 10, tone,
-              `流年${st.n}（${role.name}）本月精确${isOpp ? '正冲' : '合度'}宫主${lord.n}（最近 ${orb.toFixed(1)}°）`,
-              id, lon);
+            addEvt(`${id}:lord`, Math.round(w * 10) / 10, cat, tone,
+              `流年${st.n}（${role.name}）精准${isOpp ? '正冲' : '合度'}宫主${lord.n}（最近 ${orb.toFixed(1)}°）`,
+              { starId: id, starWx: st.wx, lon: lon, zhi: zhi, isOpp: isOpp, isRetro: isRetro, isStill: isStill, isFast: isFastTrigger, hitLord: true });
           }
 
-          // 火星入目标宫或对宫（火星约 2 个月一宫，是极清晰的月度引动点）
+          // 火星进驻或对冲目标宫
           if (isFastTrigger) {
             var hAsp = palaceAspect(zhi, primaryZhi);
             if (hAsp && (hAsp.code === 'shou' || hAsp.code === 'chong')) {
-              var hw = (hAsp.code === 'shou' ? 2.3 : 1.6) * (role.id === 'nan' ? 1.2 : 1.0);
-              addEvt('huo:palace', Math.round(hw * 10) / 10, tone === 'muted' ? 'cinnabar' : tone,
-                `流年火星${hAsp.code === 'shou' ? '进驻' : '对冲'}${chart.gongs[primaryZhi].house}（${QZ.ZHI[zhi]}宫）`,
-                'huo', lon);
+              var hCat = cat === 'en' ? 'en' : 'nan';
+              var hw = (hAsp.code === 'shou' ? 2.2 : 1.6) * (cat === 'nan' ? 1.2 : 1.0);
+              addEvt('huo:palace', Math.round(hw * 10) / 10, hCat, hCat === 'en' ? 'gold' : 'cinnabar',
+                `流年火星（${role.name}）${hAsp.code === 'shou' ? '进驻' : '对冲'}${chart.gongs[primaryZhi].house}（${QZ.ZHI[zhi]}宫）`,
+                { starId: 'huo', starWx: '火', lon: lon, zhi: zhi, isOpp: hAsp.code === 'chong', isRetro: isRetro, isStill: isStill, isFast: true });
             }
           }
 
-          // 慢星/火星本月留守（速度趋零，停留压迫/凝聚显著放大）
-          var spd = pt.sp[id];
-          if (spd != null && Math.abs(spd) < ({ huo: 0.06, mu: 0.018, tu: 0.012 }[id] || 0)) {
+          // 慢星/火星留守
+          if (isStill) {
             var stAsp = palaceAspect(zhi, primaryZhi);
             if (stAsp && (stAsp.code === 'shou' || stAsp.code === 'chong' || isKey)) {
-              addEvt(`${id}:still`, 2.0, tone === 'muted' ? 'gold' : tone,
-                `流年${st.n}本月于${QZ.ZHI[zhi]}宫「留守」停驻，影响力高度凝聚`,
-                id, lon);
+              addEvt(`${id}:still`, 1.9, cat, cat === 'nan' ? 'cinnabar' : 'gold',
+                `流年${st.n}本月于${QZ.ZHI[zhi]}宫「留守」停驻，影响力凝聚放大`,
+                { starId: id, starWx: st.wx, lon: lon, zhi: zhi, isOpp: stAsp.code === 'chong', isRetro: isRetro, isStill: true });
             }
           }
         });
 
-        // 3. 金星过目标宫（尤其当目标宫主喜金或金为恩/难星时）
+        // 3. 金星合冲宫主（尤其恩/难星）
         var jinLon = pt.L.jin, jinZhi = QZ.gongOf(jinLon).zhi;
         var jinRole = LOGIC.enNanRole(lord.wx, '金');
-        var jinOrb = Math.min(Math.abs(wrap180(jinLon - lord.lon)), Math.abs(Math.abs(wrap180(jinLon - lord.lon)) - 180));
-        if (jinOrb <= 6 && (jinRole.id === 'en' || jinRole.id === 'nan')) {
-          addEvt('jin:lord', 1.4, jinRole.id === 'en' ? 'gold' : 'cinnabar',
-            `流年金星（${jinRole.name}）本月合冲宫主${lord.n}（距 ${jinOrb.toFixed(1)}°）`,
-            'jin', jinLon);
+        var jinOrb0 = Math.abs(wrap180(jinLon - lord.lon));
+        var jinOrb180 = Math.abs(Math.abs(wrap180(jinLon - lord.lon)) - 180);
+        var jinOrb = Math.min(jinOrb0, jinOrb180);
+        if (jinOrb <= 6.5 && (jinRole.id === 'en' || jinRole.id === 'nan')) {
+          addEvt('jin:lord', 1.5, jinRole.id, jinRole.id === 'en' ? 'gold' : 'cinnabar',
+            `流年金星（${jinRole.name}）本月${jinOrb180 < jinOrb0 ? '正冲' : '合'}宫主${lord.n}（距 ${jinOrb.toFixed(1)}°）`,
+            { starId: 'jin', starWx: '金', lon: jinLon, zhi: jinZhi, isOpp: jinOrb180 < jinOrb0, isFast: true, hitLord: true });
         }
       });
 
-      events.sort(function (a, b) { return b.w - a.w; });
-      var tone = nanWeight > enWeight * 1.15 ? 'cinnabar' : enWeight > nanWeight * 1.15 ? 'gold' : 'mixed';
+      events = Object.keys(evtMap).map(function (k) { return evtMap[k]; }).sort(function (a, b) { return b.w - a.w; });
+
+      // 拆分三大维度：恩星托底 rawEn、难星承压 rawNan、中性活跃 neutral
+      var rawEn = 0, rawNan = 0, neutral = 0;
+      var enEvts = [], nanEvts = [];
+      events.forEach(function (e) {
+        if (e.cat === 'en') { rawEn += e.w; enEvts.push(e); }
+        else if (e.cat === 'nan') { rawNan += e.w; nanEvts.push(e); }
+        else neutral += e.w;
+      });
+
+      // 五行通关检测：当月同有难星（N 克 L）与恩星（E 生 L），且构成 N → 生 → E → 生 → L 连续相生链
+      // （例如木克土 + 火生土 → 木生火生土；紫气/木星与火星/太阳同作用于土星）
+      var tongguan = null;
+      if (nanEvts.length && enEvts.length) {
+        for (var ni = 0; ni < nanEvts.length && !tongguan; ni++) {
+          for (var ei = 0; ei < enEvts.length && !tongguan; ei++) {
+            var nWx = nanEvts[ni].starWx, eWx = enEvts[ei].starWx;
+            if (nWx && eWx && LOGIC.WX_KE[nWx] === lord.wx && LOGIC.WX_GEN[nWx] === eWx && LOGIC.WX_GEN[eWx] === lord.wx) {
+              var nName = QZ.STAR[nanEvts[ni].starId] ? QZ.STAR[nanEvts[ni].starId].n : nWx;
+              var eName = QZ.STAR[enEvts[ei].starId] ? QZ.STAR[enEvts[ei].starId].n : eWx;
+              tongguan = {
+                active: true,
+                chain: `${nWx}→${eWx}→${lord.wx}`,
+                nanName: nName,
+                enName: eName,
+                detail: `${nName}（${nWx}难）与${eName}（${eWx}恩）同月作用于宫主${lord.n}（${lord.wx}），构成「${nWx}生${eWx}、${eWx}生${lord.wx}」五行通关，难星直克之力被折减转化`
+              };
+            }
+          }
+        }
+      }
+
+      // 承压值折减（有通关折减最高 52%，普通恩难同现折减 22%）
+      var effectiveNan = rawNan;
+      var rescuedAmount = 0;
+      if (tongguan && rawNan > 0) {
+        var rescueFactor = 0.52 * Math.min(1, rawEn / Math.max(0.6, rawNan));
+        rescuedAmount = rawNan * rescueFactor;
+        effectiveNan = rawNan - rescuedAmount;
+      } else if (rawEn >= 1.0 && rawNan >= 1.0) {
+        var bufFactor = 0.22 * Math.min(1, rawEn / Math.max(0.6, rawNan));
+        rescuedAmount = rawNan * bufFactor;
+        effectiveNan = rawNan - rescuedAmount;
+      }
+
+      // 双维度指标：
+      //   activityScore = 事件活跃度（柱子总高，反映忙乱/事件密集度）
+      //   supportScore  = 恩星托底/缓冲分（哑光金墨段）
+      //   pressureScore = 难星实压分（朱砂暗红段，已做通关折减）
+      var activityScore = Math.round((rawEn + rawNan + neutral) * 10) / 10;
+      var supportScore = Math.round((rawEn + neutral * 0.5 + rescuedAmount * 0.7) * 10) / 10;
+      var pressureScore = Math.round(effectiveNan * 10) / 10;
+      var netBalance = Math.round((supportScore - pressureScore) * 10) / 10;
+
+      // 当月定性（严格区分「忙而有撑」vs「停滞硬扛」）
+      var quality, qualityLabel, tone;
+      if (tongguan) {
+        quality = 'tongguan';
+        qualityLabel = '高负荷 · 通关有援';
+        tone = 'gold';
+      } else if (pressureScore >= 1.6 && supportScore < pressureScore * 0.55) {
+        quality = 'hard_press';
+        qualityLabel = '硬扛受压 · 缓冲弱';
+        tone = 'cinnabar';
+      } else if (supportScore >= 1.5 && pressureScore < 0.9) {
+        quality = 'supported';
+        qualityLabel = '恩星托底 · 顺势借力';
+        tone = 'gold';
+      } else if (activityScore >= 2.2) {
+        quality = 'mixed';
+        qualityLabel = '活跃交织 · 忙中有撑';
+        tone = pressureScore > supportScore ? 'cinnabar' : 'gold';
+      } else {
+        quality = 'calm';
+        qualityLabel = '平缓过渡';
+        tone = 'muted';
+      }
+
+      // 定位当月难星/核心引动星实际落宫（用于「体」的实际承压点）
+      var mainNanEvt = nanEvts[0] || null;
+      var hitZhi = mainNanEvt ? mainNanEvt.zhi : lord.zhi;
+
       return {
         month: mo.month,
         name: mo.name,
         jieqi: mo.jieqi,
         utc: mo.pts[1].utc,
-        score: Math.round(mScore * 10) / 10,
+        score: activityScore,           // 兼容旧字段：总引动活跃度
+        activityScore: activityScore,
+        rawEn: Math.round(rawEn * 10) / 10,
+        rawNan: Math.round(rawNan * 10) / 10,
+        supportScore: supportScore,
+        pressureScore: pressureScore,
+        netBalance: netBalance,
+        tongguan: tongguan,
+        quality: quality,
+        qualityLabel: qualityLabel,
         tone: tone,
         sunZhi: bestSunZhi,
         marsZhi: bestMarsZhi,
+        hitZhi: hitZhi,
+        hasOpp: events.some(function (e) { return e.isOpp; }),
+        hasRetroOrStill: events.some(function (e) { return e.isRetro || e.isStill; }),
+        hasFastTrigger: events.some(function (e) { return e.isFast; }),
         events: events.slice(0, 3),
-        summary: events.length ? events[0].text : `本月太阳行经${QZ.ZHI[bestSunZhi]}宫，无显著精确填实，以平缓过渡为主。`
+        summary: events.length ? events[0].text : `本月太阳行经${QZ.ZHI[bestSunZhi]}宫，无显著精确引动，整体以平缓过渡为主。`
       };
     });
 
-    // 标出最突出的 1～2 个高峰月份（间隔 >= 2 个月，或取最高 2 个峰）
-    var ranked = months.slice().sort(function (a, b) { return b.score - a.score; });
+    // 标出最突出的 1～2 个高峰月份（按总引动活跃度排序）
+    var ranked = months.slice().sort(function (a, b) { return b.activityScore - a.activityScore; });
     var peaks = [];
     for (var i = 0; i < ranked.length && peaks.length < 2; i++) {
-      if (ranked[i].score < 1.5) break;
+      if (ranked[i].activityScore < 1.5) break;
       if (peaks.every(function (p) { return Math.abs(p.month - ranked[i].month) >= 2; })) {
         peaks.push(ranked[i]);
       }
     }
-    if (!peaks.length && ranked[0] && ranked[0].score > 0) peaks.push(ranked[0]);
+    if (!peaks.length && ranked[0] && ranked[0].activityScore > 0) peaks.push(ranked[0]);
     peaks.sort(function (a, b) { return a.month - b.month; });
     peaks.forEach(function (p) { p.isPeak = true; });
 
-    var maxScore = ranked[0] ? Math.max(ranked[0].score, 3) : 3;
-    months.forEach(function (m) { m.norm = Math.min(1, m.score / maxScore); });
+    var maxAct = ranked[0] ? Math.max(ranked[0].activityScore, 3.2) : 3.2;
+    months.forEach(function (m) {
+      m.norm = Math.min(1, m.activityScore / maxAct);
+      var denom = Math.max(0.01, m.supportScore + m.pressureScore);
+      m.supportNorm = Math.min(1, (m.supportScore / denom) * m.norm);
+      m.pressureNorm = Math.min(1, (m.pressureScore / denom) * m.norm);
+    });
 
     return {
       year: year,
@@ -319,36 +418,44 @@
     };
   }
 
-  /* ================ 三、象意光谱词库（去算命套话，重质感与空间隐喻） ================ */
-  var HOUSE_DOMAINS = {
-    '命宫': { area: '自我方向 · 处境重心', words: ['转向', '承压', '重塑', '主动破局'] },
-    '财帛': { area: '资源流转 · 财帛调度', words: ['收支张力', '资源重组', '流动', '权衡'] },
-    '兄弟': { area: '平辈协作 · 往来网络', words: ['分合', '磨合', '照应', '竞合'] },
-    '田宅': { area: '居所根基 · 家庭秩序', words: ['筑基', '迁动', '安顿', '内稳'] },
-    '男女': { area: '创造产出 · 倾注之事', words: ['孕育', '释放', '牵挂', '表达'] },
-    '奴仆': { area: '日常事务 · 协理负担', words: ['琐务', '耗神', '梳理', '负重'] },
-    '夫妻': { area: '亲密契约 · 一对一关系', words: ['镜像', '拉锯', '贴近', '边界'] },
-    '疾厄': { area: '身心续航 · 隐性消耗', words: ['过载', '修整', '沉潜', '排压'] },
-    '迁移': { area: '远行变动 · 外部格局', words: ['位移', '出走', '视野敞开', '跨界'] },
-    '官禄': { area: '事业轨道 · 权责定位', words: ['权责', '考核', '攀升', '规则摩擦'] },
-    '福德': { area: '心境底色 · 思虑精神', words: ['思辨', '蒸腾', '沉淀', '独处'] },
-    '相貌': { area: '外在气象 · 门面应对', words: ['显露', '克制', '表里', '定力'] }
+  /* ================ 三、体用分层现代映射 + 逐月动态文案与可证伪极性标尺 ================ */
+  // 十二宫「用（外缘触发口）」与「体（实际承压本体）」现代广义映射，避免传统宫名造成单一误读
+  var PALACE_YONG_TI = {
+    '命宫': { yong: '个人主见 / 自我定位 / 主动抉择', ti: '自我主体感与身心定力', outward: 0.45, words: ['转向', '重塑', '主见', '边界'] },
+    '财帛': { yong: '现金流 / 收益定价 / 资源调度', ti: '物质安全感与资金资源底盘', outward: 0.3, words: ['收支张力', '资源重配', '定价', '流动'] },
+    '兄弟': { yong: '同辈协作 / 同事社群 / 信息往来与竞争', ti: '平级协作信任与日常社交能量', outward: 0.72, words: ['协作', '分合', '沟通', '竞合'] },
+    '田宅': { yong: '居住环境 / 家庭事务 / 固定资产与后方基地', ti: '家庭安稳感与内在根基底盘', outward: 0.25, words: ['筑基', '迁动', '安顿', '后方'] },
+    '男女': { yong: '创意产出 / 作品项目 / 情感投入与子女事务', ti: '创造力续航与心血倾注', outward: 0.55, words: ['产出', '投入', '释放', '牵挂'] },
+    '奴仆': { yong: '日常流程 / 琐碎交付 / 下属协理与杂务', ti: '日常精力续航与琐碎事务疲劳', outward: 0.35, words: ['琐务', '交付', '耗神', '梳理'] },
+    '夫妻': { yong: '一对一外部关系 / 合作契约 / 镜像对手', ti: '亲密边界感与一对一信任底盘', outward: 0.78, words: ['契约', '镜像', '拉锯', '对接'] },
+    '疾厄': { yong: '健康警讯 / 危机排查 / 隐性压力与阻滞', ti: '身体续航、精力储备与深层承压', outward: 0.15, words: ['过载', '修整', '沉潜', '排压'] },
+    '迁移': { yong: '远行位移 / 跨界变动 / 外部环境切换', ti: '适应弹性与对外拓展的安全边际', outward: 0.82, words: ['位移', '跨界', '变轨', '敞开'] },
+    '官禄': { yong: '职场权责 / 考核目标 / 公开定位与规则推进', ti: '社会成就感与职业方向底盘', outward: 0.76, words: ['权责', '考核', '推进', '规则'] },
+    '福德': { yong: '精神思辨 / 兴趣圈层 / 理想规划与幕后筹谋', ti: '深层心境安宁与精神内耗/滋养', outward: 0.22, words: ['思辨', '筹谋', '沉淀', '内耗'] },
+    '相貌': { yong: '外在形象 / 公开表达 / 体面应对与个人状态', ti: '个人身心状态、体面感与隐秘消耗', outward: 0.38, words: ['表里', '克制', '隐秘消耗', '定力'] }
   };
+
+  var HOUSE_DOMAINS = {};
+  Object.keys(PALACE_YONG_TI).forEach(function (k) {
+    HOUSE_DOMAINS[k] = { area: PALACE_YONG_TI[k].yong, words: PALACE_YONG_TI[k].words };
+  });
 
   var WX_FEEL = {
     '火': ['急促', '燥热', '锐利切割', '骤然点燃'],
     '土': ['厚重', '迟滞', '压实', '筑壁阻挡'],
     '金': ['肃杀', '决断', '硬碰', '剥离冗余'],
     '水': ['暗涌', '浸润', '迂回', '流动变通'],
-    '木': ['生发', '顶破', '舒展', '枝节横生']
+    '木': ['生发', '顶破', '枝节横生', '舒展']
   };
 
-  function buildSpectrum(focusPalace, daxian, lordStar, actors, hasTongguan, polarity) {
-    var d1 = HOUSE_DOMAINS[focusPalace.house] || HOUSE_DOMAINS['命宫'];
-    var d2 = HOUSE_DOMAINS[daxian.house] || HOUSE_DOMAINS['官禄'];
-    var domains = focusPalace.house === daxian.house
-      ? `${focusPalace.house}（${d1.area}）`
-      : `${focusPalace.house}（当年行年） · ${daxian.house}（大限底色）`;
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  function buildSpectrum(focusPalace, daxian, lordStar, actors, hasTongguan, polarity, chart) {
+    var yongMeta = PALACE_YONG_TI[focusPalace.house] || PALACE_YONG_TI['命宫'];
+    var lordGong = chart ? chart.gongs[lordStar.zhi] : null;
+    var tiHouseName = lordGong ? lordGong.house : daxian.house;
+    var tiMeta = PALACE_YONG_TI[tiHouseName] || PALACE_YONG_TI['命宫'];
+    var domains = `用：${focusPalace.house}（${yongMeta.yong}） → 体：${tiHouseName}（${tiMeta.ti}）`;
 
     var mainActor = actors[0];
     var actWx = mainActor ? mainActor.star.wx : lordStar.wx;
@@ -357,25 +464,141 @@
     var sensation;
     if (polarity === 'tension') {
       sensation = hasTongguan
-        ? `有一股${actFeel[0]}而${actFeel[2]}的外力正面向你当年「${focusPalace.house}」的轨道逼近；但盘中尚有恩星居中承接，冲突虽有顿挫，仍能在转折处借力卸压。`
-        : `原本按惯性平稳推进的「${focusPalace.house}」节奏，遭遇了一股${actFeel[0]}、${actFeel[2]}的正面阻力或顶撞。旧的平衡被强行切开，迫使你在压力下重新划定边界。`;
+        ? `经由「${focusPalace.house}（${yongMeta.yong}）」触发高负荷事务，但盘中存在恩星通关缓冲，最终落在「${tiHouseName}（${tiMeta.ti}）」上表现为忙乱承压却有外援托底。`
+        : `经由「${focusPalace.house}（${yongMeta.yong}）」触发${actFeel[0]}而${actFeel[2]}的阻力，实际压力与消耗最终沉淀在「${tiHouseName}（${tiMeta.ti}）」上。`;
     } else if (polarity === 'support') {
-      sensation = `当年「${focusPalace.house}」方向得到温润而持续的托举与滋养（恩星生扶），原本卡顿之处显现松动与借力之感，适合顺势铺展、承接积累。`;
+      sensation = `经由「${focusPalace.house}（${yongMeta.yong}）」打开顺势契机，恩星滋养稳稳落在「${tiHouseName}（${tiMeta.ti}）」上，呈现借力舒展之感。`;
     } else {
-      sensation = `当年「${focusPalace.house}」被双向力场同时点亮：一面是${actFeel[0]}的外部推力催促变轨，一面又有内在托底稳住骨架，呈现「先紧后松、破中有立」的节奏。`;
+      sensation = `经由「${focusPalace.house}（${yongMeta.yong}）」引动变轨与事务交织，最终在「${tiHouseName}（${tiMeta.ti}）」上体现为先紧后松、边压边撑的拉锯。`;
     }
 
     var kwSet = [];
-    function pushW(w) { if (w && kwSet.indexOf(w) < 0 && kwSet.length < 8) kwSet.push(w); }
-    if (daxian.isTransition) pushW('换限交界');
-    d1.words.slice(0, 2).forEach(pushW);
+    function pushW(w) { if (w && kwSet.indexOf(w) < 0 && kwSet.length < 7) kwSet.push(w); }
+    yongMeta.words.slice(0, 2).forEach(pushW);
+    tiMeta.words.slice(0, 2).forEach(pushW);
     actFeel.slice(0, 2).forEach(pushW);
-    if (polarity === 'tension') { pushW('外部顶撞'); pushW('边界校准'); }
-    else if (polarity === 'support') { pushW('借力托举'); pushW('顺势舒展'); }
-    else { pushW('先紧后松'); pushW('破立并存'); }
-    d2.words.slice(0, 2).forEach(pushW);
+    if (hasTongguan) pushW('忙而有援');
+    else if (polarity === 'tension') pushW('承压校准');
+    else pushW('顺势推进');
 
     return { domains: domains, sensation: sensation, keywords: kwSet };
+  }
+
+  // 核心：逐月动态体用文案 + 词云 + 3 组可证伪极性标尺（点击 1–12 月实时重算！）
+  function evalMonthDynamics(chart, yearData, monthObj) {
+    var fp = yearData.focusPalace || yearData.xiaoxian;
+    var dx = yearData.daxian;
+    var lord = yearData.limitLord;
+    var lordGong = chart.gongs[lord.zhi];
+    var yongMeta = PALACE_YONG_TI[fp.house] || PALACE_YONG_TI['命宫'];
+
+    // 「体（实际承压点）」= 宫主原局落宫 + 当月难星实际合度宫位（若不同则并列指出）+ 大限底色
+    var hitGong = monthObj && monthObj.hitZhi != null ? chart.gongs[monthObj.hitZhi] : lordGong;
+    var tiPrimaryGong = (monthObj && monthObj.pressureScore >= 1.2 && hitGong) ? hitGong : lordGong;
+    var tiMeta = PALACE_YONG_TI[tiPrimaryGong.house] || PALACE_YONG_TI['命宫'];
+    var tiExtra = (tiPrimaryGong.zhi !== lordGong.zhi)
+      ? `（连带宫主落${lordGong.house} · 大限${dx.house}底色）`
+      : (dx.zhi !== tiPrimaryGong.zhi ? `（大限${dx.house}底色）` : '');
+
+    var m = monthObj || {
+      month: 0, name: '全年', jieqi: '', activityScore: yearData.score,
+      supportScore: yearData.hasEnRescue ? 2 : 0.8, pressureScore: yearData.polarity === 'tension' ? 2.5 : 1.0,
+      tongguan: yearData.hasTongguan ? { active: true, chain: '五行通关', detail: '恩星居中缓冲' } : null,
+      quality: yearData.hasTongguan ? 'tongguan' : (yearData.polarity === 'tension' ? 'hard_press' : yearData.polarity === 'support' ? 'supported' : 'mixed'),
+      qualityLabel: yearData.hasTongguan ? '高负荷 · 通关有援' : '常态推进',
+      hasOpp: false, hasRetroOrStill: false, hasFastTrigger: false, events: []
+    };
+
+    var leadEvt = m.events && m.events[0] ? m.events[0] : null;
+    var leadWx = leadEvt && leadEvt.starWx ? leadEvt.starWx : lord.wx;
+    var leadStar = leadEvt && leadEvt.starId && QZ.STAR[leadEvt.starId] ? QZ.STAR[leadEvt.starId].n : '';
+    var feel = WX_FEEL[leadWx] || ['波动', '推进', '拉扯'];
+
+    // 1. 严格按「经由【用宫·外缘事务】触发，实际压力/能量最终落在【体宫·内在底盘】」重构句式
+    var sensation;
+    if (m.quality === 'tongguan') {
+      sensation = `本月经由「${fp.house}（${yongMeta.yong}）」触发高密度外缘事务，${m.tongguan.enName}居中通关化解${m.tongguan.nanName}直克（${m.tongguan.chain}）；最终落在「${tiPrimaryGong.house}（${tiMeta.ti}）」上表现为高负荷、忙乱但有外援救应，并非死扛。`;
+    } else if (m.quality === 'hard_press') {
+      sensation = `本月${leadStar ? `由流年${leadStar}引动，` : ''}经由「${fp.house}（${yongMeta.yong}）」遭遇${feel[0]}、${feel[2]}的正面阻力且缺乏恩星缓冲；实际压力与隐秘消耗最终落在「${tiPrimaryGong.house}（${tiMeta.ti}）」上，体感偏向硬扛、受阻或被迫停顿。`;
+    } else if (m.quality === 'supported') {
+      sensation = `本月${leadStar ? `得${leadStar}托底，` : ''}经由「${fp.house}（${yongMeta.yong}）」打开顺畅的推进窗口，恩星滋养稳稳落在「${tiPrimaryGong.house}（${tiMeta.ti}）」上，阻力较轻、易于借力落地或舒缓积压。`;
+    } else if (m.quality === 'mixed') {
+      sensation = `本月${leadStar ? `以${leadStar}为主线，` : ''}经由「${fp.house}（${yongMeta.yong}）」同时触发多项变动与拉扯，承压之余亦有局部缓冲；最终在「${tiPrimaryGong.house}（${tiMeta.ti}）」上呈现节奏偏紧、边应付边调整的忙乱感。`;
+    } else {
+      var sunGongName = m.sunZhi != null && chart.gongs[m.sunZhi] ? chart.gongs[m.sunZhi].house : '';
+      sensation = `本月日躔${sunGongName ? `「${sunGongName}」` : '常态宫位'}，「${fp.house}（${yongMeta.yong}）」外缘触发偏弱、无强星直冲；「${tiPrimaryGong.house}（${tiMeta.ti}）」处于惯性运转与休整期，可作平缓基线对照。`;
+    }
+
+    // 2. 逐月动态开放意象词云（随当月通关/硬扛/顺势/平缓与当月五行实时刷新）
+    var kw = [];
+    function addK(w) { if (w && kw.indexOf(w) < 0 && kw.length < 6) kw.push(w); }
+    if (m.quality === 'tongguan') {
+      addK('高负荷'); addK('忙而有援'); addK('通关卸力');
+    } else if (m.quality === 'hard_press') {
+      addK('硬扛承压'); addK('无缓冲'); addK('边界受逼');
+    } else if (m.quality === 'supported') {
+      addK('恩星托底'); addK('借力顺推'); addK('松动舒展');
+    } else if (m.quality === 'mixed') {
+      addK('多线交织'); addK('边压边撑'); addK('急促调整');
+    } else {
+      addK('平缓过渡'); addK('惯性推进'); addK('低波动蓄力');
+    }
+    addK(yongMeta.words[0]);
+    addK(tiMeta.words[0]);
+    if (m.activityScore >= 1.5) addK(feel[0]);
+    else addK(tiMeta.words[1]);
+
+    // 3. 三组可证伪极性标尺（0..100，左 0 ↔ 右 100）
+    // (a) 主战场偏向：外部人事摩擦 (0) ◀──●──▶ 内部身心/资源消耗 (100)
+    var outwardBase = yongMeta.outward * 0.42 + tiMeta.outward * 0.58; // 越高越偏外
+    var battle = (1 - outwardBase) * 100;
+    if (m.hasOpp) battle -= 14;             // 对宫正冲偏外部正面摩擦
+    if (m.hasRetroOrStill) battle += 14;    // 逆行留守偏内部消耗反刍
+    if (m.quality === 'hard_press' && tiMeta.outward < 0.45) battle += 10;
+    battle = Math.round(clamp01(battle / 100) * 84 + 8); // 8..92 留足可读余量
+
+    // (b) 压力质地：高能忙乱（有救应）(0) ◀──●──▶ 停滞硬扛（无缓冲）(100)
+    var pressTex = 50;
+    if (m.quality === 'tongguan') pressTex = 22 - Math.min(10, m.supportScore * 2);
+    else if (m.quality === 'supported') pressTex = 28;
+    else if (m.quality === 'hard_press') pressTex = 74 + Math.min(16, m.pressureScore * 3.5);
+    else if (m.quality === 'mixed') pressTex = 42 + (m.pressureScore - m.supportScore) * 7;
+    else pressTex = 46;
+    if (m.hasRetroOrStill && m.quality !== 'supported') pressTex += 8;
+    pressTex = Math.round(clamp01(pressTex / 100) * 84 + 8);
+
+    // (c) 节奏走势：主动向外破局 (0) ◀──●──▶ 被动叫停收缩 (100)
+    var tempo = 48;
+    if (m.quality === 'supported') tempo = 24;
+    else if (m.quality === 'tongguan') tempo = 38;
+    else if (m.quality === 'hard_press') tempo = 76;
+    else if (m.quality === 'mixed') tempo = 48 + (m.pressureScore - m.supportScore) * 6;
+    if (m.hasFastTrigger && m.quality !== 'hard_press') tempo -= 10;
+    if (m.hasRetroOrStill) tempo += 14;
+    tempo = Math.round(clamp01(tempo / 100) * 84 + 8);
+
+    function poleTag(val, leftTxt, rightTxt) {
+      if (val <= 38) return '偏 ' + leftTxt;
+      if (val >= 62) return '偏 ' + rightTxt;
+      return '居中拉锯';
+    }
+
+    return {
+      month: m.month,
+      monthLabel: m.month ? `${m.name}（${m.jieqi}）` : '全年综合',
+      quality: m.quality,
+      qualityLabel: m.qualityLabel,
+      tongguan: m.tongguan,
+      yong: { house: fp.house, zhi: fp.zhi, broad: yongMeta.yong },
+      ti: { house: tiPrimaryGong.house, zhi: tiPrimaryGong.zhi, broad: tiMeta.ti, extra: tiExtra },
+      sensation: sensation,
+      keywords: kw,
+      polarities: [
+        { id: 'battlefield', label: '主战场偏向', left: '外部人事摩擦', right: '内部身心/资源消耗', val: battle, tag: poleTag(battle, '外部摩擦', '内部消耗') },
+        { id: 'pressureTex', label: '压力质地', left: '高能忙乱（有救应）', right: '停滞硬扛（无缓冲）', val: pressTex, tag: poleTag(pressTex, '高能有援', '停滞硬扛') },
+        { id: 'tempo',       label: '节奏走势', left: '主动向外破局', right: '被动叫停收缩', val: tempo, tag: poleTag(tempo, '主动破局', '被动收缩') }
+      ]
+    };
   }
 
   /* ================ 四、单年核心骨架打分（以当年小限宫为年度焦点 + 洞微大限为十年背景） ================ */
@@ -558,7 +781,7 @@
       usedIds[st.id] = true;
     });
 
-    var spectrum = buildSpectrum(focusPalace, daxian, limitLord, keyActors, hasTongguan, polarity);
+    var spectrum = buildSpectrum(focusPalace, daxian, limitLord, keyActors, hasTongguan, polarity, chart);
 
     return {
       year: year,
@@ -617,8 +840,20 @@
     return {
       range: [startY, endY],
       allYears: all,
-      targets: targets
+      targets: targets,
+      targetYears: targets.map(function (t) { return t.year; })
     };
+  }
+
+  // 任意年份盲推数据（含 12 月实历节律）：支持 2016–2025 全部十年或生后任意年份自由切换
+  function getBlindYearData(chart, year, scan) {
+    var existing = scan && scan.allYears ? scan.allYears.find(function (x) { return x.year === year; }) : null;
+    var rec = existing || analyzeYear(chart, year);
+    if (!rec.monthly) {
+      rec.monthly = scanYearMonths(chart, rec.year, [rec.focusPalace.zhi, rec.daxian.zhi], rec.limitLordId, rec.keyActors.map(function (a) { return a.id; }));
+    }
+    rec.isStrong = !!(scan && scan.targetYears && scan.targetYears.indexOf(rec.year) >= 0);
+    return rec;
   }
 
   /* ================ 五、Phase 3：带对照组的以事溯盘（反附会校准器） ================ */
@@ -908,6 +1143,7 @@
   var api = {
     DONGWEI_SEQ: DONGWEI_SEQ,
     DOMAINS: DOMAINS,
+    PALACE_YONG_TI: PALACE_YONG_TI,
     SIGNAL_THRESHOLD: SIGNAL_THRESHOLD,
     SAMPLE_PROFILES: SAMPLE_PROFILES,
     dongweiAtAge: dongweiAtAge,
@@ -915,8 +1151,10 @@
     palaceAspect: palaceAspect,
     sampleAnnualTransits: sampleAnnualTransits,
     scanYearMonths: scanYearMonths,
+    evalMonthDynamics: evalMonthDynamics,
     analyzeYear: analyzeYear,
     scanPastTenYears: scanPastTenYears,
+    getBlindYearData: getBlindYearData,
     evalDomainYear: evalDomainYear,
     findControlYears: findControlYears
   };

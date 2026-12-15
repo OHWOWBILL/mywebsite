@@ -1168,18 +1168,46 @@ body.sky-collapsed .yl-topbar {
   color: var(--gold);
   letter-spacing: 0.06em;
 }
+.yl-month-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.yl-month-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.yl-leg-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+}
+.yl-leg-dot.en { background: var(--gold); }
+.yl-leg-dot.nan { background: var(--cinnabar); }
+.yl-leg-dot.tg {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: transparent;
+}
 .yl-month-strip {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 4px;
   align-items: end;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 .yl-mo-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 4px 1px 3px;
   border-radius: 3px;
   border: 1px solid transparent;
@@ -1192,21 +1220,39 @@ body.sky-collapsed .yl-topbar {
 }
 .yl-mo-bar-wrap {
   width: 100%;
-  height: 36px;
+  height: 44px;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
 }
-.yl-mo-bar {
-  width: 7px;
-  min-height: 3px;
-  border-radius: 2px 2px 0 0;
-  background: rgba(159, 149, 132, 0.36);
-  transition: height 0.22s var(--ease), background 0.2s;
+.yl-mo-tg-mark {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1.4px solid var(--gold);
+  flex: 0 0 auto;
 }
-.yl-mo-btn.peak .yl-mo-bar { background: var(--gold); }
-.yl-mo-btn.peak.cinnabar .yl-mo-bar { background: var(--cinnabar); }
-.yl-mo-btn.on .yl-mo-bar { width: 9px; }
+.yl-mo-stack {
+  width: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 1px;
+  transition: width 0.16s;
+}
+.yl-mo-btn.on .yl-mo-stack { width: 10px; }
+.yl-mo-seg {
+  display: block;
+  width: 100%;
+  border-radius: 1.5px;
+  transition: height 0.22s var(--ease);
+}
+.yl-mo-seg.nan { background: var(--cinnabar); }
+.yl-mo-seg.en { background: var(--gold); }
+.yl-mo-seg.idle { background: rgba(159, 149, 132, 0.32); }
 .yl-mo-lbl {
   font-family: var(--font-num);
   font-size: 10.5px;
@@ -1217,16 +1263,316 @@ body.sky-collapsed .yl-topbar {
 .yl-mo-btn.on .yl-mo-lbl { color: var(--ink-1); }
 
 .yl-mo-detail {
-  padding-top: 6px;
+  padding-top: 7px;
   border-top: 1px dashed var(--paper-rule);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.7;
   color: var(--ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.yl-mo-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
 }
 .yl-mo-detail b {
   font-family: var(--font-serif);
   color: var(--gold);
-  margin-right: 6px;
+}
+.yl-mo-qual {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 1px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--paper-rule-2);
+  color: var(--ink-muted);
+}
+.yl-mo-qual.tongguan,
+.yl-mo-qual.supported {
+  border-color: rgba(201, 164, 92, 0.5);
+  background: rgba(201, 164, 92, 0.1);
+  color: var(--gold);
+}
+.yl-mo-qual.hard_press {
+  border-color: rgba(209, 98, 80, 0.55);
+  background: rgba(209, 98, 80, 0.12);
+  color: var(--cinnabar);
+}
+.yl-mo-qual.mixed {
+  border-color: rgba(201, 164, 92, 0.35);
+  color: var(--ink-2);
+}
+.yl-mo-scores {
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.yl-mo-scores em { font-style: normal; color: var(--gold); }
+.yl-mo-scores i { font-style: normal; color: var(--cinnabar); }
+.yl-mo-tg-note {
+  padding: 5px 8px;
+  border-left: 2px solid var(--gold);
+  background: rgba(201, 164, 92, 0.08);
+  font-size: 12px;
+  color: var(--ink-1);
+}
+
+/* 体用分层读卡（用·外缘触发 vs 体·实际承压） */
+.yl-tiyong-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  background: rgba(22, 19, 17, 0.52);
+  border-top: 1px solid var(--paper-rule);
+  border-bottom: 1px solid var(--paper-rule);
+}
+.yl-ty-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.yl-ty-badge {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.yl-ty-badge.yong {
+  border: 1px solid rgba(201, 164, 92, 0.45);
+  color: var(--gold);
+}
+.yl-ty-badge.ti {
+  border: 1px solid rgba(209, 98, 80, 0.48);
+  color: var(--cinnabar);
+}
+.yl-ty-body b {
+  font-family: var(--font-serif);
+  color: var(--ink-1);
+  margin-right: 5px;
+}
+.yl-ty-body span {
+  color: var(--ink-muted);
+}
+
+/* 盲测校验层：3 组可证伪极性标尺（古仪游标质感） */
+.yl-polar-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(22, 19, 17, 0.56);
+  border-top: 1px solid var(--paper-rule);
+  border-bottom: 1px solid var(--paper-rule);
+}
+.yl-polar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.yl-polar-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.yl-polar-top em {
+  font-style: normal;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+.yl-polar-tag {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.yl-polar-track {
+  position: relative;
+  height: 12px;
+  display: flex;
+  align-items: center;
+}
+.yl-polar-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 164, 92, 0.42), var(--paper-rule-2) 50%, rgba(209, 98, 80, 0.42));
+}
+.yl-polar-mid {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--paper-rule-2);
+}
+.yl-polar-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--gold);
+  border: 1.5px solid #161311;
+  box-shadow: 0 0 0 2px rgba(201, 164, 92, 0.28);
+  transition: left 0.28s var(--ease), background 0.2s;
+}
+.yl-polar-dot.right {
+  background: var(--cinnabar);
+  box-shadow: 0 0 0 2px rgba(209, 98, 80, 0.28);
+}
+.yl-polar-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+/* ================ Stage 1：星盘主视觉重塑 + 十年时间轴 + 盘文联动 ================ */
+.yl-paper-inner.is-chart-first {
+  max-width: 1280px;
+}
+.yl-workspace.is-chart-first {
+  grid-template-columns: minmax(420px, 1.38fr) minmax(300px, 0.86fr);
+  gap: 24px 36px;
+}
+.yl-workspace.is-chart-first .yl-svg-wrap {
+  max-width: 530px;
+}
+.yl-workspace.is-chart-first .yl-controls {
+  max-width: 540px;
+}
+.yl-workspace.is-chart-first .yl-note-col {
+  gap: 13px;
+}
+
+/* 十年自由切换时间轴（强信号年标金点推荐，绝不锁死其他年份） */
+.yl-year-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.yl-year-rail {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+.yl-yr-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--paper-rule);
+  background: rgba(24, 20, 18, 0.62);
+  font-family: var(--font-num);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+.yl-yr-btn:hover {
+  border-color: var(--gold);
+  color: var(--ink-1);
+}
+.yl-yr-btn.strong {
+  border-color: rgba(201, 164, 92, 0.42);
+  color: var(--ink-2);
+}
+.yl-yr-btn.on {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-weight: 600;
+}
+.yl-yr-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.9;
+}
+.yl-yr-dot.empty {
+  background: transparent;
+}
+.yl-year-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.yl-strong-jumps {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.yl-strong-jumps span {
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+.yl-jump-pill {
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(201, 164, 92, 0.38);
+  background: rgba(201, 164, 92, 0.08);
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  color: var(--gold);
+  transition: background 0.16s, border-color 0.16s;
+}
+.yl-jump-pill:hover, .yl-jump-pill.on {
+  background: rgba(201, 164, 92, 0.22);
+  border-color: var(--gold);
+}
+
+/* 盘面实时轻读条（悬停/点击星盘星曜或宫位时由盘面引出） */
+.yl-wheel-whisper {
+  min-height: 22px;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+  text-align: center;
+  transition: color 0.18s;
+}
+.yl-wheel-whisper b { color: var(--gold); font-weight: 600; margin-right: 5px; }
+
+/* 盘文双向联动高亮 */
+.yl-disc .gong-seg { cursor: pointer; }
+.yl-disc .gong-seg.is-hovered { fill: rgba(201, 164, 92, 0.14); stroke: var(--gold); }
+.yl-disc [data-arc-key] { transition: opacity 0.18s, stroke-width 0.18s; }
+.yl-disc [data-arc-key].is-dimmed { opacity: 0.22; }
+.yl-disc [data-arc-key].is-linked { stroke-width: 3.4; opacity: 1; }
+.yl-disc .yl-star-node.is-linked circle { stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(201, 164, 92, 0.65)); }
+.yl-actor-btn.is-linked,
+.yl-why-item.is-linked {
+  border-color: var(--gold) !important;
+  background: rgba(201, 164, 92, 0.16) !important;
 }
 
 /* ================ 全屏跨视口「天人连线」SVG 覆层 ================ */
@@ -1260,13 +1606,19 @@ body.sky-collapsed .yl-topbar {
   .yl-exp-tabs::-webkit-scrollbar { display: none; }
   .yl-exp-tab { font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; }
   .yl-exp-num { margin-right: 3px; }
-  .yl-workspace {
+  .yl-workspace,
+  .yl-workspace.is-chart-first {
     grid-template-columns: 1fr;
     gap: 18px;
   }
-  .yl-svg-wrap { max-width: 340px; }
+  .yl-svg-wrap,
+  .yl-workspace.is-chart-first .yl-svg-wrap { max-width: 350px; }
+  .yl-year-rail { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .yl-verdict-title { font-size: 19px; }
   .yl-sky-caption { left: 12px; bottom: 10px; font-size: 11px; }
   .yl-month-strip { gap: 2px; }
-  .yl-mo-bar { width: 5px; }
+  .yl-mo-stack { width: 6px; }
+  .yl-mo-btn.on .yl-mo-stack { width: 8px; }
+  .yl-step-track { font-size: 11px; letter-spacing: 0.02em; gap: 4px; flex-wrap: nowrap; }
+  .yl-step-track span { white-space: nowrap; }
 }
