@@ -2506,6 +2506,13 @@ a.gj-han:hover { border-color: rgba(169, 148, 224, .55); transform: translateY(-
 }
 .gj-pid::before { content: attr(data-n); }
 .gj-p:hover .gj-pid, .gj-pid:focus { opacity: .75; }
+.gj-pen {
+  position: absolute; right: -2rem; top: .45em; font-size: .8rem; line-height: 1; color: var(--jin);
+  text-decoration: none; opacity: 0; transition: opacity .2s;
+}
+.gj-p:hover .gj-pen, .gj-pen:focus { opacity: .8; }
+.gj-reader.is-vert .gj-pen { right: auto; top: auto; bottom: -1.6rem; left: 0; }
+@media (max-width: 640px), (hover: none) { .gj-pen { right: -1.1rem; opacity: .45; } }
 .gj-p.is-at { background: linear-gradient(90deg, rgba(217, 174, 78, .1), transparent 70%); box-shadow: -.7rem 0 0 -.62rem var(--jin); }
 .gj-z, .gj-an { color: var(--ge-muted); font-size: .86em; }
 .gj-z { padding-left: 1em; }
