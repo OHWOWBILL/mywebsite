@@ -1321,6 +1321,11 @@
 
     $('expBar').hidden = currentPhase !== 'sandbox';
     $('birthStrip').hidden = currentPhase === 'sandbox';
+    var isChartFirst = currentPhase === 'blind';
+    var innerEl = document.querySelector('.yl-paper-inner');
+    var wsEl = document.querySelector('.yl-workspace');
+    if (innerEl) innerEl.classList.toggle('is-chart-first', isChartFirst);
+    if (wsEl) wsEl.classList.toggle('is-chart-first', isChartFirst);
 
     document.querySelectorAll('[data-phase]').forEach(function (b) {
       var on = b.dataset.phase === currentPhase;

@@ -112,7 +112,40 @@ const t0 = scan.targets[0];
 check(t0.keyActors.length >= 1 && t0.distractors.length >= 1 && t0.spectrum.keywords.length >= 4, 'Phase 2 目标年含核心受力星、干扰星与开放象意光谱卡', `(${t0.year}年 宫主${t0.limitLord.n})`);
 check(t0.monthly && t0.monthly.months.length === 12 && t0.monthly.peaks.length >= 1, 'Phase 2 细推到月产出 12 月实历节律与高峰月', `(${t0.monthly.peakLabel})`);
 
-// 7. Phase 3：反附会低信号诚实摊手 + 对照组年份反问 + 月度峰值校验
+// 7. Phase 2 迭代校验：任意年份盲推 + 双维月度通关折减 + 体用现代分层 + 逐月动态极性标尺
+const normalYear = scan.allYears.find(y => !scan.targetYears.includes(y.year));
+const normalData = NATAL.getBlindYearData(sampleC, normalYear.year, scan);
+const earlyData = NATAL.getBlindYearData(sampleC, 2012, scan);
+check(normalData && normalData.isStrong === false && normalData.monthly && normalData.monthly.months.length === 12,
+  'Phase 2 解除 3 年锁定：普通对照年可自由盲推并含 12 月节律', `(${normalYear.year}年 · ${normalData.focusPalace.house})`);
+check(earlyData && earlyData.year === 2012 && earlyData.monthly.months.length === 12,
+  'Phase 2 支持生后任意年份自由切换（含十年窗之外）', `(2012年 · ${earlyData.focusPalace.house})`);
+
+const sampleB = QZ.chart(NATAL.SAMPLE_PROFILES[1]);
+const scanB = NATAL.scanPastTenYears(sampleB, 2026);
+const tgYear2020 = NATAL.getBlindYearData(sampleB, 2020, scanB);
+const tgMo3 = tgYear2020.monthly.months[2]; // 2020 年 3 月：夫妻宫土星主，木→火→土通关
+check(tgMo3.tongguan && tgMo3.tongguan.active && tgMo3.pressureScore < tgMo3.rawNan && tgMo3.quality === 'tongguan',
+  'Phase 2 算法层：恩难同月构成五行连续相生时触发通关折减并定性高负荷有援',
+  `(${tgMo3.tongguan ? tgMo3.tongguan.chain : 'none'} · 原克${tgMo3.rawNan}->实压${tgMo3.pressureScore})`);
+check(tgYear2020.monthly.months.every(m => typeof m.activityScore === 'number' && typeof m.supportScore === 'number' && typeof m.pressureScore === 'number' && m.supportNorm >= 0 && m.pressureNorm >= 0),
+  'Phase 2 月度双维拆分：全部 12 月具备活跃度/托底/实压与双色归一化值');
+
+const dynM3 = NATAL.evalMonthDynamics(sampleB, tgYear2020, tgMo3);
+const calmOrOther = tgYear2020.monthly.months.find(m => m.quality !== 'tongguan');
+const dynOther = NATAL.evalMonthDynamics(sampleB, tgYear2020, calmOrOther);
+check(dynM3.yong.broad.includes('一对一') && dynM3.ti.house !== dynM3.yong.house && dynM3.sensation.includes('经由') && dynM3.sensation.includes('最终落在'),
+  'Phase 2 体用分层：区分用宫外缘现代广义象义与体宫实际承压本体',
+  `(用:${dynM3.yong.house} → 体:${dynM3.ti.house})`);
+check(dynM3.sensation !== dynOther.sensation && dynM3.keywords.join(',') !== dynOther.keywords.join(','),
+  'Phase 2 逐月动态联动：不同月份实时刷新体感文案与开放意象词云',
+  `(3月[${dynM3.quality}] vs ${calmOrOther.month}月[${dynOther.quality}])`);
+check(dynM3.polarities.length === 3 && dynM3.polarities.every(p => p.val >= 0 && p.val <= 100 && p.left && p.right) &&
+  dynM3.polarities.some((p, idx) => p.val !== dynOther.polarities[idx].val),
+  'Phase 2 盲测校验层：3 组可证伪极性标尺随月份动态变化',
+  `(${dynM3.polarities.map(p => p.label + ':' + p.val).join(' / ')})`);
+
+// 8. Phase 3：反附会低信号诚实摊手 + 对照组年份反问 + 月度峰值校验
 const retroLow = NATAL.evalDomainYear(sampleC, 2023, 'health');
 check(retroLow.lowSignal === true && retroLow.honestMessage.includes('信号较弱'), 'Phase 3 低信号年份触发诚实摊手兜底', `(score=${retroLow.score} < ${retroLow.threshold})`);
 
