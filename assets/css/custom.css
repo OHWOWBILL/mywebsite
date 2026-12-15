@@ -2480,6 +2480,11 @@ a.gj-han:hover { border-color: rgba(169, 148, 224, .55); transform: translateY(-
 }
 .gj-tool:hover, .gj-tool[aria-expanded="true"], .gj-tool[aria-pressed="true"] { border-color: var(--ge-rule); color: var(--ge-zi); }
 .gj-tool:focus-visible { outline: 1px solid var(--ge-zi); }
+.gj-tool-yanli {
+  width: auto; padding: 0 .65rem; font-size: .82rem; letter-spacing: .12em;
+  color: var(--jin, #D9AE4E); border-color: rgba(217, 174, 78, .35); text-decoration: none; white-space: nowrap;
+}
+.gj-tool-yanli:hover { border-color: var(--jin, #D9AE4E); color: var(--jin, #D9AE4E); background: rgba(217, 174, 78, .1); }
 
 .gj-drawer {
   position: sticky; top: 6.4rem; z-index: 39; max-height: 70vh; overflow-y: auto; margin: -1rem 0 1.6rem; padding: 0 1rem 1rem;

@@ -39,6 +39,18 @@
 <nav class="gj-bar" aria-label="阅读器">
   <a class="gj-bar-book" href="{{ $base }}">《{{ $bookPage.Title }}》</a>
   <span class="gj-bar-sp"></span>
+  {{- if eq $slug "xing-ping-hui-hai" }}
+    {{- $ylQuery := "" }}
+    {{- if eq $pian.slug "011" }}{{- $ylQuery = "phase=blind" }}
+    {{- else if eq $pian.slug "012" }}{{- $ylQuery = "phase=retro" }}
+    {{- else if eq $pian.slug "023" }}{{- $ylQuery = "exp=chandu" }}
+    {{- else if eq $pian.slug "055" }}{{- $ylQuery = "exp=chenxi" }}
+    {{- else if eq $pian.slug "056" }}{{- $ylQuery = "exp=tongguan" }}
+    {{- end }}
+    {{- with $ylQuery }}
+    <a class="gj-tool gj-tool-yanli" href="/yanli/?{{ . }}&amp;from={{ $.RelPermalink }}" title="切入七政四余观象演理台，抬头实景验证本篇理法">抬头观象</a>
+    {{- end }}
+  {{- end }}
   <button type="button" class="gj-tool" data-gj="mulu" aria-expanded="false" aria-controls="gj-drawer" title="目录与搜索">目</button>
   <button type="button" class="gj-tool" data-gj="smaller" title="字小些" aria-label="字小些">小</button>
   <button type="button" class="gj-tool" data-gj="bigger" title="字大些" aria-label="字大些">大</button>

@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-e3c1e460836c';
+const V = 'fb-6b4776d0e7b2';
 const PRE = [
   '/bazi/',
   '/beipai/',

@@ -1,0 +1,117 @@
+// 观象演理台自检：node scripts/yanli/check.js
+// 校验内容：
+//   1. 二十八宿距星 J2000 赤经赤纬转黄经后，必须与 QZ.XIU[i].lon0 严格对齐（容差 <= 0.05°）；
+//   2. 星官连线顶点下标全部有效、星等与坐标无非法值；
+//   3. 《星曜缠度歌》28 宿 × 11 曜抽取覆盖率与原文完整性校验；
+//   4. 实验一（通关/断通关）、实验二（真实留逆窗口与缠度）、实验三（2026 金水晨见夕伏与太阳高度）理法断言。
+'use strict';
+
+const QZ = require('../../static/qizheng/qizheng.js');
+const XP = require('../../static/xingpan/xingpan.js');
+const SKY = require('../../static/yanli/sky-data.js');
+const CHANDU = require('../../static/yanli/chandu-data.js');
+const LOGIC = require('../../static/yanli/qizheng-logic.js');
+const NATAL = require('../../static/yanli/natal-engine.js');
+
+let ok = 0, bad = 0;
+function check(cond, msg, detail) {
+  if (cond) { ok++; console.log('✓', msg + (detail ? ' ' + detail : '')); }
+  else { bad++; console.log('✗', msg + (detail ? ' ' + detail : '')); }
+}
+function angDiff(a, b) { return Math.abs(((a - b + 540) % 360) - 180); }
+
+// 1. 恒星表与二十八宿距星 J2000 黄经对齐校验
+check(SKY.stars.length >= 600, '真实恒星表载入', `(${SKY.stars.length} 颗星)`);
+check(SKY.mansions.length === 28, '二十八宿星官数量', `(${SKY.mansions.length} 宿)`);
+
+let maxJuDiff = 0, worstMansion = '';
+let badVertices = 0;
+SKY.mansions.forEach((m, i) => {
+  if (m.n !== QZ.XIU[i].n) badVertices++;
+  m.lines.forEach(seg => seg.forEach(idx => {
+    const st = SKY.stars[idx];
+    if (!st || !isFinite(st[0]) || !isFinite(st[1]) || !isFinite(st[2])) badVertices++;
+  }));
+  const ju = SKY.stars[m.ju];
+  const ecl = LOGIC.eqToEcl(ju[0], ju[1], LOGIC.EPS_J2000);
+  const diff = angDiff(ecl.lon, QZ.XIU[i].lon0);
+  if (diff > maxJuDiff) { maxJuDiff = diff; worstMansion = `${m.name}(${m.juName})`; }
+});
+check(badVertices === 0, '二十八宿星官顺序与顶点索引全部有效');
+check(maxJuDiff <= 0.05, '二十八宿距星 J2000 RA/Dec 转黄经与 QZ.XIU 严格对齐', `(最大偏差 ${maxJuDiff.toFixed(4)}° @ ${worstMansion})`);
+
+// 2. 《星曜缠度歌》28 宿 × 11 曜覆盖率校验
+const STAR_IDS = QZ.STARS.map(s => s.id);
+let covered = 0, shortVerses = 0;
+for (let i = 0; i < 28; i++) {
+  for (const sid of STAR_IDS) {
+    const entry = CHANDU.chandu[`${i}:${sid}`];
+    if (entry && entry.v && /^023-\d{3}$/.test(entry.id)) {
+      covered++;
+      if (entry.v.length < 24) shortVerses++;
+    }
+  }
+}
+const covPct = (covered / 308 * 100).toFixed(1);
+check(covered === 308, `《星曜缠度歌》28 宿 × 11 曜覆盖率`, `${covered}/308 (${covPct}%)`);
+check(shortVerses === 0, '全部缠度歌诀均含完整四句原文（无残缺短行）');
+
+// 3. 实验一：通关与「贪生忘克」力学断言
+LOGIC.TONGGUAN_PRESETS.forEach(preset => {
+  const on = LOGIC.evalTongguan(preset, { inPlace: true });
+  const off = LOGIC.evalTongguan(preset, { inPlace: false });
+  check(on.mode === 'tongguan' && off.mode === 'clash', `实验一 ${preset.name} 通关/断开状态切换`);
+});
+
+// 4. 实验二：真实留逆窗口与缠度联动断言
+['tu', 'huo', 'mu'].forEach(sid => {
+  const win = LOGIC.getRealRetroWindow(sid);
+  const spR = XP.speedOf(QZ.STAR[sid].src, win.rTime);
+  const spMid = XP.speedOf(QZ.STAR[sid].src, (win.rTime + win.dTime) / 2);
+  const stR = LOGIC.evalMotionState(sid, spR);
+  const stMid = LOGIC.evalMotionState(sid, spMid);
+  check(stR.code === 'still' && stR.haloScale >= 2.0, `实验二 ${QZ.STAR[sid].n}实历留守点判定与光晕放大`, `(速度 ${spR.toFixed(4)}°/日)`);
+  check(stMid.code === 'retro' && spMid < 0, `实验二 ${QZ.STAR[sid].n}实历逆行段判定`, `(速度 ${spMid.toFixed(4)}°/日)`);
+});
+const ch = LOGIC.evalChandu('tu', 45.2);
+check(ch.verse && ch.xiuInfo && ch.gongName.length > 0, '实验二缠度查询返回宿名、宫名与古诀', `(${ch.xiuText} · ${ch.gongName})`);
+
+// 5. 实验三：2026 金星/水星晨见夕伏与北京真实太阳高度校验
+const obs = { lat: 39.9, lon: 116.4, tz: 8, name: '北京' };
+const vEve = LOGIC.evalVisibility('venus', 0, 19.5, obs);
+const vComb = LOGIC.evalVisibility('venus', 70, 18.0, obs);
+const vMorn = LOGIC.evalVisibility('venus', 100, 29.8, obs);
+const vMid = LOGIC.evalVisibility('venus', 0, 24.0, obs);
+check(vEve.classical.code === 'evening' && vEve.elong > 35, '实验三 2026-08 金星东大距夕见', `(距日 ${vEve.elong.toFixed(1)}°)`);
+check((vComb.classical.code === 'combust' || vComb.classical.code === 'hidden') && vComb.elong < 9, '实验三 2026-10 金星下合伏日/灼烧', `(距日 ${vComb.elong.toFixed(1)}°)`);
+check(vMorn.classical.code === 'morning' && vMorn.dLon < 0, '实验三 2026-11 金星晨见启明', `(距日 ${vMorn.elong.toFixed(1)}°)`);
+check(vMid.sun.alt < -18, '实验三 北京子夜太阳高度处于天文黑夜', `(日高 ${vMid.sun.alt.toFixed(1)}°)`);
+
+const mEve = LOGIC.evalVisibility('mercury', 0, 20.1, obs);
+const mComb = LOGIC.evalVisibility('mercury', 28, 19.6, obs);
+const mMorn = LOGIC.evalVisibility('mercury', 48, 28.4, obs);
+check(mEve.classical.code === 'evening' && mEve.elong > 18, '实验三 2026-06 水星东大距夕见', `(距日 ${mEve.elong.toFixed(1)}°)`);
+check(mComb.classical.code === 'combust' || mComb.classical.code === 'hidden', '实验三 2026-07 水星下合伏日/灼烧', `(距日 ${mComb.elong.toFixed(1)}°)`);
+check(mMorn.classical.code === 'morning' && mMorn.elong > 15, '实验三 2026-08 水星西大距晨见', `(距日 ${mMorn.elong.toFixed(1)}°)`);
+
+// 6. Phase 2：洞微大限总年限 + 过去十年静默扫描与象意光谱卡校验
+const sumYears = NATAL.DONGWEI_SEQ.reduce((a, b) => a + b.years, 0);
+check(Math.abs(sumYears - 100) < 1e-6, 'Phase 2 洞微大限十二宫总年限合百年', `(${sumYears} 年)`);
+
+const sampleC = QZ.chart(NATAL.SAMPLE_PROFILES[0]);
+const scan = NATAL.scanPastTenYears(sampleC, 2026);
+check(scan.allYears.length === 10 && scan.targets.length >= 1 && scan.targets.length <= 2, 'Phase 2 过去十年信号扫描锁定 1~2 个强信号年', `(${scan.targets.map(t => t.year).join('、')})`);
+const t0 = scan.targets[0];
+check(t0.keyActors.length >= 1 && t0.distractors.length >= 1 && t0.spectrum.keywords.length >= 4, 'Phase 2 目标年含核心受力星、干扰星与开放象意光谱卡', `(${t0.year}年 限主${t0.limitLord.n})`);
+
+// 7. Phase 3：反附会低信号诚实摊手 + 对照组年份反问校验
+const retroLow = NATAL.evalDomainYear(sampleC, 2023, 'health');
+check(retroLow.lowSignal === true && retroLow.honestMessage.includes('信号较弱'), 'Phase 3 低信号年份触发诚实摊手兜底', `(score=${retroLow.score} < ${retroLow.threshold})`);
+
+const retroHi = NATAL.evalDomainYear(sampleC, 2023, 'career');
+check(retroHi.lowSignal === false && retroHi.triggers.length >= 1, 'Phase 3 显著信号年份产出核心骨架诱因', `(score=${retroHi.score}, ${retroHi.triggers[0].title})`);
+const ctrl = NATAL.findControlYears(sampleC, 2023, 'career', retroHi.triggers[0], 2026);
+check(ctrl.controls.length >= 1 && ctrl.controls.every(c => Math.abs(c.year - 2023) > 2), 'Phase 3 自动检索真实对照组年份且排除同一次慢星过宫', `(${ctrl.controls.map(c => c.year + '年').join('、')})`);
+
+console.log(`\n${ok} 过，${bad} 错`);
+process.exit(bad ? 1 : 0);
