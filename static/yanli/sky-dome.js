@@ -242,7 +242,7 @@
         : 0.16 * starFade;
       var stroke = nv
         ? (isMain ? `rgba(224,112,96,${lineAlpha.toFixed(3)})` : `rgba(165,78,68,${lineAlpha.toFixed(3)})`)
-        : (isMain ? `rgba(214,175,98,${lineAlpha.toFixed(3)})` : isSub ? `rgba(201,164,92,${lineAlpha.toFixed(3)})` : `rgba(154,176,208,${lineAlpha.toFixed(3)})`);
+        : (isMain ? `rgba(217,174,78,${lineAlpha.toFixed(3)})` : isSub ? `rgba(169,148,224,${lineAlpha.toFixed(3)})` : `rgba(163,157,176,${lineAlpha.toFixed(3)})`);
 
       ctx.strokeStyle = stroke;
       ctx.lineWidth = isMain ? 1.55 : isSub ? 1.05 : 0.75;
@@ -339,34 +339,34 @@
       grad.addColorStop(1, '#200D10');
       starFade = sunAlt > -4 ? clamp((2 - sunAlt) / 8, 0.1, 1) : 1;
     } else if (sunAlt <= -18) {
-      // 深夜玄黑墨蓝
-      grad.addColorStop(0, '#060911');
-      grad.addColorStop(0.68, '#0B1120');
-      grad.addColorStop(1, '#141B2B');
+      // 潜蛟阁紫夜穹顶（与全站 #17131F 无缝衔接）
+      grad.addColorStop(0, '#0C0913');
+      grad.addColorStop(0.66, '#130F1D');
+      grad.addColorStop(1, '#1B1528');
       starFade = 1;
     } else if (sunAlt <= -6) {
-      // 天文/航海暮光：深靛蓝 + 地平低光暗铜余晖
+      // 天文/航海暮光：紫夜深靛 + 地平低光暗铜余晖
       var t1 = (sunAlt + 18) / 12; // 0..1
-      grad.addColorStop(0, lerpHex('#060911', '#0D1528', t1));
-      grad.addColorStop(0.62, lerpHex('#0B1120', '#1B2238', t1));
-      grad.addColorStop(0.86, lerpHex('#141B2B', '#3E2B2A', t1));
-      grad.addColorStop(1, lerpHex('#141B2B', '#52342A', t1));
+      grad.addColorStop(0, lerpHex('#0C0913', '#161126', t1));
+      grad.addColorStop(0.62, lerpHex('#130F1D', '#241C36', t1));
+      grad.addColorStop(0.86, lerpHex('#1B1528', '#432D36', t1));
+      grad.addColorStop(1, lerpHex('#1B1528', '#563632', t1));
       starFade = 1 - t1 * 0.45;
     } else if (sunAlt <= 0) {
-      // 民用暮光/破晓：护眼低饱和琥珀烟霞
+      // 民用暮光/破晓：护眼低饱和紫霞琥珀
       var t2 = (sunAlt + 6) / 6;
-      grad.addColorStop(0, lerpHex('#0D1528', '#1A243C', t2));
-      grad.addColorStop(0.55, lerpHex('#1B2238', '#333447', t2));
-      grad.addColorStop(0.82, lerpHex('#3E2B2A', '#6A4738', t2));
-      grad.addColorStop(1, lerpHex('#52342A', '#85583D', t2));
+      grad.addColorStop(0, lerpHex('#161126', '#241D38', t2));
+      grad.addColorStop(0.55, lerpHex('#241C36', '#3A2E4B', t2));
+      grad.addColorStop(0.82, lerpHex('#432D36', '#6D4840', t2));
+      grad.addColorStop(1, lerpHex('#563632', '#865842', t2));
       starFade = 0.55 * (1 - t2 * 0.78);
     } else {
       // 日出后低光柔亮天穹（绝不刺眼纯白）
       var t3 = clamp(sunAlt / 14, 0, 1);
-      grad.addColorStop(0, lerpHex('#1A243C', '#2B3A54', t3));
-      grad.addColorStop(0.6, lerpHex('#333447', '#4B576C', t3));
-      grad.addColorStop(0.88, lerpHex('#6A4738', '#7B6959', t3));
-      grad.addColorStop(1, lerpHex('#85583D', '#6D5B4E', t3));
+      grad.addColorStop(0, lerpHex('#241D38', '#332C4A', t3));
+      grad.addColorStop(0.6, lerpHex('#3A2E4B', '#514A66', t3));
+      grad.addColorStop(0.88, lerpHex('#6D4840', '#7D675E', t3));
+      grad.addColorStop(1, lerpHex('#865842', '#6F5B54', t3));
       starFade = clamp(0.12 * (1 - t3), 0, 0.12);
     }
     ctx.fillStyle = grad;
@@ -380,7 +380,7 @@
     ctx.lineWidth = 0.85;
     ctx.strokeStyle = nv
       ? `rgba(196,94,82,${(0.22 * Math.max(0.35, starFade)).toFixed(3)})`
-      : `rgba(201,164,92,${(0.22 * Math.max(0.35, starFade)).toFixed(3)})`;
+      : `rgba(169,148,224,${(0.24 * Math.max(0.35, starFade)).toFixed(3)})`;
     ctx.beginPath();
     var started = false;
     var horizY = h * 0.78;
@@ -539,11 +539,11 @@
     }
     ctx.lineTo(w, h);
     ctx.closePath();
-    ctx.fillStyle = nv ? 'rgba(18, 6, 8, 0.94)' : 'rgba(12, 13, 19, 0.92)';
+    ctx.fillStyle = nv ? 'rgba(18, 6, 8, 0.94)' : 'rgba(20, 16, 29, 0.94)';
     ctx.fill();
 
     // 地平微线
-    ctx.strokeStyle = nv ? 'rgba(166, 72, 62, 0.22)' : 'rgba(201, 164, 92, 0.18)';
+    ctx.strokeStyle = nv ? 'rgba(166, 72, 62, 0.22)' : 'rgba(122, 91, 192, 0.28)';
     ctx.lineWidth = 0.8;
     ctx.beginPath();
     ctx.moveTo(0, base);
@@ -558,7 +558,7 @@
       ];
       ctx.font = '500 11px "Noto Serif SC", serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = nv ? 'rgba(204, 114, 100, 0.68)' : 'rgba(196, 178, 146, 0.65)';
+      ctx.fillStyle = nv ? 'rgba(204, 114, 100, 0.68)' : 'rgba(169, 148, 224, 0.72)';
       var self = this;
       dirs.forEach(function (d) {
         var pt = self._projHorizon(d.az, 0);

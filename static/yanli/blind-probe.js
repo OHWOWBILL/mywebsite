@@ -18,9 +18,11 @@
   var CX = 210, CY = 210;
   var WX_VAR = { '木': 'var(--wx-mu)', '火': 'var(--wx-huo)', '土': 'var(--wx-tu)', '金': 'var(--wx-jin)', '水': 'var(--wx-shui)' };
   var LS_NOTES = 'yanli.blind.notes.v1';
+  var LS_PREREG = 'yanli.blind.prereg.v1';
 
   function mod(a, n) { return ((a % n) + n) % n; }
   function f1(x) { return x.toFixed(1); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function wheelAng(lon) { return (270 + lon - 315) * RAD; }
   function wheelPt(lon, r) { var a = wheelAng(lon); return [CX + r * Math.cos(a), CY - r * Math.sin(a)]; }
@@ -28,6 +30,10 @@
     var p0 = wheelPt(a0, r1), p1 = wheelPt(a1, r1), p2 = wheelPt(a1, r2), p3 = wheelPt(a0, r2);
     var big = mod(a1 - a0, 360) > 180 ? 1 : 0;
     return `M${f1(p0[0])} ${f1(p0[1])} A${r1} ${r1} 0 ${big} 0 ${f1(p1[0])} ${f1(p1[1])} L${f1(p2[0])} ${f1(p2[1])} A${r2} ${r2} 0 ${big} 1 ${f1(p3[0])} ${f1(p3[1])}Z`;
+  }
+  function nowStamp() {
+    var d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
   }
   function loadNotes() { try { return JSON.parse(localStorage.getItem(LS_NOTES) || '{}'); } catch (e) { return {}; } }
   function saveNote(key, val) {
@@ -37,6 +43,22 @@
       localStorage.setItem(LS_NOTES, JSON.stringify(all));
     } catch (e) {}
   }
+  function loadPreregs() { try { return JSON.parse(localStorage.getItem(LS_PREREG) || '{}'); } catch (e) { return {}; } }
+  function savePrereg(key, rec) {
+    try {
+      var all = loadPreregs();
+      if (rec == null) delete all[key];
+      else all[key] = rec;
+      localStorage.setItem(LS_PREREG, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  var VERDICT_META = {
+    pending: { label: '待到期观察', cls: '' },
+    hit:     { label: '✓ 方向吻合', cls: 'hit' },
+    partial: { label: '△ 部分吻合', cls: '' },
+    miss:    { label: '✕ 未应验',   cls: 'miss' }
+  };
 
   function spreadPositions(items, minGap) {
     var arr = items.map(function (it) { return Object.assign({}, it, { pos: it.lon }); })
@@ -56,10 +78,12 @@
 
   function createBlindUI(host) {
     var s = {
-      selectedYear: null,   // 任意年份（不锁死在 3 个强信号年）
-      step: 1,              // 1: 定行年宫主, 2: 辨恩难受力, 3: 推演结论与月度定位
+      eraMode: 'past',      // 'past' (回顾过去10年) | 'future' (前瞻今明与未来)
+      selectedYear: null,   // 任意年份（过去/今年/未来均开放）
+      step: 1,              // 1: 定行年宫主, 2: 辨恩难受力, 3: 推演结论与月度/预记核验
       foundActors: [],
       activeMonth: null,
+      draftPrereg: '',
       feedback: '',
       feedbackTone: '',
       lastChartKey: ''
@@ -69,33 +93,50 @@
       s.step = 1;
       s.foundActors = [];
       s.activeMonth = null;
+      s.draftPrereg = '';
       s.feedback = '';
       s.feedbackTone = '';
     }
 
-    function noteKey(chart, year) {
+    function chartPrefix(chart) {
       var i = chart.input;
-      return `${i.y}-${i.mo}-${i.d}-${i.h}:${i.mi}|${year}`;
+      return `${i.y}-${i.mo}-${i.d}-${i.h}:${i.mi}`;
+    }
+    function noteKey(chart, year) {
+      return `${chartPrefix(chart)}|${year}`;
+    }
+    function preregKey(chart, year, month) {
+      return `${chartPrefix(chart)}|${year}|${month || 0}`;
+    }
+    function listChartPreregs(chart) {
+      var pref = chartPrefix(chart) + '|';
+      var all = loadPreregs();
+      return Object.keys(all).filter(function (k) { return k.indexOf(pref) === 0; })
+        .map(function (k) { return Object.assign({ key: k }, all[k]); })
+        .sort(function (a, b) { return (a.year - b.year) || (a.month - b.month); });
     }
 
     function render() {
       var chart = host.getChart();
       var scan = host.getScan();
+      var futureScan = host.getFutureScan ? host.getFutureScan() : null;
+      var curYear = host.getCurrentYear ? host.getCurrentYear() : 2026;
       var cKey = chart ? `${chart.utc}|${chart.input.lat}|${chart.input.lon}|${chart.luoji}` : '';
       if (cKey !== s.lastChartKey) {
         s.lastChartKey = cKey;
-        s.selectedYear = (scan && scan.targets && scan.targets.length) ? scan.targets[0].year : 2025;
+        s.eraMode = 'past';
+        s.selectedYear = (scan && scan.targets && scan.targets.length) ? scan.targets[0].year : (curYear - 1);
         resetProgress();
       }
 
       if (!chart || !scan) return;
-      var minYear = Math.min(2025, chart.input.y + 1);
-      var maxYear = 2025;
+      var minYear = Math.min(curYear - 1, chart.input.y + 1);
+      var maxYear = curYear + 10;
       if (!s.selectedYear || s.selectedYear < minYear || s.selectedYear > maxYear) {
-        s.selectedYear = (scan.targets && scan.targets.length) ? scan.targets[0].year : maxYear;
+        s.selectedYear = (scan.targets && scan.targets.length) ? scan.targets[0].year : (curYear - 1);
       }
 
-      var T = NATAL.getBlindYearData(chart, s.selectedYear, scan);
+      var T = NATAL.getBlindYearData(chart, s.selectedYear, scan, futureScan, curYear);
       var fp = T.focusPalace || T.xiaoxian;
       var dx = T.daxian;
       var moData = T.monthly;
@@ -110,12 +151,18 @@
       s.foundActors.forEach(function (k) { foundMap[k] = true; });
       var strongSet = {};
       (scan.targetYears || []).forEach(function (yr) { strongSet[yr] = true; });
+      if (futureScan && futureScan.targetYears) {
+        futureScan.targetYears.forEach(function (yr) { strongSet[yr] = true; });
+      }
+      var chartLedger = listChartPreregs(chart);
+      var sealedYearMap = {};
+      chartLedger.forEach(function (item) { sealedYearMap[item.year] = true; });
 
       var stageEl = host.stageEl;
       var ctrlEl = host.ctrlEl;
       var noteEl = host.noteEl;
 
-      // 1. 绘制大尺度宣纸盲推盘面（SVG 420×420，扩大显示占比）
+      // 1. 绘制大尺度紫夜盲推盘面（SVG 420×420）
       var R1 = 198, R2 = 168, R3 = 132, R4 = 64;
       var starts = QZ.xiuStarts(chart.utc);
       var svg = '<svg class="yl-disc" id="blindSvg" viewBox="0 0 420 420" role="img" aria-label="七政以盘盲推探案盘">';
@@ -152,7 +199,7 @@
         }
       }
       svg += `<circle class="ring" cx="${CX}" cy="${CY}" r="${R3}"/>`;
-      svg += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="rgba(22,19,17,0.8)" stroke="var(--paper-rule)"/>`;
+      svg += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="var(--paper-elev)" stroke="var(--paper-rule)"/>`;
 
       svg += '<defs>';
       svg += '<marker id="bArrGold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--gold)"/></marker>';
@@ -167,7 +214,7 @@
 
       var lordPt = natalPos[T.limitLordId];
       if (s.step >= 2 && lordPt) {
-        svg += `<path data-arc-key="lord" d="M ${f1(focusAnchor[0])} ${f1(focusAnchor[1])} Q ${CX} ${CY} ${f1(lordPt[0])} ${f1(lordPt[1])}" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.72"/>`;
+        svg += `<path data-arc-key="lord" d="M ${f1(focusAnchor[0])} ${f1(focusAnchor[1])} Q ${CX} ${CY} ${f1(lordPt[0])} ${f1(lordPt[1])}" fill="none" stroke="var(--zi-2)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.78"/>`;
       }
 
       var transitCandidates = spreadPositions(step2Pool.filter(function (a) { return a.source === 'transit'; }), 22);
@@ -200,14 +247,14 @@
         if (s.step === 1) {
           clickable = isSeven;
           dim = !isSeven;
-          ringStroke = isSeven ? 'rgba(201,164,92,0.52)' : 'transparent';
+          ringStroke = isSeven ? 'rgba(169,148,224,0.62)' : 'transparent';
           if (isSeven) dataAttr = `data-pick-lord="${st.id}"`;
         } else if (s.step === 2) {
           if (isLord) {
             ringStroke = 'var(--gold)';
           } else if (natalActor) {
             clickable = !isFound;
-            ringStroke = isFound ? (natalActor.role === 'en' ? 'var(--gold)' : 'var(--cinnabar)') : 'rgba(236,229,216,0.55)';
+            ringStroke = isFound ? (natalActor.role === 'en' ? 'var(--gold)' : 'var(--cinnabar)') : 'rgba(207,202,217,0.58)';
             dataAttr = `data-pick-actor="${natalActor.key}"`;
           } else {
             dim = true;
@@ -222,7 +269,7 @@
         var linkKey = isFound ? natalActor.key : (isLord && s.step >= 2 ? 'lord' : '');
         svg += `<g class="yl-star-node${clickable ? ' blind-pickable' : ''}" ${dataAttr} ${linkKey ? `data-link-key="${esc(linkKey)}"` : ''} data-star-id="${st.id}" ${tid ? `data-tether-id="${tid}"` : ''} data-xiu="${st.xiu}" transform="translate(${f1(pt[0])},${f1(pt[1])})" opacity="${op}">`;
         if (clickable || isLord || isFound) {
-          svg += `<circle r="${isLord && s.step >= 2 ? 16.5 : 14.5}" fill="rgba(24,20,18,0.92)" stroke="${ringStroke}" stroke-width="${isLord && s.step >= 2 ? 1.8 : 1.2}" ${clickable && s.step === 2 ? 'stroke-dasharray="3 2"' : ''}/>`;
+          svg += `<circle r="${isLord && s.step >= 2 ? 16.5 : 14.5}" fill="var(--paper-bg)" stroke="${ringStroke}" stroke-width="${isLord && s.step >= 2 ? 1.8 : 1.2}" ${clickable && s.step === 2 ? 'stroke-dasharray="3 2"' : ''}/>`;
         } else {
           svg += `<circle r="13" fill="transparent"/>`;
         }
@@ -235,43 +282,51 @@
           var pt = transitPos[act.key];
           var isFound = !!foundMap[act.key] || (s.step === 3 && act.isCorrect);
           var col = WX_VAR[act.star.wx] || 'var(--gold)';
-          var stroke = isFound ? (act.role === 'en' ? 'var(--gold)' : 'var(--cinnabar)') : 'var(--ink-2)';
+          var stroke = isFound ? (act.role === 'en' ? 'var(--gold)' : 'var(--cinnabar)') : 'var(--zi-2)';
           svg += `<g class="yl-star-node${s.step === 2 && !isFound ? ' blind-pickable' : ''}" data-pick-actor="${act.key}" data-link-key="${esc(act.key)}" data-tether-id="blind-${act.key}" data-xiu="${act.xiu}" transform="translate(${f1(pt[0])},${f1(pt[1])})">`;
-          svg += `<circle r="15.5" fill="rgba(30,22,20,0.96)" stroke="${stroke}" stroke-width="${isFound ? 2 : 1.3}" ${!isFound ? 'stroke-dasharray="3 2"' : ''}/>`;
+          svg += `<circle r="15.5" fill="var(--paper-deep)" stroke="${stroke}" stroke-width="${isFound ? 2 : 1.3}" ${!isFound ? 'stroke-dasharray="3 2"' : ''}/>`;
           svg += `<text class="yl-star-glyph" font-size="13.5" fill="${col}" y="-1">${act.star.s}</text>`;
-          svg += `<text x="12" y="-10" text-anchor="middle" font-family="var(--font-serif)" font-size="9" fill="var(--gold)">流</text>`;
+          svg += `<text x="12" y="-10" text-anchor="middle" font-family="var(--font-serif)" font-size="9" fill="var(--zi-2)">流</text>`;
           svg += '</g>';
         });
       }
 
-      svg += `<text x="${CX}" y="${CY - 18}" text-anchor="middle" font-family="var(--font-serif)" font-size="10.5" fill="var(--ink-muted)" letter-spacing="0.14em">${curMonthObj ? curMonthObj.name + ' · ' + curMonthObj.jieqi.split('·')[0] : (T.isStrong ? '强信号推荐' : '盲测对照年')}</text>`;
+      var eraBadge = T.era === 'future' ? '未来前瞻' : T.era === 'present' ? '今年演理' : (T.isStrong ? '强信号推荐' : '盲测对照年');
+      svg += `<text x="${CX}" y="${CY - 18}" text-anchor="middle" font-family="var(--font-serif)" font-size="10.5" fill="${T.era !== 'past' ? 'var(--zi-2)' : 'var(--ink-muted)'}" letter-spacing="0.14em">${curMonthObj ? curMonthObj.name + ' · ' + curMonthObj.jieqi.split('·')[0] : eraBadge}</text>`;
       svg += `<text x="${CX}" y="${CY + 6}" text-anchor="middle" font-family="var(--font-num)" font-size="24" font-weight="600" fill="var(--gold)">${T.year}</text>`;
       svg += `<text x="${CX}" y="${CY + 27}" text-anchor="middle" font-family="var(--font-serif)" font-size="11" fill="var(--ink-2)">${T.age}岁 · ${fp.house}</text>`;
       svg += '</svg>';
 
       stageEl.innerHTML = svg;
 
-      // 2. 盘面下方：轻读联动条 + 完整十年时间轴（强信号角标推荐，自由切任意年份）
-      var tenYears = [];
-      for (var y = scan.range[0]; y <= scan.range[1]; y++) tenYears.push(y);
+      // 2. 盘面下方：轻读联动条 + 回顾过去/前瞻未来切换 + 年份时间轴 + 任意年份下拉
+      var activeScan = (s.eraMode === 'future' && futureScan) ? futureScan : scan;
+      var railYears = [];
+      for (var y = activeScan.range[0]; y <= activeScan.range[1]; y++) railYears.push(y);
       var allYearsOpt = [];
       for (var ay = maxYear; ay >= minYear; ay--) allYearsOpt.push(ay);
 
       var defaultWhisper = s.step === 1
-        ? `悬停盘面宫位或星曜可查看所在宿度 · 请点击掌管「${QZ.ZHI[fp.zhi]}宫」的宫主星`
+        ? `悬停盘面宫位或星曜可查看宿度 · 请点击掌管「${QZ.ZHI[fp.zhi]}宫」的宫主星`
         : s.step === 2
           ? `悬停星曜可对照宫位与受力 · 请点出核心作用星`
-          : `悬停盘上流年星或宫位，同步高亮对应连线与右侧条目`;
+          : `悬停盘上任意星曜或宫位，同步高亮对应连线与右侧条目`;
 
       ctrlEl.innerHTML = `
         <div class="yl-wheel-whisper" id="wheelInspectLine">${esc(defaultWhisper)}</div>
+        <div class="yl-era-switch" role="tablist" aria-label="时间方向切换">
+          <button type="button" role="tab" class="yl-era-btn${s.eraMode === 'past' ? ' on' : ''}" data-era="past" aria-selected="${s.eraMode === 'past'}">回顾过去（${scan.range[0]}–${scan.range[1]}）</button>
+          <button type="button" role="tab" class="yl-era-btn${s.eraMode === 'future' ? ' on' : ''}" data-era="future" aria-selected="${s.eraMode === 'future'}">前瞻未来（${futureScan ? futureScan.range[0] + '–' + futureScan.range[1] : curYear + '起'}）</button>
+        </div>
         <div class="yl-year-bar" aria-label="年份自由切换">
-          <div class="yl-year-rail">
-            ${tenYears.map(function (yr) {
+          <div class="yl-year-rail${s.eraMode === 'future' ? ' future' : ''}">
+            ${railYears.map(function (yr) {
               var isStrong = !!strongSet[yr];
               var isOn = yr === T.year;
+              var hasSeal = !!sealedYearMap[yr];
               var cls = 'yl-yr-btn' + (isStrong ? ' strong' : '') + (isOn ? ' on' : '');
-              return `<button type="button" class="${cls}" data-blind-year="${yr}" title="${yr} 年${isStrong ? '（强信号推荐）' : '（普通对照年）'}">
+              return `<button type="button" class="${cls}" data-blind-year="${yr}" title="${yr} 年${isStrong ? '（重点推荐）' : '（普通对照）'}${hasSeal ? ' · 已有封存预记' : ''}">
+                ${hasSeal ? '<span class="yl-yr-seal" title="已有封存预记">印</span>' : ''}
                 <span>${yr}</span>
                 <span class="yl-yr-dot${isStrong ? '' : ' empty'}" aria-hidden="true"></span>
               </button>`;
@@ -279,15 +334,16 @@
           </div>
           <div class="yl-year-meta">
             <div class="yl-strong-jumps">
-              <span>强信号推荐：</span>
-              ${scan.targets.map(function (item) {
+              <span>${s.eraMode === 'future' ? '前瞻关注年：' : '强信号推荐：'}</span>
+              ${activeScan.targets.map(function (item) {
                 return `<button type="button" class="yl-jump-pill${item.year === T.year ? ' on' : ''}" data-blind-year="${item.year}">${item.year}·${item.focusPalace.house}</button>`;
               }).join('')}
             </div>
             <div class="yl-ctrl-row" style="gap:6px">
-              <select id="blindAnyYear" class="yl-select" aria-label="任选年份盲测">
+              <select id="blindAnyYear" class="yl-select" aria-label="任选过去或未来年份">
                 ${allYearsOpt.map(function (yr) {
-                  return `<option value="${yr}"${yr === T.year ? ' selected' : ''}>${yr}年（${yr - chart.input.y}岁${strongSet[yr] ? ' ★' : ''}）</option>`;
+                  var tag = yr === curYear ? '·今年' : yr > curYear ? '·未来' : '';
+                  return `<option value="${yr}"${yr === T.year ? ' selected' : ''}>${yr}年（${yr - chart.input.y}岁${tag}${strongSet[yr] ? ' ★' : ''}${sealedYearMap[yr] ? ' 印' : ''}）</option>`;
                 }).join('')}
               </select>
               ${s.step > 1 ? '<button type="button" class="yl-chip" id="blindRetryBtn">重推</button>' : ''}
@@ -295,37 +351,57 @@
           </div>
         </div>`;
 
-      // 3. 右侧：精简推演结论面板（理法拆解折叠至底部抽屉，不喧宾夺主）
+      // 3. 右侧：精简推演结论面板（支持过去回溯复盘 & 未来先写后验封存）
       var stepBar = `<div class="yl-step-track" aria-label="推演步骤">
         <span class="${s.step === 1 ? 'on' : 'done'}">① 定行年宫主</span>
         <span class="sep">→</span>
         <span class="${s.step === 2 ? 'on' : s.step > 2 ? 'done' : ''}">② 辨恩难受力</span>
         <span class="sep">→</span>
-        <span class="${s.step === 3 ? 'on' : ''}">③ 结论与月度定位</span>
+        <span class="${s.step === 3 ? 'on' : ''}">③ ${T.era !== 'past' ? '前瞻预记与月度' : '结论与月度定位'}</span>
       </div>`;
 
+      var ledgerHtml = chartLedger.length ? `
+        <details class="yl-trace-box" id="blindPreregLedger">
+          <summary>我的封存预记台账（${chartLedger.length} 条 · 点击跳转核验）</summary>
+          <div class="yl-ledger-list">
+            ${chartLedger.map(function (item) {
+              var vm = VERDICT_META[item.verdict || 'pending'] || VERDICT_META.pending;
+              return `<button type="button" class="yl-ledger-item" data-jump-prereg="${item.year}|${item.month}">
+                <b>${item.year}年${item.month}月</b>
+                <em>${esc(item.text)}</em>
+                <span class="yl-ledger-tag ${vm.cls}">${vm.label}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </details>` : '';
+
       var bodyHtml = '';
+      var dynForSeal = null;
       if (s.step === 1) {
+        var step1Seal = T.era === 'future' ? '未来前瞻 · Step 1'
+          : T.era === 'present' ? '今年演理 · Step 1'
+          : (T.isStrong ? '强信号年 · Step 1' : '普通对照年 · Step 1');
         bodyHtml = `
           <div class="yl-verdict-head">
-            <span class="yl-seal">${T.isStrong ? '强信号年 · Step 1' : '普通对照年 · Step 1'}</span>
+            <span class="yl-seal ${T.era !== 'past' ? 'zi' : ''}">${step1Seal}</span>
             <h2 class="yl-verdict-title">点出 ${T.year} 年「${fp.house}」宫主星</h2>
           </div>
           <div class="yl-readout">
             <span>当年行年<b>${fp.house} · ${QZ.ZHI[fp.zhi]}宫</b></span>
             <span>大限底色<b>${dx.house} · ${QZ.ZHI[dx.zhi]}宫</b></span>
           </div>
-          <p class="yl-physics">在左侧星盘上，亲手点击掌管<strong>「${QZ.ZHI[fp.zhi]}宫」</strong>的七政宫主星。</p>
+          <p class="yl-physics">在左侧星盘上，亲手点击掌管<strong>「${QZ.ZHI[fp.zhi]}宫」</strong>的七政宫主星${T.era !== 'past' ? '，完成后即可查看逐月极性坐标并封存事前预记。' : '。'}</p>
           ${s.feedback ? `<p class="yl-socratic-fb ${s.feedbackTone}">${esc(s.feedback)}</p>` : ''}
           <details class="yl-trace-box">
             <summary>查看宫主速查口诀</summary>
             <p class="yl-guji-sub" style="margin-top:6px">子丑土、寅亥木、卯戌火、辰酉金、巳申水、午日、未月。</p>
-          </details>`;
+          </details>
+          ${ledgerHtml}`;
       } else if (s.step === 2) {
         var remaining = T.keyActors.length - s.foundActors.length;
         bodyHtml = `
           <div class="yl-verdict-head">
-            <span class="yl-seal">Step 2 · 辨认恩难</span>
+            <span class="yl-seal zi">Step 2 · 辨认恩难</span>
             <h2 class="yl-verdict-title">勾出引动「${T.limitLord.n}」的核心星</h2>
           </div>
           <div class="yl-readout">
@@ -333,7 +409,7 @@
             <span>宫主<b>${T.limitLord.n}（${T.limitLord.wx}）</b></span>
             <span>待寻<b>${remaining} 颗</b></span>
           </div>
-          <p class="yl-physics">在左侧虚线星曜或下方候选中，勾出今年真正构成「恩生 / 难克」的 <strong>${T.keyActors.length} 颗</strong>核心星：</p>
+          <p class="yl-physics">在左侧虚线星曜或下方候选中，勾出 ${T.year} 年真正构成「恩生 / 难克」的 <strong>${T.keyActors.length} 颗</strong>核心星：</p>
           <div class="yl-actor-list">
             ${step2Pool.map(function (a) {
               var ok = !!foundMap[a.key];
@@ -343,11 +419,16 @@
               </button>`;
             }).join('')}
           </div>
-          ${s.feedback ? `<p class="yl-socratic-fb ${s.feedbackTone}">${esc(s.feedback)}</p>` : ''}`;
+          ${s.feedback ? `<p class="yl-socratic-fb ${s.feedbackTone}">${esc(s.feedback)}</p>` : ''}
+          ${ledgerHtml}`;
       } else {
-        // Step 3：双色月柱 + 体用分层 + 逐月动态力学体感 + 3 组可证伪极性标尺 + 动态词云；底层理法拆解折叠至底部
+        // Step 3：双色月柱 + 体用分层 + 逐月动态力学体感 + 3 组可证伪极性标尺 + 动态词云 + 先写后验封存卡
         var dyn = NATAL.evalMonthDynamics(chart, T, curMonthObj);
+        dynForSeal = dyn;
         var savedText = loadNotes()[noteKey(chart, T.year)] || '';
+        var pKey = preregKey(chart, T.year, curMonthObj ? curMonthObj.month : 0);
+        var sealedRec = loadPreregs()[pKey] || null;
+        var isForwardSlot = T.year >= curYear || !!sealedRec;
         var isQuiet = T.keyActors.length === 0;
         var tone = dyn.quality === 'hard_press' ? 'cinnabar'
           : (dyn.quality === 'tongguan' || dyn.quality === 'supported') ? 'gold'
@@ -356,10 +437,62 @@
         var focusMonthTxt = curMonthObj ? curMonthObj.name : (moData && moData.peaks.length
           ? moData.peaks.map(function (p) { return p.month + '月'; }).join('、') : '全年');
 
+        var recordBlockHtml = '';
+        if (isForwardSlot) {
+          if (sealedRec) {
+            var vm = VERDICT_META[sealedRec.verdict || 'pending'] || VERDICT_META.pending;
+            recordBlockHtml = `
+              <div class="yl-prereg-box" id="blindPreregBox">
+                <div class="yl-prereg-head">
+                  <b>先写后验 · ${T.year} 年 ${esc(focusMonthTxt)} 封存预记</b>
+                  <span class="yl-prereg-stamp${sealedRec.verdict && sealedRec.verdict !== 'pending' ? ' verified' : ''}">已封存 · ${esc(sealedRec.sealedAt)}</span>
+                </div>
+                <div class="yl-prereg-sealed">
+                  <p>${esc(sealedRec.text)}</p>
+                  <div class="yl-prereg-snap">封存快照：用 ${esc(sealedRec.yong)} → 体 ${esc(sealedRec.ti)} ｜ ${esc(sealedRec.polarSnap)}</div>
+                </div>
+                <div class="yl-prereg-head">
+                  <b>事后核验（到期回来对照）</b>
+                  <button type="button" class="yl-chip" id="blindUnsealBtn" style="padding:2px 8px;font-size:11.5px">撤回重封</button>
+                </div>
+                <div class="yl-verdict-pills">
+                  ${Object.keys(VERDICT_META).map(function (vk) {
+                    var item = VERDICT_META[vk];
+                    var on = (sealedRec.verdict || 'pending') === vk;
+                    return `<button type="button" class="yl-vpill${on ? ' on ' + item.cls : ''}" data-prereg-verdict="${vk}">${item.label}</button>`;
+                  }).join('')}
+                </div>
+                <textarea id="blindActualIn" rows="2" placeholder="等这段时间过去后，记下实际发生的经历，与上方带时间戳的事前原文严格对照…">${esc(sealedRec.actual || '')}</textarea>
+                <span class="yl-reflect-status" id="blindPreregStat">${sealedRec.verifiedAt ? `最近核验：${esc(sealedRec.verifiedAt)}（${vm.label}）` : '核验内容仅存本机，自动保存'}</span>
+              </div>`;
+          } else {
+            recordBlockHtml = `
+              <div class="yl-prereg-box" id="blindPreregBox">
+                <div class="yl-prereg-head">
+                  <b>先写后验 · 封存 ${T.year} 年 ${esc(focusMonthTxt)} 事前预记</b>
+                  <span class="yl-prereg-stamp">未封存</span>
+                </div>
+                <p class="yl-guji-sub" style="margin-top:0">结合上方体用落点与三组极性坐标，写下你对 <strong>${T.year} 年 ${esc(focusMonthTxt)}</strong> 的观察预期。封存后自动打时间戳并锁定原文，待月份过去后再回来核验，杜绝事后诸葛亮。</p>
+                <textarea id="blindPreregIn" rows="2" placeholder="例如：本月重点留意合作契约拉锯，预期精力消耗偏重但有外援可借力…">${esc(s.draftPrereg)}</textarea>
+                <div class="yl-prereg-actions">
+                  <span class="yl-reflect-status" id="blindPreregStat">仅存本机浏览器，不上传服务器</span>
+                  <button type="button" class="yl-chip on" id="blindSealBtn">封存预记（写入时间戳）</button>
+                </div>
+              </div>`;
+          }
+        } else {
+          recordBlockHtml = `
+            <div class="yl-reflect-box">
+              <label for="blindNoteIn" class="yl-reflect-q">回想 <strong>${T.year} 年 ${esc(focusMonthTxt)}</strong> 的真实经历，以上体用落点与三组方向坐标是否呼应？</label>
+              <textarea id="blindNoteIn" rows="2" placeholder="记下你的盲测对照感悟（仅存本机）…">${esc(savedText)}</textarea>
+              <span class="yl-reflect-status" id="blindNoteStat">${savedText ? '已存本机' : '输入即自动保存至本机'}</span>
+            </div>`;
+        }
+
         bodyHtml = `
           <div class="yl-verdict-head">
             <span class="yl-seal ${tone}">${esc(toneLabel)}</span>
-            <h2 class="yl-verdict-title">${T.year} 年 · ${curMonthObj ? curMonthObj.name : '全年'}推演</h2>
+            <h2 class="yl-verdict-title">${T.year} 年 · ${curMonthObj ? curMonthObj.name : '全年'}${T.era !== 'past' ? '前瞻' : '推演'}</h2>
           </div>
 
           ${moData ? renderMonthStrip(moData, s.activeMonth) : ''}
@@ -410,11 +543,9 @@
             </div>
           </div>
 
-          <div class="yl-reflect-box">
-            <label for="blindNoteIn" class="yl-reflect-q">回想 <strong>${T.year} 年 ${esc(focusMonthTxt)}</strong> 的真实经历，以上体用落点与三组方向坐标是否呼应？</label>
-            <textarea id="blindNoteIn" rows="2" placeholder="记下你的盲测对照感悟（仅存本机）…">${esc(savedText)}</textarea>
-            <span class="yl-reflect-status" id="blindNoteStat">${savedText ? '已存本机' : '输入即自动保存至本机'}</span>
-          </div>
+          ${recordBlockHtml}
+
+          ${ledgerHtml}
 
           <details class="yl-trace-box" id="blindWhyDrawer">
             <summary>查看理法依据与逐星拆解（${T.keyActors.length} 颗核心星 · 宫主${T.limitLord.n}）</summary>
@@ -492,7 +623,7 @@
         host.setActiveTether(null);
       }
 
-      bindEvents(chart, T, step2ByKey, defaultWhisper);
+      bindEvents(chart, T, step2ByKey, defaultWhisper, scan, futureScan, curYear, curMonthObj, dynForSeal);
     }
 
     function renderMonthStrip(moData, activeMonth) {
@@ -569,12 +700,11 @@
       });
     }
 
-    function bindEvents(chart, T, step2ByKey, defaultWhisper) {
+    function bindEvents(chart, T, step2ByKey, defaultWhisper, scan, futureScan, curYear, curMonthObj, dynForSeal) {
       var svgEl = document.getElementById('blindSvg');
       if (svgEl) {
         host.bindHoverTether(svgEl);
 
-        // 点击星盘：Step 1 选宫主，Step 2 选核心星，Step 3 点星/宫自动展开并定位理法依据
         svgEl.addEventListener('click', function (ev) {
           var lordBtn = ev.target.closest('[data-pick-lord]');
           if (lordBtn && s.step === 1) {
@@ -605,7 +735,6 @@
           }
         });
 
-        // 悬停星盘宫位与星曜：实时高亮相位线 + 轻读条 + 右侧联动项
         svgEl.querySelectorAll('[data-gong-zhi]').forEach(function (el) {
           el.addEventListener('pointerenter', function () {
             el.classList.add('is-hovered');
@@ -642,7 +771,6 @@
         });
       }
 
-      // 右侧条目悬停反向点亮左侧星盘连线
       host.noteEl.querySelectorAll('[data-link-key]').forEach(function (el) {
         el.addEventListener('pointerenter', function () {
           var k = el.dataset.linkKey, act = step2ByKey[k];
@@ -662,16 +790,34 @@
       host.noteEl.querySelectorAll('[data-blind-month]').forEach(function (btn) {
         btn.onclick = function () {
           s.activeMonth = +btn.dataset.blindMonth;
+          s.draftPrereg = '';
           render();
         };
       });
 
-      // 十年时间轴 + 强信号推荐按钮 + 任意年份下拉
+      // 回顾过去 / 前瞻未来切换
+      host.ctrlEl.querySelectorAll('[data-era]').forEach(function (btn) {
+        btn.onclick = function () {
+          var nextEra = btn.dataset.era;
+          if (nextEra && nextEra !== s.eraMode) {
+            s.eraMode = nextEra;
+            var targetScan = (nextEra === 'future' && futureScan) ? futureScan : scan;
+            s.selectedYear = (targetScan && targetScan.targets && targetScan.targets.length)
+              ? targetScan.targets[0].year
+              : (nextEra === 'future' ? curYear : curYear - 1);
+            resetProgress();
+            render();
+          }
+        };
+      });
+
+      // 时间轴 + 快捷推荐按钮 + 任意年份下拉
       host.ctrlEl.querySelectorAll('[data-blind-year]').forEach(function (btn) {
         btn.onclick = function () {
           var yr = +btn.dataset.blindYear;
           if (yr && yr !== s.selectedYear) {
             s.selectedYear = yr;
+            s.eraMode = yr >= curYear ? 'future' : 'past';
             resetProgress();
             render();
           }
@@ -680,7 +826,9 @@
       var anySel = document.getElementById('blindAnyYear');
       if (anySel) {
         anySel.onchange = function () {
-          s.selectedYear = +anySel.value;
+          var yr = +anySel.value;
+          s.selectedYear = yr;
+          s.eraMode = yr >= curYear ? 'future' : 'past';
           resetProgress();
           render();
         };
@@ -690,6 +838,7 @@
         retry.onclick = function () { resetProgress(); render(); };
       }
 
+      // 过去年份自由笔记
       var ta = document.getElementById('blindNoteIn');
       if (ta) {
         ta.oninput = function () {
@@ -698,6 +847,90 @@
           if (st) st.textContent = '已自动保存至本机';
         };
       }
+
+      // 未来/当年：封存预记 + 事后核验
+      var curMo = curMonthObj ? curMonthObj.month : 0;
+      var pKey = preregKey(chart, T.year, curMo);
+      var preIn = document.getElementById('blindPreregIn');
+      if (preIn) {
+        preIn.oninput = function () { s.draftPrereg = preIn.value; };
+      }
+      var sealBtn = document.getElementById('blindSealBtn');
+      if (sealBtn && preIn && dynForSeal) {
+        sealBtn.onclick = function () {
+          var txt = preIn.value.trim();
+          if (!txt) {
+            var st = document.getElementById('blindPreregStat');
+            if (st) st.textContent = '请先写下你的事前观察预期再封存';
+            preIn.focus();
+            return;
+          }
+          savePrereg(pKey, {
+            year: T.year,
+            month: curMo,
+            text: txt,
+            sealedAt: nowStamp(),
+            yong: `${dynForSeal.yong.house}（${QZ.ZHI[dynForSeal.yong.zhi]}）`,
+            ti: `${dynForSeal.ti.house}（${QZ.ZHI[dynForSeal.ti.zhi]}）`,
+            polarSnap: dynForSeal.polarities.map(function (p) { return `${p.label}:${p.tag}`; }).join(' / '),
+            verdict: 'pending',
+            actual: '',
+            verifiedAt: null
+          });
+          s.draftPrereg = '';
+          render();
+        };
+      }
+
+      var unsealBtn = document.getElementById('blindUnsealBtn');
+      if (unsealBtn) {
+        unsealBtn.onclick = function () {
+          var old = loadPreregs()[pKey];
+          s.draftPrereg = old ? old.text : '';
+          savePrereg(pKey, null);
+          render();
+        };
+      }
+
+      host.noteEl.querySelectorAll('[data-prereg-verdict]').forEach(function (btn) {
+        btn.onclick = function () {
+          var rec = loadPreregs()[pKey];
+          if (!rec) return;
+          rec.verdict = btn.dataset.preregVerdict;
+          rec.verifiedAt = nowStamp();
+          savePrereg(pKey, rec);
+          render();
+        };
+      });
+
+      var actIn = document.getElementById('blindActualIn');
+      if (actIn) {
+        actIn.oninput = function () {
+          var rec = loadPreregs()[pKey];
+          if (!rec) return;
+          rec.actual = actIn.value;
+          rec.verifiedAt = nowStamp();
+          savePrereg(pKey, rec);
+          var st = document.getElementById('blindPreregStat');
+          if (st) st.textContent = `最近核验：${rec.verifiedAt}（已存本机）`;
+        };
+      }
+
+      // 台账跳转：直接打开该已封存年月的 Step 3 核验页
+      host.noteEl.querySelectorAll('[data-jump-prereg]').forEach(function (btn) {
+        btn.onclick = function () {
+          var parts = btn.dataset.jumpPrereg.split('|');
+          var yr = +parts[0], mo = +parts[1];
+          s.selectedYear = yr;
+          s.eraMode = yr >= curYear ? 'future' : 'past';
+          s.step = 3;
+          s.activeMonth = mo || 1;
+          var targetT = NATAL.getBlindYearData(chart, yr, scan, futureScan, curYear);
+          s.foundActors = targetT.keyActors.map(function (a) { return a.key; });
+          s.feedback = '';
+          render();
+        };
+      });
     }
 
     function handlePickLord(pickedId, T) {

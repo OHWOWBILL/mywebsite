@@ -145,7 +145,16 @@ check(dynM3.polarities.length === 3 && dynM3.polarities.every(p => p.val >= 0 &&
   'Phase 2 盲测校验层：3 组可证伪极性标尺随月份动态变化',
   `(${dynM3.polarities.map(p => p.label + ':' + p.val).join(' / ')})`);
 
-// 8. Phase 3：反附会低信号诚实摊手 + 对照组年份反问 + 月度峰值校验
+// 8. 未来前瞻与先写后验引擎校验
+const futScan = NATAL.scanFutureYears(sampleC, 2026, 5);
+check(futScan.range[0] === 2026 && futScan.range[1] === 2031 && futScan.allYears.length === 6 && futScan.targets.length >= 2,
+  '未来前瞻扫描覆盖 2026–2031 并锁定重点前瞻窗口', `(${futScan.targets.map(t => t.year + '·' + t.focusPalace.house).join('、')})`);
+const fut2028 = NATAL.getBlindYearData(sampleC, 2028, scan, futScan, 2026);
+const cur2026 = NATAL.getBlindYearData(sampleC, 2026, scan, futScan, 2026);
+check(fut2028.era === 'future' && cur2026.era === 'present' && fut2028.monthly && fut2028.monthly.months.length === 12,
+  '任意年份接口正确标识今年/未来态并生成 12 月双维节律', `(2028年 · ${fut2028.focusPalace.house})`);
+
+// 9. Phase 3：反附会低信号诚实摊手 + 对照组年份反问（含未来前瞻调用历史对照组）+ 月度峰值校验
 const retroLow = NATAL.evalDomainYear(sampleC, 2023, 'health');
 check(retroLow.lowSignal === true && retroLow.honestMessage.includes('信号较弱'), 'Phase 3 低信号年份触发诚实摊手兜底', `(score=${retroLow.score} < ${retroLow.threshold})`);
 
@@ -154,6 +163,12 @@ check(retroHi.lowSignal === false && retroHi.triggers.length >= 1, 'Phase 3 显�
 check(retroHi.monthly && retroHi.monthly.months.length === 12 && retroHi.monthly.peaks.length >= 1, 'Phase 3 细推到月产出 12 月领域实历高峰', `(${retroHi.monthly.peakLabel})`);
 const ctrl = NATAL.findControlYears(sampleC, 2023, 'career', retroHi.triggers[0], 2026);
 check(ctrl.controls.length >= 1 && ctrl.controls.every(c => Math.abs(c.year - 2023) > 2 && c.monthly && c.monthly.months.length === 12), 'Phase 3 自动检索真实对照组年份并附高峰月', `(${ctrl.controls.map(c => c.year + '年').join('、')})`);
+
+const futRetro = NATAL.evalDomainYear(sampleC, 2027, 'career');
+const futTrigger = futRetro.triggers[0] || retroHi.triggers[0];
+const futCtrl = NATAL.findControlYears(sampleC, 2027, 'career', futTrigger, 2026);
+check(futCtrl.isForward === true && futCtrl.controls.every(c => c.year < 2026) && futCtrl.question.includes('封存'),
+  'Phase 3 未来年份支持借历史相似年份作对照组并引导封存预记', `(历史对照: ${futCtrl.controls.map(c => c.year + '年').join('、') || '罕见周期'})`);
 
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);
