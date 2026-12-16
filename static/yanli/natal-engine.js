@@ -845,14 +845,60 @@
     };
   }
 
-  // 任意年份盲推数据（含 12 月实历节律）：支持 2016–2025 全部十年或生后任意年份自由切换
-  function getBlindYearData(chart, year, scan) {
-    var existing = scan && scan.allYears ? scan.allYears.find(function (x) { return x.year === year; }) : null;
+  // Phase 2 前瞻扫描：扫描当年与未来若干年（默认今明起 6 年：currentYear ~ currentYear+5），锁定 2~3 个不同宫位的重点前瞻窗口
+  function scanFutureYears(chart, currentYear, horizon) {
+    currentYear = currentYear || new Date().getFullYear() || 2026;
+    horizon = horizon != null ? horizon : 5;
+    var startY = Math.max(chart.input.y + 1, currentYear);
+    var endY = startY + horizon;
+    var all = [];
+    for (var y = startY; y <= endY; y++) {
+      all.push(analyzeYear(chart, y));
+    }
+    var ranked = all.slice().sort(function (a, b) {
+      var ca = a.keyActors.length > 0 ? 1 : 0;
+      var cb = b.keyActors.length > 0 ? 1 : 0;
+      if (cb !== ca) return cb - ca;
+      return b.score - a.score;
+    });
+
+    var targets = [];
+    for (var i = 0; i < ranked.length && targets.length < 3; i++) {
+      var cand = ranked[i];
+      if (targets.every(function (t) {
+        return Math.abs(t.year - cand.year) >= 2 && t.focusPalace.zhi !== cand.focusPalace.zhi;
+      })) {
+        targets.push(cand);
+      }
+    }
+    if (!targets.length && ranked.length) targets.push(ranked[0]);
+    targets.sort(function (a, b) { return a.year - b.year; });
+
+    targets.forEach(function (t) {
+      t.monthly = scanYearMonths(chart, t.year, [t.focusPalace.zhi, t.daxian.zhi], t.limitLordId, t.keyActors.map(function (a) { return a.id; }));
+    });
+
+    return {
+      range: [startY, endY],
+      allYears: all,
+      targets: targets,
+      targetYears: targets.map(function (t) { return t.year; })
+    };
+  }
+
+  // 任意年份盲推数据（含 12 月实历节律）：同时支持回顾过去与前瞻未来（生后次年 ~ 当前年+10）
+  function getBlindYearData(chart, year, pastScan, futureScan, currentYear) {
+    currentYear = currentYear || (futureScan && futureScan.range ? futureScan.range[0] : (pastScan && pastScan.range ? pastScan.range[1] + 1 : 2026));
+    var existing = (pastScan && pastScan.allYears ? pastScan.allYears.find(function (x) { return x.year === year; }) : null) ||
+      (futureScan && futureScan.allYears ? futureScan.allYears.find(function (x) { return x.year === year; }) : null);
     var rec = existing || analyzeYear(chart, year);
     if (!rec.monthly) {
       rec.monthly = scanYearMonths(chart, rec.year, [rec.focusPalace.zhi, rec.daxian.zhi], rec.limitLordId, rec.keyActors.map(function (a) { return a.id; }));
     }
-    rec.isStrong = !!(scan && scan.targetYears && scan.targetYears.indexOf(rec.year) >= 0);
+    var inPastStrong = !!(pastScan && pastScan.targetYears && pastScan.targetYears.indexOf(rec.year) >= 0);
+    var inFutStrong = !!(futureScan && futureScan.targetYears && futureScan.targetYears.indexOf(rec.year) >= 0);
+    rec.isStrong = inPastStrong || inFutStrong;
+    rec.era = rec.year < currentYear ? 'past' : rec.year === currentYear ? 'present' : 'future';
     return rec;
   }
 
@@ -1123,12 +1169,21 @@
     });
 
     var primaryCtrl = controls[0];
-    var question = primaryCtrl
-      ? `在 ${primaryCtrl.year} 年（${primaryCtrl.age}岁，高峰约在 ${primaryCtrl.monthly.peakLabel}），你的盘上同样出现了「${primaryCtrl.matchReason}」。那一年在「${targetEval.domain.name}」上也发生了同样的事吗？如果没有，请对比这两年的【行限主 / 恩星救应】有何本质差异。`
-      : `近十余年中该流年配置重复较少（属罕见慢星周期），建议重点核查当年【洞微大限与小限限主】及【原局恩星救应】是否构成完整因果链，切勿仅凭单一流年星下断语。`;
+    var isForward = targetYear >= currentYear;
+    var question;
+    if (isForward) {
+      question = primaryCtrl
+        ? `在过去的 ${primaryCtrl.year} 年（${primaryCtrl.age}岁，高峰约在 ${primaryCtrl.monthly.peakLabel}），你的盘上曾出现过同样的「${primaryCtrl.matchReason}」。不妨先回想那一年在「${targetEval.domain.name}」上的真实经历，再对照 ${targetYear} 年的【行限主 / 恩星救应】差异，把你的事前观察预期封存下来，过后再回来核验。`
+        : `近十余年历史中较少出现完全相同的流年配置（属罕见慢星周期），建议结合 ${targetYear} 年的【洞微大限、小限限主与恩星救应】在下方先封存你的事前观察预期，待月份过去后逐条核验。`;
+    } else {
+      question = primaryCtrl
+        ? `在 ${primaryCtrl.year} 年（${primaryCtrl.age}岁，高峰约在 ${primaryCtrl.monthly.peakLabel}），你的盘上同样出现了「${primaryCtrl.matchReason}」。那一年在「${targetEval.domain.name}」上也发生了同样的事吗？如果没有，请对比这两年的【行限主 / 恩星救应】有何本质差异。`
+        : `近十余年中该流年配置重复较少（属罕见慢星周期），建议重点核查当年【洞微大限与小限限主】及【原局恩星救应】是否构成完整因果链，切勿仅凭单一流年星下断语。`;
+    }
 
     return {
       targetYear: targetYear,
+      isForward: isForward,
       trigger: trigger,
       controls: controls,
       question: question
@@ -1154,6 +1209,7 @@
     evalMonthDynamics: evalMonthDynamics,
     analyzeYear: analyzeYear,
     scanPastTenYears: scanPastTenYears,
+    scanFutureYears: scanFutureYears,
     getBlindYearData: getBlindYearData,
     evalDomainYear: evalDomainYear,
     findControlYears: findControlYears

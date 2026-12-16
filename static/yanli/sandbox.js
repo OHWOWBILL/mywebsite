@@ -221,7 +221,7 @@
 
     var strokeCol = state.nightVision
       ? (target.tone === 'cinnabar' ? '#E37260' : '#D47E6B')
-      : (target.tone === 'cinnabar' ? '#D16250' : '#D4AF63');
+      : (target.tone === 'cinnabar' ? '#E07A62' : '#D9AE4E');
 
     // 平滑 S 型微光引线（中段轻淡如丝，不遮挡阅读与标签）
     var cx1 = x1;
@@ -327,14 +327,14 @@
     s += `<circle class="ring" cx="${CX}" cy="${CY}" r="${R3}"/>`;
 
     // 3. 中央「本宫通关场」边界圆（拖出此圆即离开本宫通关位）
-    var palaceStroke = isResolved ? 'rgba(201,164,92,0.5)' : 'rgba(209,98,80,0.52)';
-    var palaceFill = isResolved ? 'rgba(201,164,92,0.05)' : 'rgba(209,98,80,0.05)';
+    var palaceStroke = isResolved ? 'rgba(217,174,78,0.5)' : 'rgba(224,122,98,0.52)';
+    var palaceFill = isResolved ? 'rgba(217,174,78,0.05)' : 'rgba(224,122,98,0.05)';
     s += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="${palaceFill}" stroke="${palaceStroke}" stroke-width="1.2" stroke-dasharray="5 5"/>`;
     s += `<text x="${CX}" y="138" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="var(--ink-muted)" letter-spacing="0.14em">${QZ.ZHI[preset.focusZhi]}宫${QZ.CI[preset.focusZhi]} · 受力场</text>`;
 
     // 宫外暂置区（位于外环右上角清净留白处）
     if (isResolved) {
-      s += `<circle cx="${EXP1_LAYOUT.medOut.x}" cy="${EXP1_LAYOUT.medOut.y}" r="24" fill="rgba(22,19,17,0.75)" stroke="var(--paper-rule-2)" stroke-dasharray="3 4"/>`;
+      s += `<circle cx="${EXP1_LAYOUT.medOut.x}" cy="${EXP1_LAYOUT.medOut.y}" r="24" fill="rgba(23,19,31,0.82)" stroke="var(--paper-rule-2)" stroke-dasharray="3 4"/>`;
       s += `<text x="${EXP1_LAYOUT.medOut.x}" y="${EXP1_LAYOUT.medOut.y + 3}" text-anchor="middle" font-family="var(--font-serif)" font-size="10" fill="var(--ink-faint)">拖出此宫</text>`;
     }
 
@@ -639,7 +639,7 @@
     s += `<circle class="ring-soft" cx="${CX}" cy="${CY}" r="${R3}"/>`;
 
     // 盘心简净读数（当前宿度 + 行度态）
-    s += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="rgba(22,19,17,0.72)" stroke="var(--paper-rule)"/>`;
+    s += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="var(--paper-elev)" stroke="var(--paper-rule)"/>`;
     s += `<text x="${CX}" y="${CY - 22}" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="var(--ink-muted)" letter-spacing="0.16em">${snap.chandu.gongName}</text>`;
     s += `<text x="${CX}" y="${CY + 4}" text-anchor="middle" font-family="var(--font-serif)" font-size="22" font-weight="600" fill="var(--gold)" letter-spacing="0.08em">${snap.chandu.xiuText}</text>`;
     s += `<text x="${CX}" y="${CY + 28}" text-anchor="middle" font-family="var(--font-serif)" font-size="12" fill="${snap.motion.tone === 'cinnabar' ? 'var(--cinnabar)' : 'var(--ink-2)'}">${snap.motion.name} · ${snap.speed >= 0 ? '+' : ''}${snap.speed.toFixed(3)}°/日</text>`;
@@ -654,11 +654,11 @@
     s += `<line x1="${f1(pOut[0])}" y1="${f1(pOut[1])}" x2="${f1(pIn[0])}" y2="${f1(pIn[1])}" stroke="var(--gold)" stroke-width="1" stroke-opacity="0.55"/>`;
     s += `<g class="yl-star-node draggable" id="exp2Bead" data-tether-id="exp2-bead" data-xiu="${xiuIdx}" transform="translate(${f1(bp[0])},${f1(bp[1])})">`;
     // 留守光晕凝聚环
-    s += `<circle r="${f1(haloR)}" fill="${snap.motion.code === 'still' ? 'rgba(201,164,92,0.22)' : 'rgba(201,164,92,0.08)'}" stroke="${snap.motion.code === 'still' ? 'var(--gold)' : 'none'}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    s += `<circle r="${f1(haloR)}" fill="${snap.motion.code === 'still' ? 'rgba(217,174,78,0.22)' : 'rgba(169,148,224,0.12)'}" stroke="${snap.motion.code === 'still' ? 'var(--gold)' : 'none'}" stroke-width="1" stroke-dasharray="3 3"/>`;
     if (snap.motion.code === 'still') {
       s += `<circle r="${f1(haloR * 0.68)}" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity="0.72"/>`;
     }
-    s += `<circle r="17" fill="rgba(26,22,19,0.96)" stroke="${col}" stroke-width="1.8"/>`;
+    s += `<circle r="17" fill="var(--paper-bg)" stroke="${col}" stroke-width="1.8"/>`;
     s += `<text class="yl-star-glyph" fill="${col}" y="-1">${snap.star.s}</text>`;
     s += '</g>';
     s += '</svg>';
@@ -891,9 +891,9 @@
     s += `<circle cx="${CX}" cy="${CY}" r="${R_DIAL}" fill="none" stroke="var(--paper-rule-2)" stroke-width="1" stroke-dasharray="2 5"/>`;
 
     // 分段暮光/深夜/破晓轨道弧
-    s += `<path d="${dialArcPath(16.5, 20.5, R_DIAL)}" fill="none" stroke="rgba(209,122,80,0.48)" stroke-width="7" stroke-linecap="round"/>`;
-    s += `<path d="${dialArcPath(20.5, 28.0, R_DIAL)}" fill="none" stroke="rgba(126,164,206,0.28)" stroke-width="7"/>`;
-    s += `<path d="${dialArcPath(28.0, 32.5, R_DIAL)}" fill="none" stroke="rgba(201,164,92,0.48)" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<path d="${dialArcPath(16.5, 20.5, R_DIAL)}" fill="none" stroke="rgba(224,122,98,0.48)" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<path d="${dialArcPath(20.5, 28.0, R_DIAL)}" fill="none" stroke="rgba(122,91,192,0.38)" stroke-width="7"/>`;
+    s += `<path d="${dialArcPath(28.0, 32.5, R_DIAL)}" fill="none" stroke="rgba(217,174,78,0.48)" stroke-width="7" stroke-linecap="round"/>`;
 
     // 刻度与时辰标注
     var marks = [
@@ -908,10 +908,10 @@
     });
 
     // 日晷指针（晷针）
-    s += `<line x1="${CX}" y1="${CY}" x2="${f1(hp[0])}" y2="${f1(hp[1])}" stroke="var(--gold)" stroke-width="1.3" stroke-opacity="0.55"/>`;
+    s += `<line x1="${CX}" y1="${CY}" x2="${f1(hp[0])}" y2="${f1(hp[1])}" stroke="var(--zi-2)" stroke-width="1.4" stroke-opacity="0.72"/>`;
 
     // 盘心：时刻 + 古籍伏见印章 + 地平高度简示
-    s += `<circle cx="${CX}" cy="${CY}" r="96" fill="rgba(22,19,17,0.82)" stroke="var(--paper-rule-2)"/>`;
+    s += `<circle cx="${CX}" cy="${CY}" r="96" fill="var(--paper-elev)" stroke="var(--paper-rule-2)"/>`;
     s += `<text x="${CX}" y="${CY - 38}" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="var(--ink-muted)" letter-spacing="0.16em">${ev.skyPhase}</text>`;
     s += `<text x="${CX}" y="${CY - 4}" text-anchor="middle" font-family="var(--font-num)" font-size="30" font-weight="600" fill="var(--ink-1)" letter-spacing="0.06em">${timeStr}</text>`;
     s += `<text x="${CX}" y="${CY + 25}" text-anchor="middle" font-family="var(--font-serif)" font-size="13.5" font-weight="600" fill="${ev.classical.tone === 'cinnabar' ? 'var(--cinnabar)' : 'var(--gold)'}">${ev.classical.badge} · 距日 ${ev.elong.toFixed(1)}°</text>`;
@@ -922,18 +922,18 @@
     var pNodeY = 336;
     var pCol = WX_VAR[QZ.STAR[pInfo.id].wx];
     s += `<line x1="${CX - 76}" y1="${pNodeY}" x2="${CX + 76}" y2="${pNodeY}" stroke="var(--paper-rule)" stroke-dasharray="2 3"/>`;
-    s += `<circle cx="${CX}" cy="${pNodeY}" r="7" fill="rgba(238,176,106,0.22)" stroke="var(--gold)" stroke-width="1.2"/>`;
+    s += `<circle cx="${CX}" cy="${pNodeY}" r="7" fill="rgba(217,174,78,0.22)" stroke="var(--gold)" stroke-width="1.2"/>`;
     s += `<text x="${CX}" y="${pNodeY + 18}" text-anchor="middle" font-family="var(--font-serif)" font-size="10" fill="var(--ink-faint)">日</text>`;
     s += `<g class="yl-star-node" data-tether-id="exp3-planet" data-xiu="${ev.planet.xiu.i}" transform="translate(${f1(pNodeX)},${f1(pNodeY)})">`;
-    s += `<circle r="11" fill="rgba(24,20,18,0.95)" stroke="${pCol}" stroke-width="1.4" opacity="${(0.35 + ev.visScore * 0.65).toFixed(2)}"/>`;
+    s += `<circle r="11" fill="var(--paper-bg)" stroke="${pCol}" stroke-width="1.4" opacity="${(0.35 + ev.visScore * 0.65).toFixed(2)}"/>`;
     s += `<text class="yl-star-glyph" font-size="12" fill="${pCol}" y="-0.5">${QZ.STAR[pInfo.id].s}</text>`;
     s += '</g>';
 
     // 可拖拽日晷时间把柄
     s += `<g class="yl-star-node draggable" id="exp3Handle" transform="translate(${f1(hp[0])},${f1(hp[1])})">`;
-    s += `<circle r="21" fill="rgba(201,164,92,0.14)"/>`;
-    s += `<circle r="13" fill="var(--paper-elev)" stroke="var(--gold)" stroke-width="2"/>`;
-    s += `<circle r="4" fill="var(--gold)"/>`;
+    s += `<circle r="21" fill="rgba(122,91,192,0.22)"/>`;
+    s += `<circle r="13" fill="var(--paper-elev)" stroke="var(--zi-2)" stroke-width="2"/>`;
+    s += `<circle r="4" fill="var(--zi-2)"/>`;
     s += '</g>';
     s += '</svg>';
 
@@ -1159,10 +1159,12 @@
     currentPhase = initPhase;
   }
 
+  var CURRENT_YEAR = Math.max(2026, new Date().getFullYear());
   var birthState = {
     profile: null,
     chart: null,
     scan: null,
+    futureScan: null,
     formOpen: false
   };
 
@@ -1194,7 +1196,8 @@
   function setBirthProfile(prof, persist) {
     birthState.profile = Object.assign({}, prof);
     birthState.chart = QZ.chart(birthState.profile);
-    birthState.scan = NATAL.scanPastTenYears(birthState.chart, 2026);
+    birthState.scan = NATAL.scanPastTenYears(birthState.chart, CURRENT_YEAR);
+    birthState.futureScan = NATAL.scanFutureYears(birthState.chart, CURRENT_YEAR, 5);
     if (persist) {
       try {
         var when = `${prof.y}-${pad2(prof.mo)}-${pad2(prof.d)}T${pad2(prof.h)}:${pad2(prof.mi)}`;
@@ -1277,6 +1280,8 @@
   var phaseHost = {
     getChart: function () { return birthState.chart; },
     getScan: function () { return birthState.scan; },
+    getFutureScan: function () { return birthState.futureScan; },
+    getCurrentYear: function () { return CURRENT_YEAR; },
     skyDome: skyDome,
     stageEl: $('paperStage'),
     ctrlEl: $('paperControls'),
