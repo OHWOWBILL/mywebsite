@@ -62,6 +62,9 @@
     .ky-flow span { font-family: var(--font-title); font-size: 12px; padding: 0 5px; border-radius: 3px; line-height: 17px; }
     .ky-flow .fy { background: rgba(141, 191, 151, .14); color: var(--lv); }
     .ky-flow .fm { background: rgba(201, 165, 120, .14); color: var(--wx-tu); }
+    .ky-you { position: absolute; right: 8px; bottom: 6px; font-family: var(--font-title); font-size: 12px; padding: 0 5px; border-radius: 3px; line-height: 17px; }
+    .ky-you.ji { background: rgba(141, 191, 151, .14); color: var(--lv); }
+    .ky-you.xiong { background: rgba(224, 122, 98, .14); color: var(--zhu); }
     .ky-cell.center { background: var(--bg); }
     .ky-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 10px; font-size: 12px; color: var(--faint); }
     .ky-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--qc); margin-right: 4px; vertical-align: 0; }
@@ -87,7 +90,9 @@
     .ky-bz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; margin-top: 10px; }
     .ky-bz div { background: var(--bg-2); padding: 7px 4px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.4; }
     .ky-bz b { display: block; font-family: var(--font-title); font-size: 14px; font-weight: 600; }
-    .ky-bz .ji b { color: var(--lv); } .ky-bz .xiong b { color: var(--zhu); }
+    .ky-bz .ji b, .ky-bz .ji2 { color: var(--lv); } .ky-bz .xiong b, .ky-bz .xiong2 { color: var(--zhu); }
+    .ky-bz i { display: block; font-style: normal; font-family: var(--font-title); }
+    .ky-bz-h { font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .08em; margin-top: 10px; }
     .ky-bz .mid { background: var(--bg); color: var(--fg-2); font-family: var(--font-title); }
 
     /* 罗盘 */
@@ -122,6 +127,8 @@
       .ky-cell { padding: 5px 6px; aspect-ratio: 1 / .95; }
       .ky-cell .pn { font-size: 11px; letter-spacing: .02em; }
       .ky-yun { font-size: 13px; }
+      .ky-you { right: 4px; bottom: 4px; padding: 0 3px; }
+      .ky-flow { left: 4px; bottom: 4px; gap: 2px; }
       .ky-luopan { grid-template-columns: 1fr; }
       .ky-dial { max-width: 320px; margin: 0 auto; }
     }
@@ -153,6 +160,7 @@
       </div>
       <div class="fb-row">
         <label class="ky-chk"><input type="checkbox" id="flowIn" checked>叠流年流月</label>
+        <label class="ky-chk"><input type="checkbox" id="youIn" checked>叠八宅游星</label>
         <input type="date" id="flowDate" aria-label="流年流月所看之日">
         <span class="ky-read" id="readOut"></span>
       </div>
@@ -173,7 +181,7 @@
       <section class="fb-card ky-board" aria-label="飞星盘">
         <div class="ky-bhead"><h2 id="title"></h2><p id="subtitle"></p></div>
         <div class="ky-grid" id="grid"></div>
-        <div class="ky-legend"><span class="q-旺"><i></i>当运旺星</span><span class="q-生"><i></i>生气</span><span class="q-退"><i></i>退气</span><span class="q-死"><i></i>死气</span><span class="q-煞"><i></i>五黄</span><span>左山星 · 右向星 · 下运星</span></div>
+        <div class="ky-legend"><span class="q-旺"><i></i>当运旺星</span><span class="q-生"><i></i>生气</span><span class="q-退"><i></i>退气</span><span class="q-死"><i></i>死气</span><span class="q-煞"><i></i>五黄</span><span>左山星 · 右向星 · 下运星</span><span id="youLegend">右下八宅游星（依坐山宅卦）</span></div>
       </section>
       <section class="fb-card ky-card" aria-label="格局">
         <h3>格局<small id="geNote"></small></h3>
@@ -209,7 +217,7 @@
 </main>
 
 <script src="/qimen/jieqi.js?v=1"></script>
-<script src="/kanyu/kanyu.js?v=1"></script>
+<script src="/kanyu/kanyu.js?v=2"></script>
 <script src="/fabao/fabao.js?v=19"></script>
 <script>
 (function () {
@@ -284,7 +292,8 @@ function render() {
   const fl = view.flow && $('flowDate').value ? ganzhiYM(new Date($('flowDate').value + 'T12:00:00')) : null;
   const yearPan = fl ? KY.fly(KY.yearStar(fl.Y), 1) : null, monthPan = fl ? KY.fly(KY.monthStar(fl.Y, fl.k), 1) : null;
   C.flow = fl ? { Y: fl.Y, k: fl.k, yearPan, monthPan } : null;
-  const n = C.yun;
+  const n = C.yun, yz = view.you !== false ? KY.youNian(C.zuo.gua) : null;
+  $('youLegend').hidden = !yz;
   $('title').innerHTML = `${C.zuo.n}山${C.xiang.n}向 · <span class="jin">${CN[n]}运</span>${C.ti ? '替卦' : '下卦'}`;
   $('subtitle').textContent = `运星${CN[n]}入中 · 山星${CN[C.sa.center]}${C.sa.dir > 0 ? '顺' : '逆'}飞 · 向星${CN[C.xa.center]}${C.xa.dir > 0 ? '顺' : '逆'}飞${fl ? ` · ${gzYear(fl.Y)}年${MONTH_CN[fl.k]}月` : ''}`;
   $('grid').innerHTML = ORDER[view.ori].map(p => {
@@ -294,6 +303,7 @@ function render() {
       <span class="pn"><b>${PALACE[p].n}</b>${p === 5 ? '' : PALACE[p].dir + ' · ' + palaceShan(p)}</span>
       <div class="ky-stars"><span class="s q-${KY.qiOf(s, n)}">${s}<small>山</small></span><span class="s q-${KY.qiOf(x, n)}">${x}<small>向</small></span></div>
       <div class="ky-yun">${CN[y]}<small>运</small></div>
+      ${yz && p !== 5 ? `<span class="ky-you ${yz[p].luck === '吉' ? 'ji' : 'xiong'}" title="八宅游星（${KY.GUA_NAME[C.zuo.gua]}宅）">${yz[p].name}</span>` : ''}
       ${fl ? `<div class="ky-flow"><span class="fy" title="流年">${yearPan[p]}</span><span class="fm" title="流月">${monthPan[p]}</span></div>` : ''}
     </div>`;
   }).join('');
@@ -307,13 +317,15 @@ function renderCell() {
   const p = sel || C.xp, n = C.yun, s = C.shan[p], x = C.xiangPan[p], y = C.yunPan[p];
   const line = (k, v) => `<b>${STAR[v].n}${STAR[v].s}</b> <span class="fine">${STAR[v].wx}</span><span class="q q-${KY.qiOf(v, n)}">${KY.qiOf(v, n)}</span>`;
   const cb = KY.combo(s, x);
-  const fl = C.flow;
+  const fl = C.flow, mg = mingOf();
   $('cellCard').innerHTML = `<h3>${PALACE[p].n}宫<small>${p === 5 ? '中宫' : PALACE[p].dir + ' · ' + palaceShan(p)}${p === C.zp ? ' · 坐山' : p === C.xp ? ' · 向首' : ''}</small></h3>
     <dl class="ky-dl">
       <div><dt>山星</dt><dd>${line('山', s)}</dd></div>
       <div><dt>向星</dt><dd>${line('向', x)}</dd></div>
       <div><dt>运星</dt><dd>${line('运', y)}</dd></div>
       ${fl ? `<div><dt>流年</dt><dd>${line('年', fl.yearPan[p])}</dd></div><div><dt>流月</dt><dd>${line('月', fl.monthPan[p])}</dd></div>` : ''}
+      ${p !== 5 ? youLine('宅星', KY.youNian(C.zuo.gua)[p], KY.GUA_NAME[C.zuo.gua] + '宅') : ''}
+      ${p !== 5 && mg ? youLine('命星', KY.youNian(mg.g.num)[p], mg.g.name + '命') : ''}
       <div><dt>山向</dt><dd>${cb ? cb : `<span class="fine">${s}${x}同宫，${STAR[s].wx}${STAR[x].wx}${rel(STAR[s].wx, STAR[x].wx)}</span>`}</dd></div>
     </dl>`;
 }
@@ -327,23 +339,35 @@ $('grid').addEventListener('keydown', e => { const c = e.target.closest('.ky-cel
 
 /* ================ 八宅 ================ */
 let male = true;
-seg($('sexSeg'), '1', v => { male = v === '1'; renderBazhai(); saveView(); });
-function renderBazhai() {
+seg($('sexSeg'), '1', v => { male = v === '1'; renderBazhai(); renderCell(); saveView(); });
+function mingOf() {
   const b = $('birthIn').value;
-  const zhai = C.zuo.gua, zhaiEast = [1, 3, 4, 9].includes(zhai);
+  if (!b) return null;
+  const d = new Date(b + 'T12:00:00+08:00');
+  const lc = TERMS.find(t => t.n === '立春' && new Date(t.t + 8 * 3600e3).getUTCFullYear() === d.getUTCFullYear());
+  const Y = lc && d.getTime() < lc.t ? d.getUTCFullYear() - 1 : d.getUTCFullYear();
+  return { Y, g: KY.mingGua(Y, male) };
+}
+function youLine(dt, y, who) {
+  const I = KY.YOU_INFO[y.name];
+  return `<div><dt>${dt}</dt><dd><b>${y.name}</b> <span class="fine">${I.star}${I.wx} · ${who}</span><span class="q q-${y.luck === '吉' ? '生' : '煞'}">${I.rank}</span><br><span class="fine">${I.d}</span></dd></div>`;
+}
+function renderBazhai() {
+  const zhai = C.zuo.gua, zhaiEast = [1, 3, 4, 9].includes(zhai), yz = KY.youNian(zhai), mg = mingOf();
+  const ym = mg ? KY.youNian(mg.g.num) : null;
   let h = `<p class="ky-read" style="margin-top:8px">宅卦：坐${C.zuo.n}为<b>${KY.GUA_NAME[zhai]}宅</b>（${zhaiEast ? '东四宅' : '西四宅'}）</p>`;
-  if (b) {
-    const d = new Date(b + 'T12:00:00+08:00');
-    const lc = TERMS.find(t => t.n === '立春' && new Date(t.t + 8 * 3600e3).getUTCFullYear() === d.getUTCFullYear());
-    const Y = lc && d.getTime() < lc.t ? d.getUTCFullYear() - 1 : d.getUTCFullYear();
-    const g = KY.mingGua(Y, male), yn = KY.youNian(g.num);
-    const match = g.east === zhaiEast;
-    h += `<p class="ky-read">命卦：${Y} ${gzYear(Y)}年${male ? '男' : '女'}命 <b>${g.name}</b>（${g.east ? '东四命' : '西四命'}）· <span class="${match ? '' : 'warn'}">${match ? '宅命相配' : '宅命不配，宜以门、床、灶取本命吉方'}</span></p>`;
-    h += `<div class="ky-bz">${ORDER[view.ori].map(p => p === 5 ? `<div class="mid">${g.name}命<br>${KY.GUA_NAME[zhai]}宅</div>` : `<div class="${yn[p].luck === '吉' ? 'ji' : 'xiong'}"><b>${yn[p].name}</b>${PALACE[p].n} · ${PALACE[p].dir}</div>`).join('')}</div>`;
-  } else h += '<p class="fb-fine" style="margin-top:6px">填宅主生日，排命卦与八方吉凶。</p>';
+  if (mg) {
+    const g = mg.g, match = g.east === zhaiEast;
+    h += `<p class="ky-read">命卦：${mg.Y} ${gzYear(mg.Y)}年${male ? '男' : '女'}命 <b>${g.name}</b>（${g.east ? '东四命' : '西四命'}）· <span class="${match ? '' : 'warn'}">${match ? '宅命相配' : '宅命不配，宜以门、床、灶取本命吉方'}</span></p>`;
+  }
+  h += `<p class="ky-bz-h">${KY.GUA_NAME[zhai]}宅游星${ym ? ` · 下行小字为${mg.g.name}命游星` : ''}</p>`;
+  h += `<div class="ky-bz">${ORDER[view.ori].map(p => p === 5
+    ? `<div class="mid">${KY.GUA_NAME[zhai]}宅${mg ? `<br>${mg.g.name}命` : ''}</div>`
+    : `<div class="${yz[p].luck === '吉' ? 'ji' : 'xiong'}"><b>${yz[p].name}</b>${ym ? `<i class="${ym[p].luck === '吉' ? 'ji2' : 'xiong2'}">命·${ym[p].name}</i>` : ''}${PALACE[p].n} · ${PALACE[p].dir}</div>`).join('')}</div>`;
+  if (!mg) h += '<p class="fb-fine" style="margin-top:6px">填宅主生日，再叠本命游星、看宅命配否。</p>';
   $('bzBox').innerHTML = h;
 }
-$('birthIn').addEventListener('change', () => { renderBazhai(); saveView(); });
+$('birthIn').addEventListener('change', () => { renderBazhai(); renderCell(); saveView(); });
 
 /* ================ 罗盘 ================ */
 const R = 150;
@@ -442,6 +466,8 @@ $('copyBtn').onclick = () => {
   L.push('（每宫：山星向星/运星）');
   L.push(row([4, 9, 2])); L.push(row([3, 5, 7])); L.push(row([8, 1, 6]));
   L.push('格局 ' + C.ge.map(g => g.k).join('、'));
+  const yz = KY.youNian(C.zuo.gua);
+  L.push(`八宅 ${KY.GUA_NAME[C.zuo.gua]}宅 ` + [1, 8, 3, 4, 9, 2, 7, 6].map(p => `${PALACE[p].n}${yz[p].name}`).join(' '));
   copy(L.join('\n'), '飞星盘已复制');
 };
 // 分享图：坐向与运为题，格局作金句，九宫三行（每宫：山星向星/运星）随后
@@ -472,10 +498,12 @@ $('nameIn').addEventListener('change', () => { st.name = $('nameIn').value.trim(
 seg($('oriSeg'), view.ori, v => { view.ori = v; saveView(); render(); });
 $('flowIn').checked = view.flow !== false;
 $('flowIn').onchange = () => { view.flow = $('flowIn').checked; saveView(); render(); };
+$('youIn').checked = view.you !== false;
+$('youIn').onchange = () => { view.you = $('youIn').checked; saveView(); render(); };
 $('flowDate').value = `${NOW.getFullYear()}-${pad(NOW.getMonth() + 1)}-${pad(NOW.getDate())}`;
 $('flowDate').addEventListener('change', render);
 if (view.birth) $('birthIn').value = view.birth;
-if (view.male === false) { male = false; seg($('sexSeg'), '0', v => { male = v === '1'; renderBazhai(); saveView(); }); }
+if (view.male === false) { male = false; seg($('sexSeg'), '0', v => { male = v === '1'; renderBazhai(); renderCell(); saveView(); }); }
 
 renderLib();
 const q = new URLSearchParams(location.search);

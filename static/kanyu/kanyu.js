@@ -163,11 +163,22 @@
     for (var j = 1; j < 8; j++) { var p = RING[(k + j) % 8], y = YOU[song[j - 1]]; out[p] = { name: y[0], luck: y[1] }; }
     return out;
   }
+  // 八游星：星曜、五行、吉凶等第与所主（《八宅明镜》通行说法）
+  var YOU_INFO = {
+    生气: { star: '贪狼', wx: '木', rank: '上吉', d: '旺丁进财，利功名' },
+    天医: { star: '巨门', wx: '土', rank: '次吉', d: '祛病养身，得贵人' },
+    延年: { star: '武曲', wx: '金', rank: '中吉', d: '延寿和合，利婚姻' },
+    伏位: { star: '左辅', wx: '木', rank: '小吉', d: '平稳守成' },
+    祸害: { star: '禄存', wx: '土', rank: '次凶', d: '口舌官非，小病缠绵' },
+    六煞: { star: '文曲', wx: '水', rank: '次凶', d: '桃花是非，失财' },
+    五鬼: { star: '廉贞', wx: '火', rank: '大凶', d: '火灾盗贼，小人' },
+    绝命: { star: '破军', wx: '金', rank: '大凶', d: '重病损丁，破财' }
+  };
 
   var api = {
     SHAN: SHAN, SHAN_BY: SHAN_BY, TI: TI, PALACE: PALACE, PATH: PATH, STAR: STAR, GUA_NAME: GUA_NAME, COMBO: COMBO,
     fly: fly, shanAt: shanAt, opposite: opposite, yunOf: yunOf, yunSpan: YUN_SPAN, chart: chart, qiOf: qiOf, combo: combo,
-    yearStar: yearStar, monthStar: monthStar, mingGua: mingGua, youNian: youNian, wrap: wrap, mod: mod
+    yearStar: yearStar, monthStar: monthStar, mingGua: mingGua, youNian: youNian, YOU_INFO: YOU_INFO, wrap: wrap, mod: mod
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KY = api;

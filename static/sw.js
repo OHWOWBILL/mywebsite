@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-412bdc6ce689';
+const V = 'fb-f8f2f0632c8a';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -95,7 +95,7 @@ const PRE = [
   '/hepan/hepan.js?v=2',
   '/jinkou/jinkou.js?v=1',
   '/jiuxing/jiuxing.js?v=1',
-  '/kanyu/kanyu.js?v=1',
+  '/kanyu/kanyu.js?v=2',
   '/lingqian/data/guandi.js?v=1',
   '/lingqian/data/guanyin.js?v=1',
   '/lingqian/data/jiazi.js?v=1',
