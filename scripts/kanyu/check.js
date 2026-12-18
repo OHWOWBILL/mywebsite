@@ -58,6 +58,9 @@ const y6 = KY.youNian(6);
 eq([7, 8, 2, 6, 4, 1, 3, 9].map(p => y6[p].name), ['生气', '天医', '延年', '伏位', '祸害', '六煞', '五鬼', '绝命'], '乾命游年');
 // 东四命四吉方皆在东四宫
 [1, 3, 4, 9].forEach(g => { const y = KY.youNian(g); eq([1, 3, 4, 9].every(p => y[p].luck === '吉'), true, KY.GUA_NAME[g] + '命东四宫皆吉'); });
+// 八游星释义：八宅八卦每宫游星都有星曜与所主；五鬼廉贞、天医巨门
+[1, 2, 3, 4, 6, 7, 8, 9].forEach(g => { const y = KY.youNian(g); eq(Object.keys(y).every(p => KY.YOU_INFO[y[p].name]), true, KY.GUA_NAME[g] + '宅游星皆有释义'); });
+eq([KY.YOU_INFO.五鬼.star, KY.YOU_INFO.天医.star, KY.YOU_INFO.生气.star, KY.YOU_INFO.绝命.star], ['廉贞', '巨门', '贪狼', '破军'], '八游星配星');
 // —— 度数分金 ——
 const at = d => { const r = KY.shanAt(d); return r.shan.n + r.kind; };
 eq([at(0), at(4), at(7), at(352), at(23), at(180), at(315), at(337.6)], ['子正', '子兼', '子小空亡', '壬小空亡', '丑大空亡', '午正', '乾正', '壬大空亡'], '度数定山与兼、空亡');
