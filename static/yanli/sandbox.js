@@ -1177,7 +1177,7 @@
       if (raw && raw.when) {
         var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(raw.when);
         if (m && +m[1] >= 1920 && +m[1] <= 2022) {
-          return {
+          var prof = {
             name: raw.name || '我的生辰',
             y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5],
             tz: raw.tz != null ? +raw.tz : 8,
@@ -1187,6 +1187,8 @@
             city: raw.city || '北京',
             luoji: 'qing'
           };
+          if (typeof raw.male === 'boolean') prof.male = raw.male;
+          return prof;
         }
       }
     } catch (e) {}
@@ -1201,10 +1203,13 @@
     if (persist) {
       try {
         var when = `${prof.y}-${pad2(prof.mo)}-${pad2(prof.d)}T${pad2(prof.h)}:${pad2(prof.mi)}`;
-        var old = JSON.parse(localStorage.getItem('mingbu.birth.v1') || '{}');
-        localStorage.setItem('mingbu.birth.v1', JSON.stringify(Object.assign(old, {
+        var old = JSON.parse(localStorage.getItem('mingbu.birth.v1') || '{}') || {};
+        var next = Object.assign({}, old, {
           when: when, tz: prof.tz, dst: !!prof.dst, lat: prof.lat, lon: prof.lon, city: prof.city
-        })));
+        });
+        if (typeof prof.male === 'boolean') next.male = prof.male;
+        else if (typeof old.male === 'boolean') next.male = old.male;
+        localStorage.setItem('mingbu.birth.v1', JSON.stringify(next));
       } catch (e) {}
     }
     renderBirthStrip();
@@ -1258,6 +1263,9 @@
       dst: $('ylBirthDst').checked,
       luoji: $('ylBirthLuoji').value
     };
+    if (birthState.profile && typeof birthState.profile.male === 'boolean') {
+      prof.male = birthState.profile.male;
+    }
     birthState.formOpen = false;
     setBirthProfile(prof, true);
     renderCurrentPhase();

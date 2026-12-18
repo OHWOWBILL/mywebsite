@@ -5,10 +5,16 @@
 //   2000-03-20 07:35 UT 春分，太阳回归黄经 0°，应入戌宫降娄；
 //   紫气历元：今人通行 1957-04-09、1985-04-10、2013-04-10 在戌宫初度（28 年一周）；
 //   1990-05-17 10:30 北京：月孛在氐六度（另一家七政排盘 ChroniQ 的公开样例，同用平远地点）。
+const fs = require('fs');
+const path = require('path');
 const QZ = require('../../static/qizheng/qizheng.js');
+const ENG = require('../../static/qizheng/qz-engine.js');
+const LEX = require('../../static/qizheng/qz-lexicon.js');
+const PERSP = require('../../static/qizheng/qz-perspective.js');
 let bad = 0, ok = 0;
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('✗', what, '得', JSON.stringify(a), '应', JSON.stringify(b)); } else { ok++; console.log('✓', what); } };
 const near = (a, b, tol, what) => { const d = Math.abs(((a - b + 540) % 360) - 180); if (d > tol) { bad++; console.log('✗', what, '得', a.toFixed(3), '应', b, '差', d.toFixed(3)); } else { ok++; console.log('✓', what, a.toFixed(3)); } };
+const check = (cond, what, detail) => { if (!cond) { bad++; console.log('✗', what + (detail ? ' ' + detail : '')); } else { ok++; console.log('✓', what + (detail ? ' ' + detail : '')); } };
 const J2000 = Date.UTC(2000, 0, 1, 12);
 
 const S = QZ.xiuStarts(J2000);
@@ -42,5 +48,372 @@ eq(C.shen.zhi, C.byId.yue.zhi, '身宫即太阴之宫');
 eq(QZ.LORD[C.ming.zhi], C.mingZhu, '命主为命宫宫主');
 eq(C.byId.luo.retro && C.byId.ji.retro && !C.byId.qi.retro && !C.byId.bo.retro, true, '罗计逆行，气孛顺行');
 eq(C.byId.tu.yuan, true, '土星在丑宫入垣');
+
+// =========================================================
+// 二、QZ_ENGINE 古典神煞（《星平会海》原典逐条核验）+ 立春分界 + 本命/流年严分
+// =========================================================
+const luxunTable = Array.from({ length: 10 }, (_, g) => ENG.yearShensha(g, 0, true).luxunZhi);
+eq(luxunTable, [2, 3, 5, 6, 5, 6, 8, 9, 11, 0], '《066 论官禄》十干禄勋（甲寅/丙戊巳/癸子）');
+eq([ENG.yearShensha(0, 0, true).luxunZhi, ENG.yearShensha(2, 0, true).luxunZhi, ENG.yearShensha(4, 0, true).luxunZhi, ENG.yearShensha(9, 0, true).luxunZhi],
+  [2, 5, 5, 0], '禄勋关键干核验：甲寅(2)、丙巳(5)、戊巳(5)、癸子(0)');
+
+const kemingTable = Array.from({ length: 10 }, (_, g) => ENG.yearShensha(g, 0, true).kemingStarId);
+eq(kemingTable, ['mu', 'mu', 'huo', 'huo', 'tu', 'tu', 'jin', 'jin', 'shui', 'shui'], '《066 论科名星》十干科名星');
+
+const guirenDayNightPairs = Array.from({ length: 10 }, (_, g) => {
+  const d = ENG.yearShensha(g, 0, true);
+  const n = ENG.yearShensha(g, 0, false);
+  return [d.guirenZhi, n.guirenZhi];
+});
+eq(guirenDayNightPairs, [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [6, 2], [3, 5], [3, 5]], '《007/066》十干昼天乙/夜玉堂全表');
+const jiaDay = ENG.yearShensha(0, 0, true), jiaNight = ENG.yearShensha(0, 0, false);
+const xinDay = ENG.yearShensha(7, 0, true), xinNight = ENG.yearShensha(7, 0, false);
+check(
+  jiaDay.guirenZhi === 1 && jiaDay.guirenType === 'tianyi' && jiaDay.guirenTitle === '天乙贵人' &&
+  jiaNight.guirenZhi === 7 && jiaNight.guirenType === 'yutang' && jiaNight.guirenTitle === '玉堂贵人' &&
+  xinDay.guirenZhi === 6 && xinDay.guirenTitle === '天乙贵人' &&
+  xinNight.guirenZhi === 2 && xinNight.guirenTitle === '玉堂贵人',
+  '《007/066/039》昼天乙夜玉堂：甲丑未、辛午寅与昼夜称谓严分'
+);
+
+const wuZi = ENG.yearShensha(4, 0, true); // 戊子：子驾(0)辰殿(4)
+const jiaXu = ENG.yearShensha(0, 10, true); // 甲戌：戌驾(10)戌殿(10)
+const bingWu = ENG.yearShensha(2, 6, true); // 丙午：午驾(6)申殿(8)
+eq([wuZi.suijiaZhi, wuZi.suidianZhi, jiaXu.suijiaZhi, jiaXu.suidianZhi, bingWu.suijiaZhi, bingWu.suidianZhi],
+  [0, 4, 10, 10, 6, 8], '《039/066》岁驾（年支本宫）与岁殿（从驾起甲顺数）');
+
+eq([wuZi.hongluanZhi, wuZi.tianxiZhi, wuZi.yimaZhi, ENG.yearShensha(0, 5, true).yimaZhi],
+  [3, 9, 2, 11], '《066》红鸾天喜（子年卯鸾酉喜）与驿马（申子辰寅、巳酉丑亥）');
+
+// 立春分界测试：1994-01-15（癸酉） vs 1994-08-18（甲戌）
+const cPreLichun = QZ.chart({ y: 1994, mo: 1, d: 15, h: 12, mi: 0, tz: 8, lat: 39.9, lon: 116.4, luoji: 'qing' });
+const cPostLichun = QZ.chart(ENG.SAMPLE_PROFILES[0]); // 1994-08-18 14:20 北京（昼生）
+const cNight1994 = QZ.chart({ y: 1994, mo: 8, d: 18, h: 22, mi: 30, tz: 8, lat: 39.9, lon: 116.4, luoji: 'qing' });
+const gzPre = ENG.natalYearGanZhi(cPreLichun);
+const gzPost = ENG.natalYearGanZhi(cPostLichun);
+eq([gzPre.name, gzPost.name], ['癸酉', '甲戌'], '立春分界精确判定：1994-01-15 癸酉 vs 1994-08-18 甲戌');
+
+// 本命神煞 vs 流年神煞严格分离（永不混标）
+const natalSSDay = ENG.buildNatalShensha(cPostLichun);
+const natalSSNight = ENG.buildNatalShensha(cNight1994);
+const annualSS2026 = ENG.buildAnnualShensha(cPostLichun, 2026);
+check(
+  natalSSDay.scope === 'natal' && annualSS2026.scope === 'annual' &&
+  natalSSDay.ganZhi === '甲戌' && annualSS2026.ganZhi === '丙午' &&
+  natalSSDay.luxun.label === '本命禄勋' && annualSS2026.luxun.label === '流年禄勋' &&
+  natalSSDay.suijia.label === '本命岁驾' && annualSS2026.suijia.label === '流年岁驾' &&
+  natalSSDay.keming.label === '本命科名' && annualSS2026.keming.label === '流年科名' &&
+  natalSSDay.guiren.label === '本命天乙贵人' && natalSSNight.guiren.label === '本命玉堂贵人' &&
+  natalSSDay.luxun.zhi !== annualSS2026.luxun.zhi && natalSSDay.suijia.zhi !== annualSS2026.suijia.zhi &&
+  [natalSSDay.luxun, natalSSDay.keming, natalSSDay.suijia, natalSSDay.guiren, natalSSDay.hongluan, natalSSDay.tianxi, natalSSDay.yima].every(x => x.scope === 'natal' && x.text.startsWith('本命')) &&
+  [annualSS2026.luxun, annualSS2026.keming, annualSS2026.suijia, annualSS2026.hongluan, annualSS2026.tianxi, annualSS2026.yima].every(x => x.scope === 'annual' && x.text.startsWith('流年')),
+  '本命神煞与流年神煞严格分离（本命禄勋/岁驾 vs 流年禄勋/岁驾，昼天乙 vs 夜玉堂）'
+);
+
+// =========================================================
+// 三、QZ_ENGINE 六大专题独立双轨演算（不跨轨抵消）、男女切轨、昼夜权重、六亲雷达与对照组
+// =========================================================
+const ALL_TOPICS = ['overview', 'qi', 'cai', 'zi', 'lu', 'liuqin'];
+const cA = cPostLichun;
+const cB = QZ.chart(ENG.SAMPLE_PROFILES[1]); // 1990-05-17 10:30 上海
+
+const perspByTopic = {};
+ALL_TOPICS.forEach(tk => {
+  perspByTopic[tk] = ENG.evalTopicPerspective(cA, 2023, tk, { male: true, currentYear: 2026 });
+});
+check(
+  ALL_TOPICS.every(tk => {
+    const p = perspByTopic[tk];
+    return p && p.topicKey === tk && p.palaceTrack && p.starTrack &&
+      Array.isArray(p.months) && p.months.length === 12 &&
+      p.natalShensha && p.natalShensha.scope === 'natal' &&
+      p.annualShensha && p.annualShensha.scope === 'annual' &&
+      p.wheelOverlay && Array.isArray(p.wheelOverlay.palaces) && Array.isArray(p.wheelOverlay.natalStars);
+  }) &&
+  perspByTopic.cai.palaceTrack.subPalaceTrack &&
+  perspByTopic.cai.palaceTrack.subPalaceTrack.house === '田宅' &&
+  perspByTopic.cai.months.every(m => m.subPalace && ['flow_stock_sync', 'flow_stock_split', 'single_or_quiet'].includes(m.subPalace.flowStockMode)) &&
+  perspByTopic.cai.months.some(m => m.subPalace.flowStockMode === 'flow_stock_sync') &&
+  perspByTopic.cai.months.some(m => m.subPalace.flowStockMode === 'flow_stock_split'),
+  'evalTopicPerspective 全六大专题（含财专题田宅辅宫流存态）完整产出'
+);
+
+// 男女切轨（妻专题）
+const qiMale = ENG.evalTopicPerspective(cA, 2023, 'qi', { male: true });
+const qiFemale = ENG.evalTopicPerspective(cA, 2023, 'qi', { male: false });
+eq(qiMale.starTrack.stars.map(s => s.id), ['yue', 'jin'], '妻专题男命星轨为太阴/金星（yue/jin）');
+eq(qiFemale.starTrack.stars.map(s => s.id), ['ri', 'huo'], '妻专题女命星轨为太阳/火星（ri/huo）');
+check(
+  qiMale.palaceTrack.house === '夫妻' && qiFemale.palaceTrack.house === '夫妻' &&
+  qiMale.palaceTrack.roleLabel.includes('妻主') && qiFemale.palaceTrack.roleLabel.includes('夫主'),
+  '妻专题男女同参夫妻宫轨且角色称谓按男女切换（妻主 vs 夫主）'
+);
+
+// 昼夜得时权重（dayNightWeight + 昼/夜盘对比）
+check(
+  ENG.dayNightWeight('ri', true).factor === 1.2 && ENG.dayNightWeight('ri', false).factor === 0.85 &&
+  ENG.dayNightWeight('mu', true).factor === 1.2 && ENG.dayNightWeight('tu', true).factor === 1.2 &&
+  ENG.dayNightWeight('yue', false).factor === 1.2 && ENG.dayNightWeight('yue', true).factor === 0.85 &&
+  ENG.dayNightWeight('huo', false).factor === 1.2 && ENG.dayNightWeight('jin', false).factor === 1.2 &&
+  ENG.dayNightWeight('shui', true).factor === 1.0 && ENG.dayNightWeight('shui', false).factor === 1.0,
+  'dayNightWeight 严格符合《分昼夜》（昼曜1.2/0.85、夜曜0.85/1.2、水星1.0）'
+);
+const ovDay = ENG.evalTopicPerspective(cA, 2023, 'overview', { male: true });
+const ovNight = ENG.evalTopicPerspective(cNight1994, 2023, 'overview', { male: true });
+const luDay = ENG.evalTopicPerspective(cA, 2023, 'lu', { male: true });
+const luNight = ENG.evalTopicPerspective(cNight1994, 2023, 'lu', { male: true });
+check(
+  cA.day === true && cNight1994.day === false &&
+  JSON.stringify(ovDay.starTrack.stars.map(s => s.id)) === JSON.stringify(['ri', 'mu']) &&
+  JSON.stringify(ovNight.starTrack.stars.map(s => s.id)) === JSON.stringify(['yue', 'huo']) &&
+  luDay.starTrack.stars[0].dayNight.factor === 1.2 && luNight.starTrack.stars[0].dayNight.factor === 0.85,
+  '昼夜生人驱动总览主曜切轨与官禄太阳得时/失时加权'
+);
+
+// 真实 dual_split 双轨分歧月（宫轨与星轨相反极性，绝不跨轨抵消！）
+const qiB2020 = ENG.evalTopicPerspective(cB, 2020, 'qi', { male: true });
+const splitMo = qiB2020.months[3]; // 2020 年 4 月
+check(
+  splitMo.resonance === 'dual_split' && splitMo.resonanceLabel === '双轨分歧' &&
+  splitMo.palace.activityScore >= 1.5 && splitMo.star.activityScore >= 1.5 &&
+  splitMo.palace.quality === 'tongguan' && splitMo.palace.tongguan && splitMo.palace.tongguan.active &&
+  splitMo.star.quality === 'hard_press' && splitMo.star.pressureScore > splitMo.star.supportScore &&
+  splitMo.palace.targetStarId !== splitMo.star.targetStarId,
+  '真实 dual_split 双轨分歧月：宫轨通关与星轨硬压并行输出、绝不跨轨抵消',
+  `(示例乙2020年4月 宫轨${splitMo.palace.targetStarName}:${splitMo.palace.quality}/${splitMo.palace.activityScore} vs 星轨${splitMo.star.targetStarName}:${splitMo.star.quality}/${splitMo.star.activityScore})`
+);
+
+// 六亲四维雷达（liuqin）
+const lq = perspByTopic.liuqin;
+eq(lq.relatives.map(r => r.id), ['parents', 'siblings', 'spouse', 'children'], '六亲雷达包含 4 组完整维度（parents/siblings/spouse/children）');
+const parentsRel = lq.relatives[0];
+check(
+  parentsRel.schoolNote.includes('果老十二宫') &&
+  parentsRel.schoolNote.includes('日为父、月为母') &&
+  parentsRel.schoolNote.includes('田宅') &&
+  parentsRel.schoolNote.includes('相貌'),
+  '六亲父母维 schoolNote 完整注明果老十二宫、日父月母及田宅/相貌流派口径'
+);
+check(
+  lq.activeRelatives.length + lq.quietRelatives.length === 4 &&
+  lq.activeRelatives.length >= 1 && lq.quietRelatives.length >= 1 &&
+  lq.activeRelatives.every(r => r.isActive === true && r.peakScore >= 2.2) &&
+  lq.quietRelatives.every(r => r.isActive === false && r.peakScore < 2.2) &&
+  lq.relatives.every(r => r.wheelOverlay && r.wheelOverlay.month >= 1 && r.wheelOverlay.month <= 12 &&
+    Array.isArray(r.wheelOverlay.palaces) && r.wheelOverlay.palaces.length >= 1 &&
+    Array.isArray(r.wheelOverlay.natalStars) && r.wheelOverlay.natalStars.length >= 1 &&
+    Array.isArray(r.wheelOverlay.transits) && Array.isArray(r.wheelOverlay.arcs)),
+  '六亲雷达活跃/平缓分组严格按阈值切分且每组携带完整 wheelOverlay',
+  `(活跃 ${lq.activeRelatives.length} / 平缓 ${lq.quietRelatives.length})`
+);
+const lqMatrix = [
+  ['示例甲', cA, 2020], ['示例甲', cA, 2023], ['示例甲', cA, 2026],
+  ['示例乙', cB, 2020], ['示例乙', cB, 2023], ['示例乙', cB, 2026]
+].map(([label, ch, yr]) => {
+  const res = ENG.evalTopicPerspective(ch, yr, 'liuqin', { male: true });
+  const descSorted = arr => arr.every((x, i) => i === 0 || arr[i - 1].peakScore >= x.peakScore);
+  return {
+    label: `${label}${yr}(${res.activeRelatives.length}/${res.quietRelatives.length})`,
+    ok: res.activeRelatives.length >= 1 && res.activeRelatives.length <= 3 &&
+      res.quietRelatives.length >= 1 && res.quietRelatives.length <= 3 &&
+      res.activeRelatives.length + res.quietRelatives.length === 4 &&
+      descSorted(res.activeRelatives) && descSorted(res.quietRelatives)
+  };
+});
+const lqCalmB2019 = ENG.evalTopicPerspective(cB, 2019, 'liuqin', { male: true });
+check(
+  lqMatrix.every(x => x.ok) && lqCalmB2019.activeRelatives.length === 0 && lqCalmB2019.quietRelatives.length === 4 && lqCalmB2019.lowSignal === true,
+  '六亲四维雷达排除例行太阳公转噪声：示例甲/乙 2020/2023/2026 均自然分流（1–3 活跃 + 1–3 平缓），极平缓年诚实全折',
+  `(${lqMatrix.map(x => x.label).join(' · ')}; 示例乙2019:0/4)`
+);
+
+// findTopicControlYears（过去对照 + 未来借历史对照 + 诚实低信号/罕见周期处理）
+const ctrlPast = ENG.findTopicControlYears(cA, 2023, 'lu', { male: true, currentYear: 2026 });
+const ctrlFuture = ENG.findTopicControlYears(cA, 2027, 'lu', { male: true, currentYear: 2026 });
+const ctrlRare = ENG.findTopicControlYears(cA, 2018, 'cai', { male: true, currentYear: 2026 });
+check(
+  ctrlPast.isForward === false && ctrlPast.topicKey === 'lu' && ctrlPast.controls.length >= 1 &&
+  ctrlPast.controls.every(c => Math.abs(c.year - 2023) > 2 && c.monthly && c.monthly.months.length === 12),
+  'findTopicControlYears 过去年份检索真实同类对照组',
+  `(${ctrlPast.controls.map(c => c.year + '年').join('、')})`
+);
+check(
+  ctrlFuture.isForward === true && ctrlFuture.controls.length >= 1 &&
+  ctrlFuture.controls.every(c => c.year < 2026) && ctrlFuture.question.includes('封存'),
+  'findTopicControlYears 未来年份借历史相似年作对照并引导事前封存',
+  `(${ctrlFuture.controls.map(c => c.year + '年').join('、')})`
+);
+check(
+  typeof ctrlRare.lowSignal === 'boolean' && ctrlRare.controls.length === 0 &&
+  ctrlRare.question.includes('罕见') && ctrlRare.question.includes('切勿'),
+  'findTopicControlYears 罕见/低信号周期诚实提示不硬凑对照'
+);
+
+// =========================================================
+// 四、QZ_LEXICON 三层抽象原语词表、全矩阵审计、低信号硬上限与白/黑名单核验
+// =========================================================
+const lexAudit = LEX.auditAllLexicon();
+check(lexAudit.ok === true && lexAudit.total >= 60 && lexAudit.issues.length === 0,
+  'QZ_LEXICON.auditAllLexicon 全量静态词表审计通过', `(${lexAudit.total} 条，0 违规)`);
+
+eq(LEX.auditPrimitiveText('本命天乙贵人落午宫').ok, true, '白名单豁免：本命天乙贵人落午宫 → ok:true');
+eq(LEX.auditPrimitiveText('玉堂贵人', { isGujiQuote: false }).ok, true, '白名单豁免：玉堂贵人（非古籍引文模式）→ ok:true');
+eq(LEX.auditPrimitiveText('贵人相助，打破僵局', { isGujiQuote: true }).ok, true, '古籍原句豁免：isGujiQuote:true → ok:true');
+eq(LEX.auditPrimitiveText('贵人相助打破僵局').ok, false, '黑名单拦截：贵人相助打破僵局 → ok:false');
+eq(LEX.auditPrimitiveText('契约拉锯职场晋升').ok, false, '黑名单拦截：契约拉锯职场晋升 → ok:false');
+
+// 全矩阵动态合成校验：6 专题 × 男女 × 12 月 = 144 组
+let matrixTotal = 0, matrixBadChips = 0, matrixQuotaBad = 0, matrixLowCount = 0, matrixActiveCount = 0;
+let sampleActiveRes = null, sampleLowRes = null;
+for (const tk of ALL_TOPICS) {
+  for (const male of [true, false]) {
+    const p = ENG.evalTopicPerspective(cA, 2023, tk, { male, currentYear: 2026 });
+    for (const mp of p.months) {
+      matrixTotal++;
+      const res = LEX.synthesizePrimitives({
+        chart: cA, year: 2023, month: mp.month, topicKey: tk,
+        relativeKey: tk === 'liuqin' ? p.leadRelativeId : undefined,
+        palaceTrack: p.palaceTrack, starTrack: p.starTrack, monthPair: mp,
+        resonance: mp.resonance, natalShensha: p.natalShensha, annualShensha: p.annualShensha,
+        isDay: cA.day, male, yongZhi: p.palaceTrack.yongZhi, tiZhi: p.palaceTrack.tiZhi,
+        daxian: p.daxian, xiaoxian: p.xiaoxian
+      });
+      for (const ch of res.chips) {
+        const ca = LEX.auditChip(ch);
+        if (!ca.ok || !ch.trace.startsWith('来源：')) matrixBadChips++;
+      }
+      if (res.lowSignal) {
+        matrixLowCount++;
+        if (!sampleLowRes) sampleLowRes = res;
+        if (res.chips.length < 2 || res.chips.length > 3 || !res.chips.every(c => c.tier === 3) || !res.lowSignalNote) {
+          matrixQuotaBad++;
+        }
+      } else {
+        matrixActiveCount++;
+        if (!sampleActiveRes) sampleActiveRes = res;
+        const layers = new Set(res.chips.map(c => c.layer));
+        if (res.chips.length < 6 || res.chips.length > 10 || layers.size < 3) {
+          matrixQuotaBad++;
+        }
+      }
+    }
+  }
+}
+check(
+  matrixTotal === 144 && matrixBadChips === 0 && matrixQuotaBad === 0 && matrixActiveCount > 0 && matrixLowCount > 0,
+  'QZ_LEXICON 动态全矩阵（6 专题 × 男女 × 12 月 = 144 组）auditChip 零违规与高低信号配额严守',
+  `(活跃 ${matrixActiveCount} 组 · 低信号 ${matrixLowCount} 组 · 0 违规)`
+);
+
+// 显式静默低信号月硬上限断言（绝不凑满 6 枚）
+const explicitQuiet = LEX.synthesizePrimitives({
+  chart: cA, year: 2023, month: 1, topicKey: 'qi',
+  palaceTrack: qiMale.palaceTrack, starTrack: qiMale.starTrack,
+  monthPair: {
+    month: 1, resonance: 'quiet',
+    palace: { activityScore: 0.2, supportScore: 0, pressureScore: 0, quality: 'calm', events: [] },
+    star: { activityScore: 0.1, supportScore: 0, pressureScore: 0, quality: 'calm', events: [] }
+  },
+  resonance: 'quiet', isDay: cA.day, male: true,
+  yongZhi: qiMale.palaceTrack.yongZhi, tiZhi: qiMale.palaceTrack.tiZhi
+});
+check(
+  explicitQuiet.lowSignal === true &&
+  explicitQuiet.chips.length >= 2 && explicitQuiet.chips.length <= 3 &&
+  explicitQuiet.chips.every(c => c.tier === 3 && LEX.auditChip(c).ok) &&
+  explicitQuiet.lowSignalNote.length > 0,
+  '低信号平缓月硬上限：仅输出 2–3 枚 Tier 3 基底原语（绝不凑满 6 枚）',
+  `(${explicitQuiet.chips.length} 枚: ${explicitQuiet.chips.map(c => c.text).join('/')})`
+);
+
+// =========================================================
+// 五、QZ_PERSPECTIVE UI 渲染构件冒烟与无黑名单污染核验
+// =========================================================
+const y2023 = ENG.getBlindYearData(cA, 2023);
+const singleStripHtml = PERSP.renderMonthStrip(y2023.monthly, 3, { attr: 'data-blind-month', showStarDot: false });
+check(
+  singleStripHtml.includes('qzp-month-strip') &&
+  singleStripHtml.includes('data-blind-month="3"') &&
+  !singleStripHtml.includes('qzp-mo-star-dot'),
+  'QZ_PERSPECTIVE.renderMonthStrip 单轨模式渲染正常（无星轨菱点）'
+);
+
+const dualStripHtml = PERSP.renderMonthStrip(qiB2020.palaceTrack.monthly, 4, { dualMonths: qiB2020.months });
+check(
+  dualStripHtml.includes('qzp-mo-star-dot') &&
+  dualStripHtml.includes('qzp-mo-track-list') &&
+  dualStripHtml.includes('qzp-res-badge') &&
+  dualStripHtml.includes('双轨分歧') &&
+  dualStripHtml.includes('宫轨') && dualStripHtml.includes('星轨'),
+  'QZ_PERSPECTIVE.renderMonthStrip 双轨模式独立呈现宫轨/星轨与双轨分歧徽章'
+);
+
+const tiYongForbiddenHits = [];
+ALL_TOPICS.forEach(tk => {
+  const html = PERSP.renderTiYongCard(perspByTopic[tk].monthDynamics, { abstractOnly: true });
+  const plain = html.replace(/<[^>]+>/g, ' ');
+  const aud = LEX.auditPrimitiveText(plain);
+  if (!html.includes('qzp-tiyong') || !aud.ok) tiYongForbiddenHits.push(tk + ':' + aud.hits.join(','));
+});
+check(tiYongForbiddenHits.length === 0, 'QZ_PERSPECTIVE.renderTiYongCard(abstractOnly:true) 六专题全过黑名单审计（0 命中）');
+
+const cloudActiveHtml = PERSP.renderPrimitiveCloud(sampleActiveRes);
+const cloudLowHtml = PERSP.renderPrimitiveCloud(sampleLowRes || explicitQuiet);
+check(
+  cloudActiveHtml.includes('qzp-prim-trace') && !cloudActiveHtml.includes('qzp-prim-low-note') &&
+  cloudLowHtml.includes('qzp-prim-trace') && cloudLowHtml.includes('qzp-prim-low-note'),
+  'QZ_PERSPECTIVE.renderPrimitiveCloud 正确输出单行溯源槽与低信号诚实提示'
+);
+
+const ctrlCompareOkHtml = PERSP.renderControlCompare(ctrlPast, { targetPersp: perspByTopic.lu });
+const ctrlCompareShrugHtml = PERSP.renderControlCompare({ targetYear: 2023, topicKey: 'lu', lowSignal: true, controls: [] });
+check(
+  ctrlCompareOkHtml.includes('qzp-ctrl-grid') && ctrlCompareShrugHtml.includes('qzp-shrug'),
+  'QZ_PERSPECTIVE.renderControlCompare 正常对照网格与低信号诚实摊手卡均渲染有效'
+);
+
+// =========================================================
+// 六、HTML <script> 加载依赖顺序与静态资源磁盘存在性校验
+// =========================================================
+const STATIC_DIR = path.join(__dirname, '..', '..', 'static');
+const REQUIRED_ORDER = [
+  '/xingpan/xingpan.js',
+  '/qizheng/qizheng.js',
+  '/qizheng/qz-engine.js',
+  '/qizheng/qz-lexicon.js',
+  '/qizheng/qz-perspective.js'
+];
+function auditHtmlAssets(relHtmlPath, extraOrderPairs) {
+  const htmlPath = path.join(STATIC_DIR, relHtmlPath);
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
+  const styles = [
+    ...[...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/g)].map(m => m[1].split('?')[0]),
+    ...[...html.matchAll(/<link\b[^>]*\bhref="([^"]+)"[^>]*\brel="stylesheet"/g)].map(m => m[1].split('?')[0])
+  ];
+  const indices = REQUIRED_ORDER.map(p => scripts.indexOf(p));
+  const orderOk = indices.every(i => i >= 0) && indices.every((idx, k) => k === 0 || indices[k - 1] < idx);
+  const extraOk = (extraOrderPairs || []).every(([a, b]) => {
+    const ia = scripts.indexOf(a), ib = scripts.indexOf(b);
+    return ia >= 0 && ib >= 0 && ia < ib;
+  });
+  check(orderOk && extraOk, `${relHtmlPath} <script> 严格按依赖顺序加载（xingpan→qizheng→qz-engine→qz-lexicon→qz-perspective）`);
+
+  const targetAssets = [...new Set(scripts.concat(styles))].filter(u =>
+    u.startsWith('/qizheng/') || u.startsWith('/yanli/') || u.startsWith('/xingpan/') || u.startsWith('/fabao/') || u.startsWith('/bazi/') || u.startsWith('/qimen/')
+  );
+  const missing = targetAssets.filter(u => !fs.existsSync(path.join(STATIC_DIR, u)));
+  check(missing.length === 0 && targetAssets.some(u => u === '/qizheng/qz-perspective.css'),
+    `${relHtmlPath} 所引用的本地脚本与样式文件全部存在于磁盘`,
+    missing.length ? `(缺失: ${missing.join(', ')})` : `(${targetAssets.length} 件全齐)`);
+}
+auditHtmlAssets('qizheng/index.html');
+auditHtmlAssets('yanli/index.html', [
+  ['/qizheng/qz-engine.js', '/yanli/natal-engine.js'],
+  ['/qizheng/qz-perspective.js', '/yanli/blind-probe.js'],
+  ['/qizheng/qz-perspective.js', '/yanli/retrospect.js']
+]);
+
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);
+

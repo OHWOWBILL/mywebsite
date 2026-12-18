@@ -170,5 +170,39 @@ const futCtrl = NATAL.findControlYears(sampleC, 2027, 'career', futTrigger, 2026
 check(futCtrl.isForward === true && futCtrl.controls.every(c => c.year < 2026) && futCtrl.question.includes('封存'),
   'Phase 3 未来年份支持借历史相似年份作对照组并引导封存预记', `(历史对照: ${futCtrl.controls.map(c => c.year + '年').join('、') || '罕见周期'})`);
 
+// 10. 共享核心零重复与 QZ_LEXICON / QZ_PERSPECTIVE 集成校验
+const QZ_ENGINE = require('../../static/qizheng/qz-engine.js');
+const QZ_LEXICON = require('../../static/qizheng/qz-lexicon.js');
+const QZ_PERSPECTIVE = require('../../static/qizheng/qz-perspective.js');
+
+check(NATAL === QZ_ENGINE, '引擎零重复：QZ_NATAL === QZ_ENGINE（natal-engine.js 为纯薄桥接）');
+
+let ylLexBad = 0, ylLexLow = 0, ylLexActive = 0;
+tgYear2020.monthly.months.forEach(mo => {
+  const res = QZ_LEXICON.synthesizePrimitives({ chart: sampleB, yearData: tgYear2020, monthObj: mo });
+  res.chips.forEach(c => { if (!QZ_LEXICON.auditChip(c).ok) ylLexBad++; });
+  if (res.lowSignal) {
+    ylLexLow++;
+    if (res.chips.length < 2 || res.chips.length > 3 || !res.chips.every(c => c.tier === 3)) ylLexBad++;
+  } else {
+    ylLexActive++;
+    if (res.chips.length < 6 || res.chips.length > 10) ylLexBad++;
+  }
+});
+check(QZ_LEXICON.auditAllLexicon().ok && ylLexBad === 0 && ylLexActive > 0,
+  'QZ_LEXICON 与 /yanli/ 单轨月度数据无缝集成且全数通过 auditChip',
+  `(12 月：活跃 ${ylLexActive} · 低信号 ${ylLexLow} · 0 违规)`);
+
+const ylStripHtml = QZ_PERSPECTIVE.renderMonthStrip(tgYear2020.monthly, 3, { attr: 'data-blind-month', showStarDot: false });
+const ylTiYongHtml = QZ_PERSPECTIVE.renderTiYongCard(dynM3, { abstractOnly: false });
+const ylPolarHtml = QZ_PERSPECTIVE.renderPolarities(dynM3.polarities, { id: 'blindPolarityBox' });
+check(
+  ylStripHtml.includes('data-blind-month="3"') && !ylStripHtml.includes('qzp-mo-star-dot') &&
+  ylTiYongHtml.includes('qzp-tiyong') && ylTiYongHtml.includes('一对一') &&
+  ylPolarHtml.includes('id="blindPolarityBox"') && ylPolarHtml.includes('qzp-polar-row'),
+  'QZ_PERSPECTIVE 共用构件（月条/体用卡/极性尺）向 /yanli/ 委托渲染完整兼容'
+);
+
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);
+
