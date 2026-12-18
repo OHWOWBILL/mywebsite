@@ -259,7 +259,11 @@
             <span>领域主宫<b>${ev.primaryGong.house}（宫主${ev.primaryLord.n}）</b></span>
             <span>核心分<b>${ev.score.toFixed(1)}</b></span>
           </div>
-          ${moData ? renderMonthStrip(moData, s.activeMonth) : ''}
+          ${moData ? root.QZ_PERSPECTIVE.renderMonthStrip(moData, s.activeMonth, {
+            attr: 'data-retro-month',
+            title: '细推到月 · 活跃度与恩难拆解',
+            showStarDot: false
+          }) : ''}
           <div class="yl-section">
             <span class="yl-section-label">第一步 · ${isFuture ? '点选该年主要触发因子，调取历史相似年份对照' : '指认你怀疑的盘面诱因（仅限主干）'}</span>
             <div class="yl-actor-list">
@@ -331,51 +335,6 @@
       host.setActiveTether(tetherObj);
 
       bindEvents(chart, ev);
-    }
-
-    function renderMonthStrip(moData, activeMonth) {
-      var cur = moData.months[(activeMonth || 1) - 1] || moData.months[0];
-      return `
-        <div class="yl-month-box" aria-label="目标年份十二月双维领域引动节律">
-          <div class="yl-month-head">
-            <span class="yl-section-label">细推到月 · 活跃度与恩难拆解</span>
-            <span class="yl-month-peak">高峰月：${esc(moData.peakLabel)}</span>
-          </div>
-          <div class="yl-month-legend" aria-hidden="true">
-            <span><i class="yl-leg-dot en"></i>恩星托底/缓冲</span>
-            <span><i class="yl-leg-dot nan"></i>难星实压</span>
-            <span><i class="yl-leg-dot tg"></i>通关折减</span>
-            <span>柱高＝活跃度</span>
-          </div>
-          <div class="yl-month-strip">
-            ${moData.months.map(function (m) {
-              var enPx = m.supportScore > 0 ? Math.max(3, Math.round((m.supportNorm || 0) * 34)) : 0;
-              var nanPx = m.pressureScore > 0 ? Math.max(3, Math.round((m.pressureNorm || 0) * 34)) : 0;
-              var isOn = m.month === cur.month;
-              var hasTg = !!(m.tongguan && m.tongguan.active);
-              var cls = 'yl-mo-btn' + (m.isPeak ? ' peak' : '') + (m.quality === 'hard_press' ? ' cinnabar' : '') + (isOn ? ' on' : '');
-              var segs = (enPx === 0 && nanPx === 0)
-                ? '<span class="yl-mo-seg idle" style="height:3px"></span>'
-                : `${nanPx > 0 ? `<span class="yl-mo-seg nan" style="height:${nanPx}px"></span>` : ''}${enPx > 0 ? `<span class="yl-mo-seg en" style="height:${enPx}px"></span>` : ''}`;
-              return `<button type="button" class="${cls}" data-retro-month="${m.month}" title="${m.name}（${m.jieqi}）· ${m.qualityLabel} · 活跃 ${m.activityScore.toFixed(1)}（托底 ${m.supportScore.toFixed(1)} / 实压 ${m.pressureScore.toFixed(1)}）">
-                <span class="yl-mo-bar-wrap">
-                  ${hasTg ? '<span class="yl-mo-tg-mark" title="五行通关折减"></span>' : ''}
-                  <span class="yl-mo-stack">${segs}</span>
-                </span>
-                <span class="yl-mo-lbl">${m.month}</span>
-              </button>`;
-            }).join('')}
-          </div>
-          <div class="yl-mo-detail">
-            <div class="yl-mo-detail-head">
-              <b>${cur.name}（${cur.jieqi}）</b>
-              <span class="yl-mo-qual ${esc(cur.quality)}">${esc(cur.qualityLabel)}</span>
-            </div>
-            <div class="yl-mo-scores">活跃 ${cur.activityScore.toFixed(1)} · <em>托底 ${cur.supportScore.toFixed(1)}</em> · <i>实压 ${cur.pressureScore.toFixed(1)}</i>${cur.tongguan ? `（原克 ${cur.rawNan.toFixed(1)} 经通关折减）` : ''}</div>
-            ${cur.tongguan ? `<div class="yl-mo-tg-note">通关救应：${esc(cur.tongguan.detail)}。</div>` : ''}
-            <div>${cur.events.length ? cur.events.map(function (e) { return esc(e.text); }).join('；') + '。' : esc(cur.summary)}</div>
-          </div>
-        </div>`;
     }
 
     function renderRetroPrereg(year, domainName, curMonthObj, sealedRec) {

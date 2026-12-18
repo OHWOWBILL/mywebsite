@@ -17,6 +17,12 @@
   var XP = isNode ? require('../xingpan/xingpan.js') : root.XP;
   var QZ = isNode ? require('../qizheng/qizheng.js') : root.QZ;
   var CHANDU = isNode ? require('./chandu-data.js') : root.QZ_CHANDU_DATA;
+  var ENGINE = null;
+  if (isNode) {
+    try { ENGINE = require('../qizheng/qz-engine.js'); } catch (e) { ENGINE = null; }
+  } else {
+    ENGINE = root.QZ_ENGINE || null;
+  }
 
   var RAD = Math.PI / 180, DEG = 180 / Math.PI, DAY = 864e5;
   var EPS_J2000 = 23.4392911;
@@ -73,26 +79,26 @@
   }
 
   /* ================ 二、五行生克与通关力学 ================ */
-  var WX_GEN = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
-  var WX_KE  = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+  var WX_GEN = (ENGINE && ENGINE.WX_GEN) || { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+  var WX_KE  = (ENGINE && ENGINE.WX_KE)  || { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
 
-  function wxRelation(a, b) {
+  var wxRelation = (ENGINE && ENGINE.wxRelation) || function wxRelation(a, b) {
     if (a === b) return { type: 'bihe', label: '比和', dir: 0 };
     if (WX_GEN[a] === b) return { type: 'sheng', label: '生', dir: 1 };
     if (WX_GEN[b] === a) return { type: 'beisheng', label: '得生', dir: -1 };
     if (WX_KE[a] === b) return { type: 'ke', label: '克', dir: 1 };
     if (WX_KE[b] === a) return { type: 'beike', label: '受克', dir: -1 };
     return { type: 'none', label: '平', dir: 0 };
-  }
+  };
 
   // 以某五行（如命主/宫主）为体，判定他星的恩难用仇
-  function enNanRole(bodyWx, starWx) {
+  var enNanRole = (ENGINE && ENGINE.enNanRole) || function enNanRole(bodyWx, starWx) {
     if (WX_GEN[starWx] === bodyWx) return { id: 'en', name: '恩星', desc: '生我者为恩，资培有情' };
     if (WX_KE[starWx] === bodyWx)  return { id: 'nan', name: '难星', desc: '克我者为难，制逼相攻' };
     if (WX_KE[bodyWx] === starWx)  return { id: 'cai', name: '财/用', desc: '我克者为用，劳而可控' };
     if (WX_GEN[bodyWx] === starWx) return { id: 'xie', name: '泄/制难', desc: '我生者能盗气，亦能制难' };
     return { id: 'bi', name: '比助', desc: '同气相求，并力护持' };
-  }
+  };
 
   // 实验一预设结构（均给真实黄经与宿宫位置，用于反事实沙盘推演）
   var TONGGUAN_PRESETS = [

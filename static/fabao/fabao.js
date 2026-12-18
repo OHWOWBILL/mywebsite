@@ -173,6 +173,7 @@
       if (b.sun && b.lon != null) { q.set('lon', b.lon); q.set('tz', b.tz != null ? b.tz : 8); }
     } else if (id === 'xingpan' || id === 'qizheng') {
       q.set('d', b.when);
+      if (id === 'qizheng') q.set('g', b.male === false ? '0' : '1');
       if (b.lat != null) q.set('lat', b.lat);
       if (b.lon != null) q.set('lon', b.lon);
       if (b.tz != null) q.set('tz', b.tz);

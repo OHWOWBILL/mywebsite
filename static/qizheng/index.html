@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
 <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/fabao/fabao.css?v=10">
+<link rel="stylesheet" href="/qizheng/qz-perspective.css?v=1">
 <style>
 /* 七政四余 · 圆盘与表（外框见 /fabao/fabao.css） */
 [data-w="木"]{--wc:var(--wx-mu)} [data-w="火"]{--wc:var(--wx-huo)} [data-w="土"]{--wc:var(--wx-tu)} [data-w="金"]{--wc:var(--wx-jin)} [data-w="水"]{--wc:var(--wx-shui)}
@@ -116,7 +117,12 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 .qz-xiu .xh:first-child{padding-top:0}
 .qz-set{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .qz-set select{flex:1;min-width:0}
+.qz-set #genderIn{flex:0 0 auto;width:auto}
+#qzPerspMount .qzp-drawer{margin-top:0}
 
+@media (min-width:901px){
+  .qz-wheel-card{position:sticky;top:72px}
+}
 @media (max-width:900px){
   .qz-layout{grid-template-columns:1fr;gap:14px}
   .qz-card{padding:12px}
@@ -160,6 +166,10 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
         <button class="fb-btn" id="shareBtn" type="button" title="把这一盘画成一张图，可存可分享">分享图</button>
       </div>
       <div class="qz-set">
+        <select id="genderIn" aria-label="性别">
+          <option value="1">男命</option>
+          <option value="0">女命</option>
+        </select>
         <select id="ljIn" aria-label="罗睺计都">
           <option value="qing">罗睺升交 · 计都降交</option>
           <option value="ming">罗睺降交 · 计都升交</option>
@@ -182,7 +192,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 
   <div class="qz-layout">
     <div class="qz-col">
-      <section class="fb-card qz-card" aria-label="七政盘">
+      <section class="fb-card qz-card qz-wheel-card" aria-label="七政盘">
         <h3 id="title">七政盘<small id="subtitle"></small></h3>
         <div class="qz-wheel" id="wheel"></div>
         <p class="qz-cap">南上东左 · 外圈二十八宿 · 金线为命度</p>
@@ -193,6 +203,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
       </section>
     </div>
     <div class="qz-col">
+      <section id="qzPerspMount" aria-label="理法透视"></section>
       <section class="fb-card qz-card" aria-label="十二宫">
         <h3>十二宫<small>自命宫逆布 · 宫主 · 所落之曜</small></h3>
         <div class="qz-gong" id="gongBox"></div>
@@ -242,9 +253,12 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
 <script src="/qizheng/qizheng.js?v=4"></script>
+<script src="/qizheng/qz-engine.js?v=1"></script>
+<script src="/qizheng/qz-lexicon.js?v=1"></script>
+<script src="/qizheng/qz-perspective.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=19"></script>
+<script src="/fabao/fabao.js?v=20"></script>
 <script>
 (function () {
 'use strict';
@@ -260,15 +274,16 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 无痕模式 */ } }
 };
 const guess = window.QJ_CITIES.guess();
-const view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], luoji: 'qing' }, store.get(LS_VIEW, {}));
+const view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], luoji: 'qing', male: true }, store.get(LS_VIEW, {}));
 const saveView = () => store.set(LS_VIEW, view);
-let C = null, P = null;
+let C = null, P = null, wheelStarPos = {}, perspCtrl = null;
 
 window.QJ_CITIES.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');
 function syncUI() {
   $('cityIn').value = CITY_LIST.some(c => c[0] === view.city) ? view.city : '';
   $('latIn').value = view.lat; $('lonIn').value = view.lon; $('tzIn').value = String(view.tz); $('ljIn').value = view.luoji;
+  if ($('genderIn')) $('genderIn').value = view.male === false ? '0' : '1';
 }
 
 /* ================ 起盘 ================ */
@@ -278,9 +293,10 @@ function cast() {
   const [y, mo, d, h, mi] = m.slice(1).map(Number);
   if (y < 1885 || y > 2099) { F.toast('只排 1885–2099 年'); return; }
   const dst = $('dstIn').checked;
+  const male = view.male !== false;
   C = QZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lat: +view.lat, lon: +view.lon, luoji: view.luoji });
   C.name = $('nameIn').value.trim();
-  P = BZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lon: +view.lon, male: true });
+  P = BZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lon: +view.lon, male });
   const dn = $('dstNote');
   // 出生地当年当时钟表实际用的时区（台湾日治 UTC+9、历年日光节约时间、大陆 1986–1991 夏令时……），与所选不合就提一句
   const zc = window.QJ_CITIES.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi });
@@ -290,7 +306,7 @@ function cast() {
     $('dstBtn').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; saveView(); syncUI(); cast(); F.toast('已' + zc.btn); };
   } else dn.hidden = true;
   render(); writeURL();
-  F.birth.save({ when: $('whenIn').value, name: C.name, tz: +view.tz, lon: +view.lon, lat: +view.lat, dst, city: view.city || '' });
+  F.birth.save({ when: $('whenIn').value, name: C.name, male, tz: +view.tz, lon: +view.lon, lat: +view.lat, dst, city: view.city || '' });
 }
 
 const xd = (i, deg) => `${QZ.XIU[i].n}${QZ.cnNum(Math.floor(deg))}度`;
@@ -306,8 +322,10 @@ function render() {
     <span class="it">身主<b>${ST[C.shenZhu].n}</b></span>
     <span class="it">${C.day ? '昼生' : '夜生'}</span>
     ${P ? `<span class="pil" title="四柱（真太阳时）">${P.pillars.map(p => `<span>${p.name}</span>`).join('')}</span>` : ''}`;
-  $('wheel').innerHTML = wheelSVG(C);
+  wheelStarPos = {};
+  $('wheel').innerHTML = wheelSVG(C, wheelStarPos);
   renderStars(); renderGong(); renderXiu();
+  if (perspCtrl) perspCtrl.update();
   if (tab === 'jiaoshi') renderJiaoshi();
 }
 
@@ -320,13 +338,13 @@ function arc(a0, a1, r1, r2) {
   const [x0, y0] = PT(a0, r1), [x1, y1] = PT(a1, r1), [x2, y2] = PT(a1, r2), [x3, y3] = PT(a0, r2), big = mod(a1 - a0, 360) > 180 ? 1 : 0;
   return `M${f1(x0)} ${f1(y0)} A${r1} ${r1} 0 ${big} 0 ${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)} A${r2} ${r2} 0 ${big} 1 ${f1(x3)} ${f1(y3)}Z`;
 }
-function wheelSVG(X) {
+function wheelSVG(X, posOut) {
   const R1 = 294, R2 = 252, R3 = 198, R4 = 118;
   let s = '<svg viewBox="0 0 600 600" role="img" aria-label="七政四余圆盘">';
   // 二十八宿
   X.xiu.forEach((x, i) => {
     const a0 = x.start, a1 = x.start + x.width, on = i === X.ming.xiu;
-    s += `<path class="xbg x${Math.floor(i / 7)}" d="${arc(a0, a1, R1, R2)}"/>`;
+    s += `<path class="xbg x${Math.floor(i / 7)}" data-xiu="${i}" d="${arc(a0, a1, R1, R2)}"/>`;
     const [lx, ly] = PT(a0, R1), [mx, my] = PT(a0, R2);
     s += `<line class="seg" x1="${f1(lx)}" y1="${f1(ly)}" x2="${f1(mx)}" y2="${f1(my)}"/>`;
     const mid = a0 + x.width / 2, narrow = x.width < 3;
@@ -342,7 +360,7 @@ function wheelSVG(X) {
   // 十二宫
   for (let k = 0; k < 12; k++) {
     const a0 = k * 30, zhi = mod(10 - k, 12), g = X.gongs[zhi], ming = zhi === X.ming.zhi, shen = zhi === X.shen.zhi;
-    s += `<path class="gbg${ming ? ' ming' : shen ? ' shen' : ''}" d="${arc(a0, a0 + 30, R2 - 8, R3)}"/>`;
+    s += `<path class="gbg${ming ? ' ming' : shen ? ' shen' : ''}" data-gong-zhi="${zhi}" d="${arc(a0, a0 + 30, R2 - 8, R3)}"/>`;
     const [lx, ly] = PT(a0, R2), [mx, my] = PT(a0, R4);
     s += `<line class="seg" x1="${f1(lx)}" y1="${f1(ly)}" x2="${f1(mx)}" y2="${f1(my)}"/>`;
     const [zx, zy] = PT(a0 + 15, R2 - 21), [cx, cy] = PT(a0 + 6, R2 - 21), [hx, hy] = PT(a0 + 15, R3 + 12);
@@ -361,16 +379,27 @@ function wheelSVG(X) {
   s += `<circle class="inner" cx="${CX}" cy="${CX}" r="${R4}"/>`;
   items.forEach(({ st, pos }) => {
     const [px, py] = PT(st.lon, R3), [qx, qy] = PT(st.lon, R3 - 7), [gx, gy] = PT(pos, R3 - 24), [dx, dy] = PT(pos, R3 - 45), [rx, ry] = PT(pos, R3 - 60);
+    if (posOut) posOut[st.id] = [gx, gy];
+    s += `<g class="qz-sn" data-star-id="${st.id}" data-zhi="${st.zhi}" data-xiu="${st.xiu}">`;
     s += `<line class="pin" x1="${f1(px)}" y1="${f1(py)}" x2="${f1(qx)}" y2="${f1(qy)}"/>`;
     s += `<text class="st${st.yu ? ' yu' : ''}" data-w="${st.wx}" data-id="${st.id}" x="${f1(gx)}" y="${f1(gy)}"><title>${st.n} ${xd(st.xiu, st.xdeg)}${st.retro ? ' 逆' : ''}</title>${st.s}</text>`;
     s += `<text class="sd" x="${f1(dx)}" y="${f1(dy)}">${QZ.XIU[st.xiu].n}${Math.floor(st.xdeg)}</text>`;
     if (st.retro || st.still) s += `<text class="sr" x="${f1(rx)}" y="${f1(ry)}">${st.still ? '留' : '逆'}</text>`;
+    s += '</g>';
   });
   // 命度（上升点）
   const [ax, ay] = PT(X.asc, R1), [bx, by] = PT(X.asc, R4), [tx, ty] = PT(X.asc, R1 + 14);
   s += `<line class="asc" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}"/><text class="ascl" x="${f1(tx)}" y="${f1(ty)}">命</text>`;
   s += `<text class="c1" x="${CX}" y="${CX - 30}">命度</text><text class="c2" x="${CX}" y="${CX + 2}">${xd(X.ming.xiu, X.ming.xdeg)}</text>`;
   s += `<text class="c3" x="${CX}" y="${CX + 30}">命主${ST[X.mingZhu].s} · 度主${ST[X.duZhu].s}</text>`;
+  if (posOut) {
+    s += '<defs>';
+    s += '<marker id="qzArrGold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--qzp-gold, var(--jin))"/></marker>';
+    s += '<marker id="qzArrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--qzp-zhu, var(--zhu))"/></marker>';
+    s += '<marker id="qzArrZi" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--qzp-zi-2, var(--zi-2))"/></marker>';
+    s += '</defs>';
+    s += '<g id="qzOverlay" class="qz-overlay" aria-hidden="true"></g>';
+  }
   return s + '</svg>';
 }
 
@@ -402,6 +431,7 @@ const head = () => {
 function linkUrl() {
   const u = new URL(location.href); u.search = ''; u.hash = '';
   u.searchParams.set('d', $('whenIn').value); u.searchParams.set('lat', view.lat); u.searchParams.set('lon', view.lon); u.searchParams.set('tz', view.tz);
+  u.searchParams.set('g', view.male === false ? '0' : '1');
   if ($('dstIn').checked) u.searchParams.set('dst', '1');
   if (view.luoji === 'ming') u.searchParams.set('lj', 'ming');
   if (C && C.name) u.searchParams.set('n', C.name);
@@ -419,10 +449,25 @@ $('shareBtn').onclick = () => {
       .concat(C.stars.map(s => [s.n, `${Z[s.zhi]}宫 ${xd(s.xiu, s.xdeg)}${s.retro ? ' 逆' : ''} · ${C.gongs[s.zhi].house}`])) });
 };
 $('wheel').addEventListener('click', e => {
-  const t = e.target.closest('[data-id]');
+  const t = e.target.closest('[data-id]') || e.target.closest('.qz-sn[data-star-id]');
   if (!t || !C) return;
-  const s = C.byId[t.dataset.id];
+  const sid = t.dataset.id || t.dataset.starId;
+  const s = C.byId[sid];
+  if (!s) return;
   F.toast(`${s.n} ${Z[s.zhi]}宫 ${QZ.dm(s.gdeg)} · ${xd(s.xiu, s.xdeg)}${s.retro ? ' · 逆' : ''} · ${C.gongs[s.zhi].house}`, 2600);
+  if (perspCtrl && perspCtrl.isOpen()) perspCtrl.highlightFromWheel(sid);
+});
+$('wheel').addEventListener('mouseover', e => {
+  if (!perspCtrl || !perspCtrl.isOpen()) return;
+  const sn = e.target.closest('.qz-sn[data-star-id]');
+  if (sn) perspCtrl.highlightFromWheel(sn.dataset.starId);
+});
+$('wheel').addEventListener('mouseout', e => {
+  if (!perspCtrl || !perspCtrl.isOpen()) return;
+  const fromSn = e.target.closest('.qz-sn[data-star-id]');
+  if (!fromSn) return;
+  const toSn = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.qz-sn[data-star-id]') : null;
+  if (toSn !== fromSn) perspCtrl.clearWheelLink();
 });
 
 /* ================ 校时 · 两盘参看 ================ */
@@ -527,10 +572,33 @@ $('lonIn').onchange = () => { const v = parseFloat($('lonIn').value); if (isFini
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); cast(); };
 $('dstIn').onchange = cast;
 $('ljIn').onchange = () => { view.luoji = $('ljIn').value; saveView(); cast(); };
+$('genderIn').onchange = () => { view.male = $('genderIn').value !== '0'; saveView(); cast(); };
 
-syncUI();
+if (window.QZ_PERSPECTIVE && $('qzPerspMount')) {
+  perspCtrl = window.QZ_PERSPECTIVE.mountPerspectivePanel($('qzPerspMount'), {
+    getChart: () => C,
+    getMale: () => view.male !== false,
+    setMale: m => {
+      view.male = m !== false;
+      saveView();
+      syncUI();
+      cast();
+    },
+    getWheelSvg: () => $('wheel').querySelector('svg'),
+    getStarPosMap: () => wheelStarPos
+  });
+}
+
 const q = new URLSearchParams(location.search);
 if (q.get('lj') === 'ming' || q.get('lj') === 'qing') view.luoji = q.get('lj');
+const qg = q.get('g');
+if (qg === '0' || qg === '女') view.male = false;
+else if (qg === '1' || qg === '男') view.male = true;
+else if (F && F.birth && F.birth.load) {
+  const sb = F.birth.load();
+  if (sb && typeof sb.male === 'boolean') view.male = sb.male;
+}
+syncUI();
 setTab(q.get('v') === 'jiaoshi' ? 'jiaoshi' : 'pan', true);
 if (q.get('d')) {
   const lat = q.get('lat') != null ? +q.get('lat') : view.lat, lon = q.get('lon') != null ? +q.get('lon') : view.lon;
