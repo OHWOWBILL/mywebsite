@@ -20,9 +20,23 @@
   <p class="qj-tally">{{ .Params.juan_line | default (printf "%d 卷" (len $order)) }} · {{ len $d.pian }} 篇 · 约 {{ div $chars 10000 }} 万字{{ if $que }} · 缺页 {{ $que }} 篇{{ end }}</p>
   <div class="gj-acts">
     <a class="gj-btn gj-btn-main" href="{{ $base }}{{ $first.slug }}/">开卷</a>
+    {{- if eq $slug "xing-ping-hui-hai" }}
+    <a class="gj-btn gj-btn-gold" href="/xingping/">交互演道</a>
+    {{- end }}
     <span class="gj-resume" data-gj-resume="{{ $slug }}" hidden></span>
     <a class="gj-btn" href="#gj-mulu">目录</a>
   </div>
+  {{- if eq $slug "xing-ping-hui-hai" }}
+  <nav class="gj-labs-strip" aria-label="交互演道入口">
+    <a class="gj-lab-chip" href="/xingping/?tab=surgery"><b>破格手术台</b><small>先破后救 · 虚实夹拱</small></a>
+    <a class="gj-lab-chip" href="/xingping/?tab=mirror"><b>星平双镜台</b><small>同生辰 · 时辰滑杆对照</small></a>
+    <a class="gj-lab-chip" href="/xingping/?tab=detective"><b>残盘侦探社</b><small>透视鉴真 · 残柱补字</small></a>
+    <a class="gj-lab-chip" href="/xingping/?tab=limit"><b>行限排雷器</b><small>宿宽心电图 · 五大倒限</small></a>
+    <a class="gj-lab-chip" href="/xingping/?tab=court"><b>诸家公堂</b><small>下注站队 · 冲突辩析</small></a>
+    <a class="gj-lab-chip gj-lab-yanli" href="/yanli/"><b>观象演理台</b><small>真实二十八宿夜空</small></a>
+  </nav>
+  <p class="gj-labs-note">已跳过排盘手算与起例口诀，全部聚焦于理法内化与实战判断。</p>
+  {{- end }}
   <form class="gj-seek" role="search" data-gj-seek="{{ partial "guji-index.html" $slug }}" data-gj-base="{{ $base }}" onsubmit="return false">
     <input type="search" placeholder="书内搜索，如：月令、羊刃、紫气" aria-label="在《{{ .Title }}》中搜索" autocomplete="off">
     <div class="gj-hits" aria-live="polite"></div>
