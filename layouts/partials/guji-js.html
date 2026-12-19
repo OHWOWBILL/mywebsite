@@ -1,3 +1,7 @@
 {{- /* 古籍区脚本：只在 /guji/ 下挂。正文全文另出一份 JSON 供书内搜索，点搜索框时才取。 */ -}}
 {{- $js := resources.Get "js/qj/guji.js" | minify | fingerprint "sha512" }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- if eq .Params.book "xing-ping-hui-hai" }}
+{{- $atlas := resources.Get "js/qj/guji-atlas.js" | minify | fingerprint "sha512" }}
+<script src="{{ $atlas.RelPermalink }}" integrity="{{ $atlas.Data.Integrity }}" defer></script>
+{{- end }}

@@ -2577,3 +2577,67 @@ a.gj-pg:hover { border-color: var(--ge-zi); color: var(--ge-zi); }
   .gj-han-spine { flex-basis: 3.4rem; }
   .gj-pager { grid-template-columns: 1fr; }
 }
+
+/* —— 星平会海 · 交互演道入口与活字力学伴读 —— */
+.gj-btn-gold {
+  border-color: rgba(217, 174, 78, .55);
+  color: var(--jin, #D9AE4E);
+  background: rgba(217, 174, 78, .12);
+}
+.gj-btn-gold:hover { background: rgba(217, 174, 78, .22); color: var(--ge-fg); }
+
+.gj-labs-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: .6rem;
+  margin: 1.2rem auto .5rem;
+  max-width: 56rem;
+}
+.gj-lab-chip {
+  display: flex; flex-direction: column; gap: .18rem;
+  padding: .65rem .8rem;
+  background: var(--ge-bg-2); border: 1px solid var(--ge-rule); border-radius: 4px;
+  text-decoration: none; text-align: left;
+  transition: border-color .2s, background .2s, translate .2s;
+}
+.gj-lab-chip b { font-family: var(--font-title); font-size: .92rem; color: var(--ge-fg); letter-spacing: .1em; }
+.gj-lab-chip small { font-size: .74rem; color: var(--ge-muted); line-height: 1.4; }
+.gj-lab-chip:hover { border-color: var(--jin, #D9AE4E); background: rgba(217, 174, 78, .08); translate: 0 -1px; }
+.gj-lab-yanli b { color: var(--jin, #D9AE4E); }
+.gj-labs-note { margin: .25rem 0 .9rem; font-size: .78rem; color: var(--ge-muted); letter-spacing: .06em; }
+
+.gj-term {
+  display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit;
+  cursor: pointer; border-bottom: 1px dashed rgba(217, 174, 78, .5);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.gj-term:hover, .gj-term:focus-visible { color: var(--jin, #D9AE4E); border-bottom-color: var(--jin, #D9AE4E); background: rgba(217, 174, 78, .08); outline: none; }
+.gj-reader.is-huozi-off .gj-term { border-bottom-color: transparent; cursor: text; pointer-events: none; }
+.gj-reader.is-vert .gj-term { border-bottom: 0; border-right: 1px dashed rgba(217, 174, 78, .5); }
+.gj-reader.is-vert.is-huozi-off .gj-term { border-right-color: transparent; }
+
+.gj-atlas {
+  position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 95;
+  width: min(21rem, calc(100vw - 2.4rem)); max-height: 76vh; overflow-y: auto;
+  padding: 1rem 1.05rem;
+  background: rgba(30, 24, 40, .96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(217, 174, 78, .42); border-radius: 8px;
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, .72);
+  color: var(--ge-fg);
+}
+.gj-atlas-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; margin-bottom: .5rem; }
+.gj-atlas-hd strong { font-family: var(--font-title); font-size: 1.15rem; color: var(--jin, #D9AE4E); letter-spacing: .12em; margin-right: .5rem; }
+.gj-atlas-hd span { font-size: .74rem; color: var(--ge-muted); }
+.gj-atlas-x { border: 0; background: none; color: var(--ge-muted); font-size: 1.25rem; line-height: 1; cursor: pointer; padding: 0 .2rem; }
+.gj-atlas-x:hover { color: var(--ge-fg); }
+.gj-atlas-desc { margin: 0 0 .7rem; font-size: .86rem; line-height: 1.65; color: var(--ge-fg-2); }
+.gj-atlas-go {
+  display: inline-block; padding: .35rem .7rem; font-size: .8rem; font-family: var(--font-title); letter-spacing: .08em;
+  color: var(--jin, #D9AE4E); border: 1px solid rgba(217, 174, 78, .4); border-radius: 4px; text-decoration: none;
+}
+.gj-atlas-go:hover { background: rgba(217, 174, 78, .12); }
+.gj-atlas-diag { margin-top: .85rem; padding-top: .75rem; border-top: 1px solid var(--ge-rule); }
+.gj-atlas-diag h4 { margin: 0 0 .45rem; font-family: var(--font-title); font-size: .82rem; letter-spacing: .1em; color: var(--ge-zi); }
+.gj-atlas-svg { width: 100%; height: auto; display: block; background: rgba(16, 12, 24, .65); border-radius: 6px; border: 1px solid var(--ge-rule); }
+.gj-atlas-cap { margin: .4rem 0 0; font-size: .72rem; color: var(--ge-muted); line-height: 1.5; }
+
