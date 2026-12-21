@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// 星命同参总簿引擎核对：时间点写法、合笔（后笔压前笔、删）、旧记迁入（不重复）、封与解
+'use strict';
+const assert = require('assert');
+const path = require('path');
+const TC = require(path.join(__dirname, '..', '..', 'static', 'tongcan', 'tongcan.js'));
+
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+
+// 时间点
+eq(TC.normAt('2026'), '2026');
+eq(TC.normAt('2026-1'), '2026-01');
+eq(TC.normAt('2026/11/21'), '2026-11-21');
+eq(TC.normAt('2026-11-21 20:17'), '2026-11-21T20:17');
+eq(TC.normAt('2026年11月21日'), '2026-11-21');
+eq(TC.normAt('2026-13'), '');
+eq(TC.normAt('明年'), '');
+ok(TC.atKey('2026-11-21T20:17') > TC.atKey('2026-11-21') && TC.atKey('2026-11') > TC.atKey('2026'), '精度不同也能排');
+ok(TC.overdue({ at: '2026-11' }, new Date(2026, 11, 1)) && !TC.overdue({ at: '2026-11' }, new Date(2026, 10, 30, 23)), '月末才算到期');
+ok(TC.overdue({ at: '2020', due: '2026' }, new Date(2027, 0, 1)) && !TC.overdue({ at: '2020', due: '2026' }, new Date(2026, 11, 31)), '应期优先');
+
+// 合笔
+const S = TC.merge([
+  { op: 'p', id: 'a', t: 1, name: '甲' },
+  { op: 'e', id: 'e1', t: 2, pid: 'a', kind: 'yu', at: '2027', title: '旧' },
+  { op: 'e', id: 'e1', t: 5, pid: 'a', kind: 'yu', at: '2027', title: '新', verdict: 'ying' },
+  { op: 'e', id: 'e2', t: 3, pid: 'a', kind: 'qian', at: '2020-05' },
+  { op: 'x', id: 'e2', t: 4 },
+  { op: 'e', id: 'e3', t: 6, pid: 'a', kind: 'jie', at: '2025-01-01' }
+]);
+eq(S.people.length, 1);
+eq(S.entries.map(e => e.id), ['e1', 'e3'], '删去的不见，按时间点倒排');
+eq(S.entries[0].title, '新', '同 id 取最晚一笔');
+
+// 迁入
+const src = {
+  people: [{ id: 'k1', name: '本人', when: '2004-12-08T20:17', male: true, tz: 8, lon: 121.56, lat: 25.03, city: '台北' }],
+  events: { '2004-12-08|本人': [{ d: '2026-11-21', k: 'qing', n: '偶遇' }], '1990-01-01': [{ d: '2010-06-01', k: 'gong', n: '' }] },
+  notes: { '2004-12-8-20:17|2019': '那年搬家' },
+  blind: { '2004-12-8-20:17|2027|3': { year: 2027, month: 3, text: '春有远行', verdict: 'hit', actual: '去了东京', yong: '迁移（申）' } },
+  retro: {}
+};
+const M = TC.migrate(src, [], 100);
+const P = M.filter(o => o.op === 'p'), E = M.filter(o => o.op === 'e');
+eq(P.length, 2, '本人一位，另有一位只知生日的');
+ok(E.every(e => P.some(p => p.id === e.pid)), '每笔都挂在人上');
+const me = P.find(p => p.name === '本人');
+eq(E.filter(e => e.pid === me.id).length, 3, '校时事件、笔记、预记都归本人');
+const yu = E.find(e => e.kind === 'yu');
+eq([yu.at, yu.verdict, yu.vnote], ['2027-03', 'ying', '去了东京']);
+const S2 = TC.merge(M);
+eq(TC.migrate(src, S2.people, 200).filter(o => !S2.byId[o.id]).length, 0, '再迁一遍不重复');
+
+// 封与解
+(async () => {
+  const raw = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  const key = await TC.importKey(raw);
+  const ops = [{ op: 'e', id: 'z', t: 1, title: '中文 ✓ 星命同参', text: 'x'.repeat(100000) }];
+  const box = await TC.seal(key, ops);
+  ok(!JSON.stringify(box).includes('星命'), '密文里没有明文');
+  eq(await TC.open(key, box), ops, '解回原样');
+  const name = TC.fileName(new Date(Date.UTC(2026, 11, 21, 16, 5, 9)));
+  ok(/^20261221T160509-[a-z0-9]{1,4}$/.test(name), '文件名 ' + name);
+  console.log('tongcan: ' + (n + 1) + ' 项通过');
+})().catch(e => { console.error(e); process.exit(1); });

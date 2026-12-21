@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#17131F" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>星命同参 · 潜蛟阁法宝库</title>
+  <link rel="icon" href="/favicon-32x32.png" />
+  <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
+  <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=11">
+  <style>
+    .tc-lock { max-width: 340px; margin: 18px auto 6px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+    .tc-lock .fb-seal { width: 52px; height: 52px; font-size: 30px; background: var(--zhu); transform: rotate(-8deg); }
+    .tc-lock-t { font-family: var(--font-title); font-size: 17px; letter-spacing: .12em; }
+    .tc-lock-t .jin { color: var(--jin); }
+    .tc-lock input[type=password] { width: 100%; text-align: center; font-size: 16px; letter-spacing: .3em; padding: 10px 12px; }
+    .tc-lock .fb-btn { width: 100%; }
+    .tc-msg { min-height: 1.4em; font-size: 13px; color: var(--zhu); }
+    .tc-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+
+    /* —— 簿面 —— */
+    .tc-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 12px 14px; }
+    .tc-bar .grow { flex: 1 1 180px; min-width: 0; }
+    .tc-bar input[type=search] { width: 100%; }
+    .tc-bar .fb-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .tc-bar .fb-seg::-webkit-scrollbar { display: none; }
+    .tc-bar .fb-seg button { padding: 5px 12px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+    .tc-sum { font-size: 12.5px; color: var(--faint); letter-spacing: .06em; }
+    .tc-sum b { color: var(--fg-2); font-weight: 600; }
+    .tc-pend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; border: 1px dashed var(--jin); border-radius: var(--r); font-size: 13px; color: var(--fg-2); }
+    .tc-pend b { color: var(--jin); }
+
+    .tc-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .tc-roster { padding: 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(var(--top-h) + 10px); max-height: calc(100vh - var(--top-h) - 30px); overflow: auto; }
+    .tc-roster h3 { font-family: var(--font-title); font-size: 13px; letter-spacing: .25em; color: var(--muted); padding: 4px 8px 8px; font-weight: 600; }
+    .tc-roster input { margin: 0 0 6px; font-size: 13px; padding: 6px 10px; }
+    .tc-who { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; border-radius: var(--r-sm); border: 1px solid transparent; background: none; color: var(--fg-2); font-family: var(--font-title); font-size: 14.5px; letter-spacing: .08em; }
+    .tc-who:hover { background: var(--bg-3); color: var(--fg); }
+    .tc-who.on { background: var(--bg-3); border-color: var(--zi); color: var(--fg); }
+    .tc-who .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tc-who .r { font-size: 11.5px; color: var(--faint); letter-spacing: .05em; white-space: nowrap; }
+    .tc-who .c { font-family: var(--font-mark); font-size: 11.5px; color: var(--faint); }
+    .tc-who.gone .n { color: var(--muted); }
+    .tc-who.gone .n::after { content: '卒'; margin-left: 6px; font-size: 11px; color: var(--faint); border: 1px solid var(--rule-2); border-radius: var(--r-xs); padding: 0 3px; }
+
+    .tc-person { padding: 14px 16px; display: grid; gap: 8px; }
+    .tc-person-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .tc-person-h b { font-family: var(--font-title); font-size: 21px; font-weight: 600; letter-spacing: .15em; color: var(--fg); }
+    .tc-person-h span { font-size: 13px; color: var(--muted); letter-spacing: .06em; }
+    .tc-pz { font-family: var(--font-title); font-size: 15px; letter-spacing: .25em; color: var(--jin); }
+    .tc-pnote { font-size: 13.5px; color: var(--fg-2); white-space: pre-wrap; line-height: 1.8; }
+    .tc-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc-links .fb-btn { padding: 4px 12px; font-size: 13px; text-decoration: none; }
+
+    .tc-list { display: flex; flex-direction: column; gap: 10px; }
+    .tc-yr { font-family: var(--font-title); font-size: 13px; letter-spacing: .3em; color: var(--faint); padding: 6px 2px 0; }
+    .tc-e { padding: 12px 14px; display: grid; gap: 6px; border-left: 3px solid var(--rule-2); }
+    .tc-e.k-qian { border-left-color: var(--lv); }
+    .tc-e.k-jie { border-left-color: var(--qing); }
+    .tc-e.k-yu { border-left-color: var(--jin); }
+    .tc-e-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .tc-at { font-family: var(--font-mark); font-size: 13px; color: var(--fg-2); letter-spacing: .03em; }
+    .tc-gz { font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .12em; }
+    .tc-k { font-family: var(--font-title); font-size: 12px; letter-spacing: .15em; padding: 0 8px; border-radius: var(--r-xs); background: var(--bg-3); color: var(--fg-2); }
+    .k-qian .tc-k { color: var(--lv); } .k-jie .tc-k { color: var(--qing); } .k-yu .tc-k { color: var(--jin); }
+    .tc-e-t { font-family: var(--font-title); font-size: 15.5px; color: var(--fg); letter-spacing: .06em; font-weight: 600; overflow-wrap: anywhere; }
+    .tc-e-who { font-size: 12.5px; color: var(--zi-2); background: none; border: 0; padding: 0; letter-spacing: .08em; }
+    .tc-e-who:hover { text-decoration: underline; }
+    .tc-e-x { font-size: 14px; color: var(--fg-2); white-space: pre-wrap; line-height: 1.85; overflow-wrap: anywhere; }
+    .tc-e-f { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 12px; color: var(--faint); }
+    .tc-tag { padding: 0 7px; border: 1px solid var(--rule-2); border-radius: var(--r-xs); color: var(--muted); letter-spacing: .1em; }
+    .tc-chart { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--rule-2); }
+    .tc-chart:hover { color: var(--fg); }
+    .tc-e-f .sp { flex: 1; }
+    .tc-e-f .fb-btn { padding: 2px 10px; font-size: 12px; }
+    .tc-v { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+    .tc-v button { padding: 2px 11px; border-radius: var(--r-sm); border: 1px solid var(--rule-2); background: none; color: var(--muted); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .15em; }
+    .tc-v button:hover { color: var(--fg); border-color: var(--zi-2); }
+    .tc-v button.on.ying { background: var(--lv); border-color: var(--lv); color: #10150f; }
+    .tc-v button.on.ban { background: var(--jin); border-color: var(--jin); color: #1a140a; }
+    .tc-v button.on.wei { background: var(--zhu); border-color: var(--zhu); color: #1a0f0c; }
+    .tc-v .due { color: var(--jin); }
+    .tc-v .due.late { color: var(--zhu); }
+    .tc-vnote { font-size: 13px; color: var(--fg-2); white-space: pre-wrap; padding-left: 10px; border-left: 2px solid var(--rule-2); }
+    .tc-np { font-size: 11.5px; color: var(--jin); letter-spacing: .1em; }
+
+    /* —— 表单（弹层） —— */
+    .tc-form { width: min(560px, 100%); align-items: stretch; gap: 10px; }
+    .tc-form h2 { text-align: center; }
+    .tc-form [hidden] { display: none !important; }
+    .tc-form input:not([type=checkbox]):not([type=radio]), .tc-form textarea, .tc-form select { background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 8px 10px; font-size: 14px; min-width: 0; }
+    .tc-form input:focus, .tc-form textarea:focus, .tc-form select:focus { outline: none; border-color: var(--zi-2); }
+    .tc-form label.f { display: grid; gap: 5px; font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .15em; }
+    .tc-form textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+    .tc-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tc-form .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc-form .chips label { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--fg-2); cursor: pointer; }
+    .tc-form .chips label:has(input:checked) { border-color: var(--zi); background: rgba(122, 91, 192, .2); color: var(--fg); }
+    .tc-form .chips input { accent-color: var(--zi); }
+    .tc-form .row { display: flex; gap: 6px; align-items: center; }
+    .tc-form .row input { flex: 1; min-width: 0; }
+    .tc-form .ctx { font-size: 12.5px; color: var(--faint); padding: 8px 10px; background: var(--bg-3); border-radius: var(--r-sm); overflow-wrap: anywhere; }
+    .tc-form .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+    .tc-form .acts .del { margin-right: auto; color: var(--zhu); }
+
+    .tc-set { padding: 14px 16px; display: grid; gap: 12px; }
+    .tc-set h3 { font-family: var(--font-title); font-size: 15px; letter-spacing: .2em; font-weight: 600; }
+    .tc-set .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tc-set .row input { flex: 1 1 220px; min-width: 0; font-family: var(--font-mark); font-size: 13px; }
+    .tc-set p { font-size: 13px; color: var(--muted); line-height: 1.8; }
+
+    @media (max-width: 760px) {
+      .tc-grid { grid-template-columns: 1fr; }
+      .tc-roster { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+      .tc-roster h3, .tc-roster input { width: 100%; }
+      .tc-who { width: auto; padding: 5px 10px; border-color: var(--rule-2); font-size: 13.5px; }
+      .tc-who .r { display: none; }
+      .tc-form .two { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-tool="tongcan">
+<main class="fb-main">
+  <header class="fb-head">
+    <div class="fb-seal" aria-hidden="true">簿</div>
+    <div>
+      <h1 class="fb-title">星命同参</h1>
+      <p class="fb-sub">总簿 · 一人一页 · 一事一笔</p>
+    </div>
+  </header>
+
+  <form class="tc-lock" id="lock" autocomplete="off" hidden>
+    <div class="fb-seal" aria-hidden="true">禁</div>
+    <p class="tc-lock-t">此簿被阁主下了<span class="jin">禁制</span></p>
+    <input type="password" id="pw" placeholder="解禁口诀" aria-label="解禁口诀">
+    <label class="tc-chk"><input type="checkbox" id="keep" checked> 此设备记住</label>
+    <button class="fb-btn primary" id="go">解 禁</button>
+    <p class="tc-msg" id="msg" role="status"></p>
+  </form>
+  <p class="fb-empty" id="opening" hidden>开簿中…</p>
+
+  <div id="book" hidden>
+    <section class="fb-card tc-bar" aria-label="检索">
+      <div class="grow"><input type="search" id="q" placeholder="搜人名、事由、正文" aria-label="搜索"></div>
+      <div class="fb-seg" id="kindSeg" role="group" aria-label="类别"></div>
+      <div class="fb-seg" id="tagSeg" role="group" aria-label="各家"></div>
+      <button class="fb-btn primary" type="button" id="addE">＋ 记一笔</button>
+      <button class="fb-btn" type="button" id="addP">＋ 添一人</button>
+      <button class="fb-btn ghost" type="button" id="setBtn" aria-expanded="false">簿务</button>
+      <span class="tc-sum" id="sum"></span>
+    </section>
+
+    <section class="tc-pend" id="pend" hidden></section>
+
+    <section class="fb-card tc-set" id="set" hidden aria-label="簿务">
+      <h3>入簿</h3>
+      <p id="tokSt"></p>
+      <div class="row">
+        <input type="password" id="tok" placeholder="GitHub 钥匙（fine-grained token，只给 mywebsite 的 Contents 读写）" aria-label="GitHub 钥匙" autocomplete="off">
+        <button class="fb-btn" type="button" id="tokSave">此设备记住</button>
+        <button class="fb-btn ghost" type="button" id="tokDel">忘掉</button>
+      </div>
+      <h3>旧记</h3>
+      <p id="migSt"></p>
+      <div class="row">
+        <button class="fb-btn" type="button" id="migGo">迁入本机旧记</button>
+        <button class="fb-btn" type="button" id="dump">导出明文备份</button>
+        <button class="fb-btn ghost" type="button" id="forget">此设备锁上</button>
+      </div>
+    </section>
+
+    <div class="tc-grid">
+      <aside class="fb-card tc-roster" id="roster" aria-label="人"></aside>
+      <div>
+        <section class="fb-card tc-person" id="person" hidden></section>
+        <div class="tc-list" id="list" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="fb-foot">潜蛟阁 · 法宝库</p>
+
+</main>
+
+<div class="fb-modal" id="eModal" role="dialog" aria-modal="true" aria-labelledby="eTitle">
+  <form class="fb-modal-card tc-form" id="eForm" autocomplete="off">
+    <h2 id="eTitle">记一笔</h2>
+    <div class="ctx" id="eCtx" hidden></div>
+    <label class="f">何人<select id="ePid"></select></label>
+    <div class="f"><span class="fb-label" style="margin:0">类别</span><div class="chips" id="eKind"></div></div>
+    <div class="two">
+      <label class="f">时间点<span class="row"><input type="text" id="eAt" placeholder="2026-11-21 20:17 / 2026-11 / 2026" inputmode="numeric"><button class="fb-btn" type="button" id="eNow">此刻</button></span></label>
+      <label class="f" id="eDueL">应期<input type="text" id="eDue" placeholder="几时见分晓（可空）" inputmode="numeric"></label>
+    </div>
+    <label class="f">事由<input type="text" id="eT" maxlength="60" placeholder="一句话"></label>
+    <label class="f">细节<textarea id="eX" placeholder="经过、断语、依据"></textarea></label>
+    <div class="f"><span class="fb-label" style="margin:0">各家</span><div class="chips" id="eTags"></div></div>
+    <label class="f">事类<select id="eLei"></select></label>
+    <div id="eVBox" hidden>
+      <div class="f"><span class="fb-label" style="margin:0">应验</span><div class="chips" id="eV"></div></div>
+      <label class="f" style="margin-top:8px">实况<textarea id="eVn" style="min-height:70px" placeholder="后来真的怎样"></textarea></label>
+    </div>
+    <div class="acts">
+      <button class="fb-btn ghost del" type="button" id="eDel" hidden>删去这笔</button>
+      <button class="fb-btn ghost" type="button" data-close>不记了</button>
+      <button class="fb-btn primary" id="eGo">入 簿</button>
+    </div>
+  </form>
+</div>
+
+<div class="fb-modal" id="pModal" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <form class="fb-modal-card tc-form" id="pForm" autocomplete="off">
+    <h2 id="pTitle">添一人</h2>
+    <button class="fb-btn" type="button" id="pFromCur" hidden></button>
+    <div class="two">
+      <label class="f">名<input type="text" id="pN" maxlength="24" required></label>
+      <label class="f">关系<input type="text" id="pR" maxlength="16" placeholder="本人、家父、旧友……"></label>
+    </div>
+    <div class="two">
+      <label class="f">生辰（出生地钟表时间）<input type="datetime-local" id="pW" min="1800-01-01T00:00" max="2199-12-31T23:59"></label>
+      <label class="f">性别<select id="pG"><option value="1">男</option><option value="0">女</option></select></label>
+    </div>
+    <div class="two">
+      <label class="f">出生地<input type="text" id="pC" maxlength="24" placeholder="城市（可空）"></label>
+      <label class="f">卒<input type="text" id="pGone" placeholder="已故则填日子（可空）" inputmode="numeric"></label>
+    </div>
+    <p class="fb-fine" id="pGeo"></p>
+    <label class="f">按语<textarea id="pX" style="min-height:70px" placeholder="此人大略"></textarea></label>
+    <div class="acts">
+      <button class="fb-btn ghost del" type="button" id="pDel" hidden>删去此人</button>
+      <button class="fb-btn ghost" type="button" data-close>不添了</button>
+      <button class="fb-btn primary" id="pGo">入 簿</button>
+    </div>
+  </form>
+</div>
+
+
+<script src="/qimen/jieqi.js?v=1"></script>
+<script src="/fabao/lunar.js?v=1"></script>
+<script src="/bazi/bazi.js?v=4"></script>
+<script src="/tongcan/tongcan.js?v=1"></script>
+<script src="/fabao/fabao.js?v=21"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toast = m => window.Fabao ? Fabao.toast(m) : alert(m);
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* 无痕模式 */ } };
+const lsJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const pad = n => String(n).padStart(2, '0');
+
+// 钥匙与读盘同一把（八字、占星读盘、紫微以事定时同盐同口诀）
+const KEY_LS = 'lock_key_mingbu', LOCK_SRC = '/xingpan/dupan.json';
+const BOOK = '/tongcan/book.json';
+const PEND_LS = 'tongcan.pending.v1', TOK_LS = 'tongcan.gh.v1';
+const REPO = 'OHWOWBILL/mywebsite', DIR = 'data/tongcan/';
+const TOOL_N = { bazi: '八字', qizheng: '七政', xingpan: '占星', ziwei: '紫微' };
+
+let KEY = null, files = [], S = { people: [], entries: [], byId: {} }, ops = [];
+const view = { pid: '', kind: '', tag: '', q: '', rq: '' };
+
+/* ================ 开簿 ================ */
+async function fetchJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('fetch'); return r.json(); }
+async function openBook() {
+  $('lock').hidden = true; $('opening').hidden = false;
+  let book = { files: [] };
+  try { book = await fetchJSON(BOOK + '?t=' + Date.now()); }
+  catch (e) { if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') toast('总簿没取到，先显示本机未入簿的几笔'); }
+  const pend = lsJSON(PEND_LS, {}), inBook = new Set((book.files || []).map(f => f.n));
+  Object.keys(pend).forEach(n => { if (inBook.has(n)) delete pend[n]; });
+  lsSet(PEND_LS, JSON.stringify(pend));
+  files = (book.files || []).map(f => Object.assign({ pending: false }, f))
+    .concat(Object.keys(pend).map(n => Object.assign({ n: n, pending: true }, pend[n])));
+  ops = [];
+  let bad = 0;
+  for (const f of files) {
+    try { (await TC.open(KEY, f)).forEach(o => { o._f = f.n; o._p = f.pending; ops.push(o); }); }
+    catch (e) { bad++; }
+  }
+  if (bad) toast(bad + ' 份解不开（钥匙不同？）');
+  S = TC.merge(ops);
+  $('opening').hidden = true; $('book').hidden = false;
+  render();
+  intent();
+}
+function useRaw(raw) { return TC.importKey(raw).then(k => { KEY = k; }); }
+async function boot() {
+  const saved = lsGet(KEY_LS);
+  if (saved) {
+    try { await useRaw(TC.b64d(saved).buffer); await openBook(); return; } catch (e) { lsSet(KEY_LS, null); }
+  }
+  $('lock').hidden = false; $('opening').hidden = true;
+  setTimeout(() => $('pw').focus(), 50);
+}
+$('lock').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('go').disabled = true; $('msg').textContent = '';
+  try {
+    const lock = await fetchJSON(LOCK_SRC);
+    const R = await TC.deriveKey($('pw').value, lock);
+    KEY = R.key;
+    lsSet(KEY_LS, $('keep').checked ? TC.b64e(R.raw) : null);
+    $('pw').value = '';
+    await openBook();
+  } catch (err) {
+    $('msg').textContent = err && err.message === 'fetch' ? '没取到钥匙，联网后再试' : '口诀不对，禁制未动';
+  }
+  $('go').disabled = false;
+});
+
+/* ================ 落笔 ================ */
+function tok() { return lsGet(TOK_LS) || ''; }
+// 一次落笔 = 一个文件；先存本机（未入簿），再送仓库
+async function write(newOps) {
+  newOps.forEach(o => { o.t = o.t || Date.now(); });
+  const box = await TC.seal(KEY, newOps), name = TC.fileName();
+  const pend = lsJSON(PEND_LS, {}); pend[name] = box; lsSet(PEND_LS, JSON.stringify(pend));
+  files.push(Object.assign({ n: name, pending: true }, box));
+  newOps.forEach(o => { o._f = name; o._p = true; ops.push(o); });
+  S = TC.merge(ops);
+  render();
+  await send(name, box);
+}
+const fileText = box => JSON.stringify(box) + '\n';
+async function send(name, box) {
+  const t = tok();
+  if (t) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${DIR}${name}.json`, {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: '同参 · 添一笔', content: btoa(fileText(box)), branch: 'main' })
+      });
+      if (r.ok) { markSent(name); toast('已入簿，一两分钟后各设备可见'); return; }
+      toast(r.status === 401 || r.status === 403 || r.status === 404 ? 'GitHub 钥匙不认（过期或没给读写权限），这笔先存本机' : '没送到 GitHub（' + r.status + '），这笔先存本机');
+    } catch (e) { toast('没联上 GitHub，这笔先存本机'); }
+    renderPend();
+    return;
+  }
+  // 没有钥匙：开 GitHub 新建文件页，内容预先填好（太长就复制到剪贴板，手动粘）
+  const txt = fileText(box), base = `https://github.com/${REPO}/new/main?filename=${encodeURIComponent(DIR + name + '.json')}`;
+  if (txt.length < 6000) window.open(base + '&value=' + encodeURIComponent(txt), '_blank', 'noopener');
+  else {
+    try { await navigator.clipboard.writeText(txt); toast('密文较长，已复制；在打开的页里粘上再提交'); } catch (e) { toast('密文较长，请在「未入簿」里点「复制密文」'); }
+    window.open(base, '_blank', 'noopener');
+  }
+  renderPend();
+}
+function markSent(name) {
+  const pend = lsJSON(PEND_LS, {});
+  if (pend[name]) { pend[name].sent = Date.now(); lsSet(PEND_LS, JSON.stringify(pend)); }
+  renderPend();
+}
+function renderPend() {
+  const pend = lsJSON(PEND_LS, {}), names = Object.keys(pend);
+  $('pend').hidden = !names.length;
+  if (!names.length) return;
+  const waiting = names.filter(n => pend[n].sent).length;
+  $('pend').innerHTML = `<span>本机有 <b>${names.length}</b> 笔未入总簿${waiting ? `（${waiting} 笔已送出，等站点重建）` : ''}</span>` +
+    `<button class="fb-btn" type="button" id="pendGo">再送</button><button class="fb-btn ghost" type="button" id="pendCp">复制密文</button>`;
+  $('pendGo').onclick = async () => { for (const n of Object.keys(lsJSON(PEND_LS, {}))) { const p = lsJSON(PEND_LS, {})[n]; if (p && !p.sent) await send(n, { iv: p.iv, data: p.data }); } };
+  $('pendCp').onclick = () => {
+    const P = lsJSON(PEND_LS, {}), txt = Object.keys(P).map(n => DIR + n + '.json\n' + fileText({ iv: P[n].iv, data: P[n].data })).join('\n');
+    navigator.clipboard.writeText(txt).then(() => toast('已复制：每段一行文件名，下一行内容'), () => toast('复制没成'));
+  };
+}
+
+/* ================ 人 ================ */
+const personOf = id => S.people.find(p => p.id === id) || null;
+function birthLine(b) {
+  if (!b || !b.when) return '生辰未详';
+  return b.when.replace('T', ' ') + ' · ' + (b.male === false ? '坤' : '乾') + (b.city ? ' · ' + b.city : '');
+}
+function pillarsOf(b) {
+  if (!b || !b.when || !window.BZ) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b.when);
+  if (!m) return '';
+  try {
+    const C = BZ.chart({ y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5], tz: b.tz != null ? b.tz : 8, dst: !!b.dst, lon: b.sun && b.lon != null ? b.lon : undefined, male: b.male !== false });
+    return C ? C.pillars.map(p => p.name).join(' ') : '';
+  } catch (e) { return ''; }
+}
+// 某时间点的干支（年、年月、年月日、年月日时），按东八区；只看年时不分立春前后
+function gzAt(at) {
+  const p = TC.parseAt(at);
+  if (!p || !window.BZ) return '';
+  try {
+    if (!p.mo) return BZ.gzName(BZ.yearGZ(p.y)) + '年';
+    const C = BZ.chart({ y: p.y, mo: p.mo, d: p.d || 15, h: p.h != null ? p.h : 12, mi: p.mi || 0, tz: 8, male: true });
+    if (!C) return '';
+    const n = C.pillars.map(x => x.name), lab = ['年', '月', '日', '时'];
+    return n.slice(0, p.h != null ? 4 : p.d ? 3 : 2).map((x, i) => x + lab[i]).join(' ');
+  } catch (e) { return ''; }
+}
+function ageAt(b, at) {
+  const p = TC.parseAt(at), m = /^(\d{4})-(\d{2})-(\d{2})/.exec((b && b.when) || '');
+  if (!p || !m) return null;
+  let a = p.y - +m[1];
+  if (p.mo && (p.mo < +m[2] || (p.mo === +m[2] && p.d && p.d < +m[3]))) a--;
+  return a;
+}
+// 在别的法宝里看这个人：整份换成此人的生辰再去
+function openIn(tool, p) {
+  const b = Object.assign({}, p.birth, { name: p.name });
+  if (window.Fabao) Fabao.birth.replace(b);
+  location.href = ({ bazi: '/bazi/', ziwei: '/ziwei/', qizheng: '/qizheng/', xingpan: '/xingpan/', hepan: '/hepan/' })[tool] + (window.Fabao ? Fabao.birth.query(tool, b) : '');
+}
+
+/* ================ 画 ================ */
+function counts() {
+  const c = {};
+  S.entries.forEach(e => { c[e.pid] = (c[e.pid] || 0) + 1; });
+  return c;
+}
+function renderRoster() {
+  const c = counts(), rq = view.rq.trim();
+  const list = S.people.filter(p => !rq || (p.name + (p.rel || '')).includes(rq));
+  $('roster').innerHTML = `<h3>名录 · ${S.people.length}</h3>` +
+    (S.people.length > 8 ? `<input type="search" id="rq" placeholder="找人" value="${esc(view.rq)}" aria-label="找人">` : '') +
+    `<button type="button" class="tc-who${view.pid ? '' : ' on'}" data-pid=""><span class="n">众人</span><span class="c">${S.entries.length}</span></button>` +
+    list.map(p => `<button type="button" class="tc-who${view.pid === p.id ? ' on' : ''}${p.gone ? ' gone' : ''}" data-pid="${esc(p.id)}" title="${esc(birthLine(p.birth))}"><span class="n">${esc(p.name)}</span><span class="r">${esc(p.rel || '')}</span><span class="c">${c[p.id] || ''}</span></button>`).join('');
+  $('roster').querySelectorAll('[data-pid]').forEach(b => b.onclick = () => { view.pid = b.dataset.pid; render(); window.scrollTo({ top: $('book').offsetTop - 60, behavior: 'smooth' }); });
+  const rqIn = $('rq');
+  if (rqIn) rqIn.oninput = () => { view.rq = rqIn.value; const pos = rqIn.selectionStart; renderRoster(); const n = $('rq'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function renderPerson() {
+  const p = personOf(view.pid);
+  $('person').hidden = !p;
+  if (!p) return;
+  const pz = pillarsOf(p.birth), has = p.birth && p.birth.when;
+  $('person').innerHTML = `<div class="tc-person-h"><b>${esc(p.name)}</b>${p.rel ? `<span>${esc(p.rel)}</span>` : ''}<span>${esc(birthLine(p.birth))}</span>${p.gone ? `<span>卒 ${esc(TC.fmtAt(p.gone) || p.gone)}</span>` : ''}${pending(p) ? '<span class="tc-np">未入簿</span>' : ''}</div>` +
+    (pz ? `<div class="tc-pz">${pz}</div>` : '') +
+    (p.note ? `<div class="tc-pnote">${esc(p.note)}</div>` : '') +
+    `<div class="tc-links">${has ? ['bazi', 'ziwei', 'qizheng', 'xingpan'].map(t => `<button class="fb-btn" type="button" data-open="${t}">${TOOL_N[t]}</button>`).join('') : ''}` +
+    `<button class="fb-btn primary" type="button" data-add>＋ 为此人记一笔</button><button class="fb-btn ghost" type="button" data-edit>改</button></div>`;
+  $('person').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openIn(b.dataset.open, p));
+  $('person').querySelector('[data-add]').onclick = () => entryForm(null, { pid: p.id });
+  $('person').querySelector('[data-edit]').onclick = () => personForm(p);
+}
+const pending = o => !!(o && o._p);
+function match(e) {
+  if (view.pid && e.pid !== view.pid) return false;
+  if (view.kind) {
+    if (view.kind === 'yu-open') { if (e.kind !== 'yu' || e.verdict) return false; }
+    else if (e.kind !== view.kind) return false;
+  }
+  if (view.tag && !(e.tags || []).includes(view.tag)) return false;
+  const q = view.q.trim();
+  if (q) {
+    const p = personOf(e.pid);
+    if (![e.title, e.text, e.vnote, p && p.name, p && p.rel, e.chart && e.chart.sum].some(s => s && String(s).includes(q))) return false;
+  }
+  return true;
+}
+function entryHTML(e) {
+  const p = personOf(e.pid), gz = gzAt(e.at), age = p ? ageAt(p.birth, e.at) : null;
+  const tags = (e.tags || []).map(t => `<span class="tc-tag">${esc(TC.TAG_N[t] || t)}</span>`).join('');
+  let v = '';
+  if (e.kind === 'yu') {
+    const late = !e.verdict && TC.overdue(e);
+    v = `<div class="tc-v">${e.due ? `<span class="due${late ? ' late' : ''}">应期 ${esc(TC.fmtAt(e.due))}${late ? ' · 已到' : ''}</span>` : late ? '<span class="due late">已到期</span>' : ''}` +
+      ['ying', 'ban', 'wei'].map(k => `<button type="button" class="${k}${e.verdict === k ? ' on' : ''}" data-v="${k}" data-id="${esc(e.id)}">${TC.VERDICT[k]}</button>`).join('') + '</div>' +
+      (e.vnote ? `<div class="tc-vnote">${esc(e.vnote)}</div>` : '');
+  }
+  return `<article class="fb-card tc-e k-${esc(e.kind)}">
+    <div class="tc-e-h"><span class="tc-k">${esc(TC.KIND[e.kind] || '')}</span><span class="tc-at">${esc(TC.fmtAt(e.at) || '时日未详')}</span>${gz ? `<span class="tc-gz">${gz}</span>` : ''}${age != null && age >= 0 ? `<span class="tc-gz">${age} 岁</span>` : ''}${!view.pid && p ? `<button type="button" class="tc-e-who" data-who="${esc(p.id)}">${esc(p.name)}</button>` : ''}${pending(e) ? '<span class="tc-np">未入簿</span>' : ''}</div>
+    ${e.title ? `<div class="tc-e-t">${esc(e.title)}</div>` : ''}
+    ${e.text ? `<div class="tc-e-x">${esc(e.text)}</div>` : ''}
+    ${v}
+    <div class="tc-e-f">${tags}${e.lei && TC.LEI_N[e.lei] ? `<span>${TC.LEI_N[e.lei]}</span>` : ''}${e.chart && e.chart.url ? `<a class="tc-chart" href="${esc(e.chart.url)}">${esc((TOOL_N[e.chart.tool] || '') + (e.chart.sum ? ' · ' + e.chart.sum : ' 原盘'))}</a>` : ''}${e.from ? `<span>迁自${esc(e.from)}</span>` : ''}<span class="sp"></span><button class="fb-btn ghost" type="button" data-edit="${esc(e.id)}">改</button></div>
+  </article>`;
+}
+function renderList() {
+  const L = S.entries.filter(match);
+  let html = '', yr = null;
+  L.forEach(e => {
+    const y = (TC.parseAt(e.at) || {}).y || '';
+    if (y !== yr) { html += `<div class="tc-yr">${y || '时日未详'}</div>`; yr = y; }
+    html += entryHTML(e);
+  });
+  if (!L.length) html = `<p class="fb-empty">${S.people.length ? (S.entries.length ? '没有合这几样的记录' : '簿上还没有记录') : '簿上还没有人<br>先添一人，或在簿务里迁入本机旧记'}</p>`;
+  $('list').innerHTML = html;
+  $('list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => entryForm(S.byId[b.dataset.edit]));
+  $('list').querySelectorAll('[data-who]').forEach(b => b.onclick = () => { view.pid = b.dataset.who; render(); });
+  $('list').querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+    const e = S.byId[b.dataset.id]; if (!e) return;
+    const nv = e.verdict === b.dataset.v ? '' : b.dataset.v;
+    write([Object.assign(clean(e), { t: Date.now(), verdict: nv })]);
+  });
+}
+function renderBar() {
+  const K = [['', '全部'], ['qian', '已验前事'], ['jie', '节点纪事'], ['yu', '预判'], ['yu-open', '待应']];
+  $('kindSeg').innerHTML = K.map(([k, n]) => `<button type="button" class="${view.kind === k ? 'on' : ''}" data-k="${k}">${n}</button>`).join('');
+  $('tagSeg').innerHTML = [['', '各家']].concat(TC.TAGS.map(t => [t.k, t.n])).map(([k, n]) => `<button type="button" class="${view.tag === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('');
+  $('kindSeg').querySelectorAll('button').forEach(b => b.onclick = () => { view.kind = b.dataset.k; render(); });
+  $('tagSeg').querySelectorAll('button').forEach(b => b.onclick = () => { view.tag = b.dataset.t; render(); });
+  const yu = S.entries.filter(e => e.kind === 'yu'), done = yu.filter(e => e.verdict), hit = done.filter(e => e.verdict === 'ying').length + done.filter(e => e.verdict === 'ban').length * .5;
+  $('sum').innerHTML = `<b>${S.people.length}</b> 人 · <b>${S.entries.length}</b> 笔` + (done.length ? ` · 预判已核 ${done.length}，应 ${Math.round(hit / done.length * 100)}%` : '');
+}
+function render() { renderBar(); renderRoster(); renderPerson(); renderList(); renderPend(); }
+$('q').addEventListener('input', () => { view.q = $('q').value; renderList(); });
+document.addEventListener('fabao:person', () => {          // 命部条上换了人：簿也翻到那人
+  const p = matchBirth(window.Fabao && Fabao.birth.load());
+  if (p) { view.pid = p.id; render(); }
+});
+
+/* ================ 表单 ================ */
+const clean = o => { const c = Object.assign({}, o); delete c._f; delete c._p; return c; };
+function modal(id, on) {
+  $(id).classList.toggle('on', on);
+  document.documentElement.classList.toggle('fb-noscroll', on);
+}
+document.querySelectorAll('.fb-modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) modal(m.id, false); });
+  m.addEventListener('keydown', e => { if (e.key === 'Escape') modal(m.id, false); });
+});
+const nowAt = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const atInput = at => (at || '').replace('T', ' ');
+function chips(el, name, items, sel, type) {
+  el.innerHTML = items.map(([k, n]) => `<label><input type="${type}" name="${name}" value="${k}"${sel.includes(k) ? ' checked' : ''}>${n}</label>`).join('');
+}
+function syncKind() {
+  const k = ($('eKind').querySelector('input:checked') || {}).value;
+  $('eDueL').hidden = k !== 'yu';
+  $('eVBox').hidden = k !== 'yu';
+}
+let eEdit = null, eCtx = null;
+function entryForm(e, preset) {
+  eEdit = e || null; preset = preset || {};
+  eCtx = e ? e.chart || null : preset.chart || null;
+  const opts = S.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.rel ? '（' + esc(p.rel) + '）' : ''}</option>`).join('');
+  $('ePid').innerHTML = (S.people.length ? '' : '<option value="">（簿上还没有人）</option>') + opts;
+  $('ePid').value = (e && e.pid) || preset.pid || view.pid || (S.people[0] && S.people[0].id) || '';
+  chips($('eKind'), 'ek', TC.KIND_ORDER.map(k => [k, TC.KIND[k]]), [(e && e.kind) || preset.kind || 'jie'], 'radio');
+  chips($('eTags'), 'et', TC.TAGS.map(t => [t.k, t.n]), (e && e.tags) || preset.tags || [], 'checkbox');
+  chips($('eV'), 'ev', [['', '待'], ['ying', '应'], ['ban', '半应'], ['wei', '未应']], [(e && e.verdict) || ''], 'radio');
+  $('eLei').innerHTML = '<option value="">（不分）</option>' + TC.LEI.map(x => `<option value="${x.k}">${x.n}</option>`).join('');
+  $('eLei').value = (e && e.lei) || '';
+  $('eAt').value = atInput(e ? e.at : preset.at || '');
+  $('eDue').value = atInput(e && e.due);
+  $('eT').value = (e && e.title) || '';
+  $('eX').value = (e && e.text) || '';
+  $('eVn').value = (e && e.vnote) || '';
+  $('eCtx').hidden = !eCtx;
+  if (eCtx) $('eCtx').innerHTML = `带着：${esc(TOOL_N[eCtx.tool] || '')}${eCtx.sum ? ' · ' + esc(eCtx.sum) : ''} <button type="button" class="fb-btn ghost" id="eCtxX" style="padding:0 8px;font-size:12px">不带</button>`;
+  if (eCtx) $('eCtxX').onclick = () => { eCtx = null; $('eCtx').hidden = true; };
+  $('eTitle').textContent = e ? '改这一笔' : '记一笔';
+  $('eDel').hidden = !e;
+  $('eKind').querySelectorAll('input').forEach(i => i.onchange = syncKind);
+  syncKind();
+  modal('eModal', true);
+  setTimeout(() => (e ? $('eX') : $('eT')).focus(), 60);
+}
+$('eNow').onclick = () => { $('eAt').value = nowAt(); };
+$('eForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const pid = $('ePid').value;
+  if (!pid) { modal('eModal', false); personForm(null); toast('先添一人'); return; }
+  const at = TC.normAt($('eAt').value), due = TC.normAt($('eDue').value);
+  if ($('eAt').value.trim() && !at) { toast('时间点写法认不出：如 2026-11-21 20:17、2026-11、2026'); $('eAt').focus(); return; }
+  if ($('eDue').value.trim() && !due) { toast('应期写法认不出'); $('eDue').focus(); return; }
+  const kind = ($('eKind').querySelector('input:checked') || {}).value || 'jie';
+  const title = $('eT').value.trim(), text = $('eX').value.trim();
+  if (!title && !text) { toast('事由与细节至少写一样'); $('eT').focus(); return; }
+  const rec = Object.assign(eEdit ? clean(eEdit) : { op: 'e', id: TC.uid() }, {
+    op: 'e', t: Date.now(), pid: pid, kind: kind, at: at, title: title, text: text,
+    tags: [...$('eTags').querySelectorAll('input:checked')].map(i => i.value), lei: $('eLei').value,
+    due: kind === 'yu' ? due : '', verdict: kind === 'yu' ? ($('eV').querySelector('input:checked') || {}).value || '' : '',
+    vnote: kind === 'yu' ? $('eVn').value.trim() : ''
+  });
+  if (eCtx) rec.chart = eCtx; else delete rec.chart;
+  if (!rec.lei) delete rec.lei;
+  if (!rec.due) delete rec.due;
+  if (!rec.verdict) delete rec.verdict;
+  if (!rec.vnote) delete rec.vnote;
+  $('eGo').disabled = true;
+  modal('eModal', false);
+  view.pid = view.pid && view.pid !== pid ? pid : view.pid;
+  try { await write([rec]); } finally { $('eGo').disabled = false; }
+});
+$('eDel').onclick = () => {
+  if (!eEdit || !confirm('删去这一笔？')) return;
+  modal('eModal', false);
+  write([{ op: 'x', id: eEdit.id, t: Date.now() }]);
+};
+
+let pEdit = null, pBirth = null;
+function matchBirth(b) {
+  if (!b || !b.when) return null;
+  const k = b.when + '|' + (b.male === false ? 0 : 1);
+  return S.people.find(p => p.birth && p.birth.when && p.birth.when + '|' + (p.birth.male === false ? 0 : 1) === k) || null;
+}
+function geoLine(b) {
+  if (!b) return '';
+  const bits = [];
+  if (b.lon != null) bits.push('经 ' + b.lon);
+  if (b.lat != null) bits.push('纬 ' + b.lat);
+  if (b.tz != null) bits.push('UTC' + (b.tz >= 0 ? '+' : '') + b.tz);
+  if (b.sun) bits.push('真太阳时');
+  if (b.dst) bits.push('夏令时');
+  return bits.length ? '经纬与时区：' + bits.join(' · ') : '';
+}
+function fillPerson(b, name) {
+  pBirth = Object.assign({}, b || {});
+  $('pW').value = (b && b.when) || '';
+  $('pG').value = b && b.male === false ? '0' : '1';
+  $('pC').value = (b && b.city) || '';
+  if (name != null && !$('pN').value) $('pN').value = name;
+  $('pGeo').textContent = geoLine(b);
+}
+function personForm(p, preset) {
+  pEdit = p || null;
+  $('pN').value = (p && p.name) || '';
+  $('pR').value = (p && p.rel) || '';
+  $('pX').value = (p && p.note) || '';
+  $('pGone').value = atInput(p && p.gone);
+  fillPerson(p ? p.birth : preset || null, null);
+  const cur = window.Fabao && Fabao.birth.load();
+  const curFree = cur && cur.when && !matchBirth(cur);
+  $('pFromCur').hidden = !!p || !curFree;
+  if (curFree) {
+    $('pFromCur').textContent = '取命部正看的这位：' + (cur.name ? cur.name + ' · ' : '') + cur.when.replace('T', ' ');
+    $('pFromCur').onclick = () => { fillPerson(cur, cur.name || ''); };
+  }
+  $('pTitle').textContent = p ? '改此人' : '添一人';
+  $('pDel').hidden = !p;
+  modal('pModal', true);
+  setTimeout(() => $('pN').focus(), 60);
+}
+$('pW').addEventListener('change', () => { if (pBirth && pBirth.when !== $('pW').value) { pBirth = {}; $('pGeo').textContent = ''; } });
+$('pForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const name = $('pN').value.trim();
+  if (!name) { $('pN').focus(); return; }
+  const gone = TC.normAt($('pGone').value);
+  if ($('pGone').value.trim() && !gone) { toast('卒日写法认不出'); return; }
+  const b = Object.assign({}, pBirth || {});
+  const w = $('pW').value;
+  if (w) b.when = w; else delete b.when;
+  b.male = $('pG').value !== '0';
+  const city = $('pC').value.trim(); if (city) b.city = city; else delete b.city;
+  if (!b.when) { ['tz', 'lon', 'lat', 'sun', 'dst'].forEach(k => delete b[k]); }
+  delete b.name; delete b.id;
+  const rec = Object.assign(pEdit ? clean(pEdit) : { op: 'p', id: TC.uid() }, { op: 'p', t: Date.now(), name: name, rel: $('pR').value.trim(), birth: b, note: $('pX').value.trim() });
+  if (gone) rec.gone = gone; else delete rec.gone;
+  modal('pModal', false);
+  view.pid = rec.id;
+  await write([rec]);
+  if (pAfter) { const f = pAfter; pAfter = null; f(rec); }
+});
+let pAfter = null;
+$('pDel').onclick = () => {
+  if (!pEdit) return;
+  const n = S.entries.filter(e => e.pid === pEdit.id).length;
+  if (!confirm(`删去「${pEdit.name}」${n ? `和他名下 ${n} 笔记录` : ''}？`)) return;
+  modal('pModal', false);
+  const t = Date.now();
+  write([{ op: 'x', id: pEdit.id, t: t }].concat(S.entries.filter(e => e.pid === pEdit.id).map(e => ({ op: 'x', id: e.id, t: t }))));
+  view.pid = '';
+};
+$('addE').onclick = () => entryForm(null, {});
+$('addP').onclick = () => personForm(null);
+
+/* ================ 簿务 ================ */
+$('setBtn').onclick = () => { const on = $('set').hidden; $('set').hidden = !on; $('setBtn').setAttribute('aria-expanded', on); if (on) renderSet(); };
+function oldSrc() {
+  return { people: lsJSON('mingbu.people.v1', []), events: lsJSON('jiaoshi.events.v1', {}), notes: lsJSON('yanli.blind.notes.v1', {}),
+    blind: lsJSON('yanli.blind.prereg.v1', {}), retro: lsJSON('yanli.retro.prereg.v1', {}) };
+}
+function freshMig() { return TC.migrate(oldSrc(), S.people).filter(o => !S.byId[o.id]); }
+function renderSet() {
+  $('tokSt').textContent = tok() ? '此设备已记住 GitHub 钥匙：落笔直接存进仓库，一两分钟后各设备可见。' : '此设备没有 GitHub 钥匙：每次落笔会打开 GitHub 新建文件页（内容已填好密文），点 Commit 即入簿。';
+  const M = freshMig(), np = M.filter(o => o.op === 'p').length, ne = M.length - np;
+  $('migSt').textContent = M.length ? `本机命部存的人、七政校时事件、演理台笔记与预记里，还有 ${np} 人、${ne} 笔没进簿。` : '本机的旧记都已在簿上。';
+  $('migGo').disabled = !M.length;
+}
+$('tokSave').onclick = () => { const v = $('tok').value.trim(); if (!v) { $('tok').focus(); return; } lsSet(TOK_LS, v); $('tok').value = ''; renderSet(); toast('记住了'); };
+$('tokDel').onclick = () => { lsSet(TOK_LS, null); renderSet(); };
+$('migGo').onclick = async () => {
+  const M = freshMig();
+  if (!M.length) return;
+  $('migGo').disabled = true;
+  await write(M);
+  renderSet();
+};
+$('dump').onclick = () => {
+  const data = { at: new Date().toISOString(), people: S.people.map(clean), entries: S.entries.map(clean) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = '星命同参-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('forget').onclick = () => { if (confirm('此设备忘掉口诀？（八字、占星读盘也一并锁上）')) { lsSet(KEY_LS, null); location.reload(); } };
+
+/* ================ 从各盘「记一笔」来 ================ */
+// ?add=<bazi|qizheng|xingpan|ziwei>&from=<原盘网址>&sum=<盘的一句>
+function intent() {
+  const q = new URLSearchParams(location.search), tool = q.get('add');
+  if (!tool) return;
+  history.replaceState(null, '', location.pathname);
+  const chart = TOOL_N[tool] ? { tool: tool, url: q.get('from') || '', sum: q.get('sum') || '' } : null;
+  if (chart && !/^\/[a-z]+\//.test(chart.url)) chart.url = '';
+  const preset = { tags: chart ? [tool] : [], chart: chart, at: nowAt() };
+  const cur = window.Fabao && Fabao.birth.load(), p = matchBirth(cur);
+  if (p) { view.pid = p.id; render(); entryForm(null, Object.assign(preset, { pid: p.id })); return; }
+  if (cur && cur.when) {
+    personForm(null);
+    fillPerson(cur, cur.name || '');
+    toast('此人还不在簿上，先添上');
+    pAfter = rec => entryForm(null, Object.assign(preset, { pid: rec.id }));
+    return;
+  }
+  entryForm(null, preset);
+}
+
+boot();
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
        主题只收 Hugo 的页面，搜「八字」「奇门」「择日」寻不到法宝；这里把 static/ 下各件法宝也编进去，
        标题取各页 <title>，摘要与正文取各页 description。
        古籍逐篇页只收篇名与一句简介，全文太大，书内另有搜索。 */ -}}
+{{- partial "tongcan-book.html" . -}}
 {{- $index := slice -}}
 {{- range .Site.Pages -}}
   {{- $section := .Site.GetPage "section" .Section -}}

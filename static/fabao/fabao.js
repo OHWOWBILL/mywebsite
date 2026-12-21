@@ -39,6 +39,8 @@
     lingqian: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 10.5h11l-1.3 9.5H7.8z"/><path d="M9.5 10.5V4M12 10.5V2.8M14.5 10.5V5"/></svg>',
     yibu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v2"/><path d="M10 5.2h4c0 1.6-.7 2.4-1 3 3.4.9 5.2 3.4 5.2 6.4 0 3.5-2.8 5.9-6.2 5.9s-6.2-2.4-6.2-5.9c0-3 1.8-5.5 5.2-6.4-.3-.6-1-1.4-1-3z"/></svg>',
     tizhi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.6" r="2.4"/><path d="M6.8 20.5v-6a5.2 5.2 0 0 1 10.4 0v6"/><path d="M12 11.5v4"/></svg>',
+    // 同参总簿：一册线装簿，封上一颗星
+    tongcan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h11a2 2 0 0 1 2 2v15h-11a2 2 0 0 1-2-2z"/><path d="M5.5 18.5a2 2 0 0 1 2-2h11"/><path d="M12 6.8l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></svg>',
     xingming: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3.5" width="13" height="17" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg>',
     all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3"/></svg>'
   };
@@ -87,7 +89,8 @@
         { id: 'qizheng', name: '七政', href: '/qizheng/' },
         { id: 'xingpan', name: '占星', href: '/xingpan/' },
         { id: 'hepan', name: '合盘', href: '/hepan/' },
-        { id: 'xingming', name: '姓名', href: '/xingming/' }
+        { id: 'xingming', name: '姓名', href: '/xingming/' },
+        { id: 'tongcan', name: '同参', href: '/tongcan/', lock: true }   // 星命同参总簿：众人的前事、纪事、预判，整本加密（data/tongcan/）
       ]
     },
     kanyu: {
@@ -255,6 +258,25 @@
     };
   }
 
+  // —— 记一笔：八字、紫微、七政、占星四件，带着当前这一盘去同参总簿 ——
+  // 只在解过读盘禁制（本机记住了钥匙）或阁主模式的设备上出现；各页可设 window.TONGCAN_SUM = () => '盘的一句'
+  const JOT = { bazi: 1, ziwei: 1, qizheng: 1, xingpan: 1 };
+  function mountJot(bar, cur) {
+    if (!JOT[cur] || !(lsGet('lock_key_mingbu') || lsGet('qj-owner') === '1')) return;
+    const a = document.createElement('a');
+    a.className = 'jot'; a.href = '/tongcan/'; a.textContent = '记一笔';
+    a.title = '把这一盘记进星命同参总簿';
+    a.onclick = e => {
+      e.preventDefault();
+      let sum = '';
+      try { sum = typeof window.TONGCAN_SUM === 'function' ? String(window.TONGCAN_SUM() || '') : ''; } catch (err) { /* 盘还没起 */ }
+      const q = new URLSearchParams({ add: cur, from: location.pathname + location.search });
+      if (sum) q.set('sum', sum.slice(0, 120));
+      location.href = '/tongcan/?' + q.toString();
+    };
+    bar.appendChild(a);
+  }
+
   // —— 手机底栏：顶栏的法宝一多，手机上只放常用的四件，末一格「全部」回大堂 ——
   // 常用按本机用过的次数排（fabao.use），没用过的先放通书、梅花、三式、命部；正在用的那件总在栏上。
   // 四件按顶栏次序摆，位置不跟着次数乱跳。
@@ -289,7 +311,7 @@
     // 记下上回用的是哪一件（一家记家名），大堂上给「接着用」；锁屏页不算
     if (!isKu && TOOLS.some(t => t.id === curTab) && !locked) { lsSet(LS_KU_LAST, curTab); bumpUse(curTab); }
     // 记下这一家上次用的是哪件；锁屏页（.lock-wrap）不记，免得访客每次点进来都落到锁屏
-    if (F && !(F.item.lock && locked)) lsSet(F.fam.lsLast, F.item.id);
+    if (F && !F.item.lock) lsSet(F.fam.lsLast, F.item.id);
     const top = document.createElement('header');
     top.className = 'fb-top';
     top.innerHTML = `
@@ -316,6 +338,7 @@
           </a>`).join('')}</span>
         ${F.fam.people ? '<span class="ppl" aria-label="存过的人"></span>' : `<span class="hint">${F.fam.hint}</span>`}`;
       top.after(bar);
+      mountJot(bar, cur);
       renderPeople();
     }
     mountDock(curTab, isKu);

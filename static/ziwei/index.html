@@ -19,7 +19,7 @@
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=10">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=11">
   <style>
     :root {
       --h-lu: #8DBF97; --h-quan: #C79BEA; --h-ke: #8FB0D8; --h-ji: #E07A62;
@@ -310,7 +310,7 @@
 <script src="/ziwei/ziwei.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=19"></script>
+<script src="/fabao/fabao.js?v=21"></script>
 <script>
 (function () {
 'use strict';
@@ -335,6 +335,7 @@ let view = Object.assign({ adj: !window.matchMedia('(max-width: 860px)').matches
 if (view.city == null) { const c0 = QC.find(+view.lon, null, +view.tz); view.city = c0 ? c0[0] : ''; }   // 旧存的只有经度
 let form = { cal: 'solar', g: '男', name: '' };
 let C = null;                 // 当前命盘
+window.TONGCAN_SUM = () => { if (!C) return ''; const p = C.palaces[C.ming]; return `${C.name ? C.name + ' · ' : ''}命宫${p.gan}${ZHI[C.ming]} ${p.major.map(s => s.name).join('') || '空宫'} · ${C.info.ju}`; };   // 「记一笔」带去同参总簿的一句
 let sel = 0;                  // 选中宫（地支）
 let taiji = null;             // 转宫太极点（地支），null = 本命
 let flySrc = 'gong';          // 飞化来源：gong 宫干 / sheng 生年 / dx 大限 / ln 流年
