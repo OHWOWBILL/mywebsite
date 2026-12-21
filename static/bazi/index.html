@@ -19,7 +19,7 @@
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=10">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=11">
   <style>
     .wx-0 { --wc: var(--wx-mu); } .wx-1 { --wc: var(--wx-huo); } .wx-2 { --wc: var(--wx-tu); } .wx-3 { --wc: var(--wx-jin); } .wx-4 { --wc: var(--wx-shui); }
 
@@ -592,7 +592,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=19"></script>
+<script src="/fabao/fabao.js?v=21"></script>
 <script>
 (function () {
 'use strict';
@@ -616,6 +616,7 @@ let view = Object.assign({ city: guessCity[0], lon: guessCity[1], lat: guessCity
 if (view.lat == null) { const c0 = CITY_LIST.find(c => c[0] === view.city); view.lat = c0 ? c0[2] : null; }
 let form = { cal: 'solar', male: true, name: '' };
 let C = null, A = null;          // 当前命盘与分析
+window.TONGCAN_SUM = () => C ? (C.name ? C.name + ' · ' : '') + C.pillars.map(p => p.name).join(' ') : '';   // 「记一笔」带去同参总簿的一句
 let sel = { dy: null, ln: null, ly: null, lr: null, ls: null };   // dy: 大运序号（-1 为童限）, ln: 公历年, ly: 流月序号, lr: 流日序号, ls: 流时序号
 let ty = { taiji: 'dm', xijiByTaiji: {}, open: true, sideOpen: false, chartKey: '' }; // 常规模式推演工作台状态
 const NOW_Y = new Date().getFullYear();

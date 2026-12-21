@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
 <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/fabao/fabao.css?v=10">
+<link rel="stylesheet" href="/fabao/fabao.css?v=11">
 <link rel="stylesheet" href="/qizheng/qz-perspective.css?v=1">
 <style>
 /* 七政四余 · 圆盘与表（外框见 /fabao/fabao.css） */
@@ -258,7 +258,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 <script src="/qizheng/qz-perspective.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=20"></script>
+<script src="/fabao/fabao.js?v=21"></script>
 <script>
 (function () {
 'use strict';
@@ -310,6 +310,7 @@ function cast() {
 }
 
 const xd = (i, deg) => `${QZ.XIU[i].n}${QZ.cnNum(Math.floor(deg))}度`;
+window.TONGCAN_SUM = () => C ? `${C.name ? C.name + ' · ' : ''}命宫${Z[C.ming.zhi]} · 命度${xd(C.ming.xiu, C.ming.xdeg)} · 命主${ST[C.mingZhu].n}` : '';   // 「记一笔」带去同参总簿的一句
 function render() {
   const inp = C.input, M = C.ming;
   $('title').innerHTML = `${C.name ? esc(C.name) + ' · ' : ''}七政盘<small>${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''} ${tzLabel(+inp.tz)} · ${Math.abs(inp.lat).toFixed(2)}°${inp.lat >= 0 ? 'N' : 'S'} ${Math.abs(inp.lon).toFixed(2)}°${inp.lon >= 0 ? 'E' : 'W'}</small>`;

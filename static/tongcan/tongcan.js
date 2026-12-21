@@ -1,0 +1,191 @@
+/* =========================================================
+   星命同参 · 总簿（引擎）
+   ---------------------------------------------------------
+   簿里只有三种「笔」（op），按时间先后叠起来就是整本簿：
+     { op: 'p', id, t, name, rel, birth: { when, male, tz, lon, lat, sun, dst, city }, gone, note }  一个人
+     { op: 'e', id, t, pid, kind: 'qian'|'jie'|'yu', at, due, title, text, tags: [], lei, chart: { tool, url, sum }, verdict, vnote }  一条记录
+     { op: 'x', id, t }                                                                                  删去某人或某条
+   同一 id 取 t 最晚的一笔；最晚的是 x 就当没有。改动从不回头改旧笔，只往后添，所以几台设备各记各的也不会互相覆盖。
+   每次落笔是一个文件 data/tongcan/<名>.json = { iv, data }：一串笔的 JSON 用读盘那把钥匙（AES-GCM）封起来。
+   Hugo 构建时把这些文件并成 /tongcan/book.json = { v, files: [{ n, iv, data }] }。仓库是公开的，绝不写明文。
+   ========================================================= */
+(function (root) {
+  'use strict';
+
+  var KIND = { qian: '已验前事', jie: '节点纪事', yu: '预判' };
+  var KIND_ORDER = ['qian', 'jie', 'yu'];
+  var TAGS = [{ k: 'bazi', n: '八字' }, { k: 'qizheng', n: '七政' }, { k: 'xingpan', n: '占星' }, { k: 'ziwei', n: '紫微' }];
+  var TAG_N = {}; TAGS.forEach(function (x) { TAG_N[x.k] = x.n; });
+  // 事类与校时事件同一套（/fabao/jiaoshi.js 的 KINDS）
+  var LEI = [
+    { k: 'qing', n: '感情' }, { k: 'gong', n: '工作' }, { k: 'xue', n: '学业' }, { k: 'qian', n: '迁移' },
+    { k: 'cai', n: '钱财' }, { k: 'bing', n: '伤病' }, { k: 'qin', n: '亲人' }, { k: 'qi', n: '其他' }
+  ];
+  var LEI_N = {}; LEI.forEach(function (x) { LEI_N[x.k] = x.n; });
+  var VERDICT = { ying: '应', ban: '半应', wei: '未应' };
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  // 文件名：落笔时刻（UTC）＋四位随机，按名排就是按时排
+  function fileName(d) {
+    d = d || new Date();
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) +
+      '-' + Math.random().toString(36).slice(2, 6);
+  }
+
+  // 时间点：'2026' / '2026-11' / '2026-11-21' / '2026-11-21T20:17'（也认空格、斜杠、点）
+  function normAt(s) {
+    s = String(s == null ? '' : s).trim().replace(/[\/.年月]/g, '-').replace(/日/g, '').replace(/\s+/, 'T').replace(/-+$/, '');
+    var m = /^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2})(?:T(\d{1,2}):(\d{2}))?)?)?$/.exec(s);
+    if (!m) return '';
+    var y = +m[1], mo = m[2] ? +m[2] : 0, d = m[3] ? +m[3] : 0;
+    if (y < 1800 || y > 2200 || mo > 12 || d > 31) return '';
+    var out = String(y);
+    if (mo) out += '-' + pad(mo);
+    if (mo && d) out += '-' + pad(d);
+    if (mo && d && m[4] != null) { if (+m[4] > 23) return ''; out += 'T' + pad(+m[4]) + ':' + m[5]; }
+    return out;
+  }
+  function parseAt(at) {
+    var m = /^(\d{4})(?:-(\d{2})(?:-(\d{2})(?:T(\d{2}):(\d{2}))?)?)?$/.exec(at || '');
+    if (!m) return null;
+    return { y: +m[1], mo: m[2] ? +m[2] : 0, d: m[3] ? +m[3] : 0, h: m[4] != null ? +m[4] : null, mi: m[5] != null ? +m[5] : null };
+  }
+  function fmtAt(at) {
+    var p = parseAt(at);
+    if (!p) return '';
+    return p.y + (p.mo ? '.' + pad(p.mo) : '') + (p.d ? '.' + pad(p.d) : '') + (p.h != null ? ' ' + pad(p.h) + ':' + pad(p.mi) : '');
+  }
+  // 排序用：精度不同的时间点也能比（年＝年初）
+  function atKey(at) { var p = parseAt(at); return p ? p.y * 1e8 + p.mo * 1e6 + p.d * 1e4 + (p.h != null ? p.h * 100 + p.mi : 0) : 0; }
+  // 预判到期没有：应期（没有就拿时间点）的末尾早于今日
+  function overdue(e, now) {
+    var p = parseAt(e.due || e.at);
+    if (!p) return false;
+    now = now || new Date();
+    var end = new Date(p.y, p.mo ? (p.d ? p.mo - 1 : p.mo) : 12, p.d ? p.d + 1 : 1);
+    return end <= now;
+  }
+
+  /* ---------------- 合笔 ---------------- */
+  // ops：所有文件解出来的笔，不论先后。返回 { people: [], entries: [], byId }
+  function merge(ops) {
+    var last = {};
+    ops.forEach(function (o) {
+      if (!o || !o.id || !o.op) return;
+      var cur = last[o.id];
+      if (!cur || (o.t || 0) > (cur.t || 0) || ((o.t || 0) === (cur.t || 0) && o.op === 'x')) last[o.id] = o;
+    });
+    var people = [], entries = [];
+    Object.keys(last).forEach(function (id) {
+      var o = last[id];
+      if (o.op === 'p') people.push(o);
+      else if (o.op === 'e') entries.push(o);
+    });
+    people.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'zh-Hans-CN') || (a.t - b.t); });
+    entries.sort(function (a, b) { return atKey(b.at) - atKey(a.at) || (b.t - a.t); });
+    return { people: people, entries: entries, byId: last };
+  }
+
+  /* ---------------- 封与解 ---------------- */
+  var b64d = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  var b64e = function (buf) {
+    var u = new Uint8Array(buf), s = '';
+    for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
+  function subtle() { return (root.crypto || {}).subtle; }
+  function importKey(raw) { return subtle().importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function seal(key, ops) {
+    var iv = root.crypto.getRandomValues(new Uint8Array(12));
+    return subtle().encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(ops)))
+      .then(function (buf) { return { iv: b64e(iv), data: b64e(buf) }; });
+  }
+  function open(key, box) {
+    return subtle().decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.data))
+      .then(function (buf) { var v = JSON.parse(new TextDecoder().decode(buf)); return Array.isArray(v) ? v : [v]; });
+  }
+  // 口诀 → 钥匙：盐与迭代次数取读盘那份密文，并用它验口诀
+  function deriveKey(pw, lock) {
+    var S = subtle();
+    return S.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits'])
+      .then(function (base) { return S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64d(lock.salt), iterations: lock.iter }, base, 256); })
+      .then(function (raw) {
+        return importKey(raw).then(function (key) {
+          return S.decrypt({ name: 'AES-GCM', iv: b64d(lock.iv) }, key, b64d(lock.data)).then(function () { return { raw: raw, key: key }; });
+        });
+      });
+  }
+
+  /* ---------------- 迁入本机旧记 ---------------- */
+  // 短而稳的 id：同一条旧记迁几次都是同一个 id，不会重复
+  function hid(s) {
+    var h1 = 0x811c9dc5, h2 = 0x1000193;
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 + c, 2246822519) ^ (h2 >>> 13); }
+    return 'm' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  }
+  var VERD_OLD = { hit: 'ying', partial: 'ban', miss: 'wei' };
+  // src：{ people: mingbu.people.v1, events: jiaoshi.events.v1, notes: yanli.blind.notes.v1, blind: yanli.blind.prereg.v1, retro: yanli.retro.prereg.v1 }
+  // have：簿里已有的人（按生辰认人，免得迁出两个同一人）。返回要落的笔
+  function migrate(src, have, t) {
+    t = t || Date.now();
+    var ops = [], P = (have || []).slice();
+    var whenOf = function (p) { return (p.birth && p.birth.when) || ''; };
+    function person(when, name, extra) {
+      var day = (when || '').slice(0, 10);
+      var hit = P.find(function (p) { return whenOf(p) === when && (!name || !p.name || p.name === name); }) ||
+        (when.length > 10 ? null : P.find(function (p) { return whenOf(p).slice(0, 10) === day && (!name || p.name === name); }));
+      if (hit) return hit.id;
+      var b = Object.assign({ when: when }, extra || {});
+      var rec = { op: 'p', id: hid('p|' + when + '|' + (name || '')), t: t, name: name || '未名', rel: '', birth: b, note: '' };
+      P.push(rec); ops.push(rec);
+      return rec.id;
+    }
+    (src.people || []).forEach(function (p) {
+      if (!p || !p.when) return;
+      var b = {}; ['when', 'male', 'tz', 'lon', 'lat', 'sun', 'dst', 'city'].forEach(function (k) { if (p[k] != null && p[k] !== '') b[k] = p[k]; });
+      person(p.when, p.name || '', b);
+    });
+    var ev = src.events || {};
+    Object.keys(ev).forEach(function (key) {
+      var m = /^(\d{4}-\d{2}-\d{2})(?:\|(.*))?$/.exec(key);
+      if (!m || !Array.isArray(ev[key])) return;
+      var pid = person(m[1], m[2] || '');
+      ev[key].forEach(function (e, i) {
+        if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(e.d)) return;
+        ops.push({ op: 'e', id: hid('ev|' + key + '|' + e.d + '|' + e.k + '|' + (e.n || '') + '|' + i), t: t, pid: pid, kind: 'qian', at: e.d,
+          title: e.n || LEI_N[e.k] || '一件事', text: '', tags: ['qizheng'], lei: LEI_N[e.k] ? e.k : 'qi', from: '校时事件' });
+      });
+    });
+    // 演理台：键开头是 y-mo-d-h:mi（出生钟表时间）
+    function yanliWhen(k) {
+      var m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:-(\d{1,2}):(\d{1,2}))?/.exec(k);
+      if (!m) return '';
+      return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]) + (m[4] != null ? 'T' + pad(m[4]) + ':' + pad(m[5]) : '');
+    }
+    var notes = src.notes || {};
+    Object.keys(notes).forEach(function (key) {
+      var txt = String(notes[key] || '').trim(), yr = /\|(\d{4})$/.exec(key), when = yanliWhen(key);
+      if (!txt || !yr || !when) return;
+      ops.push({ op: 'e', id: hid('yn|' + key), t: t, pid: person(when, ''), kind: 'qian', at: yr[1], title: yr[1] + ' 年笔记', text: txt, tags: ['qizheng'], from: '演理台' });
+    });
+    [['blind', '演理台 · 盲推预记'], ['retro', '演理台 · 溯盘预记']].forEach(function (pair) {
+      var S = src[pair[0]] || {};
+      Object.keys(S).forEach(function (key) {
+        var r = S[key], when = yanliWhen(key);
+        if (!r || !r.text || !when || !r.year) return;
+        var at = r.year + (r.month ? '-' + pad(r.month) : '');
+        var bits = [r.yong && '用 ' + r.yong, r.ti && '体 ' + r.ti, r.polarSnap].filter(Boolean).join(' · ');
+        ops.push({ op: 'e', id: hid(pair[0] + '|' + key), t: t, pid: person(when, ''), kind: 'yu', at: at, due: at,
+          title: String(r.text).split('\n')[0].slice(0, 30), text: String(r.text) + (bits ? '\n\n（封存时：' + bits + '）' : ''),
+          tags: ['qizheng'], verdict: VERD_OLD[r.verdict] || '', vnote: r.actual || '', sealedAt: r.sealedAt || '', from: pair[1] });
+      });
+    });
+    return ops;
+  }
+
+  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT,
+    uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
+    merge: merge, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -134,6 +134,8 @@ a { color: var(--zi-2); }
 .fb-mingbu .seg a.on { background: var(--zi); color: #fff; }
 .fb-mingbu .seg a i { font-style: normal; font-size: 12px; line-height: 16px; padding: 0 4px; border-radius: var(--r-xs); background: rgba(224, 122, 98, .2); color: var(--zhu); letter-spacing: 0; }
 .fb-mingbu .seg a.on i { background: rgba(255, 255, 255, .22); color: #fff; }
+.fb-mingbu .jot { flex-shrink: 0; margin-left: auto; padding: 4px 12px; border: 1px dashed var(--jin); border-radius: var(--r-sm); font-family: var(--font-title); font-size: 13px; letter-spacing: .15em; color: var(--jin); text-decoration: none; white-space: nowrap; }
+.fb-mingbu .jot:hover { background: rgba(217, 174, 78, .1); color: var(--fg); }
 .fb-mingbu .hint { font-size: 12px; color: var(--faint); letter-spacing: .1em; }
 /* 命部「人」：存过的几个人，一点就换 */
 .fb-mingbu .ppl { display: inline-flex; gap: 8px; align-items: center; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 2px 0; }
