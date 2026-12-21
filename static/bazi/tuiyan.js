@@ -70,34 +70,102 @@
     return '';
   }
 
-  // 六亲快捷太极列表（乾/坤造自适应，同时保留全部十神可选）
-  function taijiOptions(C) {
+  // 六亲正偏互代：盘中无偏取正、无正取偏（乾/坤造自适应，返回全部十神选项与互代说明）
+  function taijiMeta(C, A) {
     var dg = C.pillars[2].gan;
     var male = !!C.male;
-    var core = [
-      { id: 'dm', ss: null, label: '命主', role: '日主', gan: dg, group: 'core' },
-      { id: '偏财', ss: '偏财', label: '偏财', role: '父', gan: ganOfShishen(dg, '偏财'), group: 'liuqin' },
-      { id: '正印', ss: '正印', label: '正印', role: '母', gan: ganOfShishen(dg, '正印'), group: 'liuqin' },
+    var counts = (A && A.ssCount) ? A.ssCount : (function () {
+      var m = {};
+      SS_ORDER.forEach(function (n) { m[n] = { gan: 0, cang: 0 }; });
+      C.pillars.forEach(function (p, i) {
+        if (i !== 2) m[B.shishen(dg, p.gan)].gan++;
+        CANG[p.zhi].forEach(function (g) { m[B.shishen(dg, g)].cang++; });
+      });
+      return m;
+    })();
+
+    function has(ss) { return counts[ss] && (counts[ss].gan + counts[ss].cang > 0); }
+    function presence(ss) {
+      if (!counts[ss]) return '无';
+      return counts[ss].gan > 0 ? '透' : counts[ss].cang > 0 ? '藏' : '无';
+    }
+
+    var rules = [
+      { role: '父', primary: '偏财', fallback: '正财', core: true },
+      { role: '母', primary: '正印', fallback: '偏印', core: true },
       male
-        ? { id: '正财', ss: '正财', label: '正财', role: '妻', gan: ganOfShishen(dg, '正财'), group: 'liuqin' }
-        : { id: '正官', ss: '正官', label: '正官', role: '夫', gan: ganOfShishen(dg, '正官'), group: 'liuqin' },
+        ? { role: '妻', primary: '正财', fallback: '偏财', core: true }
+        : { role: '夫', primary: '正官', fallback: '七杀', core: true },
       male
-        ? { id: '七杀', ss: '七杀', label: '七杀', role: '子', gan: ganOfShishen(dg, '七杀'), group: 'liuqin' }
-        : { id: '食神', ss: '食神', label: '食神', role: '女', gan: ganOfShishen(dg, '食神'), group: 'liuqin' },
+        ? { role: '子', primary: '七杀', fallback: '正官', core: true }
+        : { role: '子', primary: '伤官', fallback: '食神', core: true },
       male
-        ? { id: '正官', ss: '正官', label: '正官', role: '女', gan: ganOfShishen(dg, '正官'), group: 'liuqin' }
-        : { id: '伤官', ss: '伤官', label: '伤官', role: '子', gan: ganOfShishen(dg, '伤官'), group: 'liuqin' },
-      { id: '比肩', ss: '比肩', label: '比肩', role: '同性手足', gan: ganOfShishen(dg, '比肩'), group: 'more' },
-      { id: '劫财', ss: '劫财', label: '劫财', role: '异性手足', gan: ganOfShishen(dg, '劫财'), group: 'more' },
-      { id: '偏印', ss: '偏印', label: '偏印', role: '偏母/长辈', gan: ganOfShishen(dg, '偏印'), group: 'more' },
-      male
-        ? { id: '食神', ss: '食神', label: '食神', role: '食禄/晚辈', gan: ganOfShishen(dg, '食神'), group: 'more' }
-        : { id: '正财', ss: '正财', label: '正财', role: '财星/公婆', gan: ganOfShishen(dg, '正财'), group: 'more' },
-      male
-        ? { id: '伤官', ss: '伤官', label: '伤官', role: '才华/祖母', gan: ganOfShishen(dg, '伤官'), group: 'more' }
-        : { id: '七杀', ss: '七杀', label: '七杀', role: '偏夫/压力', gan: ganOfShishen(dg, '七杀'), group: 'more' }
+        ? { role: '女', primary: '正官', fallback: '七杀', core: true }
+        : { role: '女', primary: '食神', fallback: '伤官', core: true },
+      { role: '同辈', primary: '比肩', fallback: '劫财', core: false },
+      { role: '异辈', primary: '劫财', fallback: '比肩', core: false }
     ];
-    return core;
+
+    var roleTags = {};
+    var subFlags = {};
+    var notes = {};
+    SS_ORDER.forEach(function (s) { roleTags[s] = []; subFlags[s] = false; notes[s] = []; });
+
+    var substitutions = [];
+    var missing = [];
+
+    rules.forEach(function (r) {
+      if (has(r.primary)) {
+        roleTags[r.primary].push(r.role);
+        notes[r.primary].push('盘中见' + r.primary + '（' + presence(r.primary) + '），正取论' + r.role);
+      } else if (has(r.fallback)) {
+        roleTags[r.fallback].push(r.role + '(代)');
+        subFlags[r.fallback] = true;
+        var msg = '无' + r.primary + '而见' + r.fallback + '，以' + r.fallback + '论' + r.role;
+        notes[r.fallback].push(msg);
+        notes[r.primary].push('盘中无' + r.primary + '，' + r.role + '已转参' + r.fallback);
+        if (r.core) substitutions.push(msg);
+      } else {
+        roleTags[r.primary].push(r.role + '(无)');
+        notes[r.primary].push(r.primary + '与' + r.fallback + '盘中俱无');
+        if (r.core) missing.push(r.role + '星（' + r.primary + '/' + r.fallback + '）盘中俱无');
+      }
+    });
+
+    // 排序：核心六亲在前的顺序
+    var displayOrder = male
+      ? ['偏财', '正印', '正财', '七杀', '正官', '比肩', '劫财', '偏印', '食神', '伤官']
+      : ['偏财', '正印', '正官', '伤官', '食神', '比肩', '劫财', '偏印', '正财', '七杀'];
+
+    var options = [
+      { id: 'dm', ss: null, label: '命主', role: '日主', gan: dg, presence: '主', substituted: false, note: '以原局日主立极', group: 'core' }
+    ];
+
+    displayOrder.forEach(function (ss) {
+      var tags = roleTags[ss];
+      var roleTxt = tags.length ? tags.join('/') : (presence(ss) === '无' ? '盘无' : presence(ss));
+      options.push({
+        id: ss,
+        ss: ss,
+        label: ss,
+        role: roleTxt,
+        gan: ganOfShishen(dg, ss),
+        presence: presence(ss),
+        substituted: subFlags[ss],
+        note: notes[ss].length ? notes[ss].join('；') : ('以' + ss + '立极（原局' + presence(ss) + '）'),
+        group: tags.length ? 'liuqin' : 'more'
+      });
+    });
+
+    return {
+      options: options,
+      substitutions: substitutions,
+      missing: missing
+    };
+  }
+
+  function taijiOptions(C, A) {
+    return taijiMeta(C, A).options;
   }
 
   // 十神喜忌快捷模板（仅作起手参考，点击后仍可任意微调）
@@ -663,6 +731,7 @@
     ganOfShishen: ganOfShishen,
     stageTier: stageTier,
     stageNote: stageNote,
+    taijiMeta: taijiMeta,
     taijiOptions: taijiOptions,
     xijiPresets: xijiPresets,
     scanNatalSignals: scanNatalSignals,
