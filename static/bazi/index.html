@@ -111,6 +111,24 @@
     .bz-yhead h3 { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .2em; }
     .bz-yhead p { font-size: 12.5px; color: var(--muted); letter-spacing: .05em; }
     .bz-yhead p b { color: var(--fg); font-weight: 600; font-family: var(--font-title); }
+    /* 断事笔记（同参总簿）：大运、流年下各一条，点开就写 */
+    .tc-note { margin: -2px 0 4px calc(3.2em + 8px); padding: 9px 12px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule); font-size: 14px; line-height: 1.8; color: var(--fg-2); display: grid; gap: 4px; }
+    .tc-note .ln { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+    .tc-note .ln:hover { color: var(--fg); }
+    .tc-note .ln small { font-family: var(--font-mark); font-size: 12px; color: var(--faint); margin-right: 6px; }
+    .tc-note .jx { font-family: var(--font-title); font-size: 12px; padding: 0 6px; margin-right: 6px; border-radius: var(--r-xs); }
+    .tc-note .jx.ji { background: rgba(141, 191, 151, .18); color: var(--lv); }
+    .tc-note .jx.xiong { background: rgba(224, 122, 98, .18); color: var(--zhu); }
+    .tc-note .np { font-size: 11.5px; color: var(--jin); margin-left: 6px; }
+    .tc-note .add { justify-self: start; padding: 0; border: 0; background: none; color: var(--faint); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; }
+    .tc-note .add:hover { color: var(--jin); }
+    .tc-note textarea { width: 100%; min-height: 84px; resize: vertical; line-height: 1.7; font-size: 14px; }
+    .tc-note .ed { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tc-note .ed .sp { flex: 1; }
+    .tc-note .ed button.j { padding: 2px 10px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: none; color: var(--muted); font-family: var(--font-title); font-size: 13px; }
+    .tc-note .ed button.j.on.ji { background: var(--lv); border-color: var(--lv); color: #10150f; }
+    .tc-note .ed button.j.on.xiong { background: var(--zhu); border-color: var(--zhu); color: #1a0f0c; }
+    @media (max-width: 640px) { .tc-note { margin-left: 0; } }
     .bz-yrow { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; align-items: center; }
     .bz-yrow > small { font-family: var(--font-title); font-size: 12px; color: var(--muted); letter-spacing: .2em; }
     .bz-ybtns { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
@@ -541,7 +559,9 @@
       <section class="fb-card bz-yun" aria-label="大运流年">
         <div class="bz-yhead"><h3>大运 · 流年</h3><p id="yunNote"></p><button class="fb-btn bz-ynow" type="button" id="yunNow" title="跳到此刻所行之运、年、月、日、时">此刻</button></div>
         <div class="bz-yrow"><small>大运</small><div class="bz-ybtns" id="dyRow"></div></div>
+        <div class="tc-note" id="dyNote" hidden></div>
         <div class="bz-yrow"><small>流年</small><div class="bz-ybtns" id="lnRow"></div></div>
+        <div class="tc-note" id="lnNote" hidden></div>
         <div class="bz-yrow"><small>流月</small><div class="bz-ybtns" id="lyRow"></div></div>
         <div class="bz-yrow"><small>流日</small><div class="bz-ybtns wrap" id="lrRow"></div></div>
         <div class="bz-yrow"><small>流时</small><div class="bz-ybtns" id="lsRow"></div></div>
@@ -875,7 +895,7 @@ function render() {
   if (view.mode === 'mc') {
     $('tyCard').hidden = true;
     $('board').innerHTML = modeBar() + michuanHTML();
-    renderYun(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan();
+    renderYun(); renderNotes(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan();
     return;
   }
   const shifted = tyIsShifted();
@@ -924,7 +944,7 @@ function render() {
       </tbody>
     </table>`;
   renderTuiyan(xs);
-  renderYun(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan();
+  renderYun(); renderNotes(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan();
 }
 
 function renderTuiyan(xs) {
@@ -1642,6 +1662,79 @@ $('lonIn').onchange = () => {
   else toast('经度应在 −180 到 180 之间');
 };
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); if (form.cal === 'sizhu' && STEPS.every(st => pick[st.key] !== undefined)) runPick(); cast(true); };
+
+/* ================ 断事笔记（星命同参总簿） ================ */
+// 解过读盘禁制的设备才取：当前这一盘的人若在簿上，大运、流年下面就显示他那一步、那一年的笔记，点一下就地改写。
+// 簿的取、解、落笔都在 /tongcan/tongcan.js（TC.Store）；人不在簿上时「＋ 记」先去总簿添人。
+let TCS = null, tcState = 0, tcEdit = null;      // tcState：0 未取 1 取中 2 已开 -1 无钥匙
+function tcInit() {
+  if (tcState) return;
+  let k = null; try { k = localStorage.getItem('lock_key_mingbu'); } catch (e) { /* 无痕 */ }
+  if (!k) { tcState = -1; return; }
+  tcState = 1;
+  window.Fabao.loadScript('/tongcan/tongcan.js?v=2').then(() => {
+    const st = new TC.Store();
+    return st.useSaved().then(ok => {
+      if (!ok) { tcState = -1; return; }
+      TCS = st; st.on(() => renderNotes());
+      return st.load().then(() => { tcState = 2; renderNotes(); });
+    });
+  }).catch(() => { tcState = -1; });
+}
+function tcPerson() {
+  if (!TCS || !C) return null;
+  const I = C.input;
+  return TC.matchBirth(TCS.S.people, { when: `${I.y}-${pad(I.mo)}-${pad(I.d)}T${pad(I.h)}:${pad(I.mi || 0)}`, male: C.male });
+}
+function renderNotes() {
+  const dyEl = $('dyNote'), lnEl = $('lnNote');
+  if (tcState === 0) tcInit();
+  if (tcState !== 2 || !C) { dyEl.hidden = lnEl.hidden = true; return; }
+  const P = tcPerson(), dy = sel.dy != null && sel.dy >= 0 ? C.yun.dayun[sel.dy] : null;
+  dyEl.hidden = !dy; lnEl.hidden = sel.ln == null;
+  if (dy) fillNote(dyEl, P, 'dy', dy.startYear, dy.name, P ? TC.dyNotes(TCS.S, P.id, dy.startYear) : []);
+  if (sel.ln != null) fillNote(lnEl, P, 'ln', sel.ln, B.gzName(B.yearGZ(sel.ln)), P ? TC.yearNotes(TCS.S, P.id, sel.ln) : []);
+}
+function fillNote(el, P, scope, y, gz, L) {
+  const tag = scope + y;
+  if (tcEdit && tcEdit.tag === tag && tcEdit.pid === (P && P.id)) return;      // 正在写，不重画
+  const label = scope === 'dy' ? `${gz}大运` : `${y} ${gz}年`;
+  const main = L.find(e => (e.scope || '') === scope && !TC.parseAt(e.at).mo);
+  el.innerHTML = L.map(e => {
+    const p = TC.parseAt(e.at), fine = p && p.mo ? `<small>${TC.fmtAt(e.at).slice(5)}</small>` : '';
+    return `<div class="ln" data-id="${esc(e.id)}" title="点一下改写">${e.jx ? `<span class="jx ${e.jx}">${TC.JX[e.jx]}</span>` : ''}${fine}${esc([e.title, e.text].filter(Boolean).join('\n'))}${e._p ? '<span class="np">未入簿</span>' : ''}</div>`;
+  }).join('') + `<button type="button" class="add">${main ? '＋ 再记一笔' : '＋ 记' + label}</button>`;
+  el.querySelectorAll('.ln').forEach(d => d.onclick = () => openNote(el, P, scope, y, gz, TCS.S.byId[d.dataset.id]));
+  el.querySelector('.add').onclick = () => openNote(el, P, scope, y, gz, null);
+}
+function openNote(el, P, scope, y, gz, e) {
+  if (!P) {      // 人还不在簿上：去总簿添人，回头再记
+    const q = new URLSearchParams({ add: 'bazi', from: location.pathname + location.search, sum: window.TONGCAN_SUM ? window.TONGCAN_SUM() : '', scope: scope, at: String(y), dy: scope === 'dy' ? gz : '' });
+    location.href = '/tongcan/?' + q.toString(); return;
+  }
+  if (e && TC.parseAt(e.at).mo) { location.href = '/tongcan/?pid=' + encodeURIComponent(P.id) + '&edit=' + encodeURIComponent(e.id); return; }
+  tcEdit = { tag: scope + y, pid: P.id, jx: (e && e.jx) || '' };
+  el.innerHTML = `<textarea aria-label="笔记" placeholder="${scope === 'dy' ? '这步大运' : '这一年'}的断语、应事">${esc(e ? [e.title, e.text].filter(Boolean).join('\n') : '')}</textarea>
+    <div class="ed"><button type="button" class="j ji${tcEdit.jx === 'ji' ? ' on' : ''}" data-j="ji">吉</button><button type="button" class="j xiong${tcEdit.jx === 'xiong' ? ' on' : ''}" data-j="xiong">凶</button><span class="sp"></span>
+    ${e ? '<button type="button" class="fb-btn ghost" data-del>删</button>' : ''}<button type="button" class="fb-btn ghost" data-no>不记了</button><button type="button" class="fb-btn primary" data-go>入簿</button></div>`;
+  const ta = el.querySelector('textarea'); ta.focus();
+  el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { tcEdit.jx = tcEdit.jx === b.dataset.j ? '' : b.dataset.j; el.querySelectorAll('[data-j]').forEach(x => x.classList.toggle('on', x.dataset.j === tcEdit.jx)); });
+  el.querySelector('[data-no]').onclick = () => { tcEdit = null; renderNotes(); };
+  const del = el.querySelector('[data-del]');
+  if (del) del.onclick = () => { if (!confirm('删去这一笔？')) return; tcEdit = null; TCS.write([{ op: 'x', id: e.id, t: Date.now() }]); };
+  el.querySelector('[data-go]').onclick = () => {
+    const text = ta.value.trim();
+    if (!text) { ta.focus(); return; }
+    const past = y < NOW_Y || (scope === 'dy' && y + 9 < NOW_Y);
+    const rec = Object.assign(e ? TC.strip(e) : { op: 'e', id: TC.uid(), kind: past ? 'qian' : 'yu', tags: ['bazi'], at: String(y) }, {
+      t: Date.now(), pid: P.id, scope: scope, title: '', text: text, jx: tcEdit.jx
+    });
+    if (scope === 'dy') rec.dy = gz;
+    if (!rec.jx) delete rec.jx;
+    tcEdit = null;
+    TCS.write([rec]);
+  };
+}
 
 /* ================ 读盘（禁制） ================ */
 // 这一段的脚本加密放在 dupan.json（scripts/lock/encrypt-data.mjs 写入），与占星读盘 /xingpan/dupan.json 同盐同口诀：

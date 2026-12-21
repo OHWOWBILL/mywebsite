@@ -4,7 +4,10 @@
    簿里只有三种「笔」（op），按时间先后叠起来就是整本簿：
      { op: 'p', id, t, name, rel, birth: { when, male, tz, lon, lat, sun, dst, city }, gone, note }  一个人
      { op: 'e', id, t, pid, kind: 'qian'|'jie'|'yu', at, due, title, text, tags: [], lei, chart: { tool, url, sum }, verdict, vnote }  一条记录
-     { op: 'x', id, t }                                                                                  删去某人或某条
+     { op: 'c', id, t, pid, who, ws, wr, gj, xi, ji, zong }                                                 一份点评（旺衰、旺弱、格局、喜、忌、总结）
+     { op: 'x', id, t }                                                                                  删去某人、某条或某份点评
+   记录的 scope：'dy' 挂在一步大运上（at = 交运那年，dy = 大运干支），'ln' 挂在一个流年上（at = 年），空 = 具体时日。
+   jx：'ji' 吉、'xiong' 凶、'' 不标。
    同一 id 取 t 最晚的一笔；最晚的是 x 就当没有。改动从不回头改旧笔，只往后添，所以几台设备各记各的也不会互相覆盖。
    每次落笔是一个文件 data/tongcan/<名>.json = { iv, data }：一串笔的 JSON 用读盘那把钥匙（AES-GCM）封起来。
    Hugo 构建时把这些文件并成 /tongcan/book.json = { v, files: [{ n, iv, data }] }。仓库是公开的，绝不写明文。
@@ -23,6 +26,9 @@
   ];
   var LEI_N = {}; LEI.forEach(function (x) { LEI_N[x.k] = x.n; });
   var VERDICT = { ying: '应', ban: '半应', wei: '未应' };
+  var JX = { ji: '吉', xiong: '凶' };
+  // 点评的几栏
+  var PING = [{ k: 'ws', n: '旺衰' }, { k: 'wr', n: '旺弱' }, { k: 'gj', n: '格局' }, { k: 'xi', n: '喜' }, { k: 'ji', n: '忌' }];
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -76,15 +82,17 @@
       var cur = last[o.id];
       if (!cur || (o.t || 0) > (cur.t || 0) || ((o.t || 0) === (cur.t || 0) && o.op === 'x')) last[o.id] = o;
     });
-    var people = [], entries = [];
+    var people = [], entries = [], comments = [];
     Object.keys(last).forEach(function (id) {
       var o = last[id];
       if (o.op === 'p') people.push(o);
       else if (o.op === 'e') entries.push(o);
+      else if (o.op === 'c') comments.push(o);
     });
+    comments.sort(function (a, b) { return (a.made || a.t) - (b.made || b.t); });
     people.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'zh-Hans-CN') || (a.t - b.t); });
     entries.sort(function (a, b) { return atKey(b.at) - atKey(a.at) || (b.t - a.t); });
-    return { people: people, entries: entries, byId: last };
+    return { people: people, entries: entries, comments: comments, byId: last };
   }
 
   /* ---------------- 封与解 ---------------- */
@@ -184,8 +192,127 @@
     return ops;
   }
 
-  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT,
+  // 按生辰认人（钟表时间＋乾坤）
+  function matchBirth(people, b) {
+    if (!b || !b.when) return null;
+    var k = b.when + '|' + (b.male === false ? 0 : 1);
+    for (var i = 0; i < people.length; i++) {
+      var q = people[i].birth;
+      if (q && q.when && q.when + '|' + (q.male === false ? 0 : 1) === k) return people[i];
+    }
+    return null;
+  }
+  // 某人某年（流年）、某步大运的笔记
+  function yearNotes(S, pid, y) {
+    return S.entries.filter(function (e) { return e.pid === pid && e.scope !== 'dy' && (TC_parse(e.at) || {}).y === y; })
+      .sort(function (a, b) { return atKey(a.at) - atKey(b.at) || a.t - b.t; });
+  }
+  function dyNotes(S, pid, startYear) {
+    return S.entries.filter(function (e) { return e.pid === pid && e.scope === 'dy' && (TC_parse(e.at) || {}).y === startYear; });
+  }
+  var TC_parse = parseAt;
+
+  /* ---------------- 簿（浏览器里用：取簿、解、落笔、送仓库） ---------------- */
+  // 钥匙与读盘同一把；未送达仓库的文件先存本机 tongcan.pending.v1；GitHub 钥匙存 tongcan.gh.v1
+  var BOOK = '/tongcan/book.json', KEY_LS = 'lock_key_mingbu', PEND_LS = 'tongcan.pending.v1', TOK_LS = 'tongcan.gh.v1';
+  var REPO = 'OHWOWBILL/mywebsite', DIR = 'data/tongcan/';
+  function ls(k, v) {
+    try {
+      if (arguments.length === 1) return localStorage.getItem(k);
+      if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) { return null; }
+  }
+  function lsJ(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function say(m) { if (root.Fabao && root.Fabao.toast) root.Fabao.toast(m); }
+  var fileText = function (box) { return JSON.stringify({ iv: box.iv, data: box.data }) + '\n'; };
+
+  function Store() { this.key = null; this.files = []; this.ops = []; this.S = merge([]); this.subs = []; this.bad = 0; }
+  Store.prototype.on = function (f) { this.subs.push(f); };
+  Store.prototype.emit = function () { var S = this.S; this.subs.forEach(function (f) { f(S); }); };
+  // 本机记住的钥匙；没有就返回 false
+  Store.prototype.useSaved = function () {
+    var raw = ls(KEY_LS), self = this;
+    if (!raw) return Promise.resolve(false);
+    return importKey(b64d(raw).buffer).then(function (k) { self.key = k; return true; }, function () { ls(KEY_LS, null); return false; });
+  };
+  Store.prototype.useRaw = function (raw, keep) {
+    var self = this;
+    ls(KEY_LS, keep ? b64e(raw) : null);
+    return importKey(raw).then(function (k) { self.key = k; });
+  };
+  Store.prototype.load = function () {
+    var self = this;
+    return fetch(BOOK + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('fetch'); return r.json(); })
+      .catch(function () { self.offline = true; return { files: [] }; })
+      .then(function (book) {
+        var pend = lsJ(PEND_LS, {}), inBook = {};
+        (book.files || []).forEach(function (f) { inBook[f.n] = 1; });
+        Object.keys(pend).forEach(function (n) { if (inBook[n]) delete pend[n]; });
+        ls(PEND_LS, JSON.stringify(pend));
+        self.files = (book.files || []).map(function (f) { return { n: f.n, iv: f.iv, data: f.data, pending: false }; })
+          .concat(Object.keys(pend).map(function (n) { return { n: n, iv: pend[n].iv, data: pend[n].data, pending: true }; }));
+        self.ops = []; self.bad = 0;
+        return Promise.all(self.files.map(function (f) {
+          return open(self.key, f).then(function (L) { L.forEach(function (o) { o._f = f.n; o._p = f.pending; self.ops.push(o); }); }, function () { self.bad++; });
+        }));
+      })
+      .then(function () { self.S = merge(self.ops); self.emit(); return self.S; });
+  };
+  Store.prototype.pending = function () { return lsJ(PEND_LS, {}); };
+  Store.prototype.token = function (v) { if (arguments.length) ls(TOK_LS, v || null); return ls(TOK_LS) || ''; };
+  // 一次落笔 = 一个文件；先存本机（未入簿），再送仓库
+  Store.prototype.write = function (newOps) {
+    var self = this, name = fileName();
+    newOps.forEach(function (o) { o.t = o.t || Date.now(); });
+    return seal(self.key, newOps.map(strip)).then(function (box) {
+      var pend = lsJ(PEND_LS, {}); pend[name] = box; ls(PEND_LS, JSON.stringify(pend));
+      self.files.push({ n: name, iv: box.iv, data: box.data, pending: true });
+      newOps.forEach(function (o) { o._f = name; o._p = true; self.ops.push(o); });
+      self.S = merge(self.ops); self.emit();
+      return self.send(name, box);
+    });
+  };
+  Store.prototype.send = function (name, box) {
+    var self = this, t = self.token();
+    if (t) {
+      return fetch('https://api.github.com/repos/' + REPO + '/contents/' + DIR + name + '.json', {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: '同参 · 添一笔', content: btoa(fileText(box)), branch: 'main' })
+      }).then(function (r) {
+        if (r.ok) { self.markSent(name); say('已入簿，一两分钟后各设备可见'); return true; }
+        say(r.status === 401 || r.status === 403 || r.status === 404 ? 'GitHub 钥匙不认（过期或没给读写权限），这笔先存本机' : '没送到 GitHub（' + r.status + '），这笔先存本机');
+        self.emit(); return false;
+      }, function () { say('没联上 GitHub，这笔先存本机'); self.emit(); return false; });
+    }
+    // 没有钥匙：开 GitHub 新建文件页，内容预先填好（太长就复制到剪贴板，手动粘）
+    var txt = fileText(box), base = 'https://github.com/' + REPO + '/new/main?filename=' + encodeURIComponent(DIR + name + '.json');
+    if (txt.length < 6000) root.open(base + '&value=' + encodeURIComponent(txt), '_blank', 'noopener');
+    else {
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { say('密文较长，已复制；在打开的页里粘上再提交'); }, function () { say('密文较长，请在「未入簿」里点「复制密文」'); });
+      root.open(base, '_blank', 'noopener');
+    }
+    self.emit();
+    return Promise.resolve(false);
+  };
+  Store.prototype.markSent = function (name) {
+    var pend = lsJ(PEND_LS, {});
+    if (pend[name]) { pend[name].sent = Date.now(); ls(PEND_LS, JSON.stringify(pend)); }
+    this.emit();
+  };
+  Store.prototype.resend = function () {
+    var self = this, pend = lsJ(PEND_LS, {});
+    return Object.keys(pend).filter(function (n) { return !pend[n].sent; })
+      .reduce(function (p, n) { return p.then(function () { return self.send(n, pend[n]); }); }, Promise.resolve());
+  };
+  Store.prototype.pendingText = function () {
+    var P = lsJ(PEND_LS, {});
+    return Object.keys(P).map(function (n) { return DIR + n + '.json\n' + fileText(P[n]); }).join('\n');
+  };
+  function strip(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k[0] !== '_') c[k] = o[k]; }); return c; }
+
+  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING,
     uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
-    merge: merge, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
+    merge: merge, matchBirth: matchBirth, yearNotes: yearNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;
 })(typeof window !== 'undefined' ? window : globalThis);
