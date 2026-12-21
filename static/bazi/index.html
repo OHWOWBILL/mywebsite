@@ -289,12 +289,114 @@
       .mc .wx th { font-size: 14px; }
       .mc-ln td { font-size: 11px; }
     }
+    /* —— 常规模式 · 从业者推演工作台 —— */
+    .ty-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 4px 10px; padding: 7px 12px; border-radius: var(--r-sm); background: rgba(122, 91, 192, .14); border: 1px solid rgba(169, 148, 224, .35); font-size: 12.5px; color: var(--fg-2); }
+    .ty-banner b { color: var(--jin); font-family: var(--font-title); font-weight: 600; }
+    .ty-banner .fb-btn { padding: 3px 10px; font-size: 12px; }
+    .bz-ss-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.25; }
+    .bz-ss-wrap small { font-size: 11px; color: var(--faint); font-family: var(--font-title); }
+    .bz-ss.ty-xi { color: var(--lv); font-weight: 600; }
+    .bz-ss.ty-ji { color: var(--zhu); font-weight: 600; }
+    .bz-sm.st-strong { color: var(--lv); font-weight: 600; }
+    .bz-sm.st-weak { color: var(--zhu); }
+    .bz-ybtns .ty-dot { position: absolute; top: 2px; left: 3px; font-style: normal; font-size: 10.5px; line-height: 1.2; padding: 0 3px; border-radius: 3px; font-family: var(--font-title); font-weight: 600; }
+    .bz-ybtns .ty-dot.jiu { background: rgba(141, 191, 151, .22); color: var(--lv); }
+    .bz-ybtns .ty-dot.po { background: rgba(224, 122, 98, .22); color: var(--zhu); }
+    .bz-ybtns .ty-dot.mix { background: rgba(217, 174, 78, .22); color: var(--jin); }
+    .bz-ybtns .ty-st { font-family: var(--font-title); font-size: 11px; margin-top: 1px; }
+    .bz-ybtns .ty-st.strong { color: var(--lv); }
+    .bz-ybtns .ty-st.weak { color: var(--zhu); }
+    .bz-ybtns .ty-st.mid { color: var(--faint); }
+
+    .ty-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .ty-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ty-hd h3 { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .18em; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .ty-hd h3 small { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .04em; }
+    .ty-hd .fb-btn { padding: 3px 10px; font-size: 12px; }
+    .ty-body { display: flex; flex-direction: column; gap: 12px; }
+    .ty-sec { display: flex; flex-direction: column; gap: 7px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+    .ty-sec:first-child { border-top: none; padding-top: 0; }
+    .ty-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ty-sec-h h4 { font-family: var(--font-title); font-size: 13px; font-weight: 600; color: var(--fg-2); letter-spacing: .12em; margin: 0; }
+    .ty-sec-h small { font-size: 12px; color: var(--faint); }
+
+    /* 客观信号条 */
+    .ty-sigs { display: flex; flex-direction: column; gap: 6px; }
+    .ty-sig { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.55; color: var(--fg-2); padding: 6px 9px; border-radius: var(--r-sm); background: var(--bg-3); }
+    .ty-sig .tg { font-family: var(--font-title); font-size: 11.5px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+    .ty-sig.tension .tg { background: rgba(217, 174, 78, .18); color: var(--jin); }
+    .ty-sig.struct .tg { background: rgba(143, 176, 216, .16); color: var(--qing); }
+    .ty-sig b { color: var(--fg); font-weight: 600; font-family: var(--font-title); }
+    .ty-sig small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+
+    /* 太极切换与十神喜忌芯片 */
+    .ty-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ty-pill { padding: 4px 9px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule-2); color: var(--fg-2); font-family: var(--font-title); font-size: 12.5px; line-height: 1.3; cursor: pointer; display: inline-flex; align-items: baseline; gap: 4px; }
+    .ty-pill:hover { border-color: var(--zi-2); color: var(--fg); }
+    .ty-pill.on { border-color: var(--jin); background: rgba(217, 174, 78, .16); color: var(--jin); font-weight: 600; }
+    .ty-pill small { font-size: 11px; color: var(--muted); font-weight: 400; }
+    .ty-pill.on small { color: var(--fg-2); }
+
+    .ty-xiji-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .ty-xj { padding: 6px 6px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule-2); color: var(--fg-2); font-family: var(--font-title); font-size: 12.5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.25; }
+    .ty-xj:hover { border-color: var(--zi-2); }
+    .ty-xj em { font-style: normal; font-size: 11px; color: var(--faint); }
+    .ty-xj i { font-style: normal; font-size: 11px; padding: 0 5px; border-radius: 3px; background: rgba(255, 255, 255, .05); color: var(--faint); }
+    .ty-xj.xi { border-color: rgba(141, 191, 151, .65); background: rgba(141, 191, 151, .14); color: var(--fg); }
+    .ty-xj.xi i { background: rgba(141, 191, 151, .28); color: var(--lv); font-weight: 600; }
+    .ty-xj.ji { border-color: rgba(224, 122, 98, .65); background: rgba(224, 122, 98, .14); color: var(--fg); }
+    .ty-xj.ji i { background: rgba(224, 122, 98, .28); color: var(--zhu); font-weight: 600; }
+    .ty-presets { display: flex; flex-wrap: wrap; gap: 4px; }
+    .ty-presets button { padding: 2px 7px; font-size: 11.5px; border-radius: 4px; background: none; border: 1px solid var(--rule-2); color: var(--muted); cursor: pointer; font-family: var(--font-title); }
+    .ty-presets button:hover { border-color: var(--zi-2); color: var(--fg); }
+
+    /* 六亲十二长生旺衰卡片 */
+    .ty-vit { background: rgba(122, 91, 192, .08); border: 1px solid rgba(169, 148, 224, .28); border-radius: var(--r-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .ty-vit-sum { font-size: 13px; color: var(--fg-2); line-height: 1.6; }
+    .ty-vit-sum b { color: var(--fg); font-family: var(--font-title); }
+    .ty-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
+    .ty-st-card { padding: 6px 8px; border-radius: var(--r-sm); background: var(--bg-2); border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+    .ty-st-card.strong { border-color: rgba(141, 191, 151, .45); }
+    .ty-st-card.weak { border-color: rgba(224, 122, 98, .45); }
+    .ty-st-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+    .ty-st-top span { font-size: 11.5px; color: var(--muted); font-family: var(--font-title); }
+    .ty-st-top b { font-family: var(--font-title); font-size: 14px; }
+    .ty-st-mid { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+    .ty-st-mid strong { font-family: var(--font-title); font-size: 13px; }
+    .ty-st-card.strong .ty-st-mid strong { color: var(--lv); }
+    .ty-st-card.weak .ty-st-mid strong { color: var(--zhu); }
+    .ty-st-card.mid .ty-st-mid strong { color: var(--fg-2); }
+    .ty-st-card small { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .ty-track { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+    .ty-track button { flex: 0 0 auto; min-width: 58px; padding: 4px 6px; border-radius: 4px; background: var(--bg-2); border: 1px solid var(--rule); display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; font-family: var(--font-title); font-size: 12px; color: var(--fg-2); }
+    .ty-track button:hover { border-color: var(--zi-2); }
+    .ty-track button.on { border-color: var(--jin); background: rgba(217, 174, 78, .15); }
+    .ty-track button em { font-style: normal; font-size: 11.5px; }
+    .ty-track button.strong em { color: var(--lv); font-weight: 600; }
+    .ty-track button.weak em { color: var(--zhu); }
+    .ty-track button.mid em { color: var(--faint); }
+    .ty-track button span { font-family: var(--font-mark); font-size: 11px; color: var(--faint); }
+
+    /* 破与救双栏雷达 */
+    .ty-radar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ty-col { padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; }
+    .ty-col.po { border-color: rgba(224, 122, 98, .35); }
+    .ty-col.jiu { border-color: rgba(141, 191, 151, .35); }
+    .ty-col h5 { margin: 0; font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; }
+    .ty-col.po h5 { color: var(--zhu); }
+    .ty-col.jiu h5 { color: var(--lv); }
+    .ty-col ul { list-style: none; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; }
+    .ty-col li { font-size: 12.5px; line-height: 1.55; color: var(--fg-2); padding-left: 10px; position: relative; }
+    .ty-col li::before { content: "·"; position: absolute; left: 0; color: var(--faint); font-weight: 700; }
+    .ty-med { padding: 8px 11px; border-radius: var(--r-sm); background: rgba(217, 174, 78, .09); border: 1px dashed rgba(217, 174, 78, .4); font-size: 12.5px; color: var(--fg-2); line-height: 1.6; }
+    .ty-med b { color: var(--jin); font-family: var(--font-title); }
+
     @media print {
       html, body { background: #fff !important; }
       body * { visibility: hidden !important; }
       #board, #board * { visibility: visible !important; }
-      #board .bz-mode, #board .bz-mode * { visibility: hidden !important; }
-      #board .bz-mode { display: none; }
+      #board .bz-mode, #board .bz-mode *, #board .ty-banner, #board .ty-banner * { visibility: hidden !important; }
+      #board .bz-mode, #board .ty-banner { display: none; }
       #board { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; box-shadow: none; border: 0; }
       .mc, .mc-core { background: #fff; }
     }
@@ -317,6 +419,8 @@
       .bz-pick-reset { flex-basis: 100%; text-align: right; padding: 0 2px; }
       .bz-chips button { padding: 6px 8px 5px; }
       .bz-dupan .fb-key { font-size: 16px; }
+      .ty-xiji-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ty-radar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -383,6 +487,7 @@
     <div class="bz-main">
       <section class="fb-card bh" id="bhCard" aria-label="白话" hidden></section>
       <section class="fb-card bz-board" id="board" aria-label="命盘"></section>
+      <section class="fb-card ty-card" id="tyCard" aria-label="推演工作台" hidden></section>
       <section class="fb-card bz-yun" aria-label="大运流年">
         <div class="bz-yhead"><h3>大运 · 流年</h3><p id="yunNote"></p><button class="fb-btn bz-ynow" type="button" id="yunNow" title="跳到此刻所行之运、年、月、日、时">此刻</button></div>
         <div class="bz-yrow"><small>大运</small><div class="bz-ybtns" id="dyRow"></div></div>
@@ -434,6 +539,7 @@
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/qiongtong.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
+<script src="/bazi/tuiyan.js?v=1"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/fabao.js?v=19"></script>
@@ -442,7 +548,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const { toast, copy } = window.Fabao;
-const B = window.BZ, L = B.LUNAR;
+const B = window.BZ, L = B.LUNAR, T = window.BZ_TUIYAN;
 const { GAN, ZHI, GAN_WX, ZHI_WX, WX } = B;
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -461,6 +567,7 @@ if (view.lat == null) { const c0 = CITY_LIST.find(c => c[0] === view.city); view
 let form = { cal: 'solar', male: true, name: '' };
 let C = null, A = null;          // 当前命盘与分析
 let sel = { dy: null, ln: null, ly: null, lr: null, ls: null };   // dy: 大运序号（-1 为童限）, ln: 公历年, ly: 流月序号, lr: 流日序号, ls: 流时序号
+let ty = { taiji: 'dm', xijiByTaiji: {}, open: true, chartKey: '' }; // 常规模式推演工作台状态
 const NOW_Y = new Date().getFullYear();
 
 /* ================ 面板 ================ */
@@ -676,39 +783,255 @@ function extraCols() {
   return xs;
 }
 
+function tySyncChart() {
+  const key = C.pillars.map(p => p.idx).join('-');
+  if (ty.chartKey !== key) { ty.chartKey = key; ty.taiji = 'dm'; ty.xijiByTaiji = {}; }
+}
+function tyActiveOpt() {
+  const opts = T.taijiOptions(C);
+  return opts.find(o => o.id === ty.taiji) || opts[0];
+}
+function tyIsShifted() { return view.mode !== 'mc' && ty.taiji !== 'dm'; }
+function tyActiveGan() { return tyIsShifted() ? tyActiveOpt().gan : C.pillars[2].gan; }
+function tyActiveXiji() { return ty.xijiByTaiji[ty.taiji] || {}; }
+
 function render() {
+  tySyncChart();
   const xs = extraCols();
   const cols = A.cols.map((c, i) => Object.assign({}, c, { cls: i === 2 ? 'col-day' : '', sub: '' })).concat(xs);
   const sha = B.shensha(cols);
   const dayKong = A.dayKong;
-  const head = cols.map((c, i) => `<th class="${c.cls}" scope="col">${i < 4 ? c.role + '柱' : c.role}${c.sub ? `<small>${c.sub}</small>` : ''}</th>`).join('');
-  const row = (label, f, cls) => `<tr><th class="lab" scope="row">${label}</th>${cols.map((c, i) => `<td class="${c.cls} ${cls || ''}">${f(c, i)}</td>`).join('')}</tr>`;
+  const gender = C.male ? '乾造' : '坤造';
+  if (view.mode === 'mc') {
+    $('tyCard').hidden = true;
+    $('board').innerHTML = modeBar() + michuanHTML();
+    renderYun(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan();
+    return;
+  }
+  const shifted = tyIsShifted();
+  const opt = tyActiveOpt();
+  const gRef = tyActiveGan();
+  const xjMap = tyActiveXiji();
+  const displayCols = shifted ? T.recomputeCols(cols, gRef) : cols;
+  const head = displayCols.map((c, i) => `<th class="${c.cls}" scope="col">${i < 4 ? c.role + '柱' : c.role}${c.sub ? `<small>${c.sub}</small>` : ''}</th>`).join('');
+  const row = (label, f, cls) => `<tr><th class="lab" scope="row">${label}</th>${displayCols.map((c, i) => `<td class="${c.cls} ${cls || ''}">${f(c, i)}</td>`).join('')}</tr>`;
   const shaHTML = list => list.length
     ? `<div class="bz-sha">${list.map(s => `<span class="${GUI_SHA.test(s.name) && !XIONG_SHA.test(s.name) ? 'gui' : XIONG_SHA.test(s.name) ? 'xiong' : ''}" title="${esc(s.name)}：${esc(s.how)}${s.why ? '（' + esc(s.why) + '）' : ''}">${s.name}</span>`).join('')}</div>`
     : '<span class="bz-empty-sha">—</span>';
-  const gender = C.male ? '乾造' : '坤造';
-  if (view.mode === 'mc') { $('board').innerHTML = modeBar() + michuanHTML(); renderYun(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan(); return; }
+  const ssCell = (c, i) => {
+    const mk = (!shifted && i === 2) ? '' : (xjMap[c.ganSS] || '');
+    const mkCls = mk === 'xi' ? ' ty-xi' : mk === 'ji' ? ' ty-ji' : '';
+    const mkTag = mk === 'xi' ? '·喜' : mk === 'ji' ? '·忌' : '';
+    if (shifted) {
+      return `<span class="bz-ss-wrap"><span class="bz-ss${mkCls}">${c.ganSS}${mkTag}</span><small>原·${i === 2 ? '日主' : c.origGanSS}</small></span>`;
+    }
+    return `<span class="bz-ss${i === 2 ? ' zhu' : mkCls}">${i === 2 ? '日主' : c.ganSS + mkTag}</span>`;
+  };
+  const stageCell = c => {
+    const tier = shifted ? c.stageTier : '';
+    const cls = tier === 'strong' ? ' st-strong' : tier === 'weak' ? ' st-weak' : '';
+    const tip = shifted ? ` title="以${GAN[gRef]}（${gRef % 2 ? '阴干逆行' : '阳干顺行'}）落${ZHI[c.zhi]}：${c.xingyun}（${T.stageNote(c.xingyun)}）"` : '';
+    return `<span class="bz-sm${cls}"${tip}>${c.xingyun}</span>`;
+  };
+  const banner = shifted
+    ? `<div class="ty-banner"><span>当前太极：<b>${esc(opt.label)}·${esc(opt.role)}（${GAN[gRef]}${WX[GAN_WX[gRef]]} · ${gRef % 2 ? '阴干逆行' : '阳干顺行'}）</b>　盘面十神、藏干、星运（十二长生）已实时重算</span><button class="fb-btn" type="button" id="tyResetDm">恢复命主视角</button></div>`
+    : '';
   const solarTxt = `${B.fmtF(C.wall)}${C.input.dst ? '（夏令时）' : ''}`;
-  $('board').innerHTML = modeBar() + `
+  $('board').innerHTML = modeBar() + banner + `
     <div class="bz-title"><h2>${gender}${C.name ? ' · ' + esc(C.name) : ''}</h2><small>${solarTxt} · ${tzLabel(C.tz)}${C.solar ? ` · 真太阳时 ${pad(C.clock.h)}:${pad(C.clock.mi)}` : ''}</small></div>
     <table class="bz-t">
       <thead><tr><th class="lab"></th>${head}</tr></thead>
       <tbody>
-        ${row('十神', (c, i) => `<span class="bz-ss${i === 2 ? ' zhu' : ''}">${i === 2 ? '日主' : c.ganSS}</span>`)}
+        ${row('十神', ssCell)}
         ${row('天干', c => `<span class="bz-gz wx-${GAN_WX[c.gan]}">${GAN[c.gan]}</span>`)}
         ${row('地支', c => `<span class="bz-gz wx-${ZHI_WX[c.zhi]}">${ZHI[c.zhi]}</span>`)}
         ${row('藏干', c => `<div class="bz-cang">${c.cang.map((h, j) => `<span class="wx-${GAN_WX[h.gan]}${j ? ' yu' : ''}" title="${h.qi}"><b>${h.name}</b><i>${B.SS_SHORT[h.ss]}</i></span>`).join('')}</div>`)}
-        ${row('星运', c => `<span class="bz-sm">${c.xingyun}</span>`)}
+        ${row(shifted ? '长生' : '星运', stageCell)}
         ${row('自坐', c => `<span class="bz-sm dim">${c.zizuo}</span>`)}
         ${row('空亡', (c, i) => `<span class="bz-kong${i !== 2 && dayKong.indexOf(c.zhi) >= 0 ? ' hit' : ''}" title="${i !== 2 && dayKong.indexOf(c.zhi) >= 0 ? '此柱地支落日柱旬空' : '本柱所在旬之空亡'}">${c.kong.map(z => ZHI[z]).join('')}${i !== 2 && dayKong.indexOf(c.zhi) >= 0 ? ' 空' : ''}</span>`)}
         ${row('纳音', c => `<span class="bz-sm dim">${c.nayin}</span>`)}
         ${row('神煞', (c, i) => shaHTML(sha[i]))}
       </tbody>
     </table>`;
+  renderTuiyan(xs);
   renderYun(); showOn(); renderInfo(); renderWX(); renderSS(); renderRel(cols); renderBH(); renderDupan();
 }
 
-$('board').addEventListener('click', e => { const s = e.target.closest('.bz-sha span[title]'); if (s) toast(s.title, 5000); });
+function renderTuiyan(xs) {
+  const card = $('tyCard');
+  if (view.mode === 'mc') { card.hidden = true; return; }
+  card.hidden = false;
+  const shifted = tyIsShifted();
+  const opt = tyActiveOpt();
+  const gRef = tyActiveGan();
+  const xjMap = tyActiveXiji();
+  const opts = T.taijiOptions(C);
+  const sigs = T.scanNatalSignals(C, A);
+  const presets = T.xijiPresets(shifted);
+  const persp = T.evalPerspective(C, A, gRef, xjMap, xs, shifted);
+
+  let html = `<div class="ty-hd">
+    <h3>推演工作台<small>客观提醒 · 立太极 · 按十神标喜忌 · 破救联动</small></h3>
+    <button class="fb-btn" type="button" data-ty-toggle="1">${ty.open ? '收起' : '展开'}</button>
+  </div>`;
+
+  if (!ty.open) {
+    card.innerHTML = html;
+    return;
+  }
+
+  html += '<div class="ty-body">';
+
+  // 1. 原局客观特征提醒
+  html += `<div class="ty-sec">
+    <div class="ty-sec-h"><h4>一、原局客观特征提醒</h4><small>只报结构事实与位置，不下吉凶结论</small></div>
+    <div class="ty-sigs">`;
+  if (sigs.length) {
+    sigs.forEach(s => {
+      html += `<div class="ty-sig ${s.kind}"><span class="tg">${esc(s.tag)}</span><div><b>${esc(s.title)}</b><small>${esc(s.detail)}</small></div></div>`;
+    });
+  } else {
+    html += `<p class="bz-none">原局四柱未见伤官见官、官杀混杂、财印同透、枭食同见、羊刃逢冲等显性冲战结构。</p>`;
+  }
+  html += `</div></div>`;
+
+  // 2. 立太极（视角切换）
+  html += `<div class="ty-sec">
+    <div class="ty-sec-h"><h4>二、立太极（切换视角）</h4><small>点选六亲/十神即以该星对应天干立极，重算盘面十神与阳顺阴逆十二长生</small></div>
+    <div class="ty-pills">`;
+  opts.forEach(o => {
+    const on = o.id === ty.taiji ? ' on' : '';
+    const gTxt = GAN[o.gan];
+    html += `<button type="button" class="ty-pill${on}" data-ty-tj="${esc(o.id)}">${esc(o.label)}<small>${esc(o.role)}·${gTxt}</small></button>`;
+  });
+  html += `</div></div>`;
+
+  // 3. 转移太极后：六亲现状 · 十二长生旺衰
+  if (shifted) {
+    const vit = T.evalTaijiVitality(C, A, gRef, xs, sel.dy);
+    const touTxt = vit.touSelf.length ? vit.touSelf.join('、') : (vit.touSame.length ? '本干未透（同气见' + vit.touSame.join('、') + '）' : '原局天干未透');
+    const rootTxt = vit.roots.length ? vit.roots.map(r => `${r.pillar}支${r.zhi}(${r.qi}${r.gan})`).join('、') : '四支无根';
+    html += `<div class="ty-sec">
+      <div class="ty-sec-h"><h4>三、${esc(opt.label)}·${esc(opt.role)} 现状与十二长生旺衰</h4><small>代表干 ${vit.ganName}${vit.wxName}（${vit.yinyang}）</small></div>
+      <div class="ty-vit">
+        <div class="ty-vit-sum">月令 <b>${ZHI[C.pillars[1].zhi]}</b> 处 <b>${vit.monthWS}</b> 地 · 透干：<b>${esc(touTxt)}</b> · 通根：<b>${esc(rootTxt)}</b></div>
+        <div class="ty-stages">`;
+    vit.natalStages.forEach(ns => {
+      const flags = [];
+      if (ns.isKong) flags.push('旬空');
+      if (ns.clashed) flags.push('逢冲');
+      html += `<div class="ty-st-card ${ns.tier}">
+        <div class="ty-st-top"><span>原局${ns.role}</span><b class="wx-${ZHI_WX[ns.zhi]}">${ns.zhiName}</b></div>
+        <div class="ty-st-mid"><strong>${ns.stage}</strong><small>${flags.length ? flags.join('·') : ns.note}</small></div>
+      </div>`;
+    });
+    vit.timeStages.forEach(ts => {
+      html += `<div class="ty-st-card ${ts.tier}">
+        <div class="ty-st-top"><span>${esc(ts.role)}${ts.sub ? ' ' + esc(ts.sub) : ''}</span><b>${esc(ts.name)}</b></div>
+        <div class="ty-st-mid"><strong>${ts.stage}</strong><small>转·${esc(ts.ganSS)}</small></div>
+        <small>${esc(ts.notes.slice(0, 3).join(' · '))}</small>
+      </div>`;
+    });
+    html += `</div>`;
+    if (!vit.timeStages.length) {
+      html += `<p class="fb-fine">提示：点击下方「大运 / 流年 / 此刻」，即可在此实时叠加该时间点对「${esc(opt.role)}」的十二长生旺衰与生克冲合。</p>`;
+    }
+    // 大运长生速览
+    html += `<div class="ty-sec-h"><small>大运长生轨迹（点击切换大运）</small></div><div class="ty-track">`;
+    vit.dayunTrack.forEach(d => {
+      html += `<button type="button" class="${d.tier}${sel.dy === d.idx ? ' on' : ''}" data-ty-dy="${d.idx}"><b>${d.name}</b><em>${d.stage}</em><span>${d.startYear}</span></button>`;
+    });
+    html += `</div>`;
+    // 当前大运流年长生速览
+    if (vit.liunianTrack.length) {
+      html += `<div class="ty-sec-h"><small>当前大运流年长生（点击切换流年）</small></div><div class="ty-track">`;
+      vit.liunianTrack.forEach(y => {
+        html += `<button type="button" class="${y.tier}${sel.ln === y.year ? ' on' : ''}" data-ty-ln="${y.year}"><b>${y.name}</b><em>${y.stage}</em><span>${y.year}</span></button>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div></div>`;
+  }
+
+  // 4. 按十神标喜忌
+  html += `<div class="ty-sec">
+    <div class="ty-sec-h"><h4>${shifted ? '四' : '三'}、按十神标喜忌${shifted ? '（以 ' + esc(opt.label) + '·' + GAN[gRef] + ' 重算十神）' : ''}</h4><small>点击循环切换：闲 → 喜 → 忌</small></div>
+    <div class="ty-presets">${presets.map(p => `<button type="button" data-ty-preset="${esc(p.id)}">${esc(p.label)}</button>`).join('')}</div>
+    <div class="ty-xiji-grid">`;
+  T.SS_ORDER.forEach(ss => {
+    const mk = xjMap[ss] || 'xian';
+    const gIdx = T.ganOfShishen(gRef, ss);
+    const mkLabel = mk === 'xi' ? '喜' : mk === 'ji' ? '忌' : '闲';
+    html += `<button type="button" class="ty-xj ${mk}" data-ty-ss="${esc(ss)}"><span>${esc(ss)}</span><em>${GAN[gIdx]}·${WX[GAN_WX[gIdx]]}</em><i>${mkLabel}</i></button>`;
+  });
+  html += `</div></div>`;
+
+  // 5. 视角锁定后的破与救雷达
+  html += `<div class="ty-sec">
+    <div class="ty-sec-h"><h4>${shifted ? '五' : '四'}、当前视角 · 破与救实时提示</h4><small>${persp.active ? '已联动下方大运/流年「破/救/战」角标' : '先在上方标出至少一个「喜」或「忌」十神'}</small></div>`;
+  if (persp.active) {
+    const allBreaks = persp.timeBreaks.concat(persp.natalBreaks);
+    const allRescues = persp.timeRescues.concat(persp.natalRescues);
+    html += `<div class="ty-radar">
+      <div class="ty-col po"><h5>会坏什么（破 / 病）</h5>${allBreaks.length ? '<ul>' + allBreaks.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '<p class="bz-none">当前选中时间与原局未触发明显破局冲克。</p>'}</div>
+      <div class="ty-col jiu"><h5>靠什么救（救 / 药）</h5>${allRescues.length ? '<ul>' + allRescues.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '<p class="bz-none">暂未见明显喜神到位、合忌制忌或通关救应。</p>'}</div>
+    </div>`;
+    if (persp.needed.length) {
+      html += `<div class="ty-med"><b>缺药 / 救应参考：</b>` +
+        persp.needed.map(n => `针对「${esc(n.target)}」→ 可察 ${n.meds.map(esc).join('，或 ')}`).join('；') + `。</div>`;
+    }
+  } else {
+    html += `<p class="bz-none">标完喜忌后，这里会立刻列出当前视角下「谁会坏、谁能救、缺什么药」，并在下方大运与流年上实时标出破/救节点。</p>`;
+  }
+  html += `</div></div>`;
+
+  card.innerHTML = html;
+}
+
+$('tyCard').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn || !C) return;
+  if (btn.dataset.tyToggle) { ty.open = !ty.open; renderTuiyan(extraCols()); return; }
+  if (btn.dataset.tyTj) {
+    ty.taiji = btn.dataset.tyTj;
+    render();
+    return;
+  }
+  if (btn.dataset.tySs) {
+    const ss = btn.dataset.tySs;
+    const cur = Object.assign({}, ty.xijiByTaiji[ty.taiji] || {});
+    const v = cur[ss] || 'xian';
+    cur[ss] = v === 'xian' ? 'xi' : v === 'xi' ? 'ji' : 'xian';
+    if (cur[ss] === 'xian') delete cur[ss];
+    ty.xijiByTaiji[ty.taiji] = cur;
+    render();
+    return;
+  }
+  if (btn.dataset.tyPreset) {
+    const pid = btn.dataset.tyPreset;
+    const p = T.xijiPresets(tyIsShifted()).find(x => x.id === pid);
+    if (p) { ty.xijiByTaiji[ty.taiji] = Object.assign({}, p.map); render(); }
+    return;
+  }
+  if (btn.dataset.tyDy != null) {
+    const k = +btn.dataset.tyDy;
+    const ys = Array.from({ length: 10 }, (_, i) => C.yun.dayun[k].startYear + i);
+    sel = { dy: k, ln: ys.includes(NOW_Y) ? NOW_Y : ys[0], ly: null, lr: null, ls: null };
+    render();
+    return;
+  }
+  if (btn.dataset.tyLn != null) {
+    sel.ln = +btn.dataset.tyLn; sel.ly = sel.lr = sel.ls = null;
+    render();
+    return;
+  }
+});
+
+$('board').addEventListener('click', e => {
+  if (e.target.closest('#tyResetDm')) { ty.taiji = 'dm'; render(); return; }
+  const s = e.target.closest('.bz-sha span[title]');
+  if (s) toast(s.title, 5000);
+});
 
 /* ================ 秘传模式 ================ */
 const MC = window.BZ_MC;
@@ -790,11 +1113,30 @@ $('board').addEventListener('click', e => {
 /* ================ 大运 · 流年 · 流月 ================ */
 function renderYun() {
   const Y = C.yun, sp = Y.span, dg = C.pillars[2].gan;
+  const isStd = view.mode !== 'mc';
+  const shifted = isStd && tyIsShifted();
+  const gRef = isStd ? tyActiveGan() : dg;
+  const xjMap = isStd ? tyActiveXiji() : {};
+  const hasXJ = isStd && T.hasAnyMark(xjMap);
+  const badgeOf = gzIdx => {
+    if (!hasXJ) return { dot: '', tip: '' };
+    const b = T.evalTimelineBadge(C, gRef, xjMap, gzIdx, shifted);
+    if (!b || !b.tag) return { dot: '', tip: '' };
+    return { dot: `<b class="ty-dot ${b.tone}">${b.tag}</b>`, tip: b.tip };
+  };
+  const stageOf = z => {
+    if (!shifted) return '';
+    const st = B.stage(gRef, z);
+    return `<span class="ty-st ${T.stageTier(st)}">${st}</span>`;
+  };
   const dir = (C.pillars[0].gan % 2 ? '阴' : '阳') + (C.male ? '男' : '女') + (Y.forward ? '顺排' : '逆排');
   $('yunNote').innerHTML = `${dir} · 出生后 <b>${sp.y}</b> 年 <b>${sp.m}</b> 个月 <b>${sp.d}</b> 天 <b>${sp.h}</b> 时起运 · <b>${Y.start.y}</b> 年 ${Y.start.mo} 月 ${Y.start.d} 日交运`;
   let h = '';
   if (Y.xiaoyun.length) h += `<button class="xy${sel.dy === -1 ? ' on' : ''}" data-dy="-1"><b>童限</b><em>小运</em><span>${C.std.y}–${Y.start.y - 1}</span>${NOW_Y >= C.std.y && NOW_Y < Y.start.y ? '<i>今</i>' : ''}</button>`;
-  h += Y.dayun.map((d, k) => `<button data-dy="${k}" class="${sel.dy === k ? 'on' : ''}"><b>${d.name}</b><em>${B.shishen(dg, d.gan)}</em><span>${d.startYear} · ${d.startAge}岁</span>${NOW_Y >= d.startYear && NOW_Y <= d.endYear ? '<i>今</i>' : ''}</button>`).join('');
+  h += Y.dayun.map((d, k) => {
+    const bdg = badgeOf(d.idx);
+    return `<button data-dy="${k}" class="${sel.dy === k ? 'on' : ''}"${bdg.tip ? ` title="${esc(bdg.tip)}"` : ''}>${bdg.dot}<b>${d.name}</b><em>${B.shishen(gRef, d.gan)}</em>${stageOf(d.zhi)}<span>${d.startYear} · ${d.startAge}岁</span>${NOW_Y >= d.startYear && NOW_Y <= d.endYear ? '<i>今</i>' : ''}</button>`;
+  }).join('');
   $('dyRow').innerHTML = h;
   const lowerOff = (...ids) => ids.forEach(id => { $(id).innerHTML = ''; });
   if (sel.dy == null) { $('lnRow').innerHTML = '<span class="fb-fine">先点一步大运</span>'; lowerOff('lyRow', 'lrRow', 'lsRow'); return; }
@@ -802,14 +1144,14 @@ function renderYun() {
   if (sel.dy === -1) years = Y.xiaoyun.map(x => x.year);
   else { const d = Y.dayun[sel.dy]; years = Array.from({ length: 10 }, (_, i) => d.startYear + i); }
   $('lnRow').innerHTML = years.map(yr => {
-    const i = B.yearGZ(yr);
-    return `<button data-ln="${yr}" class="${sel.ln === yr ? 'on' : ''}"><b>${B.gzName(i)}</b><em>${B.shishen(dg, i % 10)}</em><span>${yr} · ${yr - C.std.y + 1}岁</span>${yr === NOW_Y ? '<i>今</i>' : ''}</button>`;
+    const i = B.yearGZ(yr), bdg = badgeOf(i);
+    return `<button data-ln="${yr}" class="${sel.ln === yr ? 'on' : ''}"${bdg.tip ? ` title="${esc(bdg.tip)}"` : ''}>${bdg.dot}<b>${B.gzName(i)}</b><em>${B.shishen(gRef, i % 10)}</em>${stageOf(i % 12)}<span>${yr} · ${yr - C.std.y + 1}岁</span>${yr === NOW_Y ? '<i>今</i>' : ''}</button>`;
   }).join('');
   if (sel.ln == null) { $('lyRow').innerHTML = '<span class="fb-fine">再点流年可看流月</span>'; lowerOff('lrRow', 'lsRow'); return; }
   const now = Date.now();
   $('lyRow').innerHTML = B.liuyue(sel.ln).map((m, k, arr) => {
     const t = new Date(m.t + C.tz * 3600e3), cur = now >= m.t && (!arr[k + 1] || now < arr[k + 1].t);
-    return `<button data-ly="${k}" class="${sel.ly === k ? 'on' : ''}"><b>${m.name}</b><em>${m.jie}</em><span>${t.getUTCMonth() + 1}/${t.getUTCDate()}</span>${cur ? '<i>今</i>' : ''}</button>`;
+    return `<button data-ly="${k}" class="${sel.ly === k ? 'on' : ''}"><b>${m.name}</b><em>${shifted ? B.shishen(gRef, m.idx % 10) : m.jie}</em>${stageOf(m.zhi)}<span>${t.getUTCMonth() + 1}/${t.getUTCDate()}</span>${cur ? '<i>今</i>' : ''}</button>`;
   }).join('');
   if (sel.ly == null) { $('lrRow').innerHTML = '<span class="fb-fine">再点流月可看流日</span>'; lowerOff('lsRow'); return; }
   const N = nowAt(), nowMonth = N && N.Y === sel.ln && N.k === sel.ly;
@@ -817,12 +1159,12 @@ function renderYun() {
   $('lrRow').innerHTML = days.map((r, k) => {
     const jt = r.jie ? localOf(r.jieT) : '';
     const today = nowMonth && r.idx === N.day;
-    return `<button data-lr="${k}" class="${sel.lr === k ? 'on' : ''}"${r.jie ? ` title="${r.jie} ${jt} 交节，此前仍属上一月"` : ''}><b>${r.name}</b><em>${B.shishen(dg, r.idx % 10)}</em><span>${r.mo}/${r.d}</span>${r.jie ? '<u>节</u>' : ''}${today ? '<i>今</i>' : ''}</button>`;
+    return `<button data-lr="${k}" class="${sel.lr === k ? 'on' : ''}"${r.jie ? ` title="${r.jie} ${jt} 交节，此前仍属上一月"` : ''}><b>${r.name}</b><em>${B.shishen(gRef, r.idx % 10)}</em>${stageOf(r.idx % 12)}<span>${r.mo}/${r.d}</span>${r.jie ? '<u>节</u>' : ''}${today ? '<i>今</i>' : ''}</button>`;
   }).join('');
   const r = sel.lr != null ? days[sel.lr] : null;
   if (!r) { $('lsRow').innerHTML = '<span class="fb-fine">再点流日可看流时</span>'; return; }
   const today = nowMonth && r.idx === N.day;
-  $('lsRow').innerHTML = B.liushi(r.idx, C.zi).map((h, k) => `<button data-ls="${k}" class="${sel.ls === k ? 'on' : ''}${h.late ? ' late' : ''}"${h.late ? ' title="晚子时：日柱仍算本日，时干接次日"' : ''}><b>${h.name}</b><em>${B.shishen(dg, h.idx % 10)}</em><span>${h.late ? '晚子 ' : h.zhi === 0 && C.zi === 'same' ? '早子 ' : ''}${h.span}</span>${today && h.idx === N.hour ? '<i>今</i>' : ''}</button>`).join('');
+  $('lsRow').innerHTML = B.liushi(r.idx, C.zi).map((h, k) => `<button data-ls="${k}" class="${sel.ls === k ? 'on' : ''}${h.late ? ' late' : ''}"${h.late ? ' title="晚子时：日柱仍算本日，时干接次日"' : ''}><b>${h.name}</b><em>${B.shishen(gRef, h.idx % 10)}</em>${stageOf(h.zhi)}<span>${h.late ? '晚子 ' : h.zhi === 0 && C.zi === 'same' ? '早子 ' : ''}${h.span}</span>${today && h.idx === N.hour ? '<i>今</i>' : ''}</button>`).join('');
 }
 // 横向滚动的几行：把选中的那格滚进视野（只动这一行，不带动整页）
 function showOn() {
@@ -900,8 +1242,24 @@ function renderWX() {
 }
 function renderSS() {
   const order = ['正官', '七杀', '正印', '偏印', '比肩', '劫财', '食神', '伤官', '正财', '偏财'];
+  const shifted = tyIsShifted();
+  let counts = A.ssCount;
+  const ssCard = $('ssBox').closest('.bz-card');
+  const noteEl = ssCard && ssCard.querySelector('h3 small');
+  if (shifted) {
+    const gRef = tyActiveGan(), opt = tyActiveOpt();
+    counts = {};
+    order.forEach(n => { counts[n] = { gan: 0, cang: 0 }; });
+    C.pillars.forEach(p => {
+      counts[B.shishen(gRef, p.gan)].gan++;
+      B.CANG[p.zhi].forEach(g => { counts[B.shishen(gRef, g)].cang++; });
+    });
+    if (noteEl) noteEl.textContent = `以 ${opt.label}·${opt.role}（${GAN[gRef]}）重算四柱`;
+  } else if (noteEl) {
+    noteEl.textContent = '天干（日主除外）· 地支藏干';
+  }
   $('ssBox').innerHTML = order.map(n => {
-    const c = A.ssCount[n], tot = c.gan + c.cang;
+    const c = counts[n], tot = c.gan + c.cang;
     return `<div class="r${tot ? '' : ' zero'}"><span class="n">${n}</span><span class="dots">${'<i></i>'.repeat(c.gan)}${'<i class="c"></i>'.repeat(c.cang)}</span><span class="v">${tot ? `干${c.gan} 藏${c.cang}` : '—'}</span></div>`;
   }).join('');
 }
