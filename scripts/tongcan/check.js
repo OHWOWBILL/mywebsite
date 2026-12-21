@@ -34,6 +34,20 @@ eq(S.people.length, 1);
 eq(S.entries.map(e => e.id), ['e1', 'e3'], '删去的不见，按时间点倒排');
 eq(S.entries[0].title, '新', '同 id 取最晚一笔');
 
+// 断事笔记：大运、流年、点评
+const D = TC.merge([
+  { op: 'e', id: 'd1', t: 1, pid: 'a', kind: 'qian', scope: 'dy', at: '2024', dy: '戊寅', text: '寅申冲开财官印库' },
+  { op: 'e', id: 'l1', t: 1, pid: 'a', kind: 'yu', scope: 'ln', at: '2026', jx: 'ji', text: '寅午戌三合' },
+  { op: 'e', id: 'l2', t: 2, pid: 'a', kind: 'jie', at: '2026-03-06', text: '卯月己酉日' },
+  { op: 'c', id: 'c1', t: 3, pid: 'a', who: '自断', gj: '伤官格' },
+  { op: 'c', id: 'c1', t: 4, pid: 'a', who: '自断', gj: '伤官格', xi: '水木' }
+]);
+eq(TC.dyNotes(D, 'a', 2024).map(e => e.id), ['d1'], '大运笔记');
+eq(TC.yearNotes(D, 'a', 2026).map(e => e.id), ['l1', 'l2'], '流年笔记不混进大运，按时序');
+eq(TC.yearNotes(D, 'a', 2024).length, 0, '大运那年不算流年笔记');
+eq([D.comments.length, D.comments[0].xi], [1, '水木'], '点评取最晚一份');
+eq(TC.matchBirth([{ id: 'a', birth: { when: '2004-12-08T20:17', male: true } }], { when: '2004-12-08T20:17' }).id, 'a', '按生辰认人');
+
 // 迁入
 const src = {
   people: [{ id: 'k1', name: '本人', when: '2004-12-08T20:17', male: true, tz: 8, lon: 121.56, lat: 25.03, city: '台北' }],
