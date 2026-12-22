@@ -111,9 +111,10 @@ function renderPerson() {
     (pz ? `<div class="tc-pz">${pz}</div>` : '') +
     (p.note ? `<div class="tc-pnote">${esc(p.note)}</div>` : '') +
     `<div class="tc-links">${has ? ['bazi', 'ziwei', 'qizheng', 'xingpan'].map(t => `<button class="fb-btn" type="button" data-open="${t}">${TOOL_N[t]}</button>`).join('') : ''}` +
-    `<button class="fb-btn primary" type="button" data-add>＋ 记一笔</button><button class="fb-btn ghost" type="button" data-edit>改</button></div>`;
+    `<button class="fb-btn primary" type="button" data-add>＋ 记一笔</button><button class="fb-btn" type="button" data-paste>整段贴入</button><button class="fb-btn ghost" type="button" data-edit>改</button></div>`;
   $('person').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openIn(b.dataset.open, p));
   $('person').querySelector('[data-add]').onclick = () => entryForm(null, { pid: p.id });
+  $('person').querySelector('[data-paste]').onclick = () => MB.paste(p);
   $('person').querySelector('[data-edit]').onclick = () => personForm(p);
   const T = [['dz', '断事笔记'], ['ping', '点评'], ['all', '全部记录']];
   $('ptabs').innerHTML = T.map(([k, n]) => `<button type="button" class="${view.tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('');

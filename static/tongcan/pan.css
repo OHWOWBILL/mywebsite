@@ -62,10 +62,11 @@
 .tc-form #eSay:empty { display: none; }
 .tc-form .ctx { font-size: 12.5px; color: var(--faint); padding: 8px 10px; background: var(--bg-3); border-radius: var(--r-sm); overflow-wrap: anywhere; }
 .tc-form .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
-.tc-form .acts .del { margin-right: auto; color: var(--zhu); }
+.tc-form .acts .del, .tc-form .acts .lead { margin-right: auto; }
+.tc-form .acts .del { color: var(--zhu); }
 
 .tc-jx { font-family: var(--font-title); }
-.tc-jx.ji { color: var(--lv); } .tc-jx.xiong { color: var(--zhu); }
+.tc-jx.ping { color: var(--muted); } .tc-jx.ji { color: var(--lv); } .tc-jx.xiong { color: var(--zhu); }
 @media (max-width: 760px) { .tc-form .two { grid-template-columns: 1fr; } }
 
 /* —— 盘旁簿记 —— */
@@ -94,12 +95,21 @@
 .tc-form textarea.dim { color: var(--fg-2); font-size: 13.5px; }
 /* —— 拆成几条 —— */
 .sp-form { width: min(680px, 100%); }
-#sList { display: grid; gap: 14px; }
-.sp-i { display: grid; gap: 5px; }
+#sList, #dList, #cFeats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+#cFeats:not(:has(section)) { display: none; }
+#dSrc { min-height: min(52vh, 420px); }
+#dView { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#dList { max-height: 52vh; overflow-y: auto; padding-right: 6px; }
+#dList .mb-dy { font-weight: 400; margin: 0; }
+#dList .pg-h { cursor: default; }
+#dSay { text-align: left; }
+.sp-w { margin: 0; font-size: 12.5px; color: var(--zhu); }
+.sp-i { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
 .sp-h, .sp-a { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .sp-h b { font-family: var(--font-mark); font-size: 13px; color: var(--jin); }
 .sp-h .sp { flex: 1; }
 .tc-form .sp-h select, .tc-form .sp-h input { padding: 3px 8px; font-size: 13px; }
+.tc-form .sp-h input { width: 11em; }
 .sp-h button, .sp-a button { padding: 0; border: 0; background: none; color: var(--zi-2); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .08em; }
 .sp-h button:hover, .sp-a button:hover { color: var(--fg); }
 #sMiss { text-align: left; }

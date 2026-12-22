@@ -14,7 +14,7 @@
    记录的 scope：'dy' 挂在一步大运上（at = 交运那年，dy = 大运干支），'ln' 挂在一个流年上（at = 年），
      'ly' 流月（at = 交节那天，to = 下一节前一天，y = 流年，ym = 月柱），'lr' 流日（at = 那天，y、ym 同上，rd = 日柱），空 = 具体时日。
      交节当天两个月都选得到，所以流日归哪个月以 ym 为准，不由日期倒推。
-   jx：'ji' 吉、'xiong' 凶、'' 不标。
+   jx：'ji' 吉、'xiong' 凶、'ping' 平、'' 不标。dim：自写的领域名（整段贴入时原稿上的标签），有就显示它，统计仍按 lei。
    同一 id 取 t 最晚的一笔；最晚的是 x 就当没有。改动从不回头改旧笔，只往后添，所以几台设备各记各的也不会互相覆盖。
    每次落笔是一个文件 data/tongcan/<名>.json = { iv, data }：一串笔的 JSON 用读盘那把钥匙（AES-GCM）封起来。
    Hugo 构建时把这些文件并成 /tongcan/book.json = { v, files: [{ n, iv, data }] }。仓库是公开的，绝不写明文。
@@ -33,7 +33,7 @@
   ];
   var LEI_N = {}; LEI.forEach(function (x) { LEI_N[x.k] = x.n; });
   var VERDICT = { ying: '应', ban: '半应', wei: '未应' };
-  var JX = { ji: '吉', xiong: '凶' };
+  var JX = { ji: '吉', xiong: '凶', ping: '平' };
   // 原局特征的现成标签（也可自己写）
   var DIMS = ['心性', '人际', '婚姻', '财官', '六亲', '健康', '相貌'];
   // 点评的几栏
@@ -288,6 +288,86 @@
     return out;
   }
 
+
+  /* ---------------- 整段贴入 ---------------- */
+  // 把已经拆好的稿子认成一条条。认这几样：
+  //   时间标题「2025 辛亥大运【凶】」「2026 丙午年」「2026年6月」「甲午月」；领域或特征「【感情】」；「象/断：」「事：」「理法：」「验：」；原局的「格局：」「喜：」等
+  // 时间标题之前的算原局特征。没标记的行接在上一条后面，带项目符号的另起一条。
+  // 返回 { ping: { ws, gj… }, items: [{ when: null | { y, gz, dy, mgz, at }, lab, jx, text, li, vnote, fact }], skip: [没收进来的标题行] }
+  var GZ = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]';
+  var RE_MARK = /^(象\s*[\/／、]\s*断|事\s*[\/／、]\s*断|断\s*[\/／、]\s*事|象\s*[\/／、]\s*事|断语|断事|象|断|事|实事|理\s*[\/／、]\s*法|理法|理|依据|验证|验|反馈|实况|事后实况)\s*[:：]\s*/;
+  var RE_PING = /^(旺衰|旺弱|格局|喜用神|喜用|喜神|喜|忌神|忌)\s*[:：]\s*/;
+  var PING_K = { 旺衰: 'ws', 旺弱: 'wr', 格局: 'gj', 喜用神: 'xi', 喜用: 'xi', 喜神: 'xi', 喜: 'xi', 忌神: 'ji', 忌: 'ji' };
+  var RE_DY = new RegExp('^(?:(\\d{4})\\s*年?\\s*(?:起\\s*)?)?(' + GZ + ')\\s*(?:大运|运)(?=$|[\\s:：【\\[（(，,])');
+  var RE_LN = new RegExp('^(?:(\\d{4})\\s*年?\\s*(' + GZ + ')\\s*(?:流年|年)?|(\\d{4})\\s*(?:流年|年)?|(' + GZ + ')\\s*(?:流年|年))(?=$|[\\s:：【\\[（(，,])');
+  var RE_LY = new RegExp('^(' + GZ + ')\\s*(?:流月|月)(?=$|[\\s:：【\\[（(，,])');
+  var RE_AT = /^(\d{4}\s*[-\/.年]\s*\d{1,2}(?:\s*[-\/.月]\s*\d{1,2})?)\s*[月日]?(?=$|[\s:：【\[（(，,])/;
+  function jxOf(s) { return /^(大|小|中|偏)?吉$/.test(s) ? 'ji' : /^(大|小|中|偏)?凶$/.test(s) ? 'xiong' : /^(中)?平$/.test(s) ? 'ping' : ''; }
+  function parseDraft(src) {
+    var out = { ping: {}, items: [], skip: [] }, when = null, hjx = '', lab = '', jx = '', cur = null, last = '';
+    function fresh() { cur = { when: when, lab: lab, jx: jx || hjx, text: '', li: '', vnote: '' }; out.items.push(cur); last = ''; return cur; }
+    function put(k, s) { if (!cur) fresh(); if (s) cur[k] = cur[k] ? cur[k] + '\n' + s : s; last = k; }
+    function head(w, rest) { when = w; hjx = jx = lab = ''; cur = null; last = ''; return rest; }
+    // 行首的【…】：吉凶或标签；其余原样留给后面
+    function brackets(s, timed) {
+      var m;
+      while ((m = /^\s*[【\[]\s*([^】\]]{1,16}?)\s*[】\]]\s*/.exec(s))) {
+        var j = jxOf(m[1]);
+        if (j) { if (timed) hjx = j; else { jx = j; if (cur && !cur.text && !cur.li) cur.jx = j; } }
+        else { lab = m[1]; jx = ''; cur = null; last = ''; timed = false; }
+        s = s.slice(m[0].length);
+      }
+      return s.replace(/^\s*[:：]\s*/, '').trim();
+    }
+    String(src || '').replace(/\r/g, '').replace(/\[cite[^\]]*\]/g, '').split('\n').forEach(function (raw) {
+      var s = raw.replace(/\*\*|__/g, '').replace(/[\u200b\u00a0\ufffc]/g, ' ').trim(), m;
+      var hash = /^#+\s*/.exec(s), dot = /^(?:[•◦○●▪▫■□·*\-–—]|o(?=\s)|\d{1,2}[.、)](?=\D))\s*/.exec(s);
+      if (hash) s = s.slice(hash[0].length); else if (dot) s = s.slice(dot[0].length);
+      if (!s || /^[-—=_]+$/.test(s)) return;
+      if (/^[一二三四五六七八九十]+[、.．]/.test(s) && s.length <= 24 && !/[。；]/.test(s)) {      // 「一、原局总论」
+        out.skip.push(s); head(/大运|流年|节点|岁运/.test(s) ? when : null, ''); return;
+      }
+      var timed = true, rest = null;
+      if ((m = RE_DY.exec(s))) rest = head({ dy: m[2], y: +m[1] || 0 }, s.slice(m[0].length));
+      else if ((m = RE_AT.exec(s)) && normAt(m[1].replace(/\s+/g, ''))) rest = head({ at: normAt(m[1].replace(/\s+/g, '')) }, s.slice(m[0].length));
+      else if ((m = RE_LN.exec(s)) && !(m[3] && (+m[3] < 1800 || +m[3] > 2200))) {
+        rest = head({ y: +(m[1] || m[3]) || 0, gz: m[2] || m[4] || '' }, s.slice(m[0].length));
+        var mm = RE_LY.exec(rest.trim());
+        if (mm) { when.mgz = mm[1]; rest = rest.trim().slice(mm[0].length); }
+      } else if (when && (m = RE_LY.exec(s)) && !when.dy) rest = head({ y: when.y || +String(when.at || '').slice(0, 4), gz: when.gz || '', mgz: m[1] }, s.slice(m[0].length));
+      else timed = false;
+      if (rest != null) {
+        // 标题里括着的年份岁数（2025–2034、21–30 岁）是重复的说明，不当正文
+        s = rest.replace(/^\s*[（(]\s*[\d\s年岁起至到~～–—\-.]+[）)]\s*/, '');
+        s = brackets(s, true).replace(/^[，,]\s*/, '');
+        if (!s) return;
+      } else {
+        var s0 = s;
+        s = brackets(s, false);
+        if (!s) return;
+        if (jx && s !== s0) {      // 「【凶】某事」：吉凶只管这一条，不带到下一条
+          fresh(); jx = ''; dot = null;
+        }
+      }
+      if (!when && !lab && (m = RE_PING.exec(s)) && !out.ping[PING_K[m[1]]]) { out.ping[PING_K[m[1]]] = s.slice(m[0].length).trim(); return; }
+      if ((m = RE_MARK.exec(s))) {
+        var k = /^(理|依据)/.test(m[1]) ? 'li' : /^(验|反馈|实况|事后)/.test(m[1]) ? 'vnote' : 'text', body = s.slice(m[0].length).trim();
+        if (k === 'text' && cur && (cur.text || cur.li || cur.vnote)) fresh();
+        put(k, body);
+        if (/^(事|实事)$/.test(m[1])) cur.fact = true;
+        return;
+      }
+      if (dot && cur && (cur.text || cur.li)) fresh();
+      put(last || 'text', s);
+    });
+    out.items = out.items.filter(function (x) { return x.text || x.li || x.vnote; });
+    return out;
+  }
+  // 自写的标签大致归到哪个领域（应验统计用）；归不进就留空
+  var LEI_RE = [['qing', /感情|婚|恋|桃花|姻缘|配偶|伴侣/], ['xue', /学业|学习|考试|读书|升学/], ['cai', /财|钱|投资/], ['gong', /工作|事业|职|官|创业/], ['qian', /迁|搬|出行|出国|远行/],
+    ['bing', /病|健康|身体|伤|灾/], ['qin', /亲|父|母|家|子女|长辈/], ['ren', /人际|朋友|贵人|小人|社交|合作/], ['qi', /^其他$/]];
+  function leiOf(lab) { var h = lab && LEI_RE.filter(function (r) { return r[1].test(lab); })[0]; return h ? h[0] : ''; }
+
   /* ---------------- 簿（浏览器里用：取簿、解、落笔、送仓库） ---------------- */
   // 钥匙与读盘同一把；未送达仓库的文件先存本机 tongcan.pending.v1；GitHub 钥匙存 tongcan.gh.v1
   var BOOK = '/tongcan/book.json', KEY_LS = 'lock_key_mingbu', PEND_LS = 'tongcan.pending.v1', TOK_LS = 'tongcan.gh.v1';
@@ -387,7 +467,7 @@
   };
   function strip(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k[0] !== '_') c[k] = o[k]; }); return c; }
 
-  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, byAt: byAt,
+  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, parseDraft: parseDraft, leiOf: leiOf, byAt: byAt,
     uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
     merge: merge, matchBirth: matchBirth, flowOf: flowOf, flowLabel: flowLabel, monthDays: monthDays, yearNotes: yearNotes, monthNotes: monthNotes, dayNotes: dayNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;
