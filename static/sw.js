@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-cb263bb7d85e';
+const V = 'fb-5f1da3bacb6a';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -87,7 +87,7 @@ const PRE = [
   '/fabao/tongshu-hou.js?v=1',
   '/fabao/tongshu-shensha.js?v=1',
   '/fabao/tongshu-sky.js?v=2',
-  '/fabao/tongshu.js?v=2',
+  '/fabao/tongshu.js?v=3',
   '/fabao/vendor/qrcode.js?v=1.4.4',
   '/fabao/wenti.js',
   '/favicon-32x32.png',
