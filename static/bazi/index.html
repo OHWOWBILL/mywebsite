@@ -111,7 +111,7 @@
     .bz-yhead h3 { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .2em; }
     .bz-yhead p { font-size: 12.5px; color: var(--muted); letter-spacing: .05em; }
     .bz-yhead p b { color: var(--fg); font-weight: 600; font-family: var(--font-title); }
-    /* 断事笔记（同参总簿）：大运、流年下各一条，点开就写 */
+    /* 断事笔记（命簿）：大运、流年下各一条，点开就写 */
     .tc-note { margin: -2px 0 4px calc(3.2em + 8px); padding: 9px 12px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule); font-size: 14px; line-height: 1.8; color: var(--fg-2); display: grid; gap: 4px; }
     .tc-note .ln { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
     .tc-note .ln:hover { color: var(--fg); }
@@ -312,7 +312,7 @@
     .bz-wrap.mode-std { grid-template-columns: 1fr; gap: 14px; }
     .bz-wrap.mode-std .bz-main { gap: 12px; }
     .bz-wrap.mode-std #bhCard { display: none; }
-    .bz-wrap.mode-std #board { order: 1; }
+    .bz-wrap.mode-std #board, .bz-wrap.mode-std .bz-main > [data-book="down"] { order: 1; }
     .bz-wrap.mode-std #relCard { order: 2; padding: 11px 16px; }
     .bz-wrap.mode-std #relCard h3 { margin-bottom: 7px; font-size: 13.5px; }
     .bz-wrap.mode-std #relCard .bz-rel { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; }
@@ -324,7 +324,7 @@
     .bz-wrap.mode-std .bz-side-inner[hidden] { display: none; }
     /* 秘传模式保持原顺序：白话 -> 命盘 -> 运限 -> 合冲刑害 */
     .bz-wrap:not(.mode-std) #bhCard { order: 1; }
-    .bz-wrap:not(.mode-std) #board { order: 2; }
+    .bz-wrap:not(.mode-std) #board, .bz-wrap:not(.mode-std) .bz-main > [data-book="down"] { order: 2; }
     .bz-wrap:not(.mode-std) .bz-yun { order: 3; }
     .bz-wrap:not(.mode-std) #relCard { order: 4; }
     .bz-wrap:not(.mode-std) #tyCard { display: none; }
@@ -551,7 +551,9 @@
   <div class="bz-wrap" id="bzWrap">
     <div class="bz-main">
       <section class="fb-card bh" id="bhCard" aria-label="白话" hidden></section>
+      <div data-book="up"></div>
       <section class="fb-card bz-board" id="board" aria-label="命盘"></section>
+      <div data-book="down"></div>
       <section class="fb-card bz-card" id="relCard" aria-label="干支关系">
         <h3>合冲刑害<small id="relNote">原局四柱</small></h3>
         <div class="bz-rel" id="relBox"></div>
@@ -614,7 +616,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=21"></script>
+<script src="/fabao/fabao.js?v=22"></script>
 <script>
 (function () {
 'use strict';
@@ -638,7 +640,7 @@ let view = Object.assign({ city: guessCity[0], lon: guessCity[1], lat: guessCity
 if (view.lat == null) { const c0 = CITY_LIST.find(c => c[0] === view.city); view.lat = c0 ? c0[2] : null; }
 let form = { cal: 'solar', male: true, name: '' };
 let C = null, A = null;          // 当前命盘与分析
-window.TONGCAN_SUM = () => C ? (C.name ? C.name + ' · ' : '') + C.pillars.map(p => p.name).join(' ') : '';   // 「记一笔」带去同参总簿的一句
+window.TONGCAN_SUM = () => C ? (C.name ? C.name + ' · ' : '') + C.pillars.map(p => p.name).join(' ') : '';   // 「记一笔」带去命簿的一句
 let sel = { dy: null, ln: null, ly: null, lr: null, ls: null };   // dy: 大运序号（-1 为童限）, ln: 公历年, ly: 流月序号, lr: 流日序号, ls: 流时序号
 let ty = { taiji: 'dm', xijiByTaiji: {}, open: true, sideOpen: false, chartKey: '' }; // 常规模式推演工作台状态
 const NOW_Y = new Date().getFullYear();
@@ -1665,33 +1667,44 @@ $('lonIn').onchange = () => {
 };
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); if (form.cal === 'sizhu' && STEPS.every(st => pick[st.key] !== undefined)) runPick(); cast(true); };
 
-/* ================ 断事笔记（星命同参总簿） ================ */
+/* ================ 断事笔记（命簿） ================ */
 // 解过读盘禁制的设备才取：当前这一盘的人若在簿上，大运、流年、流月、流日下面就显示他那一步、那一年、那月那日的笔记，点一下就地改写。
-// 簿的取、解、落笔都在 /tongcan/tongcan.js（TC.Store）；人不在簿上时「＋ 记」先去总簿添人。
+// 簿的取、解、落笔都在 /tongcan/tongcan.js（TC.Store），由 Fabao.book() 开；人不在簿上时先在盘旁簿记里添。
 let TCS = null, tcState = 0, tcEdit = null;      // tcState：0 未取 1 取中 2 已开 -1 无钥匙
 function tcInit() {
   if (tcState) return;
-  let k = null; try { k = localStorage.getItem('lock_key_mingbu'); } catch (e) { /* 无痕 */ }
-  if (!k) { tcState = -1; return; }
   tcState = 1;
-  window.Fabao.loadScript('/tongcan/tongcan.js?v=3').then(() => {
-    const st = new TC.Store();
-    return st.useSaved().then(ok => {
-      if (!ok) { tcState = -1; return; }
-      TCS = st; st.on(() => renderNotes());
-      return st.load().then(() => { tcState = 2; renderNotes(); });
-    });
-  }).catch(() => { tcState = -1; });
+  Fabao.book().then(MB => {      // 与盘旁簿记同一本：一处落笔，两处都变
+    if (!MB) { tcState = -1; return; }
+    TCS = MB.store; tcState = 2;
+    TCS.on(() => renderNotes());
+    renderNotes(); tcFocus();
+  });
+}
+// 盘上选着的运、年、月、日告诉盘旁簿记
+function tcFocus() {
+  const f = {};
+  if (C && sel.dy != null && sel.dy >= 0) f.dy = C.yun.dayun[sel.dy].startYear;
+  if (C && sel.ln != null) {
+    f.y = sel.ln;
+    if (sel.ly != null) {
+      f.ym = B.liuyue(sel.ln)[sel.ly].name;
+      const r = sel.lr != null && tcState === 2 ? TC.monthDays(sel.ln, sel.ly, C.tz)[sel.lr] : null;
+      if (r) f.day = r.at;
+    }
+  }
+  if (JSON.stringify(f) !== JSON.stringify(Fabao.focus())) Fabao.focus(f);
 }
 function tcPerson() {
   if (!TCS || !C) return null;
   const I = C.input;
-  return TC.matchBirth(TCS.S.people, { when: `${I.y}-${pad(I.mo)}-${pad(I.d)}T${pad(I.h)}:${pad(I.mi || 0)}`, male: C.male });
+  return TC.matchBirth(TCS.S.people, { when: `${I.y}-${pad(I.mo)}-${pad(I.d)}T${pad(I.h)}:${pad(I.mi || 0)}`, male: C.male, name: C.name });
 }
 // 四行各一处笔记。W 是记录里的时间几项，end 是这一段的末一天；下一级没选时，本行顺带列出更细的几笔
 function renderNotes() {
   const ids = { dy: 'dyNote', ln: 'lnNote', ly: 'lyNote', lr: 'lrNote' };
   if (tcState === 0) tcInit();
+  tcFocus();
   if (tcState !== 2 || !C) { Object.values(ids).forEach(i => { $(i).hidden = true; }); return; }
   const P = tcPerson(), S = TCS.S, d = sel.dy != null && sel.dy >= 0 ? C.yun.dayun[sel.dy] : null, slot = {};
   if (d) slot.dy = { W: { at: String(d.startYear), dy: d.name }, label: d.name + '大运', end: (d.startYear + 9) + '-12-31', L: P ? TC.dyNotes(S, P.id, d.startYear) : [] };
@@ -1718,11 +1731,8 @@ function fillNote(el, P, scope, o) {
   el.querySelector('.add').onclick = () => openNote(el, P, scope, o, null);
 }
 function openNote(el, P, scope, o, e) {
-  if (!P) {      // 人还不在簿上：去总簿添人，回头再记
-    const q = new URLSearchParams(Object.assign({ add: 'bazi', from: location.pathname + location.search, sum: window.TONGCAN_SUM ? window.TONGCAN_SUM() : '', scope: scope }, o.W));
-    location.href = '/tongcan/?' + q.toString(); return;
-  }
-  if (e && !tcOwn(scope, e)) { location.href = '/tongcan/?pid=' + encodeURIComponent(P.id) + '&edit=' + encodeURIComponent(e.id); return; }
+  if (!P) { MB.jot({ tool: 'bazi', tags: ['bazi'] }); return; }      // 人还不在簿上：先在盘旁簿记里添
+  if (e && !tcOwn(scope, e)) { MB.entry(e); return; }
   tcEdit = { tag: scope + o.W.at, pid: P.id, jx: (e && e.jx) || '' };
   el.innerHTML = `<textarea aria-label="笔记" placeholder="${esc(o.label)}的断语、应事">${esc(e ? [e.title, e.text].filter(Boolean).join('\n') : '')}</textarea>
     <div class="ed"><button type="button" class="j ji${tcEdit.jx === 'ji' ? ' on' : ''}" data-j="ji">吉</button><button type="button" class="j xiong${tcEdit.jx === 'xiong' ? ' on' : ''}" data-j="xiong">凶</button><span class="sp"></span>

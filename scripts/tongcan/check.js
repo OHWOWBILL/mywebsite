@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 星命同参总簿引擎核对：时间点写法、合笔（后笔压前笔、删）、旧记迁入（不重复）、封与解
+// 命簿引擎核对：时间点写法、合笔（后笔压前笔、删）、旧记迁入（不重复）、封与解
 'use strict';
 const assert = require('assert');
 const path = require('path');
@@ -20,6 +20,14 @@ eq(TC.normAt('明年'), '');
 ok(TC.atKey('2026-11-21T20:17') > TC.atKey('2026-11-21') && TC.atKey('2026-11') > TC.atKey('2026'), '精度不同也能排');
 ok(TC.overdue({ at: '2026-11' }, new Date(2026, 11, 1)) && !TC.overdue({ at: '2026-11' }, new Date(2026, 10, 30, 23)), '月末才算到期');
 ok(TC.overdue({ at: '2020', due: '2026' }, new Date(2027, 0, 1)) && !TC.overdue({ at: '2020', due: '2026' }, new Date(2026, 11, 31)), '应期优先');
+
+// 认人：生辰全同；校过时差几分的，同日同性别同名也认，有两位就不猜
+const PP = [{ id: 'a', name: '甲', birth: { when: '2004-12-08T20:17', male: true } }, { id: 'b', name: '乙', birth: { when: '2004-12-08T09:00', male: true } }];
+eq(TC.matchBirth(PP, { when: '2004-12-08T20:17', male: true }).id, 'a');
+eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: true, name: '甲' }).id, 'a');
+eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: false, name: '甲' }), null);
+eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: true }), null);
+eq(TC.matchBirth(PP.concat([{ id: 'c', name: '甲', birth: { when: '2004-12-08T01:00', male: true } }]), { when: '2004-12-08T20:20', male: true, name: '甲' }), null);
 
 // 合笔
 const S = TC.merge([

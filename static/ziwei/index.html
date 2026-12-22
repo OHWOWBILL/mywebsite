@@ -285,7 +285,9 @@
   <div class="zw-wrap">
     <div>
       <section class="fb-card bh" id="bhCard" aria-label="白话" hidden></section>
+      <div data-book="up"></div>
       <div class="zw-board" id="board" aria-label="命盘"></div>
+      <div data-book="down"></div>
       <section class="fb-card zw-yun" aria-label="运限">
         <div class="zw-yrow"><small>大限</small><div class="zw-ybtns" id="dxRow"></div></div>
         <div class="zw-yrow"><small>流年</small><div class="zw-ybtns" id="lnRow"></div></div>
@@ -310,7 +312,7 @@
 <script src="/ziwei/ziwei.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=21"></script>
+<script src="/fabao/fabao.js?v=22"></script>
 <script>
 (function () {
 'use strict';
@@ -335,7 +337,7 @@ let view = Object.assign({ adj: !window.matchMedia('(max-width: 860px)').matches
 if (view.city == null) { const c0 = QC.find(+view.lon, null, +view.tz); view.city = c0 ? c0[0] : ''; }   // 旧存的只有经度
 let form = { cal: 'solar', g: '男', name: '' };
 let C = null;                 // 当前命盘
-window.TONGCAN_SUM = () => { if (!C) return ''; const p = C.palaces[C.ming]; return `${C.name ? C.name + ' · ' : ''}命宫${p.gan}${ZHI[C.ming]} ${p.major.map(s => s.name).join('') || '空宫'} · ${C.info.ju}`; };   // 「记一笔」带去同参总簿的一句
+window.TONGCAN_SUM = () => { if (!C) return ''; const p = C.palaces[C.ming]; return `${C.name ? C.name + ' · ' : ''}命宫${p.gan}${ZHI[C.ming]} ${p.major.map(s => s.name).join('') || '空宫'} · ${C.info.ju}`; };   // 「记一笔」带去命簿的一句
 let sel = 0;                  // 选中宫（地支）
 let taiji = null;             // 转宫太极点（地支），null = 本命
 let flySrc = 'gong';          // 飞化来源：gong 宫干 / sheng 生年 / dx 大限 / ln 流年
@@ -475,6 +477,7 @@ $('dxRow').onclick = e => { const b = e.target.closest('button'); if (!b) return
 $('lnRow').onclick = e => { const b = e.target.closest('button'); if (!b) return; const y = +b.dataset.y; yunSel.ln = yunSel.ln === y ? null : y; yunSel.ly = null; afterYun(); if (Y && Y.yearly) sel = Y.yearly.br; renderAll(); };
 $('lyRow').onclick = e => { const b = e.target.closest('button'); if (!b || !b.dataset.m) return; const m = +b.dataset.m; yunSel.ly = yunSel.ly === m ? null : m; afterYun(); if (Y && Y.monthly) sel = Y.monthly.br; renderAll(); };
 function afterYun() {
+  Fabao.focus(yunSel.ln != null ? { y: yunSel.ln } : {});
   calcYun();
   if (flySrc === 'dx' && !(Y && Y.decadal)) flySrc = 'gong';
   if (flySrc === 'ln' && !(Y && Y.yearly)) flySrc = 'gong';

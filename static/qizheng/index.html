@@ -122,6 +122,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 
 @media (min-width:901px){
   .qz-wheel-card{position:sticky;top:72px}
+  .qz-wheel-card:has(+ [data-book] > .mb){position:static}
 }
 @media (max-width:900px){
   .qz-layout{grid-template-columns:1fr;gap:14px}
@@ -187,6 +188,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
     <a class="fb-btn" href="/yanli/" title="进入交互式观象演理台：抬头观星、低头演理" style="border-color:rgba(217,174,78,.42);color:var(--jin)">抬头观象 · 演理台 ↗</a>
   </div>
 
+  <div data-book="up"></div>
   <section class="fb-card qz-key" id="keyBox" aria-label="命宫身宫"></section>
   <div id="v-pan">
 
@@ -197,6 +199,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
         <div class="qz-wheel" id="wheel"></div>
         <p class="qz-cap">南上东左 · 外圈二十八宿 · 金线为命度</p>
       </section>
+      <div data-book="down"></div>
       <section class="fb-card qz-card" aria-label="十一曜">
         <h3>十一曜<small>宫度 · 宿度 · 顺逆 · 所落之宫</small></h3>
         <div style="overflow-x:auto"><table class="qz-t" id="starT"></table></div>
@@ -258,7 +261,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 <script src="/qizheng/qz-perspective.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=21"></script>
+<script src="/fabao/fabao.js?v=22"></script>
 <script>
 (function () {
 'use strict';
@@ -310,7 +313,7 @@ function cast() {
 }
 
 const xd = (i, deg) => `${QZ.XIU[i].n}${QZ.cnNum(Math.floor(deg))}度`;
-window.TONGCAN_SUM = () => C ? `${C.name ? C.name + ' · ' : ''}命宫${Z[C.ming.zhi]} · 命度${xd(C.ming.xiu, C.ming.xdeg)} · 命主${ST[C.mingZhu].n}` : '';   // 「记一笔」带去同参总簿的一句
+window.TONGCAN_SUM = () => C ? `${C.name ? C.name + ' · ' : ''}命宫${Z[C.ming.zhi]} · 命度${xd(C.ming.xiu, C.ming.xdeg)} · 命主${ST[C.mingZhu].n}` : '';   // 「记一笔」带去命簿的一句
 function render() {
   const inp = C.input, M = C.ming;
   $('title').innerHTML = `${C.name ? esc(C.name) + ' · ' : ''}七政盘<small>${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''} ${tzLabel(+inp.tz)} · ${Math.abs(inp.lat).toFixed(2)}°${inp.lat >= 0 ? 'N' : 'S'} ${Math.abs(inp.lon).toFixed(2)}°${inp.lon >= 0 ? 'E' : 'W'}</small>`;

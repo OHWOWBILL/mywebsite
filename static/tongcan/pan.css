@@ -1,0 +1,73 @@
+/* 命簿：盘旁簿记、记一笔与点评两张表单（/tongcan/pan.js 用；命簿页也引） */
+.tc-v { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.tc-v button { padding: 2px 11px; border-radius: var(--r-sm); border: 1px solid var(--rule-2); background: none; color: var(--muted); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .15em; }
+.tc-v button:hover { color: var(--fg); border-color: var(--zi-2); }
+.tc-v button.on.ying { background: var(--lv); border-color: var(--lv); color: #10150f; }
+.tc-v button.on.ban { background: var(--jin); border-color: var(--jin); color: #1a140a; }
+.tc-v button.on.wei { background: var(--zhu); border-color: var(--zhu); color: #1a0f0c; }
+.tc-v .due { color: var(--jin); }
+.tc-v .due.late { color: var(--zhu); }
+.tc-vnote { font-size: 13px; color: var(--fg-2); white-space: pre-wrap; padding-left: 10px; border-left: 2px solid var(--rule-2); }
+.tc-np { font-size: 11.5px; color: var(--jin); letter-spacing: .1em; }
+/* —— 表单（弹层） —— */
+.tc-form { width: min(560px, 100%); align-items: stretch; gap: 10px; }
+.tc-form h2 { text-align: center; }
+.tc-form [hidden] { display: none !important; }
+.tc-form input:not([type=checkbox]):not([type=radio]), .tc-form textarea, .tc-form select { background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 8px 10px; font-size: 14px; min-width: 0; }
+.tc-form input:focus, .tc-form textarea:focus, .tc-form select:focus { outline: none; border-color: var(--zi-2); }
+.tc-form label.f { display: grid; gap: 5px; font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .15em; }
+.tc-form textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+.tc-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tc-form .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tc-form .chips label { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--fg-2); cursor: pointer; }
+.tc-form .chips label:has(input:checked) { border-color: var(--zi); background: rgba(122, 91, 192, .2); color: var(--fg); }
+.tc-form .chips input { accent-color: var(--zi); }
+.tc-form .row { display: flex; gap: 6px; align-items: center; }
+.tc-form .row input { flex: 1; min-width: 0; }
+.tc-form div.f { display: grid; gap: 6px; }
+.tc-form .when { flex-wrap: wrap; }
+.tc-form .when input { flex: 1 1 130px; }
+.tc-form input, .tc-form select { color-scheme: dark; }
+.tc-form #eSay { text-align: left; color: var(--jin); }
+.tc-form #eSay:empty { display: none; }
+.tc-form .ctx { font-size: 12.5px; color: var(--faint); padding: 8px 10px; background: var(--bg-3); border-radius: var(--r-sm); overflow-wrap: anywhere; }
+.tc-form .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+.tc-form .acts .del { margin-right: auto; color: var(--zhu); }
+
+.tc-jx { font-family: var(--font-title); }
+.tc-jx.ji { color: var(--lv); } .tc-jx.xiong { color: var(--zhu); }
+@media (max-width: 760px) { .tc-form .two { grid-template-columns: 1fr; } }
+
+/* —— 盘旁簿记 —— */
+.mb { margin: 14px 0; padding: 12px 14px; display: grid; gap: 8px; border-left: 3px solid var(--jin); }
+.bz-main > [data-book] > .mb, .xp-main > [data-book] > .mb, .qz-col > [data-book] > .mb { margin: 0; }
+[data-book]:empty { display: none; }
+.mb-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mb-h h3 { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .2em; color: var(--fg); }
+.mb-h h3 b { color: var(--jin); font-weight: 600; letter-spacing: .1em; }
+.mb-h small { font-size: 12px; color: var(--faint); letter-spacing: .05em; }
+.mb-h .sp { flex: 1; }
+.mb-h .fb-btn { padding: 3px 11px; font-size: 13px; text-decoration: none; }
+.mb-b { max-height: min(440px, 62vh); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; display: grid; gap: 4px; align-content: start; position: relative; }
+.mb-dy { font-family: var(--font-title); font-size: 13.5px; letter-spacing: .1em; color: var(--jin); padding: 8px 0 2px; border-top: 1px dashed var(--rule-2); }
+.mb-dy:first-child { border-top: 0; padding-top: 0; }
+.mb-dy small { font-family: var(--font-mark); font-size: 12px; color: var(--faint); margin-left: 8px; letter-spacing: .03em; }
+.mb-dy.on::after { content: '此运'; margin-left: 8px; font-size: 12px; color: var(--zi-2); }
+.mb-r { display: grid; grid-template-columns: 12.5em minmax(0, 1fr); gap: 2px 12px; padding: 5px 8px; border-radius: var(--r-sm); font-size: 14px; line-height: 1.75; }
+.mb-r.on { background: rgba(122, 91, 192, .16); }
+.mb-r > .at { font-size: 12.5px; line-height: 1.95; color: var(--muted); letter-spacing: .02em; }
+.mb-r .tx { color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
+.mb-r .tx:hover { color: #fff; }
+.mb-r .tx i { font-style: normal; font-family: var(--font-title); font-size: 12px; margin-right: 7px; }
+.mb-r .tx i.k { color: var(--jin); }
+.mb-r .tx u { text-decoration: none; font-size: 12px; color: var(--faint); margin-left: 8px; white-space: nowrap; }
+.mb-r .tc-v, .mb-r .tc-vnote { grid-column: 2; }
+.mb-pc { padding: 5px 8px; font-size: 14px; line-height: 1.75; color: var(--fg); overflow-wrap: anywhere; cursor: pointer; border-radius: var(--r-sm); background: var(--bg-3); }
+.mb-pc b { font-family: var(--font-title); font-weight: 600; font-size: 13px; color: var(--jin); margin-right: 10px; letter-spacing: .1em; }
+.mb-pc span { margin-right: 12px; }
+.mb-pc span i { font-style: normal; font-size: 12.5px; color: var(--muted); margin-right: 5px; }
+.mb-pc p { white-space: pre-wrap; color: var(--fg-2); }
+.mb-em { font-size: 13.5px; color: var(--muted); }
+.mb-add { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.mb-add input { width: 9em; padding: 5px 9px; font-size: 14px; background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); }
+@media (max-width: 640px) { .mb-r { grid-template-columns: 1fr; gap: 0; } .mb-r .tc-v, .mb-r .tc-vnote { grid-column: 1; } }
