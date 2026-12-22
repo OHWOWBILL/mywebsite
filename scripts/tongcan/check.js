@@ -29,6 +29,30 @@ eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: false, name: '甲' }), nu
 eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: true }), null);
 eq(TC.matchBirth(PP.concat([{ id: 'c', name: '甲', birth: { when: '2004-12-08T01:00', male: true } }]), { when: '2004-12-08T20:20', male: true, name: '甲' }), null);
 
+// 事、理、验：旧记录的事由与细节接成「事」；事后补记的推演不计入应验；拆条不丢字
+eq(TC.shi({ title: '入学', text: '搬家\n换城' }), '入学\n搬家\n换城');
+eq(TC.shi({ text: '只有细节' }), '只有细节');
+{
+  const D = (y, m, d) => new Date(y, m - 1, d).getTime();
+  const M = TC.merge([
+    { op: 'e', id: 'a', t: D(2026, 1, 1), pid: 'p', kind: 'yu', at: '2026', scope: 'ln', text: '旧' },
+    { op: 'e', id: 'a', t: D(2027, 2, 1), pid: 'p', kind: 'yu', at: '2026', scope: 'ln', text: '新', verdict: 'ying', tags: ['bazi', 'qizheng'], lei: 'qing' },
+    { op: 'e', id: 'b', t: D(2027, 2, 1), pid: 'p', kind: 'yu', at: '2026', scope: 'ln', text: '补', verdict: 'ying', tags: ['bazi'] },
+    { op: 'e', id: 'c', t: D(2027, 2, 1), made: D(2026, 3, 1), k: 1, pid: 'p', kind: 'yu', at: '2026', scope: 'ln', text: '拆出来的', verdict: 'ban', tags: ['bazi'], lei: 'cai' },
+    { op: 'e', id: 'd', t: D(2026, 3, 1), pid: 'p', kind: 'yu', at: '2029', scope: 'ln', text: '未到' },
+    { op: 'e', id: 'f', t: 5, pid: 'p', cid: 'c1', kind: 'yj', scope: 'yj', at: '', dim: '婚姻', text: '象' }
+  ]);
+  eq([M.entries.length, M.feats.length], [4, 1], '原局特征不混进纪事');
+  ok(!TC.hindsight(M.byId.a) && TC.hindsight(M.byId.b) && !TC.hindsight(M.byId.c), '以头一回落笔的时刻论先后');
+  const R = TC.stats(M.entries);
+  eq([R.all, R.late, R.open], [{ n: 2, s: 1.5 }, 1, 1]);
+  eq(R.rows.bazi[''], { n: 2, s: 1.5 }); eq(R.rows.bazi.cai, { n: 1, s: .5 }); eq(R.rows.qizheng.qing, { n: 1, s: 1 });
+  eq(R.leis, ['qing', 'cai']);
+}
+eq(TC.pieces('甲\n\n 乙 \n丙'), ['甲', '乙', '丙']);
+eq(TC.missing('甲乙 丙\n甲', ['丙甲', '甲乙']), '');
+eq(TC.missing('甲乙丙', ['甲', '丙']), '乙');
+
 // 合笔
 const S = TC.merge([
   { op: 'p', id: 'a', t: 1, name: '甲' },
