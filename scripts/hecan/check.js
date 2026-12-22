@@ -33,6 +33,22 @@ for (const [y, mo, d, h, mi, tz, lat, lon, male] of cases) {
   check(HC.flow(P, C, y - 1, null).dx === null, id + ' 生前不排限');
   check(!/undefined|NaN/.test(HC.text(P, C, H, f)), id + ' 文字');
 }
+// 紫微：时辰、四柱与八字同（日、时），十二宫按支对得上，流年命宫即太岁所在
+global.self = global;
+const ZW = require(path.join(S, 'ziwei/ziwei.js'));
+for (const [y, mo, d, h, mi, tz, , lon, male] of cases) for (const sun of [false, true]) {
+  const P = BZ.chart(Object.assign({ y, mo, d, h, mi, tz, male, zi: 'next' }, sun ? { lon } : {})), c = HC.zwChart(ZW, P), id = `紫微 ${y}-${mo}-${d}${sun ? ' 真太阳时' : ''}`;
+  check(c.info.gz.join(' ') === P.pillars.map(p => p.name).join(' '), id + ' 四柱：' + c.info.gz.join(' ') + ' / ' + P.pillars.map(p => p.name).join(' '));
+  check(c.palaces.every((p, i) => p.br === i && p.dx.length === 2) && c.palaces[c.ming].name === '命宫', id + ' 十二宫');
+  const f = HC.zwFlow(ZW, c, 2026, null), g = HC.zwFlow(ZW, c, 2026, 3);
+  check(f && f.layers.length === 2 && f.layers[1].br === 6 && f.layers[1].gan === '丙', id + ' 流年命宫在午');
+  const dx = c.palaces[f.layers[0].br].dx;
+  check(f.age >= dx[0] && f.age <= dx[1] && f.layers[0].label === '大限', id + ' 大限岁数');
+  check(g.layers.length === 3 && g.layers[2].zhi === '巳', id + ' 四月建巳');
+  check(f.layers.every(l => l.hua.length === 4 && l.hua.every(q => q.to >= 0)), id + ' 四化都有落处');
+  check(!/undefined|NaN|null/.test(HC.zwText(ZW, P, c, g)), id + ' 文字');
+  check(HC.zwFlow(ZW, c, y - 2, null) === null, id + ' 生前不排限');
+}
 // 页面引的本站文件都在
 const html = fs.readFileSync(path.join(S, 'hecan/index.html'), 'utf8');
 for (const m of html.matchAll(/(?:src|href)="(\/[^"?#]+\.(?:js|css|png))/g)) check(fs.existsSync(path.join(S, m[1])), '缺 ' + m[1]);

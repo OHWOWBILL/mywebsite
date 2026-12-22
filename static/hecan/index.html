@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17131F">
 <title>星命合参 · 潜蛟阁法宝库</title>
-<meta name="description" content="同一生辰，左八字、右七政四余，两盘并排：点一支，那一宫与宫中之星同亮；四柱落宫，看坐实、落空与主星所到；同一流年，大运流年与大限小限、流曜两边齐看。右边也可换成占星盘。">
+<meta name="description" content="同一生辰，左八字、右七政四余，两盘并排：点一支，那一宫与宫中之星同亮；四柱落宫，看坐实、落空与主星所到；同一流年，大运流年与大限小限、流曜两边齐看。右边也可换成占星盘或紫微盘。">
 <!-- seo:begin 由 scripts/seo/tool-meta.js 生成，勿手改 -->
 <link rel="canonical" href="https://ohwowbill.com/hecan/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="潜蛟阁" />
 <meta property="og:title" content="星命合参 · 潜蛟阁法宝库" />
-<meta property="og:description" content="同一生辰，左八字、右七政四余，两盘并排：点一支，那一宫与宫中之星同亮；四柱落宫，看坐实、落空与主星所到；同一流年，大运流年与大限小限、流曜两边齐看。右边也可换成占星盘。" />
+<meta property="og:description" content="同一生辰，左八字、右七政四余，两盘并排：点一支，那一宫与宫中之星同亮；四柱落宫，看坐实、落空与主星所到；同一流年，大运流年与大限小限、流曜两边齐看。右边也可换成占星盘或紫微盘。" />
 <meta property="og:url" content="https://ohwowbill.com/hecan/" />
 <meta property="og:image" content="https://ohwowbill.com/img/og-card.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -167,6 +167,39 @@ table.hc-t{width:100%;border-collapse:collapse;font-size:14px}
   .hc-t td:nth-child(n+3){grid-column:1/-1}
   .hc-t td[data-l]::before{content:attr(data-l);font-size:12px;color:var(--faint);margin-right:8px;font-family:var(--font-title)}
 }
+
+/* 右：紫微十二宫 */
+.h-禄{--hc:#8DBF97} .h-权{--hc:#C79BEA} .h-科{--hc:#8FB0D8} .h-忌{--hc:#E07A62}
+.zw-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(146px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;flex:1}
+.zw-c{background:var(--bg-2);padding:7px 7px 6px;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left;border-radius:0}
+.zw-c:hover{background:var(--bg-3)}
+.zw-c.sf{background:color-mix(in oklab,var(--zi) 13%,var(--bg-2))}
+.zw-c.on{background:rgba(217,174,78,.13);box-shadow:inset 0 0 0 1.5px var(--jin)}
+.zw-c .st{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px 3px;flex:1}
+.zw-c .s{display:flex;flex-direction:column;align-items:center;font-family:var(--font-title);font-size:13px;line-height:1.1;color:var(--fg-2);width:15px;text-align:center;word-break:break-all}
+.zw-c .s.ma{font-size:15px;font-weight:600;color:#F0D9A8}
+.zw-c .s.sha{color:#C9A0A0}
+.zw-c .s small{font-size:12px;font-weight:400;color:var(--faint);margin-top:1px}
+.zw-h{display:block;width:15px;line-height:15px;margin-top:2px;border-radius:3px;font-family:var(--font-title);font-style:normal;font-size:12px;font-weight:600;text-align:center;background:var(--hc);color:#17131F}
+.zw-h.y{background:none;color:var(--hc);box-shadow:inset 0 0 0 1px var(--hc)}
+.zw-c .tg{display:flex;flex-wrap:wrap;gap:2px 5px;font-family:var(--font-title);font-size:12px;line-height:1.3;color:var(--qing)}
+.zw-c .tg b{font-weight:600;color:var(--jin)}
+.zw-c .ft{display:flex;align-items:baseline;justify-content:space-between;gap:2px 4px;flex-wrap:wrap;font-family:var(--font-title);font-size:12px;color:var(--faint)}
+.zw-c .ft b{font-size:14px;font-weight:600;color:var(--zi-2);letter-spacing:.06em;white-space:nowrap}
+.zw-c.ming .ft b{color:var(--jin)}
+.zw-c .ft i{font-style:normal;white-space:nowrap;font-family:var(--font-mark)}
+.zw-m{grid-area:2/2/4/4;background:var(--bg);padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:13px;line-height:1.6;color:var(--fg-2);min-width:0}
+.zw-m>b{font-family:var(--font-title);font-size:19px;font-weight:600;color:var(--jin);letter-spacing:.12em}
+.zw-m .hl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:baseline}
+.zw-m .hl small{font-family:var(--font-title);font-size:12px;color:var(--muted);white-space:nowrap}
+.zw-m .hl span,.hc-hua{font-family:var(--font-title)}
+.hc-hua{white-space:nowrap;margin-right:8px;display:inline-block} .hc-hua i{font-style:normal;color:var(--hc);font-weight:600;margin-left:1px}
+.zw-load{margin:auto;color:var(--muted);font-size:14px}
+@media (max-width:1100px){
+  .zw-b{grid-template-rows:repeat(4,minmax(132px,1fr))}
+  .zw-c{padding:5px 4px} .zw-c .s{width:13px;font-size:12px} .zw-c .s.ma{font-size:13.5px} .zw-c .st{gap:3px 2px} .zw-h{width:13px;line-height:14px}
+  .zw-c .ft b{font-size:13px;letter-spacing:0} .zw-m{padding:8px 10px;font-size:12px;gap:5px} .zw-m>b{font-size:16px}
+}
 </style>
 </head>
 <body data-tool="hecan" data-book-tags="bazi,qizheng">
@@ -194,7 +227,7 @@ table.hc-t{width:100%;border-collapse:collapse;font-size:14px}
         <label class="hc-chk">经 <input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" aria-label="东经（西经为负）"></label>
         <select id="tzIn" aria-label="出生地时区"></select>
         <label class="hc-chk" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="dstIn">夏令时</label>
-        <label class="hc-chk" title="四柱按真太阳时取时辰；星盘本来就按经纬度算，不受此影响"><input type="checkbox" id="sunIn">四柱用真太阳时</label>
+        <label class="hc-chk" title="四柱与紫微按真太阳时取时辰；七政、占星本来就按经纬度算，不受此影响"><input type="checkbox" id="sunIn">时辰用真太阳时</label>
       </div>
       <div class="hc-note" id="note" hidden></div>
     </div>
@@ -218,7 +251,7 @@ table.hc-t{width:100%;border-collapse:collapse;font-size:14px}
     </section>
     <section class="fb-card hc-pan" aria-label="星盘">
       <div class="hc-h">
-        <div class="fb-seg" id="sideSeg" role="group" aria-label="右边看哪一盘"><button type="button" data-v="qz">七政</button><button type="button" data-v="xp">占星</button></div>
+        <div class="fb-seg" id="sideSeg" role="group" aria-label="右边看哪一盘"><button type="button" data-v="qz">七政</button><button type="button" data-v="xp">占星</button><button type="button" data-v="zw">紫微</button></div>
         <a id="xgLink" href="/qizheng/">单看七政 →</a>
       </div>
       <div class="hc-key" id="xgKey"></div>
@@ -256,9 +289,9 @@ table.hc-t{width:100%;border-collapse:collapse;font-size:14px}
 <script src="/qizheng/qizheng.js?v=4"></script>
 <script src="/qizheng/wheel.js?v=1"></script>
 <script src="/qizheng/qz-engine.js?v=1"></script>
-<script src="/hecan/hecan.js?v=1"></script>
+<script src="/hecan/hecan.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=23"></script>
+<script src="/fabao/fabao.js?v=24"></script>
 <script>
 (function () {
 'use strict';
@@ -274,11 +307,13 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 无痕模式 */ } }
 };
 const guess = CITY.guess();
-const view = { city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], male: true, sun: false, side: store.get(LS_VIEW, {}).side === 'xp' ? 'xp' : 'qz' };
+const view = { city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], male: true, sun: false, side: 'qz' };
+const SIDE = { qz: { n: '七政', id: 'qizheng' }, xp: { n: '占星', id: 'xingpan' }, zw: { n: '紫微', id: 'ziwei' } };
+if (SIDE[store.get(LS_VIEW, {}).side]) view.side = store.get(LS_VIEW, {}).side;
 // 换日口径、罗计口径、宫制各随八字、七政、占星三页的设置，不在这里另设一份
 const conv = () => ({ zi: store.get('bazi.view.v1', {}).zi === 'same' ? 'same' : 'next', luoji: store.get('qizheng.view.v1', {}).luoji === 'ming' ? 'ming' : 'qing', house: store.get('xingpan.view.v1', {}).house || 'placidus' });
 const NOW = new Date(Date.now() + 8 * 3600e3), NOW_Y = (() => { const y = NOW.getUTCFullYear(); return Date.now() < B.liuyue(y)[0].t ? y - 1 : y; })();
-let P = null, A = null, C = null, X = null, H = null, sel = { dy: null, ln: null, ly: null }, foc = null, noLat = false, noLon = false, stand = '';   // stand：开页没有可排的命盘，暂排此刻，不动当前命盘
+let P = null, A = null, C = null, X = null, H = null, Zc = null, ZW = null, sel = { dy: null, ln: null, ly: null }, foc = null, noLat = false, noLon = false, stand = '';   // stand：开页没有可排的命盘，暂排此刻，不动当前命盘
 
 CITY.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = CITY.TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');
@@ -300,7 +335,7 @@ function cast(keep) {
   C = QZ.chart(Object.assign({ luoji: cv.luoji }, inp, geo));
   X = XP.chart(Object.assign({ house: cv.house }, inp, geo));
   C.name = P.name = $('nameIn').value.trim();
-  H = HC.build(P, C);
+  H = HC.build(P, C); Zc = null;
   if (!keep) { foc = null; pickYear(NOW_Y); }
   const zc = CITY.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi }), n = $('note');
   n.hidden = !zc && !noLat && !stand.trim();
@@ -328,6 +363,16 @@ function pickYear(y) {
 const curDy = () => sel.dy >= 0 ? P.yun.dayun[sel.dy] : null;
 const curLy = () => sel.ly != null ? B.liuyue(sel.ln)[sel.ly] : null;
 
+// 紫微的引擎较大，选到才取。取到前右边先说一声；取不到就退回七政
+let zwP = null;
+function needZW() {
+  if (ZW) return true;
+  if (!zwP) zwP = F.loadScript('/ziwei/iztro.min.js?v=2.6.3').then(() => F.loadScript('/ziwei/ziwei.js?v=2')).then(() => { ZW = window.ZW; if (P && view.side === 'zw') setFocKeep(); },
+    () => { zwP = null; F.toast('紫微没载入，联网后再试'); if (view.side === 'zw') { view.side = 'qz'; if (P) { setFocKeep(); writeURL(); } } });
+  return false;
+}
+const zw = () => Zc || (Zc = HC.zwChart(ZW, P));
+const zwNow = () => HC.zwFlow(ZW, zw(), sel.ln, sel.ly);
 function render() { renderBazi(); renderStar(); renderYun(); renderFlow(); renderLuo(); renderFocus(); tellBook(); }
 // 告诉命簿现在看的是哪步运、哪一年月，旁边的记录跟着标出来
 function tellBook() {
@@ -337,7 +382,13 @@ function tellBook() {
   if (m) o.ym = m.name;
   F.focus(o);
 }
-window.TONGCAN_SUM = () => P ? `${C.name ? C.name + ' · ' : ''}${P.pillars.map(p => p.name).join(' ')} · 命宫${ZHI[C.ming.zhi]} · 命主${ST[C.mingZhu].n}` : '';
+window.TONGCAN_SUM = () => {
+  if (!P) return '';
+  const h = `${C.name ? C.name + ' · ' : ''}${P.pillars.map(p => p.name).join(' ')} · `;
+  if (view.side === 'xp') return h + `上升${XP.SIGNS[XP.fmtDeg(X.angles.asc).sign]}`;
+  if (view.side === 'zw' && ZW) { const c = zw(), p = c.palaces[c.ming]; return h + `紫微命宫${p.gan}${p.zhi} ${p.major.map(s => s.name).join('') || '空宫'}`; }
+  return h + `命宫${ZHI[C.ming.zhi]} · 命主${ST[C.mingZhu].n}`;
+};
 
 /* ================ 左：八字 ================ */
 function renderBazi() {
@@ -364,15 +415,17 @@ function renderBazi() {
   $('bzRel').innerHTML = A.relations.map(r => `<span class="t${r.type}">${esc(r.text)}</span>`).join('');
 }
 
-/* ================ 右：七政或占星 ================ */
+/* ================ 右：七政、占星或紫微 ================ */
 const xd = (i, deg) => QZ.xiuText(i, deg);
 const lonOfZhi = z => mod(10 - z, 12) * 30;      // 支 → 宫起处的黄经（戌宫起白羊初度）
 const zhiOfSign = s => mod(10 - s, 12);
 function renderStar() {
   document.querySelectorAll('#sideSeg button').forEach(b => { const on = b.dataset.v === view.side; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const w = $('wheel'), b = F.birth.page(), xg = view.side === 'xp' ? 'xingpan' : 'qizheng';
-  $('xgLink').textContent = view.side === 'xp' ? '单看占星 →' : '单看七政 →';
+  const w = $('wheel'), b = F.birth.page(), xg = SIDE[view.side].id;
+  document.body.dataset.bookTags = 'bazi,' + xg;      // 落笔时打上右边这一家的标签
+  $('xgLink').textContent = `单看${SIDE[view.side].n} →`;
   $('xgLink').href = `/${xg}/` + F.birth.query(xg, b); $('bzLink').href = '/bazi/' + F.birth.query('bazi', b);
+  if (view.side === 'zw') { renderZW(w); return; }
   w.className = (view.side === 'xp' ? 'xp-wheel' : 'qz-wheel') + (foc != null ? ' has' : '');
   if (view.side === 'xp') {
     const a = XP.fmtDeg(X.angles.asc), mc = XP.fmtDeg(X.angles.mc), at = id => XP.SIGNS[X.bodies[id].sign], r = XP.RULER[a.sign], nm = XP.BODIES.find(q => q.id === r).n;
@@ -384,6 +437,24 @@ function renderStar() {
   w.innerHTML = W.svg(C).replace('</svg>', marks() + '</svg>');
   w.querySelectorAll('.gbg').forEach(e => e.classList.toggle('on', +e.dataset.gongZhi === foc));
   w.querySelectorAll('.qz-sn').forEach(e => e.classList.toggle('on', +e.dataset.zhi === foc));
+}
+// 紫微十二宫：巳午未申在上，一支一格，点哪格亮哪支，并衬出三方四正
+const CELL = ['4/3', '4/2', '4/1', '3/1', '2/1', '1/1', '1/2', '1/3', '1/4', '2/4', '3/4', '4/4'];
+const huaH = h => `<span class="hc-hua h-${h.hua}">${h.star}<i>${h.hua}</i></span>`;
+function renderZW(w) {
+  w.className = 'zw-b';
+  if (!needZW()) { w.className = ''; w.innerHTML = '<p class="zw-load">紫微盘载入中…</p>'; $('xgKey').innerHTML = ''; return; }
+  const c = zw(), I = c.info, f = zwNow(), M = c.palaces[c.ming], S = c.palaces[c.shen], sf = foc == null ? null : ZW.sanfang(foc), SH = n => ZW.SHORT[ZW.PALACES.indexOf(n)] || '';
+  $('xgKey').innerHTML = `<span>命宫<b class="jin">${M.gan}${M.zhi}宫</b></span><span>主星<b>${M.major.map(s => s.name).join(' ') || '空宫'}</b></span><span>身宫<b>${S.zhi}宫${S.br === c.ming ? '' : ' · ' + S.name}</b></span><span>五行局<b>${I.ju}</b></span><span>命主<b>${I.soul}</b></span><span>身主<b>${I.body}</b></span>`;
+  const star = s => {
+    const now = f ? f.layers.map(l => [l, l.hua.find(h => h.star === s.name)]).filter(x => x[1]) : [];
+    return `<span class="s${s.kind === 'major' ? ' ma' : s.type === 'tough' ? ' sha' : ''}">${s.name}${s.bright ? `<small>${s.bright}</small>` : ''}${s.hua ? `<i class="zw-h h-${s.hua}" title="生年化${s.hua}">${s.hua}</i>` : ''}${now.map(([l, h]) => `<i class="zw-h y h-${h.hua}" title="${l.label}化${h.hua}">${h.hua}</i>`).join('')}</span>`;
+  };
+  w.innerHTML = c.palaces.map(p => {
+    const on = P.pillars.map((q, i) => q.zhi === p.br ? HC.GUAN[i].k : '').join('');
+    const tg = (on ? `<b title="八字${on}支">${on}</b>` : '') + (f ? f.layers.map(l => `<span title="${l.label}${l.names[p.br]}">${l.label.slice(-1)}${SH(l.names[p.br])}</span>`).join('') + (f.xiao && f.xiao.br === p.br ? '<span>小限</span>' : '') : '');
+    return `<button type="button" class="zw-c${p.br === c.ming ? ' ming' : ''}${foc === p.br ? ' on' : sf && (sf.opp === p.br || sf.he.indexOf(p.br) >= 0) ? ' sf' : ''}" data-z="${p.br}" style="grid-area:${CELL[p.br]}" aria-label="${p.zhi}宫 ${p.name}"><span class="st">${p.major.concat(p.minor).map(star).join('')}</span><span class="tg">${tg}</span><span class="ft"><b>${p.name}${p.body ? '·身' : ''}</b><span>${p.gan}${p.zhi} <i>${p.dx.join('–')}</i></span></span></button>`;
+  }).join('') + `<div class="zw-m"><b>${I.yinyang} · ${I.ju}</b><span>农历${I.lunar}</span><div class="hl"><small>生年${I.yGan}</small><span>${ZW.flyByGan(c, I.yGan).map(huaH).join('')}</span>${f ? f.layers.map(l => `<small>${l.label}${l.gan}</small><span>${l.hua.map(huaH).join('')}</span>`).join('') : ''}</div></div>`;
 }
 // 盘上添的几个字：支旁写年月日时（四实）或空，内圈写大限、小限、太岁
 function marks() {
@@ -439,7 +510,14 @@ function renderFocus() {
   const he = P.pillars.map((p, i) => ({ k: HC.GUAN[i].k, z: p.zhi })).filter(p => mod(p.z - z, 12) === 6).map(p => p.k + '支' + ZHI[p.z]);
   const left = `${on.length ? on.join('、') : '四柱无此支'}　藏${B.CANG[z].map(g => GAN[g] + '（' + B.shishen(P.pillars[2].gan, g) + '）').join('')}${he.length ? `　冲${he.join('、')}` : ''}`;
   let title, right;
-  if (view.side === 'xp') {
+  if (view.side === 'zw') {
+    if (!ZW) { title = ZHI[z]; right = '载入中'; }
+    else {
+      const c = zw(), p = c.palaces[z], q = ZW.sanfang(z), nm = b => c.palaces[b].name + ' ' + (c.palaces[b].major.map(s => s.name).join('') || '空');
+      title = `${ZHI[z]}宫 · ${p.name}`;
+      right = `${p.major.map(s => s.name + (s.bright || '') + (s.hua ? '化' + s.hua : '')).join('、') || '空宫'}${p.minor.length ? '，' + p.minor.map(s => s.name).join('、') : ''}　对宫${nm(q.opp)}　三合${q.he.map(nm).join('、')}`;
+    }
+  } else if (view.side === 'xp') {
     const s = mod(10 - z, 12), r = XP.RULER[s], rn = XP.BODIES.find(q => q.id === r).n;
     title = `${ZHI[z]} · ${XP.SIGNS[s]}`; right = (planetsIn(z) || '无行星　') + `主星${rn}在${XP.SIGNS[X.bodies[r].sign]} ${X.bodies[r].house} 宫`;
   } else {
@@ -447,7 +525,7 @@ function renderFocus() {
     title = `${ZHI[z]}宫 · ${g.house}`;
     right = (g.stars.map(stH).join('') || '空宫　') + (g.lord.zhi === z ? `主星${g.lord.n}居垣` : `主星${g.lord.n}在${ZHI[g.lord.zhi]}宫${g.lord.house}`) + xsTag(g.lord.xs);
   }
-  el.innerHTML = `<b>${title}</b><span><span class="z">八字</span>${left}</span><span><span class="z">${view.side === 'xp' ? '占星' : '七政'}</span>${right}</span><button type="button" aria-label="取消所点">×</button>`;
+  el.innerHTML = `<b>${title}</b><span><span class="z">八字</span>${left}</span><span><span class="z">${SIDE[view.side].n}</span>${right}</span><button type="button" aria-label="取消所点">×</button>`;
   el.querySelector('button').onclick = () => setFoc(foc);
 }
 function setFoc(z) { foc = foc === z ? null : z; renderBazi(); renderStar(); renderLuo(); renderFlow(); renderFocus(); }
@@ -464,7 +542,7 @@ document.querySelector('.fb-main').addEventListener('click', e => {
     return;
   }
   const v = t.dataset.z != null ? t.dataset.z : t.dataset.gongZhi != null ? t.dataset.gongZhi : t.dataset.zhi;
-  const kb = t.tagName === 'BUTTON' && t.closest('#bzT,#flR,#lgSub') ? [t.closest('#bzT,#flR,#lgSub').id, [...t.closest('#bzT,#flR,#lgSub').querySelectorAll('[data-z]')].indexOf(t)] : null;
+  const kb = t.tagName === 'BUTTON' && t.closest('#bzT,#wheel,#flR,#lgSub') ? [t.closest('#bzT,#wheel,#flR,#lgSub').id, [...t.closest('#bzT,#wheel,#flR,#lgSub').querySelectorAll('[data-z]')].indexOf(t)] : null;
   setFoc(+v);
   if (kb) { const b = $(kb[0]).querySelectorAll('[data-z]')[kb[1]]; if (b) b.focus({ preventScroll: true }); }   // 重画后键盘焦点还在原处
 });
@@ -489,6 +567,13 @@ function renderFlow() {
   $('flCap').textContent = `${sel.ln} ${f.name}年${m ? ' · ' + m.name + '月' : ''} · ${sel.ln - P.std.y + 1}岁`;
   $('flL').innerHTML = `<h4>八字　${d ? d.name + '运 ' : ''}${f.name}年${m ? ' ' + m.name + '月' : ''}</h4><div class="hc-rel">${f.rel.map(r => `<span class="t${r.type}">${esc(r.text)}</span>`).join('') || '<span>运岁与原局无合冲刑害</span>'}</div>`;
   const btn = (z, lab, more, wx) => `<button type="button" data-z="${z}"${wx ? ` data-w="${wx}"` : ''} class="${foc === z ? 'on' : ''}"><b>${lab}</b>${more}</button>`;
+  if (view.side === 'zw') {
+    const z = ZW && zwNow();
+    $('flR').innerHTML = `<h4>紫微　${z ? '虚岁 ' + z.age : ''}</h4>` + (z ? `<div class="hc-g">${z.layers.map(l => btn(l.br, l.label, `${l.gan}${l.zhi} · ${ZHI[l.br]}宫<small>${l.house}</small>`)).join('')}${z.xiao ? btn(z.xiao.br, '小限', `${ZHI[z.xiao.br]}宫<small>${z.xiao.house}</small>`) : ''}</div>` +
+      z.layers.map(l => `<div class="hc-g">${l.hua.map(h => btn(h.to, `${l.label}化${h.hua}`, `${h.star} ${ZHI[h.to]}宫<small>${zw().palaces[h.to].name}</small>`)).join('')}</div>`).join('') + (m ? '<p class="fb-fine">紫微流月按农历月，八字流月按节气，月初月末会差几天。</p>' : '')
+      : `<p class="fb-fine">${ZW ? '这一年排不出紫微运限。' : '载入中…'}</p>`);
+    return;
+  }
   if (view.side === 'xp') {
     const t = m ? m.t + 15 * 864e5 : Date.UTC(sel.ln, 6, 1), G = XP.bodies(t), pf = mod(sel.ln - C.input.y, 12);
     const ps = mod(Math.floor(X.angles.asc / 30) + pf, 12), lord = XP.BODIES.find(q => q.id === XP.RULER[ps]).n;
@@ -503,8 +588,22 @@ function renderFlow() {
 /* ================ 四柱落宫 ================ */
 function renderLuo() {
   const xp = view.side === 'xp';
-  $('lgSrc').hidden = xp;
+  $('lgSrc').hidden = view.side !== 'qz';
   const rel = r => r.rel === '子息' ? '子女' : r.rel;
+  if (view.side === 'zw') {
+    $('lgCap').textContent = '柱支所在之宫，宫干再化出去';
+    if (!ZW) { $('lgT').innerHTML = $('lgSub').innerHTML = ''; $('lgSub').hidden = true; return; }
+    const c = zw(), I = c.info, b1 = (z, lab, more) => `<button type="button" data-z="${z}" class="${foc === z ? 'on' : ''}">${lab}${more}</button>`;
+    $('lgT').innerHTML = '<tr><th>柱</th><th>落宫</th><th>宫中之星</th><th>对宫</th><th>宫干飞化</th></tr>' + H.rows.map(r => {
+      const p = c.palaces[r.zhi], o = c.palaces[(r.zhi + 6) % 12], st = s => `<span class="hc-st"><b>${s.name}</b><small>${s.bright || ''}${s.hua ? '化' + s.hua : ''}</small></span>`;
+      return `<tr data-z="${r.zhi}" class="${foc === r.zhi ? 'on' : ''}"><td class="p">${r.k === '胎' ? '胎元' : r.k}　${r.name}</td><td class="n" data-l="落">${p.gan}${p.zhi}宫 · ${p.name}</td><td data-l="星">${p.major.concat(p.minor).map(st).join('') || '—'}</td><td data-l="对">${o.name} ${o.major.map(s => s.name).join(' ') || '空宫'}</td><td data-l="化">${ZW.fly(c, r.zhi).map(h => `<span class="hc-hua h-${h.hua}">${h.star}<i>${h.hua}</i> ${h.self ? '自化' : c.palaces[h.to].name}</span>`).join('')}</td></tr>`;
+    }).join('');
+    const sb = n => c.palaces.findIndex(p => p.major.concat(p.minor).some(s => s.name === n)), at = z => `${ZHI[z]}宫<small>${c.palaces[z].name}</small>`;
+    $('lgSub').hidden = false;
+    $('lgSub').innerHTML = `<div class="hc-g">${b1(c.ming, '<b>命宫</b>', at(c.ming))}${b1(c.shen, '<b>身宫</b>', at(c.shen))}${[['命主', I.soul], ['身主', I.body]].map(([l, n]) => sb(n) < 0 ? '' : b1(sb(n), `${l} <b>${n}</b>`, at(sb(n)))).join('')}</div>` +
+      `<div class="hc-g">${ZW.flyByGan(c, I.yGan).map(h => b1(h.to, `生年化${h.hua} <b>${h.star}</b>`, at(h.to))).join('')}</div>`;
+    return;
+  }
   if (xp) {
     $('lgCap').textContent = '四支各当一座';
     $('lgT').innerHTML = '<tr><th>柱</th><th>星座</th><th>座中行星</th><th>座主所在</th></tr>' + H.rows.map(r => {
@@ -536,7 +635,7 @@ function xpText() {
 }
 function allText() {
   const fl = HC.flow(P, C, sel.ln, curDy(), curLy());
-  return [head(), '', baziText(), '', view.side === 'xp' ? xpText() : '【七政】\n' + QZ.text(C) + '\n\n' + HC.text(P, C, H, fl)].join('\n');
+  return [head(), '', baziText(), '', view.side === 'zw' ? HC.zwText(ZW, P, zw(), zwNow()) + '\n\n【' + sel.ln + ' ' + fl.name + '年】\n八字：' + (fl.rel.map(r => r.text).join('、') || '运岁与原局无合冲刑害') : view.side === 'xp' ? xpText() : '【七政】\n' + QZ.text(C) + '\n\n' + HC.text(P, C, H, fl)].join('\n');
 }
 function linkUrl() {
   const u = new URL(location.href), q = new URLSearchParams();
@@ -547,14 +646,17 @@ function linkUrl() {
   if ($('dstIn').checked) q.set('dst', '1');
   if (view.sun) q.set('sun', '1');
   if (C && C.name) q.set('n', C.name);
-  if (view.side === 'xp') q.set('v', 'xp');
+  if (view.side !== 'qz') q.set('v', view.side);
   u.search = q.toString(); u.hash = '';
   return u.toString();
 }
 function writeURL() { history.replaceState(null, '', linkUrl().replace(location.origin, '')); }
-$('copyBtn').onclick = () => { if (P) F.copy(allText(), '两盘已复制'); };
-$('aiBtn').onclick = () => { if (P) F.askAI(view.side === 'xp' ? '八字与占星合参' : '八字与七政四余合参', allText(), view.side === 'xp' ? '' : QZ.rules(C).concat('四柱支辰所在之宫为实地；四柱各查旬空，阳干取阳支、阴干取阴支为空；恩难以命主五行论（《星平会海》）。').map(r => '· ' + r).join('\n')); };
+const ready = () => P && (view.side !== 'zw' || ZW || (F.toast('紫微盘还在载入'), false));
+$('copyBtn').onclick = () => { if (ready()) F.copy(allText(), '两盘已复制'); };
+$('aiBtn').onclick = () => { if (ready()) F.askAI({ qz: '八字与七政四余合参', xp: '八字与占星合参', zw: '八字与紫微斗数合参' }[view.side], allText(), view.side === 'xp' ? '' : view.side === 'zw' ? ZW_RULES : QZ.rules(C).concat('四柱支辰所在之宫为实地；四柱各查旬空，阳干取阳支、阴干取阴支为空；恩难以命主五行论（《星平会海》）。').map(r => '· ' + r).join('\n')); };
 $('linkBtn').onclick = () => F.copy(linkUrl(), '此盘链接已复制');
+
+const ZW_RULES = ['紫微以正月初一换年，闰月以十五为界，晚子时作次日子时；八字以立春换年、交节换月。', '四化庚干取阳武阴同；庙旺依《斗数全书》。', '四柱之支与紫微同支之宫相对。'].map(r => '· ' + r).join('\n');
 
 /* ================ 表单 ================ */
 const place = o => { noLat = noLon = false; Object.assign(view, o); syncUI(); cast(true); };
@@ -574,7 +676,7 @@ function setFocKeep() { renderStar(); renderFlow(); renderLuo(); renderFocus(); 
 /* ================ 开页：网址里的一盘，没有就取当前命盘，再没有排此刻 ================ */
 const q = new URLSearchParams(location.search), num = k => q.get(k) != null && q.get(k) !== '' && isFinite(+q.get(k)) ? +q.get(k) : null;
 const b0 = q.get('d') ? { when: q.get('d'), male: q.get('g') !== '0', name: q.get('n') || '', lat: num('lat'), lon: num('lon'), tz: num('tz'), dst: q.get('dst') === '1', sun: q.get('sun') === '1' } : F.birth.page();
-if (q.get('v') === 'xp' || q.get('v') === 'qz') view.side = q.get('v');
+if (SIDE[q.get('v')]) view.side = q.get('v');
 if (b0 && b0.when) {
   if (b0.tz != null) view.tz = +b0.tz;
   const near = b0.lon != null ? CITY.LIST.find(c => Math.abs(c[1] - b0.lon) < 0.005 && (b0.lat == null || Math.abs(c[2] - b0.lat) < 0.005)) : null;

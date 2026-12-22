@@ -90,7 +90,7 @@
         { id: 'ziwei', name: '紫微', href: '/ziwei/' },
         { id: 'qizheng', name: '七政', href: '/qizheng/' },
         { id: 'xingpan', name: '占星', href: '/xingpan/' },
-        { id: 'hecan', name: '合参', href: '/hecan/' },      // 星命合参：左八字、右七政（可换占星）
+        { id: 'hecan', name: '合参', href: '/hecan/' },      // 星命合参：左八字、右七政（可换占星、紫微）
         { id: 'hepan', name: '合盘', href: '/hepan/' },
         { id: 'xingming', name: '姓名', href: '/xingming/' },
         { id: 'tongcan', name: '命簿', href: '/tongcan/', lock: true }   // 命簿：众人的前事、纪事、预判，整本加密（data/tongcan/）
@@ -320,7 +320,7 @@
     const need = (has, src) => has ? Promise.resolve() : loadScript(src);
     bookP = Promise.all([need(window.QM_JIEQI, '/qimen/jieqi.js?v=1'), need(window.QJ_LUNAR, '/fabao/lunar.js?v=1')])
       .then(() => Promise.all([need(window.BZ, '/bazi/bazi.js?v=4'), need(window.TC, '/tongcan/tongcan.js?v=4')]))
-      .then(() => need(window.MB, '/tongcan/pan.js?v=1'))
+      .then(() => need(window.MB, '/tongcan/pan.js?v=2'))
       .then(() => window.MB.store.useSaved())
       .then(ok => ok ? window.MB.store.load().then(() => window.MB) : null)
       .catch(() => { bookP = null; return null; });
