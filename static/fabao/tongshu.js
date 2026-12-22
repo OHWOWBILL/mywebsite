@@ -166,16 +166,50 @@
   function gzOf(g, z) { for (var n = 0; n < 60; n++) if (n % 10 === g && n % 12 === z) return n; return -1; }
   function nayin(i) { return NAYIN[i >> 1]; }
 
-  // 节月：这一天结束前最后交的节；年以立春换
-  function jieMonth(y, m, d) {
-    var e = endOf(y, m, d), k = lastBefore(JIE, e);
-    if (k < 0) return null;
+  // 第 k 个节起的那个节月；年以立春换
+  function monthAt(k) {
     var zhi = JIE_ZHI(JIE[k].n);
     var lc = k; while (lc >= 0 && JIE[lc].n !== '立春') lc--;
-    var Y = lc >= 0 ? new Date(JIE[lc].t + 8 * 3600e3).getUTCFullYear() : y;
+    var Y = lc >= 0 ? new Date(JIE[lc].t + 8 * 3600e3).getUTCFullYear() : 1899;   // 表自 1899 大雪起，其前无立春可寻
     var yi = mod(Y - 4, 60), mi = mod(zhi - 2, 12);                    // mi：寅月 0
     var mg = mod((yi % 10 % 5) * 2 + 2 + mi, 10);
     return { zhi: zhi, jie: JIE[k], next: JIE[k + 1] || null, year: gz(yi), yearNum: Y, month: gz(gzOf(mg, zhi)), mi: mi };
+  }
+  // 节月：这一天结束前最后交的节
+  function jieMonth(y, m, d) {
+    var k = lastBefore(JIE, endOf(y, m, d));
+    return k < 0 ? null : monthAt(k);
+  }
+  // 换月那天交节之前所属的节月：{ …同 jieMonth, until: 交节时刻 }；不换月的日子为 null
+  function jieBefore(y, m, d) {
+    var k = lastBefore(JIE, endOf(y, m, d));
+    if (k < 1 || JIE[k].t <= startOf(y, m, d)) return null;
+    var r = monthAt(k - 1);
+    r.until = JIE[k].t;
+    return r;
+  }
+
+  /* —— 由干支找日子（1900–2100） ——
+     q：{ day: 日柱序 0–59（必填）, month: 月支 0–11 或 null, yearNum: 年数 或 null, yearGz: 年柱序 或 null }
+     年数兼认两种说法：立春起算的那一年，与公历那一年（正月立春前的日子两边都会列出，靠各自年柱区分）。
+     换月那天按交节时刻分成两段，两段分别比对：half 为 'pre'（交节前）、'post'（交节后）；整天都合则为 ''。
+     返回按日期排好的 [{ y, m, d, year, month, half, at }]，at 为当天的换月时刻（不换月为 null）。 */
+  function findGZ(q) {
+    var out = [], D = 864e5, base = Date.UTC(1900, 0, 1), end = Date.UTC(2100, 11, 31);
+    for (var t = base + mod(q.day - dayGZ(1900, 1, 1).i, 60) * D; t <= end; t += 60 * D) {
+      var u = new Date(t), y = u.getUTCFullYear(), m = u.getUTCMonth() + 1, d = u.getUTCDate();
+      if (q.yearNum != null && Math.abs(y - q.yearNum) > 1) continue;
+      if (q.yearGz != null && mod(y - 4 - q.yearGz, 60) > 1) continue;      // 年柱只跨本年与次年立春前
+      var fit = function (s) {
+        return !!s && (q.month == null || s.zhi === q.month) && (q.yearGz == null || s.year.i === q.yearGz) &&
+          (q.yearNum == null || s.yearNum === q.yearNum || y === q.yearNum);
+      };
+      var post = jieMonth(y, m, d), pre = jieBefore(y, m, d), a = fit(pre), b = fit(post);
+      if (!a && !b) continue;
+      var s = b ? post : pre;
+      out.push({ y: y, m: m, d: d, year: s.year, month: s.month, half: !pre || (a && b) ? '' : a ? 'pre' : 'post', at: pre ? pre.until : null });
+    }
+    return out;
   }
 
   /* —— 宜忌与神煞 —— */
@@ -491,7 +525,7 @@
   var api = {
     GAN: GAN, ZHI: ZHI, SX: SX, WEEK: WEEK, NAYIN: NAYIN, JIANCHU: JIANCHU, SHEN12: SHEN12, HUANG: HUANG, ZHI_DIR: ZHI_DIR,
     YIJI: YIJI, ROKUYO: ROKUYO, ROKUYO_NOTE: ROKUYO_NOTE, EVENTS: EVENTS, EV_BY: EV_BY,
-    day: day, month: month, hours: hours, hourOf: hourOf, score: score, grade: grade, jieMonth: jieMonth, brief: brief, BIG_JI: BIG_JI,
+    day: day, month: month, hours: hours, hourOf: hourOf, score: score, grade: grade, jieMonth: jieMonth, jieBefore: jieBefore, findGZ: findGZ, brief: brief, BIG_JI: BIG_JI,
     hou: houOf, houOfYear: houOfYear, ics: ics, saveICS: saveICS, uid: uid,
     dayGZ: dayGZ, gzOf: gzOf, nayin: nayin, chongOf: chongOf, sunLon: sunLon, sunAt: sunAt, termsOfYear: termsOfYear, yearMarks: yearMarks, mod: mod
   };
