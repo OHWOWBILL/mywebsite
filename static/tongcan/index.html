@@ -101,6 +101,12 @@
     .tc-form .chips input { accent-color: var(--zi); }
     .tc-form .row { display: flex; gap: 6px; align-items: center; }
     .tc-form .row input { flex: 1; min-width: 0; }
+    .tc-form div.f { display: grid; gap: 6px; }
+    .tc-form .when { flex-wrap: wrap; }
+    .tc-form .when input { flex: 1 1 130px; }
+    .tc-form input, .tc-form select { color-scheme: dark; }
+    .tc-form #eSay { text-align: left; color: var(--jin); }
+    .tc-form #eSay:empty { display: none; }
     .tc-form .ctx { font-size: 12.5px; color: var(--faint); padding: 8px 10px; background: var(--bg-3); border-radius: var(--r-sm); overflow-wrap: anywhere; }
     .tc-form .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
     .tc-form .acts .del { margin-right: auto; color: var(--zhu); }
@@ -240,11 +246,20 @@
     <div class="ctx" id="eCtx" hidden></div>
     <label class="f">何人<select id="ePid"></select></label>
     <div class="f"><span class="fb-label" style="margin:0">挂在</span><div class="chips" id="eScope"></div></div>
-    <label class="f" id="eDyL">哪步大运<select id="eDy"></select></label>
+    <div class="two" id="eFlow">
+      <label class="f" id="eDyL">大运<select id="eDy"></select></label>
+      <label class="f" id="eLnL">流年<select id="eLn"></select></label>
+      <label class="f" id="eLyL">流月<select id="eLy"></select></label>
+      <label class="f" id="eLrL">流日<select id="eLr"></select></label>
+    </div>
+    <div class="f" id="eAtL"><span class="fb-label" style="margin:0">时日</span>
+      <div class="row when"><input type="date" id="eD" min="1800-01-01" max="2199-12-31" aria-label="日期"><input type="time" id="eH" aria-label="钟点（可空）"><button class="fb-btn" type="button" id="eNow">此刻</button></div>
+      <input type="text" id="eAt" placeholder="只记得大概就手写：2026-11 或 2026" aria-label="手写时日">
+    </div>
+    <p class="fb-fine" id="eSay" aria-live="polite"></p>
     <div class="f"><span class="fb-label" style="margin:0">类别</span><div class="chips" id="eKind"></div></div>
-    <div class="two">
-      <label class="f" id="eAtL"><span id="eAtN">时间点</span><span class="row"><input type="text" id="eAt" placeholder="2026-11-21 20:17 / 2026-11 / 2026" inputmode="numeric"><button class="fb-btn" type="button" id="eNow">此刻</button></span></label>
-      <label class="f" id="eDueL">应期<input type="text" id="eDue" placeholder="几时见分晓（可空）" inputmode="numeric"></label>
+    <div class="f" id="eDueL"><span class="fb-label" style="margin:0">应期</span>
+      <div class="row when"><input type="date" id="eDueD" min="1800-01-01" max="2199-12-31" aria-label="应期日期"><input type="text" id="eDue" placeholder="或手写：2027-03、2027（可空）" aria-label="手写应期"></div>
     </div>
     <label class="f">事由<input type="text" id="eT" maxlength="60" placeholder="一句话"></label>
     <label class="f">细节<textarea id="eX" placeholder="经过、断语、依据"></textarea></label>
@@ -317,8 +332,8 @@
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
-<script src="/tongcan/tongcan.js?v=2"></script>
+<script src="/tongcan/tongcan.js?v=3"></script>
 <script src="/fabao/fabao.js?v=21"></script>
-<script src="/tongcan/app.js?v=1"></script>
+<script src="/tongcan/app.js?v=2"></script>
 </body>
 </html>

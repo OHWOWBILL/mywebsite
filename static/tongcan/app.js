@@ -158,9 +158,9 @@ function verdictHTML(e) {
     ['ying', 'ban', 'wei'].map(k => `<button type="button" class="${k}${e.verdict === k ? ' on' : ''}" data-v="${k}" data-id="${esc(e.id)}">${TC.VERDICT[k]}</button>`).join('') + '</div>' +
     (e.vnote ? `<div class="tc-vnote">${esc(e.vnote)}</div>` : '');
 }
-const atLabel = e => e.scope === 'dy' ? `${esc(e.dy || '')}大运 · ${esc(e.at)} 起` : esc(TC.fmtAt(e.at) || '时日未详');
+const atLabel = e => e.scope === 'dy' ? `${esc(e.dy || '')}大运 · ${esc(e.at)} 起` : TC.flowLabel(e) ? `${e.y} ${esc(TC.flowLabel(e))}` : esc(TC.fmtAt(e.at) || '时日未详');
 function entryHTML(e) {
-  const p = personOf(e.pid), gz = e.scope === 'dy' ? '' : gzAt(e.at), age = p && e.scope !== 'dy' ? ageAt(p.birth, e.at) : null;
+  const p = personOf(e.pid), gz = e.scope === 'dy' || TC.flowLabel(e) ? '' : gzAt(e.at), age = p && e.scope !== 'dy' ? ageAt(p.birth, e.at) : null;
   const tags = (e.tags || []).map(t => `<span class="tc-tag">${esc(TC.TAG_N[t] || t)}</span>`).join('');
   return `<article class="fb-card tc-e k-${esc(e.kind)}">
     <div class="tc-e-h"><span class="tc-k">${esc(TC.KIND[e.kind] || '')}</span><span class="tc-at">${atLabel(e)}</span>${gz ? `<span class="tc-gz">${gz}</span>` : ''}${age != null && age >= 0 ? `<span class="tc-gz">${age} 岁</span>` : ''}${e.jx ? `<span class="tc-jx ${e.jx}">【${TC.JX[e.jx]}】</span>` : ''}${!view.pid && p ? `<button type="button" class="tc-e-who" data-who="${esc(p.id)}">${esc(p.name)}</button>` : ''}${pending(e) ? '<span class="tc-np">未入簿</span>' : ''}</div>
@@ -197,8 +197,9 @@ function txtHTML(e, cls) {
   return `<div class="tc-txt${cls ? ' ' + cls : ''}" data-edit="${esc(e.id)}" title="点一下改写">${esc(body)}${pending(e) ? '<span class="tc-np"> 未入簿</span>' : ''}</div>`;
 }
 function fineHTML(e) {
-  const p = TC.parseAt(e.at), d = TC.fmtAt(e.at).slice(5), gz = gzAt(e.at).split(' ').slice(p.d ? 2 : 1).join(' ');
-  return `<div class="tc-txt" data-edit="${esc(e.id)}"><b>${esc(d)}${gz ? ' ' + gz : ''}</b>${e.kind !== 'qian' ? `<i>${TC.KIND[e.kind]}</i>` : ''}${e.jx ? `<i class="tc-jx ${e.jx}">${TC.JX[e.jx]}</i>` : ''}${esc([e.title, e.text].filter(Boolean).join('：'))}${pending(e) ? '<span class="tc-np"> 未入簿</span>' : ''}</div>` +
+  const p = TC.parseAt(e.at), fl = TC.flowLabel(e);
+  const lab = fl || TC.fmtAt(e.at).slice(5) + ' ' + gzAt(e.at).split(' ').slice(p.d ? 2 : 1).join(' ');
+  return `<div class="tc-txt" data-edit="${esc(e.id)}"><b>${esc(lab)}</b>${e.kind !== 'qian' ? `<i>${TC.KIND[e.kind]}</i>` : ''}${e.jx ? `<i class="tc-jx ${e.jx}">${TC.JX[e.jx]}</i>` : ''}${esc([e.title, e.text].filter(Boolean).join('：'))}${pending(e) ? '<span class="tc-np"> 未入簿</span>' : ''}</div>` +
     (e.kind === 'yu' ? verdictHTML(e) : '');
 }
 function yearNode(p, y, L, age) {
@@ -208,13 +209,14 @@ function yearNode(p, y, L, age) {
     <h5>${y}年 ${BZ.gzName(BZ.yearGZ(y))}${jx ? `<span class="tc-jx ${jx}">【${TC.JX[jx]}】</span>` : ''}<small>${age != null ? age + ' 岁' : ''}</small></h5>
     ${main.map(e => txtHTML(e) + (e.kind === 'yu' ? verdictHTML(e) : '')).join('')}
     ${fine.length ? `<div class="tc-fine">${fine.map(fineHTML).join('')}</div>` : ''}
+    <button type="button" class="tc-addln" data-ly="${y}">＋ 记此年流月、流日</button>
   </div>`;
 }
 function renderDZ(p) {
   const C = chartOf(p.birth), mine = S.entries.filter(e => e.pid === p.id && match(e));
   const byYear = {}, dyN = {}, loose = [];
   mine.forEach(e => {
-    const y = (TC.parseAt(e.at) || {}).y;
+    const y = e.scope === 'dy' ? (TC.parseAt(e.at) || {}).y : (TC.flowOf(e) || {}).y;      // 按流年归，立春前的归上一年
     if (!y) { loose.push(e); return; }
     if (e.scope === 'dy') (dyN[y] = dyN[y] || []).push(e);
     else (byYear[y] = byYear[y] || []).push(e);
@@ -252,6 +254,7 @@ function renderDZ(p) {
   if (loose.length) html += `<section class="tc-dy"><span class="tc-dot"></span><div class="tc-dyh"><h4>时日未详</h4>${loose.map(e => txtHTML(e)).join('')}</div></section>`;
   $('list').innerHTML = `<div class="tc-tl">${html}</div>`;
   $('list').querySelectorAll('[data-dy]').forEach(b => b.onclick = () => { const [y, n] = b.dataset.dy.split('|'); entryForm(null, { pid: p.id, scope: 'dy', at: y, dy: n }); });
+  $('list').querySelectorAll('[data-ly]').forEach(b => b.onclick = () => entryForm(null, { pid: p.id, scope: 'ly', y: +b.dataset.ly }));
   $('list').querySelectorAll('[data-ln]').forEach(b => b.onclick = () => {
     const y = +b.dataset.ln, main = (byYear[y] || []).find(e => e.scope === 'ln' || !TC.parseAt(e.at).mo);
     main ? entryForm(main) : entryForm(null, { pid: p.id, scope: 'ln', at: String(y) });
@@ -306,22 +309,83 @@ function chips(el, name, items, sel, type) {
   el.innerHTML = items.map(([k, n]) => `<label><input type="${type}" name="${name}" value="${k}"${sel.includes(k) ? ' checked' : ''}>${n}</label>`).join('');
 }
 const picked = el => (el.querySelector('input:checked') || {}).value || '';
-function fillDy(pid, cur) {
-  const p = personOf(pid), C = p && chartOf(p.birth);
-  const L = C ? C.yun.dayun : [];
-  $('eDy').innerHTML = L.length ? L.map(d => `<option value="${d.startYear}|${d.name}">${d.name} · ${d.startYear}–${d.endYear}</option>`).join('') : '<option value="">（此人没有生辰，排不出大运）</option>';
-  if (cur) $('eDy').value = cur;
-  else if (L.length) { const k = L.findIndex(d => NOW_Y >= d.startYear && NOW_Y <= d.endYear); $('eDy').selectedIndex = Math.max(0, k); }
+/* —— 挂在哪里：大运 → 流年 → 流月 → 流日，逐级选单 —— */
+const F = { y: NOW_Y, k: 0, day: '', all: false };          // 选到的流年、第几个流月、哪一天；all：不按大运，直接列年份
+const formPerson = () => personOf($('ePid').value);
+const formTz = () => { const p = formPerson(); return p && p.birth && p.birth.tz != null ? p.birth.tz : 8; };
+const formChart = () => { const p = formPerson(); return p ? chartOf(p.birth) : null; };
+const todayStr = () => nowAt().slice(0, 10);
+function flowFrom(o) {          // 由一条记录、预设或日期定出 F
+  const p = TC.parseAt(o.at);
+  F.all = false;
+  F.y = o.y || (o.scope === 'dy' || o.scope === 'ln' ? p && p.y : p && (TC.flowOf(o) || {}).y) || TC.flowOf({ at: todayStr() }).y;
+  const f = p && p.d ? TC.flowOf(o) : TC.flowOf({ at: todayStr() });
+  F.k = Math.max(0, BZ.liuyue(F.y).findIndex(m => m.name === (o.ym || (f && f.y === F.y ? f.ym : ''))));
+  F.day = p && p.d ? o.at.slice(0, 10) : todayStr();
 }
+const opt = (v, n, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(n)}</option>`;
+const mdOf = at => { const p = TC.parseAt(at); return p.mo + '/' + p.d; };
+const hm = (t, tz) => { const d = new Date(t + tz * 3600e3); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); };
+function drawFlow() {
+  const sc = picked($('eScope')), C = formChart(), tz = formTz(), lv = { dy: 1, ln: 2, ly: 3, lr: 4 }[sc] || 0;
+  $('eFlow').hidden = !lv; $('eAtL').hidden = !!lv;
+  $('eLnL').hidden = lv < 2; $('eLyL').hidden = lv < 3; $('eLrL').hidden = lv < 4;
+  if (!lv) { say(); return; }
+  const D = C ? C.yun.dayun : [], by = C ? C.std.y : null;
+  const segs = (lv > 1 && C && C.yun.start.y > by ? [{ name: '童限', startYear: by, endYear: C.yun.start.y - 1, kid: true }] : []).concat(D);
+  let cur = segs.find(d => F.y >= d.startYear && F.y <= d.endYear);
+  if (!cur && lv === 1 && segs.length) { cur = segs[0]; F.y = cur.startYear; }
+  $('eDyL').hidden = lv > 1 && !segs.length;
+  $('eDy').innerHTML = segs.length ? segs.map(d => opt(d.startYear, `${d.name} · ${d.startYear}–${d.endYear}`, !F.all && d === cur)).join('') + (lv > 1 ? opt('', '其他年份', F.all || !cur) : '')
+    : '<option value="">（此人没有生辰，排不出大运）</option>';
+  if (lv < 2) { say(); return; }
+  const lo = cur && !F.all ? cur.startYear : 1900, hi = cur && !F.all ? cur.endYear : 2099;
+  F.y = Math.min(hi, Math.max(lo, F.y));
+  $('eLn').innerHTML = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(y => opt(y, `${y} ${BZ.gzName(BZ.yearGZ(y))}${by != null && y >= by ? ` · ${y - by + 1}岁` : ''}${y === NOW_Y ? ' · 今年' : ''}`, y === F.y)).join('');
+  if (lv < 3) { say(); return; }
+  const M = BZ.liuyue(F.y);
+  F.k = Math.min(M.length - 1, F.k);
+  $('eLy').innerHTML = M.map((m, k) => { const L = TC.monthDays(F.y, k, tz); return opt(k, `${m.name}月 · ${m.jie} ${mdOf(L[0].at)} 起`, k === F.k); }).join('');
+  if (lv < 4) { say(); return; }
+  const L = TC.monthDays(F.y, F.k, tz), today = todayStr();
+  if (!L.some(r => r.at === F.day)) F.day = L[0].at;
+  $('eLr').innerHTML = L.map(r => opt(r.at, `${mdOf(r.at)} ${r.rd}日${r.jie ? ` · ${r.jie} ${hm(r.jieT, tz)} ${r.tail ? '前' : '起'}` : ''}${r.at === today ? ' · 今天' : ''}`, r.at === F.day)).join('');
+  say();
+}
+// 把选到的写成记录里的时间几项
+function flowRec() {
+  const sc = picked($('eScope'));
+  if (sc === 'dy') { const d = ((formChart() || { yun: { dayun: [] } }).yun.dayun).find(x => F.y >= x.startYear && F.y <= x.endYear); return d ? { at: String(d.startYear), dy: d.name } : null; }
+  if (sc === 'ln') return { at: String(F.y) };
+  const m = BZ.liuyue(F.y)[F.k], L = TC.monthDays(F.y, F.k, formTz());
+  if (sc === 'ly') return { at: L[0].at, to: L.filter(r => !r.tail).pop().at, y: F.y, ym: m.name };
+  const r = L.find(x => x.at === F.day);
+  return { at: r.at, y: F.y, ym: m.name, rd: r.rd };
+}
+// 底下一行：选出来的是哪天、什么干支
+function say() {
+  const sc = picked($('eScope'));
+  let t = '';
+  if (!sc) { const at = TC.normAt($('eAt').value); t = at ? gzAt(at) : ''; }
+  else if (sc === 'ly' || sc === 'lr') { const r = flowRec(); t = `${BZ.gzName(BZ.yearGZ(F.y))}年 ${TC.flowLabel(Object.assign({ scope: sc }, r))}`; }
+  $('eSay').textContent = t;
+}
+$('eDy').onchange = () => { const v = $('eDy').value; F.all = !v; if (v) { const y = +v, d = formChart().yun.dayun.find(x => x.startYear === y); F.y = d && NOW_Y >= d.startYear && NOW_Y <= d.endYear ? NOW_Y : y; } drawFlow(); };
+$('eLn').onchange = () => { F.y = +$('eLn').value; drawFlow(); };
+$('eLy').onchange = () => { F.k = +$('eLy').value; drawFlow(); };
+$('eLr').onchange = () => { F.day = $('eLr').value; say(); };
+// 日历与手写两边同步，以手写框的值为准
+function pickToText() { const d = $('eD').value; if (!d) $('eH').value = ''; $('eAt').value = d ? d + ($('eH').value ? ' ' + $('eH').value : '') : ''; say(); }
+function textToPick() { const at = TC.normAt($('eAt').value), p = TC.parseAt(at); $('eD').value = p && p.d ? at.slice(0, 10) : ''; $('eH').value = p && p.h != null ? at.slice(11) : ''; say(); }
+$('eD').onchange = $('eH').onchange = pickToText;
+$('eAt').oninput = textToPick;
+$('eDueD').onchange = () => { $('eDue').value = $('eDueD').value; };
+const dueToPick = () => { const at = TC.normAt($('eDue').value), p = TC.parseAt(at); $('eDueD').value = p && p.d ? at.slice(0, 10) : ''; };
+$('eDue').oninput = dueToPick;
 function syncForm() {
-  const k = picked($('eKind')), sc = picked($('eScope'));
+  const k = picked($('eKind'));
   $('eDueL').hidden = k !== 'yu';
   $('eVBox').hidden = k !== 'yu';
-  $('eDyL').hidden = sc !== 'dy';
-  $('eAtL').hidden = sc === 'dy';
-  $('eAtN').textContent = sc === 'ln' ? '哪一年' : '时间点';
-  $('eAt').placeholder = sc === 'ln' ? '2026' : '2026-11-21 20:17 / 2026-11 / 2026';
-  $('eNow').hidden = sc === 'ln';
 }
 let eEdit = null, eCtx = null;
 function entryForm(e, preset) {
@@ -331,9 +395,10 @@ function entryForm(e, preset) {
   $('ePid').innerHTML = (S.people.length ? '' : '<option value="">（簿上还没有人）</option>') + opts;
   $('ePid').value = (e && e.pid) || preset.pid || view.pid || (S.people[0] && S.people[0].id) || '';
   const scope = e ? e.scope || '' : preset.scope || '';
-  chips($('eScope'), 'es', [['', '具体时日'], ['ln', '流年'], ['dy', '大运']], [scope], 'radio');
-  fillDy($('ePid').value, scope === 'dy' ? ((e ? e.at : preset.at) + '|' + ((e ? e.dy : preset.dy) || '')) : '');
-  const y0 = +((e ? e.at : preset.at) || '').slice(0, 4);
+  chips($('eScope'), 'es', [['dy', '大运'], ['ln', '流年'], ['ly', '流月'], ['lr', '流日'], ['', '具体时日']], [scope], 'radio');
+  const src = Object.assign({}, e || preset, { scope: scope, at: TC.normAt((e ? e.at : preset.at) || '') });
+  flowFrom(src);
+  const y0 = scope ? F.y : 0;
   const kind0 = (e && e.kind) || preset.kind || (scope && y0 ? (y0 < NOW_Y ? 'qian' : 'yu') : 'jie');
   chips($('eKind'), 'ek', TC.KIND_ORDER.map(k => [k, TC.KIND[k]]), [kind0], 'radio');
   chips($('eTags'), 'et', TC.TAGS.map(t => [t.k, t.n]), (e && e.tags) || preset.tags || [], 'checkbox');
@@ -341,8 +406,8 @@ function entryForm(e, preset) {
   chips($('eJx'), 'ej', [['', '不标'], ['ji', '吉'], ['xiong', '凶']], [(e && e.jx) || ''], 'radio');
   $('eLei').innerHTML = '<option value="">（不分）</option>' + TC.LEI.map(x => `<option value="${x.k}">${x.n}</option>`).join('');
   $('eLei').value = (e && e.lei) || '';
-  $('eAt').value = scope === 'dy' ? '' : atInput(e ? e.at : preset.at || '');
-  $('eDue').value = atInput(e && e.due);
+  $('eAt').value = scope ? '' : atInput(src.at);
+  $('eDue').value = atInput(e && e.due); dueToPick();
   $('eT').value = (e && e.title) || '';
   $('eX').value = (e && e.text) || '';
   $('eVn').value = (e && e.vnote) || '';
@@ -352,44 +417,49 @@ function entryForm(e, preset) {
   $('eTitle').textContent = e ? '改这一笔' : '记一笔';
   $('eDel').hidden = !e;
   $('eKind').querySelectorAll('input').forEach(i => i.onchange = syncForm);
-  $('eScope').querySelectorAll('input').forEach(i => i.onchange = () => {
-    if (picked($('eScope')) === 'ln') $('eAt').value = ($('eAt').value.match(/^\d{4}/) || [String(NOW_Y)])[0];
-    syncForm();
+  let was = scope;
+  $('eScope').querySelectorAll('input').forEach(i => i.onchange = () => {      // 换挂法时把已选的时间带过去
+    const sc = picked($('eScope')), at = TC.normAt($('eAt').value);
+    if (!was && at) flowFrom({ at: at });
+    if (!sc && was === 'lr') $('eAt').value = F.day;
+    was = sc;
+    if (!sc) textToPick();
+    drawFlow();
   });
-  $('ePid').onchange = () => fillDy($('ePid').value, '');
-  syncForm();
+  $('ePid').onchange = drawFlow;
+  textToPick(); drawFlow(); syncForm();
   modal('eModal', true);
   setTimeout(() => (e || scope ? $('eX') : $('eT')).focus(), 60);
 }
-$('eNow').onclick = () => { $('eAt').value = nowAt(); };
+$('eNow').onclick = () => { $('eAt').value = nowAt(); textToPick(); };
 $('eForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const pid = $('ePid').value;
   if (!pid) { modal('eModal', false); personForm(null); toast('先添一人'); return; }
   const scope = picked($('eScope'));
-  let at, dy = '';
-  if (scope === 'dy') {
-    const v = $('eDy').value;
-    if (!v) { toast('此人没有生辰，挂不上大运'); return; }
-    [at, dy] = v.split('|');
+  let W;
+  if (scope) {
+    W = flowRec();
+    if (!W) { toast('此人没有生辰，挂不上大运'); return; }
   } else {
-    at = TC.normAt($('eAt').value);
-    if ($('eAt').value.trim() && !at) { toast('时间点写法认不出：如 2026-11-21 20:17、2026-11、2026'); $('eAt').focus(); return; }
-    if (scope === 'ln') { at = at.slice(0, 4); if (!at) { toast('流年要写年份'); $('eAt').focus(); return; } }
+    W = { at: TC.normAt($('eAt').value) };
+    if ($('eAt').value.trim() && !W.at) { toast('时间点写法认不出：如 2026-11-21 20:17、2026-11、2026'); $('eAt').focus(); return; }
   }
   const due = TC.normAt($('eDue').value);
   if ($('eDue').value.trim() && !due) { toast('应期写法认不出'); $('eDue').focus(); return; }
   const kind = picked($('eKind')) || 'jie';
   const title = $('eT').value.trim(), text = $('eX').value.trim();
   if (!title && !text) { toast('事由与细节至少写一样'); $('eX').focus(); return; }
-  const rec = Object.assign(eEdit ? TC.strip(eEdit) : { op: 'e', id: TC.uid() }, {
-    op: 'e', t: Date.now(), pid: pid, kind: kind, at: at, scope: scope, dy: dy, title: title, text: text,
+  const old = eEdit ? TC.strip(eEdit) : { op: 'e', id: TC.uid() };
+  ['at', 'to', 'y', 'ym', 'rd', 'dy'].forEach(k => delete old[k]);
+  const rec = Object.assign(old, W, {
+    op: 'e', t: Date.now(), pid: pid, kind: kind, scope: scope, title: title, text: text,
     tags: [...$('eTags').querySelectorAll('input:checked')].map(i => i.value), lei: $('eLei').value, jx: picked($('eJx')),
     due: kind === 'yu' ? due : '', verdict: kind === 'yu' ? picked($('eV')) : '',
     vnote: kind === 'yu' ? $('eVn').value.trim() : ''
   });
   if (eCtx) rec.chart = eCtx; else delete rec.chart;
-  ['lei', 'due', 'verdict', 'vnote', 'scope', 'dy', 'jx'].forEach(k => { if (!rec[k]) delete rec[k]; });
+  ['lei', 'due', 'verdict', 'vnote', 'scope', 'jx'].forEach(k => { if (!rec[k]) delete rec[k]; });
   modal('eModal', false);
   await write([rec]);
 });
@@ -529,7 +599,7 @@ $('dump').onclick = () => {
 $('forget').onclick = () => { if (confirm('此设备忘掉口诀？（八字、占星读盘也一并锁上）')) { lsSet(TC.KEY_LS, null); location.reload(); } };
 
 /* ================ 从各盘来 ================ */
-// ?add=<bazi|qizheng|xingpan|ziwei>&from=<原盘网址>&sum=<盘的一句>[&scope=dy|ln&at=<年>&dy=<大运干支>]
+// ?add=<bazi|qizheng|xingpan|ziwei>&from=<原盘网址>&sum=<盘的一句>[&scope=dy|ln|ly|lr&at=<年或日>&y=<流年>&ym=<月柱>]
 // ?pid=<人>[&edit=<记录>]：翻到某人（八字页上点细到月日的笔记时来这里改）
 function intent() {
   const q = new URLSearchParams(location.search), tool = q.get('add');
@@ -543,8 +613,8 @@ function intent() {
   history.replaceState(null, '', location.pathname);
   const chart = TOOL_N[tool] ? { tool: tool, url: q.get('from') || '', sum: q.get('sum') || '' } : null;
   if (chart && !/^\/[a-z]+\//.test(chart.url)) chart.url = '';
-  const scope = /^(dy|ln)$/.test(q.get('scope') || '') ? q.get('scope') : '';
-  const preset = { tags: chart ? [tool] : [], chart: scope ? null : chart, at: scope ? (q.get('at') || '').slice(0, 4) : nowAt(), scope: scope, dy: q.get('dy') || '' };
+  const scope = /^(dy|ln|ly|lr)$/.test(q.get('scope') || '') ? q.get('scope') : '';
+  const preset = { tags: chart ? [tool] : [], chart: scope ? null : chart, at: scope ? q.get('at') || '' : nowAt(), scope: scope, y: +q.get('y') || 0, ym: q.get('ym') || '' };
   const cur = window.Fabao && Fabao.birth.load(), p = matchBirth(cur);
   if (p) { view.pid = p.id; render(); entryForm(null, Object.assign(preset, { pid: p.id })); return; }
   if (cur && cur.when) {

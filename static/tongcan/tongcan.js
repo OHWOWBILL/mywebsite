@@ -6,7 +6,9 @@
      { op: 'e', id, t, pid, kind: 'qian'|'jie'|'yu', at, due, title, text, tags: [], lei, chart: { tool, url, sum }, verdict, vnote }  一条记录
      { op: 'c', id, t, pid, who, ws, wr, gj, xi, ji, zong }                                                 一份点评（旺衰、旺弱、格局、喜、忌、总结）
      { op: 'x', id, t }                                                                                  删去某人、某条或某份点评
-   记录的 scope：'dy' 挂在一步大运上（at = 交运那年，dy = 大运干支），'ln' 挂在一个流年上（at = 年），空 = 具体时日。
+   记录的 scope：'dy' 挂在一步大运上（at = 交运那年，dy = 大运干支），'ln' 挂在一个流年上（at = 年），
+     'ly' 流月（at = 交节那天，to = 下一节前一天，y = 流年，ym = 月柱），'lr' 流日（at = 那天，y、ym 同上，rd = 日柱），空 = 具体时日。
+     交节当天两个月都选得到，所以流日归哪个月以 ym 为准，不由日期倒推。
    jx：'ji' 吉、'xiong' 凶、'' 不标。
    同一 id 取 t 最晚的一笔；最晚的是 x 就当没有。改动从不回头改旧笔，只往后添，所以几台设备各记各的也不会互相覆盖。
    每次落笔是一个文件 data/tongcan/<名>.json = { iv, data }：一串笔的 JSON 用读盘那把钥匙（AES-GCM）封起来。
@@ -66,8 +68,9 @@
   function atKey(at) { var p = parseAt(at); return p ? p.y * 1e8 + p.mo * 1e6 + p.d * 1e4 + (p.h != null ? p.h * 100 + p.mi : 0) : 0; }
   // 预判到期没有：应期（没有就拿时间点）的末尾早于今日
   function overdue(e, now) {
-    var p = parseAt(e.due || e.at);
+    var p = parseAt(e.due || e.to || e.at);
     if (!p) return false;
+    if (!e.due && e.scope === 'dy') p.y += 9;          // 大运管十年
     now = now || new Date();
     var end = new Date(p.y, p.mo ? (p.d ? p.mo - 1 : p.mo) : 12, p.d ? p.d + 1 : 1);
     return end <= now;
@@ -202,13 +205,42 @@
     }
     return null;
   }
-  // 某人某年（流年）、某步大运的笔记
+  // 一条记录归哪个流年、哪个流月：{ y, ym }。流年以立春换、流月以节换（要有 BZ，没有就按公历年）。
+  // 只写到日的，交节当天算新的一月；写到钟点的，按交节时刻分（东八区）。只写年月的只归年。
+  function flowOf(e) {
+    var p = parseAt(e.at);
+    if (!p || e.scope === 'dy') return null;
+    if (e.scope === 'ly' || e.scope === 'lr') return { y: e.y || p.y, ym: e.ym || '' };
+    if (!p.d || !root.BZ) return { y: p.y, ym: '' };
+    var t = Date.UTC(p.y, p.mo - 1, p.d, p.h != null ? p.h : 23, p.h != null ? p.mi : 59) - 8 * 3600e3, hit = null;
+    [p.y - 1, p.y].forEach(function (Y) { root.BZ.liuyue(Y).forEach(function (m) { if (m.t <= t) hit = { y: Y, ym: m.name }; }); });
+    return hit || { y: p.y, ym: '' };
+  }
+  var byAt = function (a, b) { return atKey(a.at) - atKey(b.at) || a.t - b.t; };
+  // 某人某年（流年）、某流月、某日、某步大运的笔记；年含其下的月日，月含其下的日
   function yearNotes(S, pid, y) {
-    return S.entries.filter(function (e) { return e.pid === pid && e.scope !== 'dy' && (TC_parse(e.at) || {}).y === y; })
-      .sort(function (a, b) { return atKey(a.at) - atKey(b.at) || a.t - b.t; });
+    return S.entries.filter(function (e) { var f = e.pid === pid && flowOf(e); return f && f.y === y; }).sort(byAt);
+  }
+  function monthNotes(S, pid, y, ym) {
+    return yearNotes(S, pid, y).filter(function (e) { return flowOf(e).ym === ym; });
+  }
+  function dayNotes(S, pid, day) {
+    return S.entries.filter(function (e) { return e.pid === pid && e.scope !== 'ly' && e.scope !== 'dy' && String(e.at).slice(0, 10) === day; }).sort(byAt);
   }
   function dyNotes(S, pid, startYear) {
     return S.entries.filter(function (e) { return e.pid === pid && e.scope === 'dy' && (TC_parse(e.at) || {}).y === startYear; });
+  }
+  // 某流月可选的日子：自交节当天到下一节当天。末一天（下一节当天）交节前仍属本月，也列上，记 jieT
+  function monthDays(y, k, tz) {
+    var B = root.BZ, L = B.liuri(y, k, tz), nx = (k < 11 ? B.liuri(y, k + 1, tz) : B.liuri(y + 1, 0, tz))[0];
+    return L.map(function (r) { return { at: r.y + '-' + pad(r.mo) + '-' + pad(r.d), rd: r.name, jie: r.jie, jieT: r.jieT }; })
+      .concat(nx ? [{ at: nx.y + '-' + pad(nx.mo) + '-' + pad(nx.d), rd: nx.name, jie: nx.jie, jieT: nx.jieT, tail: true }] : []);
+  }
+  var md = function (at) { var p = parseAt(at); return p ? p.mo + '.' + p.d : ''; };
+  function flowLabel(e) {
+    if (e.scope === 'ly') return (e.ym || '') + '月 ' + md(e.at) + (e.to ? '–' + md(e.to) : '');
+    if (e.scope === 'lr') return (e.ym ? e.ym + '月 ' : '') + (e.rd || '') + '日 ' + md(e.at);
+    return '';
   }
   var TC_parse = parseAt;
 
@@ -313,6 +345,6 @@
 
   var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING,
     uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
-    merge: merge, matchBirth: matchBirth, yearNotes: yearNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
+    merge: merge, matchBirth: matchBirth, flowOf: flowOf, flowLabel: flowLabel, monthDays: monthDays, yearNotes: yearNotes, monthNotes: monthNotes, dayNotes: dayNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;
 })(typeof window !== 'undefined' ? window : globalThis);
