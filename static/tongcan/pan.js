@@ -554,6 +554,8 @@ function presetOf(f) {
   if (f.dy != null && f.dy > 0) return { scope: 'dy', at: String(f.dy) };
   return { scope: '', at: nowAt() };
 }
+// 落笔打哪几家的标签：body 的 data-book-tags 随时可改（合参右边换盘时会改），没写就用挂上时给的
+const tagsOf = o => { const t = document.body.dataset.bookTags; return t != null ? t.split(',').filter(Boolean) : o.tags || []; };
 // 在盘旁开「记一笔」；人不在簿上就先去添
 MB.jot = function (o) {
   o = o || {};
@@ -562,7 +564,7 @@ MB.jot = function (o) {
   const pre = presetOf(focusOf());
   let sum = '';
   try { sum = window.TONGCAN_SUM ? String(window.TONGCAN_SUM() || '').slice(0, 120) : ''; } catch (e) { /* 盘还没起 */ }
-  entryForm(null, Object.assign(pre, { pid: p.id, tags: o.tags || [], chart: pre.scope || !TOOL_N[o.tool] ? null : { tool: o.tool, url: location.pathname + location.search, sum: sum } }));
+  entryForm(null, Object.assign(pre, { pid: p.id, tags: tagsOf(o), chart: pre.scope || !TOOL_N[o.tool] ? null : { tool: o.tool, url: location.pathname + location.search, sum: sum } }));
 };
 // 把盘上这个人添进命簿
 MB.addPerson = function (name, b) {
