@@ -8,12 +8,13 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-f62ca3352d35';
+const V = 'fb-c5b581047adf';
 const PRE = [
   '/bazi/',
   '/beipai/',
   '/changsheng/',
   '/dayan/',
+  '/hecan/',
   '/hepan/',
   '/huangli/',
   '/jinkou/',
@@ -52,7 +53,7 @@ const PRE = [
   '/fabao/cidian.js?v=1',
   '/fabao/cities.js?v=2',
   '/fabao/fabao.css?v=11',
-  '/fabao/fabao.js?v=22',
+  '/fabao/fabao.js?v=23',
   '/fabao/jiaoshi.js?v=2',
   '/fabao/jieqi-se.js?v=1',
   '/fabao/kyureki.js?v=1',
@@ -93,6 +94,7 @@ const PRE = [
   '/favicon-32x32.png',
   '/fonts/qj-rest.css?v=5eeb78f3',
   '/fonts/qj.css?v=5eeb78f3',
+  '/hecan/hecan.js?v=1',
   '/hepan/hepan.js?v=2',
   '/jinkou/jinkou.js?v=1',
   '/jiuxing/jiuxing.js?v=1',
@@ -119,6 +121,8 @@ const PRE = [
   '/qizheng/qz-lexicon.js?v=1',
   '/qizheng/qz-perspective.css?v=1',
   '/qizheng/qz-perspective.js?v=1',
+  '/qizheng/wheel.css?v=1',
+  '/qizheng/wheel.js?v=1',
   '/taiyi/taiyi.js?v=1',
   '/tianci/app.js?v=2',
   '/tianci/pu.json',
