@@ -28,6 +28,8 @@
     zeri: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3M9 14.6l2.1 2 3.9-4"/></svg>',
     liunian: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.5 1.5M16.5 16.5L18 18M6 18l1.5-1.5M16.5 7.5L18 6"/></svg>',
     jiuxing: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.6"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg>',
+    // 合参：左四柱、右一盘
+    hecan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5v14M7 5v14M10.5 5v14"/><circle cx="17.2" cy="12" r="4.3"/><circle cx="17.2" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
     hepan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/></svg>',
     // 三式：天圆地方的式盘；六壬天盘在地盘上转；太乙一星行九宫
     sanshi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',
@@ -52,7 +54,7 @@
     { id: 'dayan', name: '大衍筮法', short: '大衍', href: '/dayan/', men: '卜', desc: '四十九策揲蓍，十八变成卦' },
     { id: 'sanshi', name: '三式', href: '/qimen/', men: '卜', desc: '奇门、六壬、太乙、金口诀' },  // 奇门、六壬、太乙、金口诀四件在三式里切换
     { id: 'lingqian', name: '灵签', href: '/lingqian/', men: '卜', desc: '掷筊求签，签诗白话' },
-    { id: 'mingbu', name: '命部', href: '/bazi/', men: '命', desc: '八字、紫微、七政、占星、合盘、姓名' },  // 星命同参：八字、紫微、七政、占星、合盘、姓名（八字、占星页内各有一段上锁的读盘）
+    { id: 'mingbu', name: '命部', href: '/bazi/', men: '命', desc: '八字、紫微、七政、占星、合参、合盘、姓名' },  // 星命同参：八字、紫微、七政、占星、合盘、姓名（八字、占星页内各有一段上锁的读盘）
     { id: 'changsheng', name: '十二长生', short: '长生', href: '/changsheng/', men: '命', desc: '干支旺衰速查' },
     { id: 'kanyu', name: '堪舆', href: '/kanyu/', men: '山', desc: '玄空飞星、八宅、九星气学' },     // 玄空八宅、九星气学
     { id: 'yibu', name: '医部', href: '/ziwu/', men: '医', desc: '子午流注、五运六气、体质辨识' },   // 流注、运气、体质
@@ -88,6 +90,7 @@
         { id: 'ziwei', name: '紫微', href: '/ziwei/' },
         { id: 'qizheng', name: '七政', href: '/qizheng/' },
         { id: 'xingpan', name: '占星', href: '/xingpan/' },
+        { id: 'hecan', name: '合参', href: '/hecan/' },      // 星命合参：左八字、右七政（可换占星）
         { id: 'hepan', name: '合盘', href: '/hepan/' },
         { id: 'xingming', name: '姓名', href: '/xingming/' },
         { id: 'tongcan', name: '命簿', href: '/tongcan/', lock: true }   // 命簿：众人的前事、纪事、预判，整本加密（data/tongcan/）
@@ -183,9 +186,10 @@
       q.set('d', b.dst ? minusHour(b.when) : b.when);       // 紫微不认夏令时，先扣回标准时
       q.set('g', b.male === false ? '女' : '男');
       if (b.sun && b.lon != null) { q.set('lon', b.lon); q.set('tz', b.tz != null ? b.tz : 8); }
-    } else if (id === 'xingpan' || id === 'qizheng') {
+    } else if (id === 'xingpan' || id === 'qizheng' || id === 'hecan') {
       q.set('d', b.when);
-      if (id === 'qizheng') q.set('g', b.male === false ? '0' : '1');
+      if (id === 'hecan' && b.sun) q.set('sun', '1');
+      if (id !== 'xingpan') q.set('g', b.male === false ? '0' : '1');
       if (b.lat != null) q.set('lat', b.lat);
       if (b.lon != null) q.set('lon', b.lon);
       if (b.tz != null) q.set('tz', b.tz);
@@ -284,7 +288,7 @@
 
   // —— 记一笔：八字、紫微、七政、占星四件，就在盘上开表单；簿没开成时才带着这一盘去命簿页 ——
   // 只在解过读盘禁制（本机记住了钥匙）或阁主模式的设备上出现；各页可设 window.TONGCAN_SUM = () => '盘的一句'
-  const JOT = { bazi: 1, ziwei: 1, qizheng: 1, xingpan: 1 };
+  const JOT = { bazi: 1, ziwei: 1, qizheng: 1, xingpan: 1, hecan: 1 };
   function mountJot(bar, cur) {
     if (!JOT[cur] || !(lsGet('lock_key_mingbu') || lsGet('qj-owner') === '1')) return;
     const a = document.createElement('a');
