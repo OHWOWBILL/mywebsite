@@ -165,5 +165,32 @@ Object.keys(TS.YIJI).forEach(k => {
   eq(m ? [m[1], m[2]] : null, [TS.YIJI[k].yi.join('、'), TS.YIJI[k].ji.join('、')], 'rike.yaml 的「' + k + '」');
 });
 
+/* —— 由干支找日子 —— */
+const gzi = n => { for (let i = 0; i < 60; i++) if (TS.GAN[i % 10] + TS.ZHI[i % 12] === n) return i; };
+const show = q => TS.findGZ(q).map(h => [h.y, h.m, h.d].join('-') + h.half);
+// 2026-04-05 己酉，当天清明 02:40（北京）：交节前算卯月，交节后算辰月，两边都要找得到
+eq([show({ yearNum: 2026, month: 3, day: gzi('己酉') }), show({ yearGz: gzi('丙午'), month: 4, day: gzi('己酉') }).filter(x => /^2026/.test(x))],
+  [['2026-4-5pre'], ['2026-4-5post']], '丙午年 卯月／辰月 己酉日');
+eq([TS.jieBefore(2026, 4, 5).month.name, TS.jieBefore(2026, 4, 6)], ['辛卯', null], '换月那天交节前的月柱');
+eq([TS.jieBefore(2026, 2, 4).year.name, TS.jieBefore(2026, 2, 4).month.name], ['乙巳', '己丑'], '立春那天交节前的年柱月柱');
+eq([TS.day(1900, 1, 1).year.name, TS.day(1900, 2, 5).year.name], ['己亥', '庚子'], '1900 立春前后的年柱');
+// 来回一遍：1900–2100 年逐日，由该日的干支必能找回该日；换月那天的前半段亦然
+{
+  const back = new Map();                              // '年柱,月支,日柱' → 该干支的日子（不限年）
+  const has = (jm, dg, k) => {
+    const key = [jm.year.i, jm.zhi, dg].join();
+    if (!back.has(key)) back.set(key, new Set(TS.findGZ({ yearGz: jm.year.i, month: jm.zhi, day: dg }).map(h => [h.y, h.m, h.d].join('-'))));
+    return back.get(key).has(k);
+  };
+  let n = 0, miss = 0;
+  for (let t = new Date(1900, 0, 1, 12); t.getFullYear() <= 2100; t.setDate(t.getDate() + 1)) {
+    const y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate(), k = [y, m, d].join('-');
+    const jm = TS.jieMonth(y, m, d), pre = TS.jieBefore(y, m, d), dg = TS.dayGZ(y, m, d).i;
+    n++;
+    if (!has(jm, dg, k) || (pre && !has(pre, dg, k))) miss++;
+  }
+  eq([n, miss], [73414, 0], '1900–2100 逐日来回');
+}
+
 console.log(bad ? `\n${bad} 项不符` : '✓ 全部相符');
 process.exit(bad ? 1 : 0);

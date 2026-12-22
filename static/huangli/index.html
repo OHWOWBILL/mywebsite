@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#17131F" />
   <title>黄历 · 潜蛟阁法宝库</title>
-  <meta name="description" content="黄历通书：协纪辨方的全套宜忌与吉神凶煞、胎神、二十八宿、七十二候，冲煞、吉神方位、十二时辰吉凶、彭祖百忌，日出日落与月出月落；日本六曜与選日、雑節；按事项一点就亮出本月吉日，可存进手机日历。" />
+  <meta name="description" content="黄历通书：日期与干支互查；协纪辨方的全套宜忌与吉神凶煞、胎神、二十八宿、七十二候，冲煞、吉神方位、十二时辰吉凶、彭祖百忌，日出日落与月出月落；日本六曜与選日、雑節；按事项一点就亮出本月吉日，可存进手机日历。" />
   <!-- seo:begin 由 scripts/seo/tool-meta.js 生成，勿手改 -->
   <link rel="canonical" href="https://ohwowbill.com/huangli/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="潜蛟阁" />
   <meta property="og:title" content="黄历 · 潜蛟阁法宝库" />
-  <meta property="og:description" content="黄历通书：协纪辨方的全套宜忌与吉神凶煞、胎神、二十八宿、七十二候，冲煞、吉神方位、十二时辰吉凶、彭祖百忌，日出日落与月出月落；日本六曜与選日、雑節；按事项一点就亮出本月吉日，可存进手机日历。" />
+  <meta property="og:description" content="黄历通书：日期与干支互查；协纪辨方的全套宜忌与吉神凶煞、胎神、二十八宿、七十二候，冲煞、吉神方位、十二时辰吉凶、彭祖百忌，日出日落与月出月落；日本六曜与選日、雑節；按事项一点就亮出本月吉日，可存进手机日历。" />
   <meta property="og:url" content="https://ohwowbill.com/huangli/" />
   <meta property="og:image" content="https://ohwowbill.com/img/og-card.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -28,7 +28,7 @@
     @media (max-width: 1080px) {
       .hl-wrap { grid-template-columns: 1fr; }
       .hl-col { display: contents; }
-      .find { order: 1; } .hl-day { order: 2; position: static; } .cal { order: 3; }
+      .gzq { order: 0; } .find { order: 1; } .hl-day { order: 2; position: static; } .cal { order: 3; }
     }
 
     /* —— 一天 —— */
@@ -110,6 +110,23 @@
     .tg.ics { color: var(--fg-2); border-color: var(--zi-2); }
     .tg.ics::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid currentColor; border-top-width: 3px; border-radius: 2px; box-sizing: border-box; }
 
+    /* —— 查干支：日期 ⇄ 干支 —— */
+    .gzq { padding: 16px 18px; }
+    .gzq .row { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 6px 10px; align-items: center; margin-top: 12px; }
+    .gzq .row > .k { font-family: var(--font-title); font-size: 13.5px; color: var(--muted); letter-spacing: .08em; }
+    .gzq .flds { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gzq .flds > * { flex: 1 1 7em; width: 100%; }
+    .gzq input::placeholder { color: var(--faint); }
+    .gzq .out { grid-column: 2; font-size: 13.5px; line-height: 1.75; color: var(--fg-2); }
+    .gzq .out:empty { display: none; }
+    .gzq .out b { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; color: var(--fg); }
+    .gzq .out p { color: var(--muted); font-size: 13px; }
+    .gzq .hits { display: flex; flex-direction: column; gap: 6px; }
+    .gzq .hits button { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13px; color: var(--muted); }
+    .gzq .hits button:hover, .gzq .hits button.on { box-shadow: inset 0 0 0 1px var(--zi-2); }
+    .gzq .hits .t { display: block; color: var(--jin); font-size: 12.5px; }
+    @media (max-width: 480px) { .gzq .row { grid-template-columns: 1fr; } .gzq .out { grid-column: 1; } .gzq .flds > * { flex-basis: 5.5em; } }
+
     /* —— 找吉日 —— */
     .find { padding: 16px 18px; }
     .find-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--font-title); font-size: 16px; letter-spacing: .2em; }
@@ -139,12 +156,13 @@
     .wk, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .wk { margin-top: 10px; text-align: center; font-size: 12px; color: var(--faint); font-family: var(--font-title); letter-spacing: .2em; }
     .grid { margin-top: 4px; }
-    .c { position: relative; min-height: 76px; padding: 5px 5px 4px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; text-align: left; display: flex; flex-direction: column; gap: 1px; color: var(--fg-2); transition: background .15s, border-color .15s, opacity .15s; }
+    .c { position: relative; min-height: 92px; padding: 5px 5px 4px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; text-align: left; display: flex; flex-direction: column; gap: 1px; color: var(--fg-2); transition: background .15s, border-color .15s, opacity .15s; }
     .c:hover { border-color: var(--rule-2); }
     .c.blank { background: none; pointer-events: none; }
     .c .n { font-family: var(--font-mark); font-weight: 800; font-size: 16px; line-height: 1.1; color: var(--fg); }
     .c.wkend .n { color: var(--zi-2); }
     .c .l { font-size: 12px; color: var(--muted); font-family: var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c .gz { font-size: 12px; line-height: 1.3; color: var(--fg-2); font-family: var(--font-title); white-space: nowrap; }
     .c .l.q { color: var(--jin); }
     .c .l.f { color: var(--zi-2); }
     .c .m { margin-top: auto; display: flex; gap: 3px; align-items: center; flex-wrap: wrap; font-size: 12px; font-family: var(--font-title); }
@@ -176,9 +194,9 @@
       .facts { grid-template-columns: 1fr; }
       .hrs { gap: 4px; }
       .hr b { font-size: 14px; }
-      .c { min-height: 62px; padding: 4px 3px 3px; }
+      .c { min-height: 76px; padding: 4px 3px 3px; }
       .c .n { font-size: 14px; }
-      .c .l { font-size: 11px; }
+      .c .l, .c .gz { font-size: 11px; }
       .c .m { font-size: 11px; gap: 2px; }
       .c .jc, .c .rk.plain { display: none; }
       .best button { grid-template-columns: 5.2em 2.6em 1fr; font-size: 13px; }
@@ -201,6 +219,24 @@
     <section class="fb-card hl-day" id="day" aria-live="polite" data-gloss></section>
 
     <div class="hl-col">
+      <section class="fb-card gzq" aria-label="查干支">
+        <div class="find-h">查干支<small>日期查干支，干支找日期</small></div>
+        <div class="row">
+          <label class="k" for="gzDate">日期</label>
+          <div class="flds"><input type="date" id="gzDate" min="1900-01-01" max="2100-12-31"></div>
+          <div class="out" id="gzOfDate" aria-live="polite"></div>
+        </div>
+        <div class="row">
+          <span class="k">干支</span>
+          <div class="flds">
+            <input type="text" id="gzY" aria-label="年：公历年数或年柱，可留空" placeholder="26 或 丙午" autocomplete="off" maxlength="6">
+            <select id="gzM" aria-label="月"></select>
+            <select id="gzD" aria-label="日柱"></select>
+          </div>
+          <div class="out hits" id="gzHits" aria-live="polite"></div>
+        </div>
+      </section>
+
       <section class="fb-card find">
         <div class="find-h">找吉日<small>点一项，本月合适的日子就亮起来</small></div>
         <div class="chips" id="evChips"></div>
@@ -234,7 +270,7 @@
 <script src="/fabao/kyureki.js?v=1"></script>
 <script src="/fabao/tongshu-shensha.js?v=1"></script>
 <script src="/fabao/tongshu-hou.js?v=1"></script>
-<script src="/fabao/tongshu.js?v=2"></script>
+<script src="/fabao/tongshu.js?v=3"></script>
 <script src="/fabao/jieqi-se.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
@@ -322,12 +358,12 @@
     return `
       <div class="d-top">
         <div>
-          <div class="d-date">${r.m}月${r.d}日<small>${r.week}${isToday ? ' · 今天' : ''}</small></div>
+          <div class="d-date">${r.m}月${r.d}日<small>${r.y !== today.getFullYear() ? r.y + '年 · ' : ''}${r.week}${isToday ? ' · 今天' : ''}</small></div>
           <div class="d-lunar">农历${r.lunarText}${r.lunar && r.lunar.d === 1 ? '（初一）' : ''}</div>
         </div>
         <div>${jq}${fest}</div>
       </div>
-      <div class="d-gz"><b>${r.year.name}</b>年 <b>${r.month.name}</b>月 <b>${r.gz.name}</b>日 · 纳音<b>${r.nayin}</b> · ${r.season}${r.doyo ? '（土用）' : ''}</div>
+      <div class="d-gz"><b>${r.year.name}</b>年 <b>${r.month.name}</b>月 <b>${r.gz.name}</b>日 · 纳音<b>${r.nayin}</b> · ${r.season}${r.doyo ? '（土用）' : ''}${preText(r) ? `<br>${preText(r)}` : ''}</div>
       <div class="d-badges">
         <span class="bd ${r.jcTone > 0 ? 'ok' : 'ng'}"><small>建除</small>${r.jianchu}日</span>
         <span class="bd ${r.huang ? 'ok' : 'ng'}"><small>值神</small>${r.shen} · ${r.huang ? '黄道' : '黑道'}</span>
@@ -440,7 +476,7 @@
       const g = scores ? TS.grade(scores[i].score, jp) : '';
       html += `<button type="button" class="c${isT ? ' today' : ''}${isS ? ' sel' : ''}${r.w === 0 || r.w === 6 ? ' wkend' : ''}${sx != null && r.chong.zhi === sx ? ' me' : ''}${g ? ' v-' + g : ''}" data-d="${r.d}"
         title="${r.key} ${r.gz.name} ${r.jianchu}日 ${r.shen}${r.huang ? '黄道' : '黑道'}${r.xiu ? ' · ' + r.xiu.full : ''}${r.hou && r.hou.first ? ' · ' + r.hou.cnName : ''}${g ? ' · ' + TS.EV_BY[ev].name + g : ''}">
-        <span class="n">${r.d}</span>${lab}
+        <span class="n">${r.d}</span>${lab}<span class="gz">${r.gz.name}</span>
         <span class="m"><span class="hd${r.huang ? '' : ' k'}"></span><i class="jc">${r.jianchu}</i>${jp ? `<i class="rk${r.rokuyo === '大安' ? ' da' : r.rokuyo === '仏滅' ? ' bm' : ' plain'}">${r.rokuyo}</i>${cellMarks(r)}` : ''}</span>
       </button>`;
     });
@@ -493,7 +529,72 @@
     const cs = $('citySel');
     if (cs) cs.onchange = () => { city = cs.value; lss('tongshu.city', city); renderDay(); };
   }
-  function render() { renderDay(); renderGrid(); renderBest(); }
+  // —— 查干支 ——
+  const GAN = TS.GAN, GZ60 = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
+  // 交节时刻：本机不在东八区就注明时区，免得与北京时间的历书对不上
+  const hmZone = t => { const x = new Date(t), off = -x.getTimezoneOffset(); return `${pad(x.getHours())}:${pad(x.getMinutes())}` + (off === 480 || !window.QJ_CITIES ? ' ' : `（${QJ_CITIES.tzLabel(off / 60)}）`); };
+  function preText(r) {
+    const p = TS.jieBefore(r.y, r.m, r.d);
+    if (!p) return '';
+    return `${hmZone(p.until)}交${r.jieqi.n}，此前仍属${p.year.i !== r.year.i ? p.year.name + '年 ' : ''}${p.month.name}月`;
+  }
+  // 年：两位数按 1951–2050 认；四位数照认；也收年柱
+  function readYear(s) {
+    s = s.replace(/[\s年]/g, '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    if (!s) return {};
+    if (/^\d{2}$/.test(s)) return { yearNum: +s > 50 ? 1900 + +s : 2000 + +s };
+    if (/^\d{4}$/.test(s) && +s >= 1900 && +s <= 2100) return { yearNum: +s };
+    const i = GZ60.indexOf(s);
+    return i >= 0 ? { yearGz: i } : null;
+  }
+  // 年定了，月份就带上月干（公历年数按立春起的那一年）
+  function paintMonths(Y) {
+    const yg = Y && (Y.yearGz != null ? Y.yearGz : Y.yearNum != null ? TS.mod(Y.yearNum - 4, 60) : null), v = $('gzM').value;
+    $('gzM').innerHTML = '<option value="">月不限</option>' + Array.from({ length: 12 }, (_, i) => {
+      const z = (i + 2) % 12, g = yg == null ? '' : GAN[((yg % 5) * 2 + 2 + i) % 10];
+      return `<option value="${z}">${g}${ZHI[z]}月</option>`;
+    }).join('');
+    $('gzM').value = v;
+  }
+  function renderDateGZ() {
+    const r = TS.day(sel);
+    $('gzDate').value = r ? r.key : '';
+    $('gzOfDate').innerHTML = r ? `<b>${r.year.name}年 ${r.month.name}月 ${r.gz.name}日</b>${preText(r) ? `<p>${preText(r)}</p>` : ''}` : '';
+  }
+  const NEAR = 6;
+  function renderHits() {
+    const Y = readYear($('gzY').value), box = $('gzHits');
+    paintMonths(Y);
+    if (!Y) { box.innerHTML = '<p>年请填 1900–2100 的年数（26 也可），或填年柱，如丙午</p>'; return; }
+    if ($('gzD').value === '') { box.innerHTML = ''; return; }
+    const day = +$('gzD').value, month = $('gzM').value === '' ? null : +$('gzM').value;
+    const ask = $('gzY').value.trim().replace(/年$/, ''), mName = month == null ? '' : ZHI[month] + '月';
+    let hits = TS.findGZ(Object.assign({ day, month }, Y)), head = '';
+    if (!hits.length) {                                  // 六十日一轮，一个月里常常轮不到：改列同年的
+      hits = TS.findGZ(Object.assign({ day }, Y));
+      head = `${ask ? ask + '年' : ''}${mName}里没有${GZ60[day]}日${hits.length ? `，这一年的${GZ60[day]}日在：` : ''}`;
+    } else if (hits.length > NEAR * 2) {                 // 没给年：只列今天前后的
+      let k = hits.findIndex(h => new Date(h.y, h.m - 1, h.d) >= today);
+      if (k < 0) k = hits.length;
+      const all = hits.length;
+      hits = hits.slice(Math.max(0, k - NEAR), k + NEAR);
+      head = `1900–2100 年共 ${all} 天，先列离今天最近的；填上年份可缩小`;
+    }
+    box.innerHTML = (head ? `<p>${head}</p>` : '') + hits.map((h, i) => {
+      const w = new Date(h.y, h.m - 1, h.d), on = +w === +sel;
+      return `<button type="button" data-i="${i}" class="${on ? 'on' : ''}"><b>${h.y}年${h.m}月${h.d}日</b> 周${TS.WEEK[w.getDay()]} · ${h.year.name}年 ${h.month.name}月` +
+        (h.half ? `<span class="t">只在当天 ${hmZone(h.at)}交节${h.half === 'pre' ? '之前' : '之后'}</span>` : '') + '</button>';
+    }).join('');
+    box.querySelectorAll('button').forEach(b => b.onclick = () => { const h = hits[+b.dataset.i]; pick(new Date(h.y, h.m - 1, h.d), true); });
+  }
+  $('gzD').innerHTML = '<option value="">选日柱</option>' + GZ60.map((n, i) => `<option value="${i}">${n}日</option>`).join('');
+  $('gzDate').onchange = () => {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec($('gzDate').value);
+    if (m && +m[1] >= 1900 && +m[1] <= 2100) pick(new Date(+m[1], m[2] - 1, +m[3]), false);
+  };
+  $('gzY').oninput = $('gzM').onchange = $('gzD').onchange = renderHits;
+
+  function render() { renderDateGZ(); renderHits(); renderDay(); renderGrid(); renderBest(); }
   function pick(d, scroll) {
     sel = d; vy = d.getFullYear(); vm = d.getMonth() + 1;
     Object.keys(open).forEach(k => { open[k] = false; });
