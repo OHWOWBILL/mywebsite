@@ -113,16 +113,12 @@
     .bz-yhead p b { color: var(--fg); font-weight: 600; font-family: var(--font-title); }
     /* 断事笔记（命簿）：大运、流年下各一条，点开就写 */
     .tc-note { margin: -2px 0 4px calc(3.2em + 8px); padding: 9px 12px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule); font-size: 14px; line-height: 1.8; color: var(--fg-2); display: grid; gap: 4px; }
-    .tc-note .ln { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
-    .tc-note .ln:hover { color: var(--fg); }
-    .tc-note .ln small { font-family: var(--font-mark); font-size: 12px; color: var(--faint); margin-right: 6px; }
-    .tc-note .jx { font-family: var(--font-title); font-size: 12px; padding: 0 6px; margin-right: 6px; border-radius: var(--r-xs); }
-    .tc-note .jx.ji { background: rgba(141, 191, 151, .18); color: var(--lv); }
-    .tc-note .jx.xiong { background: rgba(224, 122, 98, .18); color: var(--zhu); }
-    .tc-note .np { font-size: 11.5px; color: var(--jin); margin-left: 6px; }
     .tc-note .add { justify-self: start; padding: 0; border: 0; background: none; color: var(--faint); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; }
     .tc-note .add:hover { color: var(--jin); }
-    .tc-note textarea { width: 100%; min-height: 84px; resize: vertical; line-height: 1.7; font-size: 14px; }
+    .tc-note textarea { width: 100%; min-height: 62px; resize: vertical; line-height: 1.7; font-size: 14px; }
+    .tc-note .it { background: none; padding: 2px 0 2px 10px; }
+    .tc-note .ed select { padding: 2px 8px; font-size: 13px; }
+    .tc-note .ed button.j.on.m { background: var(--zi); border-color: var(--zi); color: #fff; }
     .tc-note .ed { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .tc-note .ed .sp { flex: 1; }
     .tc-note .ed button.j { padding: 2px 10px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: none; color: var(--muted); font-family: var(--font-title); font-size: 13px; }
@@ -616,7 +612,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=23"></script>
+<script src="/fabao/fabao.js?v=24"></script>
 <script>
 (function () {
 'use strict';
@@ -1719,37 +1715,34 @@ function renderNotes() {
   }
   Object.keys(ids).forEach(k => { $(ids[k]).hidden = !slot[k]; if (slot[k]) fillNote($(ids[k]), P, k, slot[k]); });
 }
-const tcOwn = (scope, e) => (e.scope || '') === scope || (scope === 'ln' && !e.scope && !TC.parseAt(e.at).mo);   // 这一行自己的笔记，可就地改
+const tcOwn = (scope, e) => (e.scope || '') === scope || (scope === 'ln' && !e.scope && !TC.parseAt(e.at).mo);   // 这一行自己的笔记
 function fillNote(el, P, scope, o) {
   const tag = scope + o.W.at;
   if (tcEdit && tcEdit.tag === tag && tcEdit.pid === (P && P.id)) return;      // 正在写，不重画
-  el.innerHTML = o.L.map(e => {
-    const own = tcOwn(scope, e), fine = own ? '' : `<small>${esc(TC.flowLabel(e) || TC.fmtAt(e.at).slice(5))}</small>`;
-    return `<div class="ln" data-id="${esc(e.id)}" title="点一下改写">${e.jx ? `<span class="jx ${e.jx}">${TC.JX[e.jx]}</span>` : ''}${fine}${esc([e.title, e.text].filter(Boolean).join('\n'))}${e._p ? '<span class="np">未入簿</span>' : ''}</div>`;
-  }).join('') + `<button type="button" class="add">${o.L.some(e => tcOwn(scope, e)) ? '＋ 再记一笔' : '＋ 记' + o.label}</button>`;
-  el.querySelectorAll('.ln').forEach(d => d.onclick = () => openNote(el, P, scope, o, TCS.S.byId[d.dataset.id]));
-  el.querySelector('.add').onclick = () => openNote(el, P, scope, o, null);
+  el.innerHTML = o.L.map(e => MB.item(e, { when: tcOwn(scope, e) ? '' : esc(TC.flowLabel(e) || TC.fmtAt(e.at).slice(5)) })).join('') +
+    `<button type="button" class="add">${o.L.some(e => tcOwn(scope, e)) ? '＋ 再记一事' : '＋ 记' + o.label}</button>`;
+  el.querySelector('.add').onclick = () => openNote(el, P, scope, o);
 }
-function openNote(el, P, scope, o, e) {
+// 就地添一条：事、理两栏，哪栏都可以空；改旧的点那一条，开整张表单
+function openNote(el, P, scope, o) {
   if (!P) { MB.jot({ tool: 'bazi', tags: ['bazi'] }); return; }      // 人还不在簿上：先在盘旁簿记里添
-  if (e && !tcOwn(scope, e)) { MB.entry(e); return; }
-  tcEdit = { tag: scope + o.W.at, pid: P.id, jx: (e && e.jx) || '' };
-  el.innerHTML = `<textarea aria-label="笔记" placeholder="${esc(o.label)}的断语、应事">${esc(e ? [e.title, e.text].filter(Boolean).join('\n') : '')}</textarea>
-    <div class="ed"><button type="button" class="j ji${tcEdit.jx === 'ji' ? ' on' : ''}" data-j="ji">吉</button><button type="button" class="j xiong${tcEdit.jx === 'xiong' ? ' on' : ''}" data-j="xiong">凶</button><span class="sp"></span>
-    ${e ? '<button type="button" class="fb-btn ghost" data-del>删</button>' : ''}<button type="button" class="fb-btn ghost" data-no>不记了</button><button type="button" class="fb-btn primary" data-go>入簿</button></div>`;
-  const ta = el.querySelector('textarea'); ta.focus();
-  el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { tcEdit.jx = tcEdit.jx === b.dataset.j ? '' : b.dataset.j; el.querySelectorAll('[data-j]').forEach(x => x.classList.toggle('on', x.dataset.j === tcEdit.jx)); });
+  const n = new Date(), past = o.end < `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
+  tcEdit = { tag: scope + o.W.at, pid: P.id, jx: '', kind: past ? 'jie' : 'yu' };
+  el.innerHTML = `<textarea data-k="text" aria-label="事" placeholder="${esc(o.label)}：发生了什么，或断定会发生什么"></textarea>
+    <textarea data-k="li" aria-label="理" placeholder="理：干支作用、十神、神煞、宫位（可空）"></textarea>
+    <div class="ed"><button type="button" class="j m" data-m="jie">实事</button><button type="button" class="j m" data-m="yu">推演</button><button type="button" class="j ji" data-j="ji">吉</button><button type="button" class="j xiong" data-j="xiong">凶</button>
+    <select aria-label="领域"><option value="">领域</option>${TC.LEI.map(x => `<option value="${x.k}">${x.n}</option>`).join('')}</select><span class="sp"></span>
+    <button type="button" class="fb-btn ghost" data-no>不记了</button><button type="button" class="fb-btn primary" data-go>入簿</button></div>`;
+  const tx = el.querySelector('[data-k="text"]'), li = el.querySelector('[data-k="li"]');
+  const mark = () => { el.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === tcEdit.kind)); el.querySelectorAll('[data-j]').forEach(x => x.classList.toggle('on', x.dataset.j === tcEdit.jx)); };
+  mark(); tx.focus();
+  el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tcEdit.kind = b.dataset.m; mark(); });
+  el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { tcEdit.jx = tcEdit.jx === b.dataset.j ? '' : b.dataset.j; mark(); });
   el.querySelector('[data-no]').onclick = () => { tcEdit = null; renderNotes(); };
-  const del = el.querySelector('[data-del]');
-  if (del) del.onclick = () => { if (!confirm('删去这一笔？')) return; tcEdit = null; TCS.write([{ op: 'x', id: e.id, t: Date.now() }]); };
   el.querySelector('[data-go]').onclick = () => {
-    const text = ta.value.trim();
-    if (!text) { ta.focus(); return; }
-    const n = new Date(), past = o.end < `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
-    const rec = Object.assign(e ? TC.strip(e) : { op: 'e', id: TC.uid(), kind: past ? 'qian' : 'yu', tags: ['bazi'], ...o.W }, {
-      t: Date.now(), pid: P.id, scope: scope, title: '', text: text, jx: tcEdit.jx
-    });
-    if (!rec.jx) delete rec.jx;
+    const rec = Object.assign({ op: 'e', id: TC.uid(), t: Date.now(), pid: P.id, kind: tcEdit.kind, tags: ['bazi'], scope: scope }, o.W, { text: tx.value.trim(), li: li.value.trim(), jx: tcEdit.jx, lei: el.querySelector('select').value });
+    if (!rec.text && !rec.li) { tx.focus(); return; }
+    ['li', 'jx', 'lei'].forEach(k => { if (!rec[k]) delete rec[k]; });
     tcEdit = null;
     TCS.write([rec]);
   };

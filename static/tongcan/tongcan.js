@@ -3,9 +3,14 @@
    ---------------------------------------------------------
    簿里只有三种「笔」（op），按时间先后叠起来就是整本簿：
      { op: 'p', id, t, name, rel, birth: { when, male, tz, lon, lat, sun, dst, city }, gone, note }  一个人
-     { op: 'e', id, t, pid, kind: 'qian'|'jie'|'yu', at, due, title, text, tags: [], lei, chart: { tool, url, sum }, verdict, vnote }  一条记录
+     { op: 'e', id, t, pid, kind: 'qian'|'jie'|'yu', at, due, text, li, tags: [], lei, chart: { tool, url, sum }, verdict, vnote, made, k }  一条纪事：一事一条
+     { op: 'e', id, t, pid, kind: 'yj', scope: 'yj', cid, dim, text, li }                                   一条原局特征，挂在点评 cid 名下
      { op: 'c', id, t, pid, who, ws, wr, gj, xi, ji, zong }                                                 一份点评（旺衰、旺弱、格局、喜、忌、总结）
      { op: 'x', id, t }                                                                                  删去某人、某条或某份点评
+   一条纪事分三层：text 是「事／断」（发生了什么、断定会发生什么），li 是「理」（依据），vnote 是「验」（事后实况）；哪一层都可以空。
+     早先的记录另有 title，读时与 text 上下相接当作「事」（TC.shi），原文不改。
+   kind：'yu' 是事前推演，'qian'、'jie' 都是实事复盘（早先分两类，现在一样看待）。made：头一回落笔的时刻，没写就取同 id 最早的一笔。
+     拆成几条时各条沿用原来的 made，k 是拆出来的次序。
    记录的 scope：'dy' 挂在一步大运上（at = 交运那年，dy = 大运干支），'ln' 挂在一个流年上（at = 年），
      'ly' 流月（at = 交节那天，to = 下一节前一天，y = 流年，ym = 月柱），'lr' 流日（at = 那天，y、ym 同上，rd = 日柱），空 = 具体时日。
      交节当天两个月都选得到，所以流日归哪个月以 ym 为准，不由日期倒推。
@@ -17,18 +22,20 @@
 (function (root) {
   'use strict';
 
-  var KIND = { qian: '已验前事', jie: '节点纪事', yu: '预判' };
+  var KIND = { qian: '实事', jie: '实事', yu: '推演' };
   var KIND_ORDER = ['qian', 'jie', 'yu'];
   var TAGS = [{ k: 'bazi', n: '八字' }, { k: 'qizheng', n: '七政' }, { k: 'xingpan', n: '占星' }, { k: 'ziwei', n: '紫微' }];
   var TAG_N = {}; TAGS.forEach(function (x) { TAG_N[x.k] = x.n; });
   // 事类与校时事件同一套（/fabao/jiaoshi.js 的 KINDS）
   var LEI = [
     { k: 'qing', n: '感情' }, { k: 'gong', n: '工作' }, { k: 'xue', n: '学业' }, { k: 'qian', n: '迁移' },
-    { k: 'cai', n: '钱财' }, { k: 'bing', n: '伤病' }, { k: 'qin', n: '亲人' }, { k: 'qi', n: '其他' }
+    { k: 'cai', n: '钱财' }, { k: 'bing', n: '伤病' }, { k: 'qin', n: '亲人' }, { k: 'ren', n: '人际' }, { k: 'qi', n: '其他' }
   ];
   var LEI_N = {}; LEI.forEach(function (x) { LEI_N[x.k] = x.n; });
   var VERDICT = { ying: '应', ban: '半应', wei: '未应' };
   var JX = { ji: '吉', xiong: '凶' };
+  // 原局特征的现成标签（也可自己写）
+  var DIMS = ['心性', '人际', '婚姻', '财官', '六亲', '健康', '相貌'];
   // 点评的几栏
   var PING = [{ k: 'ws', n: '旺衰' }, { k: 'wr', n: '旺弱' }, { k: 'gj', n: '格局' }, { k: 'xi', n: '喜' }, { k: 'ji', n: '忌' }];
 
@@ -77,25 +84,29 @@
   }
 
   /* ---------------- 合笔 ---------------- */
+  function byMade(a, b) { return a._t0 - b._t0 || (a.k || 0) - (b.k || 0); }
   // ops：所有文件解出来的笔，不论先后。返回 { people: [], entries: [], byId }
   function merge(ops) {
-    var last = {};
+    var last = {}, first = {};
     ops.forEach(function (o) {
       if (!o || !o.id || !o.op) return;
+      if (o.op !== 'x' && (!first[o.id] || (o.t || 0) < first[o.id])) first[o.id] = o.t || 0;
       var cur = last[o.id];
       if (!cur || (o.t || 0) > (cur.t || 0) || ((o.t || 0) === (cur.t || 0) && o.op === 'x')) last[o.id] = o;
     });
-    var people = [], entries = [], comments = [];
+    var people = [], entries = [], comments = [], feats = [];
     Object.keys(last).forEach(function (id) {
       var o = last[id];
+      o._t0 = Date.parse(o.sealedAt || '') || o.made || first[id] || o.t || 0;
       if (o.op === 'p') people.push(o);
-      else if (o.op === 'e') entries.push(o);
+      else if (o.op === 'e') (o.kind === 'yj' ? feats : entries).push(o);
       else if (o.op === 'c') comments.push(o);
     });
     comments.sort(function (a, b) { return (a.made || a.t) - (b.made || b.t); });
     people.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'zh-Hans-CN') || (a.t - b.t); });
-    entries.sort(function (a, b) { return atKey(b.at) - atKey(a.at) || (b.t - a.t); });
-    return { people: people, entries: entries, comments: comments, byId: last };
+    entries.sort(function (a, b) { return atKey(b.at) - atKey(a.at) || (b._t0 - a._t0) || (a.k || 0) - (b.k || 0); });
+    feats.sort(byMade);
+    return { people: people, entries: entries, comments: comments, feats: feats, byId: last };
   }
 
   /* ---------------- 封与解 ---------------- */
@@ -220,7 +231,7 @@
     [p.y - 1, p.y].forEach(function (Y) { root.BZ.liuyue(Y).forEach(function (m) { if (m.t <= t) hit = { y: Y, ym: m.name }; }); });
     return hit || { y: p.y, ym: '' };
   }
-  var byAt = function (a, b) { return atKey(a.at) - atKey(b.at) || a.t - b.t; };
+  var byAt = function (a, b) { return atKey(a.at) - atKey(b.at) || byMade(a, b); };
   // 某人某年（流年）、某流月、某日、某步大运的笔记；年含其下的月日，月含其下的日
   function yearNotes(S, pid, y) {
     return S.entries.filter(function (e) { var f = e.pid === pid && flowOf(e); return f && f.y === y; }).sort(byAt);
@@ -247,6 +258,35 @@
     return '';
   }
   var TC_parse = parseAt;
+
+  /* ---------------- 事、理、验 ---------------- */
+  // 「事」：早先的事由与细节上下相接，一字不动
+  function shi(e) { return [e.title, e.text].filter(Boolean).join('\n'); }
+  // 事后才写下的「推演」：落笔时那一段已经过完，不算铁口直断
+  function hindsight(e) { return e.kind === 'yu' && !!e._t0 && overdue(e, new Date(e._t0)); }
+  // 应验统计：各家技法 × 领域。只算事前写下、已经核过的；半应算半个。一条标了几家，几家各算一次
+  function stats(list) {
+    var R = {}, all = { n: 0, s: 0 }, leis = {}, late = 0, open = 0;
+    function add(r, c, v) { var o = (R[r] = R[r] || {}); [c, ''].forEach(function (k) { o[k] = o[k] || { n: 0, s: 0 }; o[k].n++; o[k].s += v; }); }
+    list.forEach(function (e) {
+      if (e.kind !== 'yu') return;
+      if (!e.verdict) { open++; return; }
+      if (hindsight(e)) { late++; return; }
+      var v = e.verdict === 'ying' ? 1 : e.verdict === 'ban' ? .5 : 0, c = LEI_N[e.lei] ? e.lei : '-', t = (e.tags || []).filter(function (x) { return TAG_N[x]; });
+      leis[c] = 1; all.n++; all.s += v;
+      (t.length ? t : ['-']).forEach(function (r) { add(r, c, v); });
+    });
+    return { rows: R, leis: LEI.map(function (x) { return x.k; }).concat('-').filter(function (k) { return leis[k]; }), all: all, late: late, open: open };
+  }
+  // 拆条：原文按行分成几段，只是个起头，怎么断由人定
+  function pieces(s) { var L = String(s || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); return L.length ? L : ['']; }
+  // 拆完对一遍字：原文里有、拆出来没有的字（不计空白与次序）
+  function missing(orig, parts) {
+    var have = {}, out = '';
+    Array.from(parts.join('')).forEach(function (c) { have[c] = (have[c] || 0) + 1; });
+    Array.from(orig).forEach(function (c) { if (/\s/.test(c)) return; if (have[c]) have[c]--; else out += c; });
+    return out;
+  }
 
   /* ---------------- 簿（浏览器里用：取簿、解、落笔、送仓库） ---------------- */
   // 钥匙与读盘同一把；未送达仓库的文件先存本机 tongcan.pending.v1；GitHub 钥匙存 tongcan.gh.v1
@@ -347,7 +387,7 @@
   };
   function strip(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k[0] !== '_') c[k] = o[k]; }); return c; }
 
-  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING,
+  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, byAt: byAt,
     uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
     merge: merge, matchBirth: matchBirth, flowOf: flowOf, flowLabel: flowLabel, monthDays: monthDays, yearNotes: yearNotes, monthNotes: monthNotes, dayNotes: dayNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;

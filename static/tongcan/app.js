@@ -1,7 +1,7 @@
 /* 命簿（页面）。引擎、簿的取解与落笔在 tongcan.js（window.TC）；记一笔、点评两张表单与各盘共用，在 pan.js（window.MB）。 */
 (function () {
 'use strict';
-const { $, esc, toast, pad, NOW_Y, TOOL_N, chartOf, pillarsOf, gzAt, verdictHTML, modal, bindModal, atInput, nowAt } = MB;
+const { $, esc, toast, pad, NOW_Y, TOOL_N, chartOf, pillarsOf, gzAt, modal, bindModal, atInput, nowAt } = MB;
 const entryForm = MB.entry, pingForm = MB.ping;
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* 无痕模式 */ } };
@@ -123,36 +123,26 @@ function match(e) {
   if (view.pid && e.pid !== view.pid) return false;
   if (view.kind) {
     if (view.kind === 'yu-open') { if (e.kind !== 'yu' || e.verdict) return false; }
-    else if (e.kind !== view.kind) return false;
+    else if (view.kind === 'noli') { if (e.li) return false; }
+    else if ((e.kind === 'yu') !== (view.kind === 'yu')) return false;
   }
   if (view.tag && !(e.tags || []).includes(view.tag)) return false;
   const q = view.q.trim();
   if (q) {
     const p = personOf(e.pid);
-    if (![e.title, e.text, e.vnote, e.dy, p && p.name, p && p.rel, e.chart && e.chart.sum].some(s => s && String(s).includes(q))) return false;
+    if (![e.title, e.text, e.li, e.vnote, e.dy, p && p.name, p && p.rel, e.chart && e.chart.sum].some(s => s && String(s).includes(q))) return false;
   }
   return true;
 }
 const atLabel = e => e.scope === 'dy' ? `${esc(e.dy || '')}大运 · ${esc(e.at)} 起` : TC.flowLabel(e) ? `${e.y} ${esc(TC.flowLabel(e))}` : esc(TC.fmtAt(e.at) || '时日未详');
 function entryHTML(e) {
   const p = personOf(e.pid), gz = e.scope === 'dy' || TC.flowLabel(e) ? '' : gzAt(e.at), age = p && e.scope !== 'dy' ? ageAt(p.birth, e.at) : null;
-  const tags = (e.tags || []).map(t => `<span class="tc-tag">${esc(TC.TAG_N[t] || t)}</span>`).join('');
-  return `<article class="fb-card tc-e k-${esc(e.kind)}">
-    <div class="tc-e-h"><span class="tc-k">${esc(TC.KIND[e.kind] || '')}</span><span class="tc-at">${atLabel(e)}</span>${gz ? `<span class="tc-gz">${gz}</span>` : ''}${age != null && age >= 0 ? `<span class="tc-gz">${age} 岁</span>` : ''}${e.jx ? `<span class="tc-jx ${e.jx}">【${TC.JX[e.jx]}】</span>` : ''}${!view.pid && p ? `<button type="button" class="tc-e-who" data-who="${esc(p.id)}">${esc(p.name)}</button>` : ''}${pending(e) ? '<span class="tc-np">未入簿</span>' : ''}</div>
-    ${e.title ? `<div class="tc-e-t">${esc(e.title)}</div>` : ''}
-    ${e.text ? `<div class="tc-e-x">${esc(e.text)}</div>` : ''}
-    ${verdictHTML(e)}
-    <div class="tc-e-f">${tags}${e.lei && TC.LEI_N[e.lei] ? `<span>${TC.LEI_N[e.lei]}</span>` : ''}${e.chart && e.chart.url ? `<a class="tc-chart" href="${esc(e.chart.url)}">${esc((TOOL_N[e.chart.tool] || '') + (e.chart.sum ? ' · ' + e.chart.sum : ' 原盘'))}</a>` : ''}${e.from ? `<span>迁自${esc(e.from)}</span>` : ''}<span class="sp"></span><button class="fb-btn ghost" type="button" data-edit="${esc(e.id)}">改</button></div>
-  </article>`;
-}
-function bindList() {
-  $('list').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => entryForm(S.byId[b.dataset.edit]));
-  $('list').querySelectorAll('[data-who]').forEach(b => b.onclick = () => pick(b.dataset.who));
-  $('list').querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
-    const e = S.byId[b.dataset.id]; if (!e) return;
-    write([Object.assign(TC.strip(e), { t: Date.now(), verdict: e.verdict === b.dataset.v ? '' : b.dataset.v })]);
+  return MB.item(e, {
+    when: atLabel(e) + (gz ? ` <span class="tc-gz">${gz}</span>` : '') + (age != null && age >= 0 ? ` <span class="tc-gz">${age} 岁</span>` : '') + (!view.pid && p ? ` <button type="button" class="tc-e-who" data-who="${esc(p.id)}">${esc(p.name)}</button>` : ''),
+    foot: (e.chart && e.chart.url ? `<a class="tc-chart" href="${esc(e.chart.url)}">${esc((TOOL_N[e.chart.tool] || '') + (e.chart.sum ? ' · ' + e.chart.sum : ' 原盘'))}</a>` : '') + (e.from ? `<span>迁自${esc(e.from)}</span>` : '')
   });
 }
+function bindList() { $('list').querySelectorAll('[data-who]').forEach(b => b.onclick = () => pick(b.dataset.who)); }      // 条目里的改、理、验、拆由 pan.js 一处管
 function renderList() {
   const L = S.entries.filter(match);
   let html = '', yr = null;
@@ -166,25 +156,17 @@ function renderList() {
   bindList();
 }
 
-/* —— 断事笔记：按大运、流年排的时间线（仿断事笔记本） —— */
-function txtHTML(e, cls) {
-  const body = [e.title, e.text].filter(Boolean).join('\n');
-  return `<div class="tc-txt${cls ? ' ' + cls : ''}" data-edit="${esc(e.id)}" title="点一下改写">${esc(body)}${pending(e) ? '<span class="tc-np"> 未入簿</span>' : ''}</div>`;
-}
-function fineHTML(e) {
-  const p = TC.parseAt(e.at), fl = TC.flowLabel(e);
-  const lab = fl || TC.fmtAt(e.at).slice(5) + ' ' + gzAt(e.at).split(' ').slice(p.d ? 2 : 1).join(' ');
-  return `<div class="tc-txt" data-edit="${esc(e.id)}"><b>${esc(lab)}</b>${e.kind !== 'qian' ? `<i>${TC.KIND[e.kind]}</i>` : ''}${e.jx ? `<i class="tc-jx ${e.jx}">${TC.JX[e.jx]}</i>` : ''}${esc([e.title, e.text].filter(Boolean).join('：'))}${pending(e) ? '<span class="tc-np"> 未入簿</span>' : ''}</div>` +
-    (e.kind === 'yu' ? verdictHTML(e) : '');
+/* —— 断事笔记：按大运、流年排的时间线，每个流年下一事一条 —— */
+function fineLab(e) {
+  const p = TC.parseAt(e.at);
+  if (!p || !p.mo) return '';
+  return TC.flowLabel(e) || TC.fmtAt(e.at).slice(5) + ' ' + gzAt(e.at).split(' ').slice(p.d ? 2 : 1).join(' ');
 }
 function yearNode(p, y, L, age) {
-  const main = L.filter(e => !TC.parseAt(e.at).mo), fine = L.filter(e => TC.parseAt(e.at).mo);
-  const jx = (main.find(e => e.jx) || {}).jx;
   return `<div class="tc-yn"><span class="tc-dot"></span>
-    <h5>${y}年 ${BZ.gzName(BZ.yearGZ(y))}${jx ? `<span class="tc-jx ${jx}">【${TC.JX[jx]}】</span>` : ''}<small>${age != null ? age + ' 岁' : ''}</small></h5>
-    ${main.map(e => txtHTML(e) + (e.kind === 'yu' ? verdictHTML(e) : '')).join('')}
-    ${fine.length ? `<div class="tc-fine">${fine.map(fineHTML).join('')}</div>` : ''}
-    <button type="button" class="tc-addln" data-ly="${y}">＋ 记此年流月、流日</button>
+    <h5>${y}年 ${BZ.gzName(BZ.yearGZ(y))}<small>${age != null ? age + ' 岁' : ''}</small></h5>
+    ${L.map(e => MB.item(e, { when: esc(fineLab(e)) })).join('')}
+    <div class="tc-adds"><button type="button" class="tc-addln" data-ln="${y}">＋ 记一事</button><button type="button" class="tc-addln" data-ly="${y}">＋ 流月、流日</button></div>
   </div>`;
 }
 function renderDZ(p) {
@@ -196,7 +178,7 @@ function renderDZ(p) {
     if (e.scope === 'dy') (dyN[y] = dyN[y] || []).push(e);
     else (byYear[y] = byYear[y] || []).push(e);
   });
-  Object.keys(byYear).forEach(y => byYear[y].sort((a, b) => TC.atKey(a.at) - TC.atKey(b.at) || a.t - b.t));
+  Object.keys(byYear).forEach(y => byYear[y].sort(TC.byAt));
   const by = C ? C.std.y : null;
   let html = '';
   if (C) {
@@ -208,10 +190,10 @@ function renderDZ(p) {
       const years = Array.from({ length: d.endYear - d.startYear + 1 }, (_, i) => d.startYear + i);
       const has = years.some(y => byYear[y]) || dyN[d.startYear];
       if (!has && !now) return;          // 没记过的大运不铺开，只留当下这一步
-      const dn = dyN[d.startYear] || [];
+      const dn = (dyN[d.startYear] || []).sort(TC.byAt);
       html += `<section class="tc-dy"><span class="tc-dot"></span>
-        <div class="tc-dyh${now ? ' now' : ''}"><h4>${d.startYear}年 ${d.kid ? '童限' : d.name + '大运'}<small>${d.startYear}–${d.endYear} · ${d.startYear - by + 1}–${d.endYear - by + 1} 岁</small>${dn.find(e => e.jx) ? `<span class="tc-jx ${dn.find(e => e.jx).jx}">【${TC.JX[dn.find(e => e.jx).jx]}】</span>` : ''}</h4>
-          ${dn.map(e => txtHTML(e) + (e.kind === 'yu' ? verdictHTML(e) : '')).join('')}
+        <div class="tc-dyh${now ? ' now' : ''}"><h4>${d.startYear}年 ${d.kid ? '童限' : d.name + '大运'}<small>${d.startYear}–${d.endYear} · ${d.startYear - by + 1}–${d.endYear - by + 1} 岁</small></h4>
+          ${dn.map(e => MB.item(e)).join('')}
           ${d.kid ? '' : `<button type="button" class="tc-addln" data-dy="${d.startYear}|${d.name}">${dn.length ? '＋ 再记这步大运' : '＋ 记这步大运'}</button>`}
         </div>
         ${years.filter(y => byYear[y]).map(y => yearNode(p, y, byYear[y], y - by + 1)).join('')}
@@ -226,35 +208,39 @@ function renderDZ(p) {
     });
     if (!html) html = '<p class="fb-empty">此人没有生辰，排不出大运<br>记的事按年份排在这里</p>';
   }
-  if (loose.length) html += `<section class="tc-dy"><span class="tc-dot"></span><div class="tc-dyh"><h4>时日未详</h4>${loose.map(e => txtHTML(e)).join('')}</div></section>`;
+  if (loose.length) html += `<section class="tc-dy"><span class="tc-dot"></span><div class="tc-dyh"><h4>时日未详</h4>${loose.map(e => MB.item(e)).join('')}</div></section>`;
   $('list').innerHTML = `<div class="tc-tl">${html}</div>`;
   $('list').querySelectorAll('[data-dy]').forEach(b => b.onclick = () => { const [y, n] = b.dataset.dy.split('|'); entryForm(null, { pid: p.id, scope: 'dy', at: y, dy: n }); });
   $('list').querySelectorAll('[data-ly]').forEach(b => b.onclick = () => entryForm(null, { pid: p.id, scope: 'ly', y: +b.dataset.ly }));
-  $('list').querySelectorAll('[data-ln]').forEach(b => b.onclick = () => {
-    const y = +b.dataset.ln, main = (byYear[y] || []).find(e => e.scope === 'ln' || !TC.parseAt(e.at).mo);
-    main ? entryForm(main) : entryForm(null, { pid: p.id, scope: 'ln', at: String(y) });
-  });
+  $('list').querySelectorAll('[data-ln]').forEach(b => b.onclick = () => entryForm(null, { pid: p.id, scope: 'ln', at: b.dataset.ln }));      // 总是添新的一条
   bindList();
 }
 
-/* —— 点评：几份并排（旺衰、旺弱、格局、喜、忌、总结） —— */
+/* —— 点评：几份并排，名下一条条原局特征 —— */
 function renderPing(p) {
-  const L = S.comments.filter(c => c.pid === p.id);
-  $('list').innerHTML = `<div class="tc-ping">${L.map(c => `<article class="fb-card tc-pc" data-c="${esc(c.id)}"><h4>${esc(c.who || '点评')}${pending(c) ? '<span class="tc-np"> 未入簿</span>' : ''}</h4>` +
-    TC.PING.map(f => `<div class="r"><i>${f.n}</i><span class="${c[f.k] ? '' : 'em'}">${esc(c[f.k] || '—')}</span></div>`).join('') +
-    (c.zong ? `<div class="z">${esc(c.zong)}</div>` : '') + '</article>').join('')}<button type="button" class="fb-card tc-pc add" id="cAdd">＋ 添一份点评</button></div>`;
-  $('list').querySelectorAll('[data-c]').forEach(a => a.onclick = () => pingForm(p, S.byId[a.dataset.c]));
+  $('list').innerHTML = `<div class="tc-ping">${S.comments.filter(c => c.pid === p.id).map(c => `<article class="fb-card tc-pc">${MB.pingCard(c)}</article>`).join('')}<button type="button" class="fb-card tc-pc add" id="cAdd">＋ 添一份点评</button></div>`;
   $('cAdd').onclick = () => pingForm(p, null);
+}
+/* —— 应验：哪家技法在哪个领域准 —— */
+function renderStat() {
+  $('stat').hidden = !view.stat; $('statBtn').setAttribute('aria-expanded', !!view.stat);
+  if (!view.stat) return;
+  const p = personOf(view.pid), R = TC.stats(S.entries.filter(e => !view.pid || e.pid === view.pid));
+  const cell = o => o ? `<td><b>${Math.round(o.s / o.n * 100)}%</b><small>${o.n} 条</small></td>` : '<td class="em">—</td>';
+  const rows = TC.TAGS.map(t => [t.k, t.n]).concat([['-', '未标']]).filter(([k]) => R.rows[k]);
+  $('stat').innerHTML = `<h3>应验 · ${p ? esc(p.name) : '众人'}</h3>` +
+    (R.all.n ? `<div class="tc-sw"><table><tr><th></th><th>合计</th>${R.leis.map(k => `<th>${TC.LEI_N[k] || '未分'}</th>`).join('')}</tr>${rows.map(([k, n]) => `<tr><th>${n}</th>${cell(R.rows[k][''])}${R.leis.map(l => cell(R.rows[k][l])).join('')}</tr>`).join('')}</table></div>` : '<p>还没有核过的推演</p>') +
+    `<p>已核 ${R.all.n} 条${R.all.n ? `，应率 ${Math.round(R.all.s / R.all.n * 100)}%（半应算半个）` : ''} · 未验 ${R.open} 条${R.late ? ` · 事后补记 ${R.late} 条，不计入` : ''}</p>`;
 }
 
 function renderBar() {
-  const K = [['', '全部'], ['qian', '已验前事'], ['jie', '节点纪事'], ['yu', '预判'], ['yu-open', '待应']];
+  const K = [['', '全部'], ['shi', '实事'], ['yu', '推演'], ['yu-open', '待验'], ['noli', '缺理']];
   $('kindSeg').innerHTML = K.map(([k, n]) => `<button type="button" class="${view.kind === k ? 'on' : ''}" data-k="${k}">${n}</button>`).join('');
   $('tagSeg').innerHTML = [['', '各家']].concat(TC.TAGS.map(t => [t.k, t.n])).map(([k, n]) => `<button type="button" class="${view.tag === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('');
   $('kindSeg').querySelectorAll('button').forEach(b => b.onclick = () => { view.kind = b.dataset.k; render(); });
   $('tagSeg').querySelectorAll('button').forEach(b => b.onclick = () => { view.tag = b.dataset.t; render(); });
-  const yu = S.entries.filter(e => e.kind === 'yu'), done = yu.filter(e => e.verdict), hit = done.filter(e => e.verdict === 'ying').length + done.filter(e => e.verdict === 'ban').length * .5;
-  $('sum').innerHTML = `<b>${S.people.length}</b> 人 · <b>${S.entries.length}</b> 笔` + (done.length ? ` · 预判已核 ${done.length}，应 ${Math.round(hit / done.length * 100)}%` : '');
+  $('sum').innerHTML = `<b>${S.people.length}</b> 人 · <b>${S.entries.length}</b> 笔`;
+  $('liBtn').innerHTML = MB.liBtn();
 }
 function renderMain() {
   const p = personOf(view.pid);
@@ -262,7 +248,8 @@ function renderMain() {
   else if (view.tab === 'ping') renderPing(p);
   else renderDZ(p);
 }
-function render() { renderBar(); renderRoster(); renderPerson(); renderMain(); renderPend(); }
+$('statBtn').onclick = () => { view.stat = !view.stat; renderStat(); };
+function render() { renderBar(); renderStat(); renderRoster(); renderPerson(); renderMain(); renderPend(); }
 $('q').addEventListener('input', () => { view.q = $('q').value; renderMain(); });
 document.addEventListener('fabao:person', () => {          // 命部条上换了人：簿也翻到那人
   const p = matchBirth(window.Fabao && Fabao.birth.page());
@@ -338,7 +325,7 @@ $('pDel').onclick = () => {
   modal('pModal', false);
   const t = Date.now(), id = pEdit.id;
   view.pid = '';
-  write([{ op: 'x', id: id, t: t }].concat(S.entries.filter(e => e.pid === id).map(e => ({ op: 'x', id: e.id, t: t })), S.comments.filter(c => c.pid === id).map(c => ({ op: 'x', id: c.id, t: t }))));
+  write([{ op: 'x', id: id, t: t }].concat(S.entries.filter(e => e.pid === id).map(e => ({ op: 'x', id: e.id, t: t })), S.comments.concat(S.feats).filter(c => c.pid === id).map(c => ({ op: 'x', id: c.id, t: t }))));
 };
 $('addE').onclick = () => entryForm(null, {});
 $('addP').onclick = () => personForm(null);
@@ -366,7 +353,7 @@ $('migGo').onclick = async () => {
   renderSet();
 };
 $('dump').onclick = () => {
-  const data = { at: new Date().toISOString(), people: S.people.map(TC.strip), entries: S.entries.map(TC.strip), comments: S.comments.map(TC.strip) };
+  const data = { at: new Date().toISOString(), people: S.people.map(TC.strip), entries: S.entries.map(TC.strip), comments: S.comments.map(TC.strip), feats: S.feats.map(TC.strip) };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   a.download = '命簿-' + new Date().toISOString().slice(0, 10) + '.json';
