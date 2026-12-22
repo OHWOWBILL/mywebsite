@@ -54,7 +54,7 @@
     { id: 'dayan', name: '大衍筮法', short: '大衍', href: '/dayan/', men: '卜', desc: '四十九策揲蓍，十八变成卦' },
     { id: 'sanshi', name: '三式', href: '/qimen/', men: '卜', desc: '奇门、六壬、太乙、金口诀' },  // 奇门、六壬、太乙、金口诀四件在三式里切换
     { id: 'lingqian', name: '灵签', href: '/lingqian/', men: '卜', desc: '掷筊求签，签诗白话' },
-    { id: 'mingbu', name: '命部', href: '/bazi/', men: '命', desc: '八字、紫微、七政、占星、合参、合盘、姓名' },  // 星命同参：八字、紫微、七政、占星、合盘、姓名（八字、占星页内各有一段上锁的读盘）
+    { id: 'mingbu', name: '命部', href: '/bazi/', men: '命', desc: '八字、紫微、七政、占星、合参、合盘、姓名' },  // 星命同参：八字、紫微、七政、占星、合参、合盘、姓名（八字、占星页内各有一段上锁的读盘）
     { id: 'changsheng', name: '十二长生', short: '长生', href: '/changsheng/', men: '命', desc: '干支旺衰速查' },
     { id: 'kanyu', name: '堪舆', href: '/kanyu/', men: '山', desc: '玄空飞星、八宅、九星气学' },     // 玄空八宅、九星气学
     { id: 'yibu', name: '医部', href: '/ziwu/', men: '医', desc: '子午流注、五运六气、体质辨识' },   // 流注、运气、体质

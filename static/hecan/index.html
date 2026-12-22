@@ -258,7 +258,7 @@ table.hc-t{width:100%;border-collapse:collapse;font-size:14px}
 <script src="/qizheng/qz-engine.js?v=1"></script>
 <script src="/hecan/hecan.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=21"></script>
+<script src="/fabao/fabao.js?v=23"></script>
 <script>
 (function () {
 'use strict';
@@ -309,7 +309,13 @@ function cast(keep) {
   const b = { when: $('whenIn').value, name: C.name, male: view.male, tz: +view.tz, sun: view.sun, dst };
   if (!noLon) b.lon = +view.lon;            // 猜来的经纬度不写进共享生辰
   if (!noLat) Object.assign(b, { lat: +view.lat, city: view.city || '' });
-  if (stand) stand = ''; else { F.birth.save(b); writeURL(); }
+  document.querySelectorAll('[data-book]').forEach(e => { e.hidden = !!stand; });      // 暂排此刻时，盘不是当前这人，簿记先收起
+  if (stand) stand = '';
+  else {
+    // 换了人就整份替换，免得没给的经纬度沿用上一位的
+    if ((F.birth.page() || {}).when !== b.when) F.birth.replace(b); else F.birth.save(b);
+    writeURL();
+  }
   render();
 }
 // 某流年落在哪步大运；起运前没有大运
@@ -364,7 +370,7 @@ const lonOfZhi = z => mod(10 - z, 12) * 30;      // 支 → 宫起处的黄经�
 const zhiOfSign = s => mod(10 - s, 12);
 function renderStar() {
   document.querySelectorAll('#sideSeg button').forEach(b => { const on = b.dataset.v === view.side; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const w = $('wheel'), b = F.birth.load(), xg = view.side === 'xp' ? 'xingpan' : 'qizheng';
+  const w = $('wheel'), b = F.birth.page(), xg = view.side === 'xp' ? 'xingpan' : 'qizheng';
   $('xgLink').textContent = view.side === 'xp' ? '单看占星 →' : '单看七政 →';
   $('xgLink').href = `/${xg}/` + F.birth.query(xg, b); $('bzLink').href = '/bazi/' + F.birth.query('bazi', b);
   w.className = (view.side === 'xp' ? 'xp-wheel' : 'qz-wheel') + (foc != null ? ' has' : '');
@@ -567,7 +573,7 @@ function setFocKeep() { renderStar(); renderFlow(); renderLuo(); renderFocus(); 
 
 /* ================ 开页：网址里的一盘，没有就取当前命盘，再没有排此刻 ================ */
 const q = new URLSearchParams(location.search), num = k => q.get(k) != null && q.get(k) !== '' && isFinite(+q.get(k)) ? +q.get(k) : null;
-const b0 = q.get('d') ? { when: q.get('d'), male: q.get('g') !== '0', name: q.get('n') || '', lat: num('lat'), lon: num('lon'), tz: num('tz'), dst: q.get('dst') === '1', sun: q.get('sun') === '1' } : F.birth.load();
+const b0 = q.get('d') ? { when: q.get('d'), male: q.get('g') !== '0', name: q.get('n') || '', lat: num('lat'), lon: num('lon'), tz: num('tz'), dst: q.get('dst') === '1', sun: q.get('sun') === '1' } : F.birth.page();
 if (q.get('v') === 'xp' || q.get('v') === 'qz') view.side = q.get('v');
 if (b0 && b0.when) {
   if (b0.tz != null) view.tz = +b0.tz;
