@@ -278,7 +278,7 @@ const view = { city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], male:
 // 换日口径、罗计口径、宫制各随八字、七政、占星三页的设置，不在这里另设一份
 const conv = () => ({ zi: store.get('bazi.view.v1', {}).zi === 'same' ? 'same' : 'next', luoji: store.get('qizheng.view.v1', {}).luoji === 'ming' ? 'ming' : 'qing', house: store.get('xingpan.view.v1', {}).house || 'placidus' });
 const NOW = new Date(Date.now() + 8 * 3600e3), NOW_Y = (() => { const y = NOW.getUTCFullYear(); return Date.now() < B.liuyue(y)[0].t ? y - 1 : y; })();
-let P = null, A = null, C = null, X = null, H = null, sel = { dy: null, ln: null, ly: null }, foc = null, noLat = false, noLon = false;
+let P = null, A = null, C = null, X = null, H = null, sel = { dy: null, ln: null, ly: null }, foc = null, noLat = false, noLon = false, stand = '';   // stand：开页没有可排的命盘，暂排此刻，不动当前命盘
 
 CITY.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = CITY.TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');
@@ -303,14 +303,14 @@ function cast(keep) {
   H = HC.build(P, C);
   if (!keep) { foc = null; pickYear(NOW_Y); }
   const zc = CITY.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi }), n = $('note');
-  n.hidden = !zc && !noLat;
-  n.innerHTML = (noLat ? `此盘没记出生地纬度，右边暂按${esc(view.city || '北纬 ' + view.lat)}排，命宫或有出入，请选一下出生地。` : '') + (zc ? `${esc(zc.text)}<button class="fb-btn" type="button">${esc(zc.btn)}</button>` : '');
+  n.hidden = !zc && !noLat && !stand.trim();
+  n.innerHTML = stand + (noLat ? `此盘没记出生地纬度，右边暂按${esc(view.city || '北纬 ' + view.lat)}排，命宫或有出入，请选一下出生地。` : '') + (zc ? `${esc(zc.text)}<button class="fb-btn" type="button">${esc(zc.btn)}</button>` : '');
   if (zc) n.querySelector('button').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; syncUI(); cast(true); F.toast('已' + zc.btn); };
   const b = { when: $('whenIn').value, name: C.name, male: view.male, tz: +view.tz, sun: view.sun, dst };
   if (!noLon) b.lon = +view.lon;            // 猜来的经纬度不写进共享生辰
   if (!noLat) Object.assign(b, { lat: +view.lat, city: view.city || '' });
-  F.birth.save(b);
-  render(); writeURL();
+  if (stand) stand = ''; else { F.birth.save(b); writeURL(); }
+  render();
 }
 // 某流年落在哪步大运；起运前没有大运
 function pickYear(y) {
@@ -580,8 +580,12 @@ if (b0 && b0.when) {
   syncUI();
   $('whenIn').value = b0.when.slice(0, 16); $('nameIn').value = b0.name || ''; $('dstIn').checked = !!b0.dst;
   cast();
-} else { syncUI(); $('nowBtn').click(); }
-if (!P) { syncUI(); $('nowBtn').click(); }
+}
+if (!P) {
+  stand = b0 && b0.when ? '带来的命盘排不出（只排 1901–2099 年），这里暂排此刻。' : ' ';
+  if (b0) { $('nameIn').value = ''; $('dstIn').checked = false; }
+  syncUI(); $('nowBtn').click();
+}
 })();
 </script>
 </body>
