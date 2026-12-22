@@ -122,6 +122,7 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 
 @media (min-width:901px){
   .qz-wheel-card{position:sticky;top:72px}
+  .qz-wheel-card:has(+ [data-book] > .mb){position:static}
 }
 @media (max-width:900px){
   .qz-layout{grid-template-columns:1fr;gap:14px}
