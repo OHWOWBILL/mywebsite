@@ -563,7 +563,9 @@
         <div class="bz-yrow"><small>流年</small><div class="bz-ybtns" id="lnRow"></div></div>
         <div class="tc-note" id="lnNote" hidden></div>
         <div class="bz-yrow"><small>流月</small><div class="bz-ybtns" id="lyRow"></div></div>
+        <div class="tc-note" id="lyNote" hidden></div>
         <div class="bz-yrow"><small>流日</small><div class="bz-ybtns wrap" id="lrRow"></div></div>
+        <div class="tc-note" id="lrNote" hidden></div>
         <div class="bz-yrow"><small>流时</small><div class="bz-ybtns" id="lsRow"></div></div>
       </section>
       <section class="fb-card ty-card" id="tyCard" aria-label="推演工作台" hidden></section>
@@ -1664,7 +1666,7 @@ $('lonIn').onchange = () => {
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); if (form.cal === 'sizhu' && STEPS.every(st => pick[st.key] !== undefined)) runPick(); cast(true); };
 
 /* ================ 断事笔记（星命同参总簿） ================ */
-// 解过读盘禁制的设备才取：当前这一盘的人若在簿上，大运、流年下面就显示他那一步、那一年的笔记，点一下就地改写。
+// 解过读盘禁制的设备才取：当前这一盘的人若在簿上，大运、流年、流月、流日下面就显示他那一步、那一年、那月那日的笔记，点一下就地改写。
 // 簿的取、解、落笔都在 /tongcan/tongcan.js（TC.Store）；人不在簿上时「＋ 记」先去总簿添人。
 let TCS = null, tcState = 0, tcEdit = null;      // tcState：0 未取 1 取中 2 已开 -1 无钥匙
 function tcInit() {
@@ -1672,7 +1674,7 @@ function tcInit() {
   let k = null; try { k = localStorage.getItem('lock_key_mingbu'); } catch (e) { /* 无痕 */ }
   if (!k) { tcState = -1; return; }
   tcState = 1;
-  window.Fabao.loadScript('/tongcan/tongcan.js?v=2').then(() => {
+  window.Fabao.loadScript('/tongcan/tongcan.js?v=3').then(() => {
     const st = new TC.Store();
     return st.useSaved().then(ok => {
       if (!ok) { tcState = -1; return; }
@@ -1686,35 +1688,43 @@ function tcPerson() {
   const I = C.input;
   return TC.matchBirth(TCS.S.people, { when: `${I.y}-${pad(I.mo)}-${pad(I.d)}T${pad(I.h)}:${pad(I.mi || 0)}`, male: C.male });
 }
+// 四行各一处笔记。W 是记录里的时间几项，end 是这一段的末一天；下一级没选时，本行顺带列出更细的几笔
 function renderNotes() {
-  const dyEl = $('dyNote'), lnEl = $('lnNote');
+  const ids = { dy: 'dyNote', ln: 'lnNote', ly: 'lyNote', lr: 'lrNote' };
   if (tcState === 0) tcInit();
-  if (tcState !== 2 || !C) { dyEl.hidden = lnEl.hidden = true; return; }
-  const P = tcPerson(), dy = sel.dy != null && sel.dy >= 0 ? C.yun.dayun[sel.dy] : null;
-  dyEl.hidden = !dy; lnEl.hidden = sel.ln == null;
-  if (dy) fillNote(dyEl, P, 'dy', dy.startYear, dy.name, P ? TC.dyNotes(TCS.S, P.id, dy.startYear) : []);
-  if (sel.ln != null) fillNote(lnEl, P, 'ln', sel.ln, B.gzName(B.yearGZ(sel.ln)), P ? TC.yearNotes(TCS.S, P.id, sel.ln) : []);
+  if (tcState !== 2 || !C) { Object.values(ids).forEach(i => { $(i).hidden = true; }); return; }
+  const P = tcPerson(), S = TCS.S, d = sel.dy != null && sel.dy >= 0 ? C.yun.dayun[sel.dy] : null, slot = {};
+  if (d) slot.dy = { W: { at: String(d.startYear), dy: d.name }, label: d.name + '大运', end: (d.startYear + 9) + '-12-31', L: P ? TC.dyNotes(S, P.id, d.startYear) : [] };
+  if (sel.ln != null) {
+    const Y = sel.ln, L = P ? TC.yearNotes(S, P.id, Y) : [];
+    slot.ln = { W: { at: String(Y) }, label: `${Y} ${B.gzName(B.yearGZ(Y))}年`, end: Y + '-12-31', L: L.filter(e => sel.ly == null || !TC.parseAt(e.at).mo) };
+    if (sel.ly != null) {
+      const m = B.liuyue(Y)[sel.ly], days = TC.monthDays(Y, sel.ly, C.tz), r = sel.lr != null ? days[sel.lr] : null, to = days.filter(x => !x.tail).pop().at;
+      slot.ly = { W: { at: days[0].at, to: to, y: Y, ym: m.name }, label: m.name + '月', end: to, L: (P ? TC.monthNotes(S, P.id, Y, m.name) : []).filter(e => !r || e.scope === 'ly') };
+      if (r) slot.lr = { W: { at: r.at, y: Y, ym: m.name, rd: r.rd }, label: r.rd + '日', end: r.at, L: P ? TC.dayNotes(S, P.id, r.at) : [] };
+    }
+  }
+  Object.keys(ids).forEach(k => { $(ids[k]).hidden = !slot[k]; if (slot[k]) fillNote($(ids[k]), P, k, slot[k]); });
 }
-function fillNote(el, P, scope, y, gz, L) {
-  const tag = scope + y;
+const tcOwn = (scope, e) => (e.scope || '') === scope || (scope === 'ln' && !e.scope && !TC.parseAt(e.at).mo);   // 这一行自己的笔记，可就地改
+function fillNote(el, P, scope, o) {
+  const tag = scope + o.W.at;
   if (tcEdit && tcEdit.tag === tag && tcEdit.pid === (P && P.id)) return;      // 正在写，不重画
-  const label = scope === 'dy' ? `${gz}大运` : `${y} ${gz}年`;
-  const main = L.find(e => (e.scope || '') === scope && !TC.parseAt(e.at).mo);
-  el.innerHTML = L.map(e => {
-    const p = TC.parseAt(e.at), fine = p && p.mo ? `<small>${TC.fmtAt(e.at).slice(5)}</small>` : '';
+  el.innerHTML = o.L.map(e => {
+    const own = tcOwn(scope, e), fine = own ? '' : `<small>${esc(TC.flowLabel(e) || TC.fmtAt(e.at).slice(5))}</small>`;
     return `<div class="ln" data-id="${esc(e.id)}" title="点一下改写">${e.jx ? `<span class="jx ${e.jx}">${TC.JX[e.jx]}</span>` : ''}${fine}${esc([e.title, e.text].filter(Boolean).join('\n'))}${e._p ? '<span class="np">未入簿</span>' : ''}</div>`;
-  }).join('') + `<button type="button" class="add">${main ? '＋ 再记一笔' : '＋ 记' + label}</button>`;
-  el.querySelectorAll('.ln').forEach(d => d.onclick = () => openNote(el, P, scope, y, gz, TCS.S.byId[d.dataset.id]));
-  el.querySelector('.add').onclick = () => openNote(el, P, scope, y, gz, null);
+  }).join('') + `<button type="button" class="add">${o.L.some(e => tcOwn(scope, e)) ? '＋ 再记一笔' : '＋ 记' + o.label}</button>`;
+  el.querySelectorAll('.ln').forEach(d => d.onclick = () => openNote(el, P, scope, o, TCS.S.byId[d.dataset.id]));
+  el.querySelector('.add').onclick = () => openNote(el, P, scope, o, null);
 }
-function openNote(el, P, scope, y, gz, e) {
+function openNote(el, P, scope, o, e) {
   if (!P) {      // 人还不在簿上：去总簿添人，回头再记
-    const q = new URLSearchParams({ add: 'bazi', from: location.pathname + location.search, sum: window.TONGCAN_SUM ? window.TONGCAN_SUM() : '', scope: scope, at: String(y), dy: scope === 'dy' ? gz : '' });
+    const q = new URLSearchParams(Object.assign({ add: 'bazi', from: location.pathname + location.search, sum: window.TONGCAN_SUM ? window.TONGCAN_SUM() : '', scope: scope }, o.W));
     location.href = '/tongcan/?' + q.toString(); return;
   }
-  if (e && TC.parseAt(e.at).mo) { location.href = '/tongcan/?pid=' + encodeURIComponent(P.id) + '&edit=' + encodeURIComponent(e.id); return; }
-  tcEdit = { tag: scope + y, pid: P.id, jx: (e && e.jx) || '' };
-  el.innerHTML = `<textarea aria-label="笔记" placeholder="${scope === 'dy' ? '这步大运' : '这一年'}的断语、应事">${esc(e ? [e.title, e.text].filter(Boolean).join('\n') : '')}</textarea>
+  if (e && !tcOwn(scope, e)) { location.href = '/tongcan/?pid=' + encodeURIComponent(P.id) + '&edit=' + encodeURIComponent(e.id); return; }
+  tcEdit = { tag: scope + o.W.at, pid: P.id, jx: (e && e.jx) || '' };
+  el.innerHTML = `<textarea aria-label="笔记" placeholder="${esc(o.label)}的断语、应事">${esc(e ? [e.title, e.text].filter(Boolean).join('\n') : '')}</textarea>
     <div class="ed"><button type="button" class="j ji${tcEdit.jx === 'ji' ? ' on' : ''}" data-j="ji">吉</button><button type="button" class="j xiong${tcEdit.jx === 'xiong' ? ' on' : ''}" data-j="xiong">凶</button><span class="sp"></span>
     ${e ? '<button type="button" class="fb-btn ghost" data-del>删</button>' : ''}<button type="button" class="fb-btn ghost" data-no>不记了</button><button type="button" class="fb-btn primary" data-go>入簿</button></div>`;
   const ta = el.querySelector('textarea'); ta.focus();
@@ -1725,11 +1735,10 @@ function openNote(el, P, scope, y, gz, e) {
   el.querySelector('[data-go]').onclick = () => {
     const text = ta.value.trim();
     if (!text) { ta.focus(); return; }
-    const past = y < NOW_Y || (scope === 'dy' && y + 9 < NOW_Y);
-    const rec = Object.assign(e ? TC.strip(e) : { op: 'e', id: TC.uid(), kind: past ? 'qian' : 'yu', tags: ['bazi'], at: String(y) }, {
+    const n = new Date(), past = o.end < `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
+    const rec = Object.assign(e ? TC.strip(e) : { op: 'e', id: TC.uid(), kind: past ? 'qian' : 'yu', tags: ['bazi'], ...o.W }, {
       t: Date.now(), pid: P.id, scope: scope, title: '', text: text, jx: tcEdit.jx
     });
-    if (scope === 'dy') rec.dy = gz;
     if (!rec.jx) delete rec.jx;
     tcEdit = null;
     TCS.write([rec]);

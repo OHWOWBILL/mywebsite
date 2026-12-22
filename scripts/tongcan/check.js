@@ -48,6 +48,25 @@ eq(TC.yearNotes(D, 'a', 2024).length, 0, '大运那年不算流年笔记');
 eq([D.comments.length, D.comments[0].xi], [1, '水木'], '点评取最晚一份');
 eq(TC.matchBirth([{ id: 'a', birth: { when: '2004-12-08T20:17', male: true } }], { when: '2004-12-08T20:17' }).id, 'a', '按生辰认人');
 
+// 流月、流日：2026-04-05 己酉日清明 02:40 交节，卯月辰月都选得到，归哪月以记下的 ym 为准
+globalThis.BZ = require(path.join(__dirname, '..', '..', 'static', 'bazi', 'bazi.js'));
+const kMao = BZ.liuyue(2026).findIndex(m => m.zhi === 3), dm = TC.monthDays(2026, kMao, 8);
+eq([BZ.liuyue(2026)[kMao].name, dm[0].at], ['辛卯', '2026-03-05'], '卯月自惊蛰起');
+eq([dm[dm.length - 1].at, dm[dm.length - 1].rd, dm[dm.length - 1].tail], ['2026-04-05', '己酉', true], '卯月己酉日 = 清明当天交节前');
+eq(TC.monthDays(2026, kMao + 1, 8)[0].at, '2026-04-05', '辰月也从这天起');
+eq(TC.flowOf({ at: '2026-04-05T01:00' }).ym, '辛卯'); eq(TC.flowOf({ at: '2026-04-05T12:00' }).ym, '壬辰');
+eq(TC.flowOf({ at: '2027-01-20' }).y, 2026, '立春前归上一流年'); eq(TC.flowOf({ at: '2027-02-10' }).y, 2027);
+const R = TC.merge([
+  { op: 'e', id: 'm', t: 1, pid: 'a', scope: 'ly', at: '2026-03-05', to: '2026-04-04', y: 2026, ym: '辛卯' },
+  { op: 'e', id: 'r', t: 1, pid: 'a', scope: 'lr', at: '2026-04-05', y: 2026, ym: '辛卯', rd: '己酉' },
+  { op: 'e', id: 'c', t: 1, pid: 'a', scope: 'ly', at: '2027-01-05', to: '2027-02-03', y: 2026, ym: '辛丑' }
+]);
+eq(TC.monthNotes(R, 'a', 2026, '辛卯').map(e => e.id), ['m', 'r']);
+eq(TC.yearNotes(R, 'a', 2026).map(e => e.id), ['m', 'r', 'c'], '丑月虽在次年公历，仍归本流年');
+eq(TC.dayNotes(R, 'a', '2026-04-05').map(e => e.id), ['r']);
+ok(!TC.overdue({ scope: 'dy', at: '2024' }, new Date(2026, 11, 22)) && TC.overdue({ scope: 'dy', at: '2024' }, new Date(2034, 0, 1)), '大运预判满十年才到期');
+ok(!TC.overdue(R.byId.m, new Date(2026, 2, 20)) && TC.overdue(R.byId.m, new Date(2026, 3, 5)), '流月过完才到期');
+
 // 迁入
 const src = {
   people: [{ id: 'k1', name: '本人', when: '2004-12-08T20:17', male: true, tz: 8, lon: 121.56, lat: 25.03, city: '台北' }],
