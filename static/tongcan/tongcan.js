@@ -1,5 +1,5 @@
 /* =========================================================
-   星命同参 · 总簿（引擎）
+   命簿（引擎）
    ---------------------------------------------------------
    簿里只有三种「笔」（op），按时间先后叠起来就是整本簿：
      { op: 'p', id, t, name, rel, birth: { when, male, tz, lon, lat, sun, dst, city }, gone, note }  一个人
@@ -195,7 +195,7 @@
     return ops;
   }
 
-  // 按生辰认人（钟表时间＋乾坤）
+  // 按生辰认人（钟表时间＋乾坤）；校过时、差了几分的，同日同性别又同名的只有一位，也认
   function matchBirth(people, b) {
     if (!b || !b.when) return null;
     var k = b.when + '|' + (b.male === false ? 0 : 1);
@@ -203,7 +203,11 @@
       var q = people[i].birth;
       if (q && q.when && q.when + '|' + (q.male === false ? 0 : 1) === k) return people[i];
     }
-    return null;
+    var L = b.name ? people.filter(function (p) {
+      var q = p.birth;
+      return p.name === b.name && q && q.when && q.when.slice(0, 10) === b.when.slice(0, 10) && (q.male === false) === (b.male === false);
+    }) : [];
+    return L.length === 1 ? L[0] : null;
   }
   // 一条记录归哪个流年、哪个流月：{ y, ym }。流年以立春换、流月以节换（要有 BZ，没有就按公历年）。
   // 只写到日的，交节当天算新的一月；写到钟点的，按交节时刻分（东八区）。只写年月的只归年。
@@ -310,7 +314,7 @@
       return fetch('https://api.github.com/repos/' + REPO + '/contents/' + DIR + name + '.json', {
         method: 'PUT',
         headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: '同参 · 添一笔', content: btoa(fileText(box)), branch: 'main' })
+        body: JSON.stringify({ message: '命簿 · 添一笔', content: btoa(fileText(box)), branch: 'main' })
       }).then(function (r) {
         if (r.ok) { self.markSent(name); say('已入簿，一两分钟后各设备可见'); return true; }
         say(r.status === 401 || r.status === 403 || r.status === 404 ? 'GitHub 钥匙不认（过期或没给读写权限），这笔先存本机' : '没送到 GitHub（' + r.status + '），这笔先存本机');

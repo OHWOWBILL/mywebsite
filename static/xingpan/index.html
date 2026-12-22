@@ -384,6 +384,8 @@
     </div>
   </section>
 
+  <div data-book="up"></div>
+
   <!-- 本命 -->
   <div class="xp-wrap" id="v-natal">
     <div class="xp-main">
@@ -392,6 +394,7 @@
         <div class="xp-bhead"><h2 id="title"></h2><p id="subtitle"></p></div>
         <div class="xp-wheel" id="wheel"></div>
       </section>
+      <div data-book="down"></div>
       <section class="fb-card xp-card" aria-label="行星">
         <h3>行星<small>星座 · 度数 · 宫位 · 庙旺陷弱</small></h3>
         <div style="overflow-x:auto"><table class="xp-t" id="planetT"></table></div>
@@ -614,7 +617,7 @@
 <script src="/xingpan/xingpan.js?v=4"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=21"></script>
+<script src="/fabao/fabao.js?v=22"></script>
 <script>
 (function () {
 'use strict';
@@ -645,7 +648,7 @@ const store = {
 const guess = window.QJ_CITIES.guess();
 let view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], house: 'placidus', bonatti: false, disp: 'modern' }, store.get(LS_VIEW, {}));
 let C = null, hlAsp = -1, gridMode = 'all', gridSel = '', nowCast = false;   // nowCast：盘是按「此刻」起的（没填生辰），天象页就不套本命宫位
-window.TONGCAN_SUM = () => C && !nowCast ? `${C.name ? C.name + ' · ' : ''}日${XP.SIGNS[XP.fmtDeg(C.bodies.sun.lon).sign]} 月${XP.SIGNS[XP.fmtDeg(C.bodies.moon.lon).sign]} 升${XP.SIGNS[XP.fmtDeg(C.angles.asc).sign]}` : '';   // 「记一笔」带去同参总簿的一句
+window.TONGCAN_SUM = () => C && !nowCast ? `${C.name ? C.name + ' · ' : ''}日${XP.SIGNS[XP.fmtDeg(C.bodies.sun.lon).sign]} 月${XP.SIGNS[XP.fmtDeg(C.bodies.moon.lon).sign]} 升${XP.SIGNS[XP.fmtDeg(C.angles.asc).sign]}` : '';   // 「记一笔」带去命簿的一句
 
 window.QJ_CITIES.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');

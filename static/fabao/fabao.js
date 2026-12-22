@@ -39,7 +39,7 @@
     lingqian: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 10.5h11l-1.3 9.5H7.8z"/><path d="M9.5 10.5V4M12 10.5V2.8M14.5 10.5V5"/></svg>',
     yibu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v2"/><path d="M10 5.2h4c0 1.6-.7 2.4-1 3 3.4.9 5.2 3.4 5.2 6.4 0 3.5-2.8 5.9-6.2 5.9s-6.2-2.4-6.2-5.9c0-3 1.8-5.5 5.2-6.4-.3-.6-1-1.4-1-3z"/></svg>',
     tizhi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.6" r="2.4"/><path d="M6.8 20.5v-6a5.2 5.2 0 0 1 10.4 0v6"/><path d="M12 11.5v4"/></svg>',
-    // 同参总簿：一册线装簿，封上一颗星
+    // 命簿：一册线装簿，封上一颗星
     tongcan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h11a2 2 0 0 1 2 2v15h-11a2 2 0 0 1-2-2z"/><path d="M5.5 18.5a2 2 0 0 1 2-2h11"/><path d="M12 6.8l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></svg>',
     xingming: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3.5" width="13" height="17" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg>',
     all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3"/></svg>'
@@ -90,7 +90,7 @@
         { id: 'xingpan', name: '占星', href: '/xingpan/' },
         { id: 'hepan', name: '合盘', href: '/hepan/' },
         { id: 'xingming', name: '姓名', href: '/xingming/' },
-        { id: 'tongcan', name: '同参', href: '/tongcan/', lock: true }   // 星命同参总簿：众人的前事、纪事、预判，整本加密（data/tongcan/）
+        { id: 'tongcan', name: '命簿', href: '/tongcan/', lock: true }   // 命簿：众人的前事、纪事、预判，整本加密（data/tongcan/）
       ]
     },
     kanyu: {
@@ -109,7 +109,7 @@
       ]
     }
   };
-  const LS_BIRTH = 'mingbu.birth.v1', LS_PEOPLE = 'mingbu.people.v1', LS_KU_LAST = 'fabao.last', LS_USE = 'fabao.use';
+  const LS_BIRTH = 'mingbu.birth.v1', LS_FROM = 'mingbu.from', LS_PEOPLE = 'mingbu.people.v1', LS_KU_LAST = 'fabao.last', LS_USE = 'fabao.use';
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 无痕模式 */ } };
   const famOf = id => { for (const k in FAMILIES) { const it = FAMILIES[k].items.find(t => t.id === id); if (it) return { key: k, fam: FAMILIES[k], item: it }; } return null; };
@@ -132,13 +132,22 @@
   // —— 共享生辰：命部几件谁起了盘就记下来，换一件时带过去，同一个人几种看法 ——
   // { when: 出生地钟表时间 'YYYY-MM-DDTHH:MM', male, name, tz, lon, lat, sun（真太阳时）, dst（夏令时）, city }
   function loadBirth() { try { return JSON.parse(lsGet(LS_BIRTH)) || null; } catch (e) { return null; } }
+  // 本页正看的这位。两个标签页各看各人时，这一页认自己起的那一盘
+  let here = null;
+  function pageBirth() { return here || loadBirth(); }
+  function putBirth(nb) {
+    here = nb;
+    if (personKey(nb) !== personKey(loadBirth())) lsSet(LS_FROM, curTool || '');      // 记下是哪一件换的人；跟着换过来的不算
+    lsSet(LS_BIRTH, JSON.stringify(nb));
+    document.dispatchEvent(new CustomEvent('fabao:birth'));
+  }
   function saveBirth(b) {
-    const old = loadBirth() || {}, nb = Object.assign({}, old);
+    const old = pageBirth() || {}, nb = Object.assign({}, old);
     Object.keys(b).forEach(k => { if (b[k] !== undefined && b[k] !== null && b[k] !== '') nb[k] = b[k]; });
     if (b.name === '') delete nb.name;
     // 换了地方又没给纬度（八字自定义经度、紫微），旧纬度作废
     if (b.lon != null && old.lon != null && Math.abs(b.lon - old.lon) > 0.005 && b.lat == null) delete nb.lat;
-    lsSet(LS_BIRTH, JSON.stringify(nb));
+    putBirth(nb);
     // 正在看的是存过的某人：同一生辰就顺手更新他的记录（改了城市、名字之类）
     const list = loadPeople(), i = list.findIndex(p => personKey(p) === personKey(nb));
     if (i >= 0) { list[i] = Object.assign({ id: list[i].id, name: list[i].name }, nb, { name: nb.name || list[i].name }); savePeople(list); }
@@ -149,8 +158,8 @@
   function replaceBirth(b) {
     const nb = {};
     Object.keys(b || {}).forEach(k => { if (b[k] !== undefined && b[k] !== null && b[k] !== '') nb[k] = b[k]; });
-    delete nb.id;
-    lsSet(LS_BIRTH, JSON.stringify(nb));
+    delete nb.id; delete nb.book;
+    putBirth(nb);
     refreshMingbuLinks();
     renderPeople();
   }
@@ -187,7 +196,7 @@
   }
   function famHref(famKey, id) {
     const F = FAMILIES[famKey], t = F.items.find(x => x.id === id) || F.items[0];
-    return t.href + (famKey === 'mingbu' ? birthQuery(t.id, loadBirth()) : '');
+    return t.href + (famKey === 'mingbu' ? birthQuery(t.id, pageBirth()) : '');
   }
   function mingbuHref(id) { return famHref('mingbu', id); }
   function refreshMingbuLinks() {
@@ -203,9 +212,21 @@
   function loadPeople() { try { return JSON.parse(lsGet(LS_PEOPLE)) || []; } catch (e) { return []; } }
   function savePeople(list) { lsSet(LS_PEOPLE, JSON.stringify(list)); }
   function personKey(b) { return b && b.when ? b.when + '|' + (b.male === false ? 0 : 1) : ''; }
-  function currentPerson() { const k = personKey(loadBirth()); return k ? loadPeople().find(p => personKey(p) === k) || null : null; }
+  // 命簿里的人（解过禁制的设备，开簿后由 /tongcan/pan.js 送来）：只并进名单显示，不写进本机存档
+  let bookPeople = [];
+  function allPeople() {
+    const list = loadPeople(), seen = {};
+    list.forEach(p => { seen[personKey(p)] = 1; });
+    return list.concat(bookPeople.filter(p => !seen[personKey(p)]));
+  }
+  function setBookPeople(L) {
+    bookPeople = L.filter(p => p.birth && /T\d/.test(p.birth.when || '') && p.birth.when.length > 10).map(p => Object.assign({}, p.birth, { id: 'b:' + p.id, name: p.name, book: true }));
+    renderPeople();
+    document.dispatchEvent(new CustomEvent('fabao:people'));
+  }
+  function currentPerson() { const k = personKey(pageBirth()); return k ? allPeople().find(p => personKey(p) === k) || null : null; }
   function addPerson(name, b) {
-    b = b || loadBirth();
+    b = b || pageBirth();
     if (!b || !b.when) return null;
     const list = loadPeople(), k = personKey(b), i = list.findIndex(p => personKey(p) === k);
     const rec = Object.assign({}, b, { id: i >= 0 ? list[i].id : Date.now().toString(36), name: name || b.name || '未名' });
@@ -216,10 +237,10 @@
   function removePerson(id) { savePeople(loadPeople().filter(p => p.id !== id)); }
   // 换成某人：整份替换共享生辰（不与上一个人的经纬度混在一起）
   function usePerson(id) {
-    const p = loadPeople().find(x => x.id === id);
+    const p = allPeople().find(x => x.id === id);
     if (!p) return null;
-    const b = Object.assign({}, p); delete b.id;
-    lsSet(LS_BIRTH, JSON.stringify(b));
+    const b = Object.assign({}, p); delete b.id; delete b.book;
+    putBirth(b);
     return b;
   }
   // 生辰里的年份、属相（立春前出生算上一年，按 2 月 4 日粗分；要准的另调八字）
@@ -235,9 +256,12 @@
     if (!famBar) return;
     const box = famBar.querySelector('.ppl');
     if (!box) return;
-    const list = loadPeople(), cur = currentPerson(), b = loadBirth();
-    box.innerHTML = list.map(p => `<span class="pc${cur && cur.id === p.id ? ' on' : ''}"><button type="button" data-pid="${p.id}" title="换成${escH(p.name)}的命盘">${escH(p.name)}</button>${cur && cur.id === p.id ? `<button type="button" class="x" data-del="${p.id}" title="删掉这个人" aria-label="删掉${escH(p.name)}">×</button>` : ''}</span>`).join('') +
+    const list = allPeople(), cur = currentPerson(), b = pageBirth(), inBook = {};
+    bookPeople.forEach(p => { inBook[personKey(p)] = 1; });
+    box.innerHTML = list.map(p => `<span class="pc${cur && cur.id === p.id ? ' on' : ''}"><button type="button" data-pid="${p.id}" title="换成${escH(p.name)}的命盘">${escH(p.name)}</button>${cur && cur.id === p.id && !inBook[personKey(p)] ? `<button type="button" class="x" data-del="${p.id}" title="删掉这个人" aria-label="删掉${escH(p.name)}">×</button>` : ''}</span>`).join('') +
       (b && b.when && !cur ? `<button type="button" class="add" title="把当前这一盘存成一个人，下次一点就换">＋ 存为…</button>` : list.length ? '' : `<span class="none">起一盘后可存，下次一点就换人</span>`);
+    const onc = box.querySelector('.pc.on');
+    if (onc && box.scrollWidth > box.clientWidth) box.scrollLeft = onc.offsetLeft - box.offsetLeft - 40;
     box.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => {
       const nb = usePerson(btn.dataset.pid);
       const t = famOf(curTool);
@@ -258,16 +282,17 @@
     };
   }
 
-  // —— 记一笔：八字、紫微、七政、占星四件，带着当前这一盘去同参总簿 ——
+  // —— 记一笔：八字、紫微、七政、占星四件，就在盘上开表单；簿没开成时才带着这一盘去命簿页 ——
   // 只在解过读盘禁制（本机记住了钥匙）或阁主模式的设备上出现；各页可设 window.TONGCAN_SUM = () => '盘的一句'
   const JOT = { bazi: 1, ziwei: 1, qizheng: 1, xingpan: 1 };
   function mountJot(bar, cur) {
     if (!JOT[cur] || !(lsGet('lock_key_mingbu') || lsGet('qj-owner') === '1')) return;
     const a = document.createElement('a');
     a.className = 'jot'; a.href = '/tongcan/'; a.textContent = '记一笔';
-    a.title = '把这一盘记进星命同参总簿';
+    a.title = '把这一盘记进命簿';
     a.onclick = e => {
       e.preventDefault();
+      if (window.MB && window.MB.store.key) { window.MB.jot(bookOpt()); return; }
       let sum = '';
       try { sum = typeof window.TONGCAN_SUM === 'function' ? String(window.TONGCAN_SUM() || '') : ''; } catch (err) { /* 盘还没起 */ }
       const q = new URLSearchParams({ add: cur, from: location.pathname + location.search });
@@ -276,6 +301,62 @@
     };
     bar.appendChild(a);
   }
+
+  // —— 命簿 ——
+  // Fabao.book()：取齐脚本、开簿，得 window.MB（/tongcan/pan.js）；这台设备没解过禁制就得 null，页面上什么都不多出来。
+  // 命部各页放 <div data-book="down">（盘下）与 <div data-book="up">（盘上），簿记自动挂上；
+  // body 的 data-book-tags 是落笔时打的各家标签，不写就按这一件自己的。
+  let bookP = null;
+  function book() {
+    if (bookP) return bookP;
+    if (!lsGet('lock_key_mingbu')) return Promise.resolve(null);
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = '/tongcan/pan.css?v=1';
+    document.head.appendChild(css);
+    const need = (has, src) => has ? Promise.resolve() : loadScript(src);
+    bookP = Promise.all([need(window.QM_JIEQI, '/qimen/jieqi.js?v=1'), need(window.QJ_LUNAR, '/fabao/lunar.js?v=1')])
+      .then(() => Promise.all([need(window.BZ, '/bazi/bazi.js?v=4'), need(window.TC, '/tongcan/tongcan.js?v=4')]))
+      .then(() => need(window.MB, '/tongcan/pan.js?v=1'))
+      .then(() => window.MB.store.useSaved())
+      .then(ok => ok ? window.MB.store.load().then(() => window.MB) : null)
+      .catch(() => { bookP = null; return null; });
+    return bookP;
+  }
+  function bookOpt() {
+    const t = document.body.dataset.bookTags;
+    return { tool: curTool, tags: t != null ? t.split(',').filter(Boolean) : JOT[curTool] ? [curTool] : [] };
+  }
+  function mountBook() {
+    const down = document.querySelector('[data-book="down"]'), up = document.querySelector('[data-book="up"]');
+    if (down || up) book().then(MB => { if (MB) MB.mount(down || up, Object.assign(bookOpt(), { up: down && up })); });
+  }
+  // 盘上选着哪步运、哪年、哪月、哪日：各页换选时来说一声，簿记据此点亮、预填。不带参数就是问现在选着什么
+  let focusV = {};
+  function focus(o) {
+    if (o) { focusV = o; document.dispatchEvent(new CustomEvent('fabao:focus')); }
+    return focusV;
+  }
+
+  // —— 当前命盘跟着人走 ——
+  const canCarry = () => { const t = famOf(curTool); return !!t && t.key === 'mingbu' && !!birthQuery(curTool, { when: '2000-01-01T00:00' }); };
+  // 命部的盘页若空着手打开（书签、站内链接），先把当前这位的生辰补进网址，页面脚本照网址起盘。没名没姓的（多半是「此刻」）不带
+  function carryBirth() {
+    const q = new URLSearchParams(location.search), b = loadBirth();
+    if (!canCarry() || q.get('d') || q.get('l') || !b || !b.when || !(b.name || currentPerson())) return;
+    new URLSearchParams(birthQuery(curTool, b)).forEach((v, k) => q.set(k, v));
+    try { history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash); } catch (e) { /* 本地直接开文件 */ }
+  }
+  // 别的标签页在另一件里换了人，这一页也换过去；同一件开两页是在比两个人，不动。正写着字时不换，只说一声
+  window.addEventListener('storage', e => {
+    if (e.key !== LS_BIRTH) return;
+    const b = loadBirth(), t = famOf(curTool);
+    if (!t || t.key !== 'mingbu' || !b || !b.when) return;
+    if (!canCarry()) { here = null; refreshMingbuLinks(); renderPeople(); document.dispatchEvent(new CustomEvent('fabao:birth')); document.dispatchEvent(new CustomEvent('fabao:person')); return; }
+    if (!b.name || lsGet(LS_FROM) === curTool || personKey(b) === personKey(pageBirth())) return;
+    const a = document.activeElement;
+    if (document.querySelector('.fb-modal.on') || (a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.value && a.type !== 'checkbox')) { toast('别的页已换成' + b.name + '，这里写着字，先不换', 3200); return; }
+    location.href = location.pathname + birthQuery(curTool, b);
+  });
 
   // —— 手机底栏：顶栏的法宝一多，手机上只放常用的四件，末一格「全部」回大堂 ——
   // 常用按本机用过的次数排（fabao.use），没用过的先放通书、梅花、三式、命部；正在用的那件总在栏上。
@@ -304,6 +385,7 @@
 
   function mountShell() {
     const cur = curTool = document.body.dataset.tool;
+    carryBirth();
     const F = famOf(cur);
     const curTab = F ? F.key : cur;
     const isKu = cur === 'ku';   // 法宝库大堂 /tools/：顶栏照旧，正文由 mountKu 现排
@@ -340,6 +422,7 @@
       top.after(bar);
       mountJot(bar, cur);
       renderPeople();
+      if (F.key === 'mingbu' && !F.item.lock) mountBook();
     }
     mountDock(curTab, isKu);
     refreshMingbuLinks();
@@ -786,8 +869,9 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   window.Fabao = {
     GAN, ZHI, dayHour, toLocalInput, fmt, bindWhen, linkedTime, toast, copy, askAI, FAMILIES, TOOLS,
     loadScript, share, qr, shake, gloss: () => { gloDirty.add(document.body); glossFlush(); },
-    birth: { save: saveBirth, replace: replaceBirth, load: loadBirth, query: birthQuery, minusHour, yearOf: birthYearOf },
-    people: { list: loadPeople, add: addPerson, remove: removePerson, use: usePerson, current: currentPerson, key: personKey, refresh: () => { refreshMingbuLinks(); renderPeople(); } }
+    birth: { save: saveBirth, replace: replaceBirth, load: loadBirth, page: pageBirth, query: birthQuery, minusHour, yearOf: birthYearOf },
+    book, focus,
+    people: { list: allPeople, extra: setBookPeople, add: addPerson, remove: removePerson, use: usePerson, current: currentPerson, key: personKey, refresh: () => { refreshMingbuLinks(); renderPeople(); } }
   };
   mountShell();
   pwa();

@@ -203,6 +203,9 @@
 
   <section class="fb-card hp-verdict" id="verdict" aria-live="polite" data-gloss></section>
 
+  <div id="bookA"></div>
+  <div id="bookB"></div>
+
   <div class="hp-grid" id="secs" hidden>
     <section class="fb-card hp-sec" aria-label="八字合婚">
       <h3>八字合婚<small>生肖 · 日干 · 日支 · 纳音 · 五行 · 命卦</small></h3>
@@ -227,7 +230,7 @@
 <script src="/kanyu/kanyu.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/hepan/hepan.js?v=2"></script>
-<script src="/fabao/fabao.js?v=21"></script>
+<script src="/fabao/fabao.js?v=22"></script>
 <script>
 (function () {
 'use strict';
@@ -321,6 +324,7 @@ function update(full) {
   renderResults();
   $('swapBtn').disabled = !(A && B);
   if (A) store.set(LS_A, A);
+  document.dispatchEvent(new CustomEvent('fabao:birth'));      // 盘旁簿记跟着重画
 }
 
 /* ================ 两人 ================ */
@@ -615,6 +619,11 @@ function renderVx() {
 
 loadState();
 update(true);
+// 命部条上（或别的标签页）换了人：本人跟着换；命簿开了，名单添上簿中的人
+document.addEventListener('fabao:person', () => { A = valid(F.birth.load()); editA = false; update(true); });
+document.addEventListener('fabao:people', renderChips);
+// 两人各自在簿中的记录
+F.book().then(MB => { if (MB) { MB.mount($('bookA'), { birth: () => A }); MB.mount($('bookB'), { birth: () => B }); } });
 })();
 </script>
 </body>

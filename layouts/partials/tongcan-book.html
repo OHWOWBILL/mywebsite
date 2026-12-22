@@ -1,4 +1,4 @@
-{{- /* 星命同参 · 总簿：把 data/tongcan/*.json（每次落笔一个，内容是密文 { iv, data }）并成 /tongcan/book.json。
+{{- /* 命簿：把 data/tongcan/*.json（每次落笔一个，内容是密文 { iv, data }）并成 /tongcan/book.json。
        文件名按落笔时刻起，按名排就是按时排。这里只搬密文，不解也解不开；页面拿读盘那把钥匙自己解。
        由 index.json（首页 JSON 输出，每次构建都会出）调用，本身不输出任何字。 */ -}}
 {{- $files := slice -}}

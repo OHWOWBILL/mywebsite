@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#17131F" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>星命同参 · 潜蛟阁法宝库</title>
+  <title>命簿 · 潜蛟阁法宝库</title>
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=11">
+  <link rel="stylesheet" href="/tongcan/pan.css?v=1">
   <style>
     .tc-lock { max-width: 340px; margin: 18px auto 6px; text-align: center; display: grid; gap: 10px; justify-items: center; }
     .tc-lock .fb-seal { width: 52px; height: 52px; font-size: 30px; background: var(--zhu); transform: rotate(-8deg); }
@@ -75,41 +76,6 @@
     .tc-chart:hover { color: var(--fg); }
     .tc-e-f .sp { flex: 1; }
     .tc-e-f .fb-btn { padding: 2px 10px; font-size: 12px; }
-    .tc-v { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
-    .tc-v button { padding: 2px 11px; border-radius: var(--r-sm); border: 1px solid var(--rule-2); background: none; color: var(--muted); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .15em; }
-    .tc-v button:hover { color: var(--fg); border-color: var(--zi-2); }
-    .tc-v button.on.ying { background: var(--lv); border-color: var(--lv); color: #10150f; }
-    .tc-v button.on.ban { background: var(--jin); border-color: var(--jin); color: #1a140a; }
-    .tc-v button.on.wei { background: var(--zhu); border-color: var(--zhu); color: #1a0f0c; }
-    .tc-v .due { color: var(--jin); }
-    .tc-v .due.late { color: var(--zhu); }
-    .tc-vnote { font-size: 13px; color: var(--fg-2); white-space: pre-wrap; padding-left: 10px; border-left: 2px solid var(--rule-2); }
-    .tc-np { font-size: 11.5px; color: var(--jin); letter-spacing: .1em; }
-
-    /* —— 表单（弹层） —— */
-    .tc-form { width: min(560px, 100%); align-items: stretch; gap: 10px; }
-    .tc-form h2 { text-align: center; }
-    .tc-form [hidden] { display: none !important; }
-    .tc-form input:not([type=checkbox]):not([type=radio]), .tc-form textarea, .tc-form select { background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 8px 10px; font-size: 14px; min-width: 0; }
-    .tc-form input:focus, .tc-form textarea:focus, .tc-form select:focus { outline: none; border-color: var(--zi-2); }
-    .tc-form label.f { display: grid; gap: 5px; font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .15em; }
-    .tc-form textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
-    .tc-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .tc-form .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tc-form .chips label { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--fg-2); cursor: pointer; }
-    .tc-form .chips label:has(input:checked) { border-color: var(--zi); background: rgba(122, 91, 192, .2); color: var(--fg); }
-    .tc-form .chips input { accent-color: var(--zi); }
-    .tc-form .row { display: flex; gap: 6px; align-items: center; }
-    .tc-form .row input { flex: 1; min-width: 0; }
-    .tc-form div.f { display: grid; gap: 6px; }
-    .tc-form .when { flex-wrap: wrap; }
-    .tc-form .when input { flex: 1 1 130px; }
-    .tc-form input, .tc-form select { color-scheme: dark; }
-    .tc-form #eSay { text-align: left; color: var(--jin); }
-    .tc-form #eSay:empty { display: none; }
-    .tc-form .ctx { font-size: 12.5px; color: var(--faint); padding: 8px 10px; background: var(--bg-3); border-radius: var(--r-sm); overflow-wrap: anywhere; }
-    .tc-form .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
-    .tc-form .acts .del { margin-right: auto; color: var(--zhu); }
 
     .tc-set { padding: 14px 16px; display: grid; gap: 12px; }
     .tc-set h3 { font-family: var(--font-title); font-size: 15px; letter-spacing: .2em; font-weight: 600; }
@@ -140,8 +106,6 @@
     .tc-yn .tc-dot { left: 8px; top: 8px; width: 11px; height: 11px; box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 5px var(--jin); }
     .tc-yn h5 { font-family: var(--font-title); font-weight: 600; font-size: 17px; letter-spacing: .1em; color: var(--jin); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
     .tc-yn h5 small { font-family: var(--font-mark); font-weight: 400; font-size: 12px; color: var(--faint); letter-spacing: .03em; }
-    .tc-jx { font-family: var(--font-title); }
-    .tc-jx.ji { color: var(--lv); } .tc-jx.xiong { color: var(--zhu); }
     .tc-fine { display: grid; gap: 2px; padding: 4px 0 2px 12px; border-left: 2px solid var(--rule-2); }
     .tc-fine .tc-txt { font-size: 14px; }
     .tc-fine .tc-txt b { font-family: var(--font-mark); font-weight: 400; font-size: 12.5px; color: var(--muted); margin-right: 8px; }
@@ -172,7 +136,6 @@
       .tc-roster h3, .tc-roster input { width: 100%; }
       .tc-who { width: auto; padding: 5px 10px; border-color: var(--rule-2); font-size: 13.5px; }
       .tc-who .r { display: none; }
-      .tc-form .two { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -181,8 +144,8 @@
   <header class="fb-head">
     <div class="fb-seal" aria-hidden="true">簿</div>
     <div>
-      <h1 class="fb-title">星命同参</h1>
-      <p class="fb-sub">总簿 · 一人一页 · 一事一笔</p>
+      <h1 class="fb-title">命簿</h1>
+      <p class="fb-sub">一人一页 · 一事一笔</p>
     </div>
   </header>
 
@@ -240,46 +203,6 @@
 
 </main>
 
-<div class="fb-modal" id="eModal" role="dialog" aria-modal="true" aria-labelledby="eTitle">
-  <form class="fb-modal-card tc-form" id="eForm" autocomplete="off">
-    <h2 id="eTitle">记一笔</h2>
-    <div class="ctx" id="eCtx" hidden></div>
-    <label class="f">何人<select id="ePid"></select></label>
-    <div class="f"><span class="fb-label" style="margin:0">挂在</span><div class="chips" id="eScope"></div></div>
-    <div class="two" id="eFlow">
-      <label class="f" id="eDyL">大运<select id="eDy"></select></label>
-      <label class="f" id="eLnL">流年<select id="eLn"></select></label>
-      <label class="f" id="eLyL">流月<select id="eLy"></select></label>
-      <label class="f" id="eLrL">流日<select id="eLr"></select></label>
-    </div>
-    <div class="f" id="eAtL"><span class="fb-label" style="margin:0">时日</span>
-      <div class="row when"><input type="date" id="eD" min="1800-01-01" max="2199-12-31" aria-label="日期"><input type="time" id="eH" aria-label="钟点（可空）"><button class="fb-btn" type="button" id="eNow">此刻</button></div>
-      <input type="text" id="eAt" placeholder="只记得大概就手写：2026-11 或 2026" aria-label="手写时日">
-    </div>
-    <p class="fb-fine" id="eSay" aria-live="polite"></p>
-    <div class="f"><span class="fb-label" style="margin:0">类别</span><div class="chips" id="eKind"></div></div>
-    <div class="f" id="eDueL"><span class="fb-label" style="margin:0">应期</span>
-      <div class="row when"><input type="date" id="eDueD" min="1800-01-01" max="2199-12-31" aria-label="应期日期"><input type="text" id="eDue" placeholder="或手写：2027-03、2027（可空）" aria-label="手写应期"></div>
-    </div>
-    <label class="f">事由<input type="text" id="eT" maxlength="60" placeholder="一句话"></label>
-    <label class="f">细节<textarea id="eX" placeholder="经过、断语、依据"></textarea></label>
-    <div class="f"><span class="fb-label" style="margin:0">各家</span><div class="chips" id="eTags"></div></div>
-    <div class="two">
-      <div class="f"><span class="fb-label" style="margin:0">吉凶</span><div class="chips" id="eJx"></div></div>
-      <label class="f">事类<select id="eLei"></select></label>
-    </div>
-    <div id="eVBox" hidden>
-      <div class="f"><span class="fb-label" style="margin:0">应验</span><div class="chips" id="eV"></div></div>
-      <label class="f" style="margin-top:8px">实况<textarea id="eVn" style="min-height:70px" placeholder="后来真的怎样"></textarea></label>
-    </div>
-    <div class="acts">
-      <button class="fb-btn ghost del" type="button" id="eDel" hidden>删去这笔</button>
-      <button class="fb-btn ghost" type="button" data-close>不记了</button>
-      <button class="fb-btn primary" id="eGo">入 簿</button>
-    </div>
-  </form>
-</div>
-
 <div class="fb-modal" id="pModal" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <form class="fb-modal-card tc-form" id="pForm" autocomplete="off">
     <h2 id="pTitle">添一人</h2>
@@ -307,33 +230,12 @@
 </div>
 
 
-<div class="fb-modal" id="cModal" role="dialog" aria-modal="true" aria-labelledby="cTitle">
-  <form class="fb-modal-card tc-form" id="cForm" autocomplete="off">
-    <h2 id="cTitle">点评</h2>
-    <label class="f">谁的点评<input type="text" id="cWho" maxlength="16" placeholder="自断、某师傅、某派……"></label>
-    <div class="two">
-      <label class="f">旺衰<input type="text" id="cWs" maxlength="40"></label>
-      <label class="f">旺弱<input type="text" id="cWr" maxlength="40"></label>
-    </div>
-    <label class="f">格局<input type="text" id="cGj" maxlength="60"></label>
-    <div class="two">
-      <label class="f">喜<input type="text" id="cXi" maxlength="60"></label>
-      <label class="f">忌<input type="text" id="cJi" maxlength="60"></label>
-    </div>
-    <label class="f">总结<textarea id="cZ" placeholder="一句断语或一段总论"></textarea></label>
-    <div class="acts">
-      <button class="fb-btn ghost del" type="button" id="cDel" hidden>删去这份</button>
-      <button class="fb-btn ghost" type="button" data-close>不写了</button>
-      <button class="fb-btn primary">入 簿</button>
-    </div>
-  </form>
-</div>
-
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
-<script src="/tongcan/tongcan.js?v=3"></script>
-<script src="/fabao/fabao.js?v=21"></script>
-<script src="/tongcan/app.js?v=2"></script>
+<script src="/tongcan/tongcan.js?v=4"></script>
+<script src="/fabao/fabao.js?v=22"></script>
+<script src="/tongcan/pan.js?v=1"></script>
+<script src="/tongcan/app.js?v=3"></script>
 </body>
 </html>
