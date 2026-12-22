@@ -7,6 +7,8 @@
              空宫若又逢四柱支辰，是填实，以实论（039-066）。
      四柱落宫 —— 年为本身岁驾，月为兄弟，日为夫妻，时为子息，胎元为父母，各看其宫主星所到之处（039-072）；
              月管初二十五年，日管中二十五年，时管末二十五年。
+     紫微 —— 十二宫本就以地支安，四柱之支即所在之宫；时辰与八字同用一个钟点（含真太阳时、夏令时）。
+             引擎 /ziwei/ziwei.js 较大，页面选了紫微才取，故 ZW 由调用处传入。
      恩难 —— 以命主五行论：生命主者恩，克命主者难（039-003、039-049）。
    只摆事实，不下断语。浏览器里挂 window.HC；node 里 require 即得同一对象。
    ========================================================= */
@@ -128,6 +130,38 @@
     return L.join('\n');
   }
 
-  var api = { GUAN: GUAN, ROLE: ROLE, kongZhi: kongZhi, xushi: xushi, build: build, flow: flow, text: text, stText: stText };
+  /* ---------------- 紫微 ---------------- */
+  // P：BZ.chart 的结果。用它定时辰的钟点（已扣夏令时、已折真太阳时）去安星，两盘时辰必同
+  function zwChart(ZW, P) {
+    var c = P.clock;
+    return ZW.chart({ cal: 'solar', y: c.y, m: c.mo, d: c.d, t: ZW.timeIndexOf(c.h), g: P.male ? '男' : '女', ms: P.utc });
+  }
+  function zwLayer(ZW, Zc, label, s) {
+    return { label: label, br: s.br, gan: s.gan, zhi: s.zhi, house: Zc.palaces[s.br].name, names: s.names, hua: ZW.flyByGan(Zc, s.gan) };
+  }
+  // 某年（可再到某月）的限与流。k：流月序，0 为正月（寅月）。历表排不到的年份得 null
+  function zwFlow(ZW, Zc, y, k) {
+    var age = ZW.nominalAge(Zc, y), first = Math.min.apply(null, Zc.palaces.map(function (p) { return p.dx[0]; })), Y;
+    if (age < 1) return null;
+    try { Y = ZW.yun(Zc, y, k != null ? k + 1 : null); } catch (e) { return null; }
+    if (!Y.decadal || !Y.yearly) return null;
+    var L = [zwLayer(ZW, Zc, age < first ? '童限' : '大限', Y.decadal), zwLayer(ZW, Zc, '流年', Y.yearly)];
+    if (Y.monthly) L.push(zwLayer(ZW, Zc, '流月', Y.monthly));
+    return { age: age, layers: L, xiao: Y.age ? { br: Y.age.br, house: Zc.palaces[Y.age.br].name } : null };
+  }
+  var zwStar = function (s) { return s.name + (s.bright || '') + (s.hua ? '化' + s.hua : ''); };
+  function zwHua(ZW, Zc, L) { return L.map(function (h) { return h.star + '化' + h.hua + '入' + ZW.ZHI[h.to] + '宫' + Zc.palaces[h.to].name; }).join('、'); }
+  function zwText(ZW, P, Zc, fl) {
+    var I = Zc.info, L = ['【紫微】', '农历' + I.lunar + '，' + I.yinyang + '，' + I.ju + '，命主' + I.soul + '，身主' + I.body];
+    for (var k = 0; k < 12; k++) {
+      var p = Zc.palaces[mod(Zc.ming - k, 12)], on = P.pillars.map(function (q, i) { return q.zhi === p.br ? GUAN[i].k : ''; }).join('');
+      L.push(p.name + (p.body ? '（身宫）' : '') + ' ' + p.gan + p.zhi + ' ' + p.dx.join('-') + '岁：' + (p.major.map(zwStar).join(' ') || '空宫') + (p.minor.length ? '｜' + p.minor.map(zwStar).join(' ') : '') + (on ? '｜八字' + on + '支在此' : ''));
+    }
+    if (fl) fl.layers.forEach(function (l) { L.push(l.label + l.gan + l.zhi + '，命宫在' + ZW.ZHI[l.br] + '宫' + l.house + '：' + zwHua(ZW, Zc, l.hua)); });
+    if (fl && fl.xiao) L.push('小限在' + ZW.ZHI[fl.xiao.br] + '宫' + fl.xiao.house);
+    return L.join('\n');
+  }
+
+  var api = { zwChart: zwChart, zwFlow: zwFlow, zwText: zwText, GUAN: GUAN, ROLE: ROLE, kongZhi: kongZhi, xushi: xushi, build: build, flow: flow, text: text, stText: stText };
   if (isNode) module.exports = api; else root.HC = api;
 })(this);
