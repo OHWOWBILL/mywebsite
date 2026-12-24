@@ -32,6 +32,7 @@
       <button type="button" data-mode="one">一卦</button>
       <button type="button" data-mode="pair">二选一</button>
     </div>
+    <button type="button" class="fb-btn ghost" id="pairPreset" data-two title="两边换一对名字；也可以直接在盘上改">A / B</button>
     <div class="fb-seg" id="methodSeg" role="group" aria-label="起卦方式">
       <button type="button" data-m="time">时间</button>
       <button type="button" data-m="num">报数</button>
@@ -39,30 +40,23 @@
       <button type="button" data-m="pick">自选</button>
     </div>
     <input type="datetime-local" id="dtInput" data-for="time num pick" aria-label="起卦时间">
-    <div class="mh-in" data-for="num">
-      <span data-two data-name="0">做</span>
-      <input type="number" id="numA" inputmode="numeric" min="1" placeholder="上数" aria-label="上卦数">
-      <input type="number" id="numB" inputmode="numeric" min="1" placeholder="下数" aria-label="下卦数">
-    </div>
-    <div class="mh-in" data-for="pick">
-      <span data-two data-name="0">做</span>
-      <select id="pickU0" aria-label="上卦"></select>
-      <select id="pickL0" aria-label="下卦"></select>
-      <select id="pickD0" aria-label="动爻"></select>
-    </div>
-    <div class="mh-two" data-two>
-      <div class="mh-in" data-for="num">
-        <span data-name="1">不做</span>
-        <input type="number" id="numC" inputmode="numeric" min="1" placeholder="上数" aria-label="第二卦上卦数">
-        <input type="number" id="numD" inputmode="numeric" min="1" placeholder="下数" aria-label="第二卦下卦数">
+    <div class="mh-sides" data-for="num pick">
+      <div class="mh-in">
+        <span data-two data-name="0">做</span>
+        <input type="number" id="numA" data-for="num" inputmode="numeric" min="1" placeholder="上数" aria-label="上卦数">
+        <input type="number" id="numB" data-for="num" inputmode="numeric" min="1" placeholder="下数" aria-label="下卦数">
+        <select id="pickU0" data-for="pick" aria-label="上卦"></select>
+        <select id="pickL0" data-for="pick" aria-label="下卦"></select>
+        <select id="pickD0" data-for="pick" aria-label="动爻"></select>
       </div>
-      <div class="mh-in" data-for="pick">
+      <div class="mh-in" data-two>
         <span data-name="1">不做</span>
-        <select id="pickU1" aria-label="第二卦上卦"></select>
-        <select id="pickL1" aria-label="第二卦下卦"></select>
-        <select id="pickD1" aria-label="第二卦动爻"></select>
+        <input type="number" id="numC" data-for="num" inputmode="numeric" min="1" placeholder="上数" aria-label="第二卦上卦数">
+        <input type="number" id="numD" data-for="num" inputmode="numeric" min="1" placeholder="下数" aria-label="第二卦下卦数">
+        <select id="pickU1" data-for="pick" aria-label="第二卦上卦"></select>
+        <select id="pickL1" data-for="pick" aria-label="第二卦下卦"></select>
+        <select id="pickD1" data-for="pick" aria-label="第二卦动爻"></select>
       </div>
-      <button type="button" class="fb-btn ghost" id="pairPreset" title="两边的名字换一对，也可以直接在盘上改">A / B</button>
     </div>
   </section>
 
@@ -71,7 +65,7 @@
       <button type="button" class="fb-btn primary" id="castBtn" data-for="random">起卦</button>
       <span class="fb-step" data-unit="时辰" id="step" data-for="time num"></span>
       <button type="button" class="fb-btn ghost" id="nowBtn" data-for="time num">此刻</button>
-      <div id="qiguaInfo"><span class="fb-note" id="when"></span><span class="fb-key" id="duan"></span></div>
+      <div id="qiguaInfo" aria-live="polite"><span class="fb-note" id="when"></span><span class="fb-key" id="duan"></span></div>
       <button type="button" class="fb-btn" id="copyBtn">复制</button>
     </div>
     <div class="pan" id="pan"></div>

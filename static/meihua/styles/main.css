@@ -5,18 +5,17 @@
    ========================================================= */
 
 /* —— 起卦 —— */
-.mh-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mh-ctl, .mh-sides, .mh-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .mh-ctl input[type=datetime-local] { width: 14.5em; }
-.mh-in { display: flex; align-items: center; gap: 8px; }
-.mh-in + .mh-two, .mh-two .mh-in { margin-left: 8px; }
-.mh-in > span { font-family: var(--font-title); font-size: 14px; color: var(--fg-2); max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mh-in input[type=number] { width: 6em; }
-.mh-two { display: flex; align-items: center; gap: 8px; }
+.mh-ctl input[type=number] { width: 6em; }
+.mh-in > span { max-width: 8em; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-mode=pair] .mh-sides { flex-basis: 100%; gap: 8px 32px; }      /* 两边的数排在同一行 */
 
 /* —— 盘头 —— */
-.mh { --bar: #A7A1B6; --h: 13px; --p: 32px; --w: 212px; --cut: 32px; --mk: 23px; --lab: 36px; padding: 12px 16px; }
+.mh { --bar: #A7A1B6; --h: 13px; --p: 32px; --w: 210px; --cut: 32px; --mk: 13px; --lab: 36px; padding: 12px 16px; }
 .mh .fb-ph { margin-bottom: 12px; }
-#qiguaInfo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 28px; margin-left: 8px; }
+#qiguaInfo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 28px; }
+[data-m=time] #qiguaInfo, [data-m=num] #qiguaInfo, [data-m=random] #qiguaInfo { margin-left: 8px; }
 #when { font-family: var(--font-title); }
 #duan { font-size: 16px; color: var(--fg-2); letter-spacing: 0; }
 #duan strong { font-size: 20px; letter-spacing: .08em; }
@@ -24,7 +23,7 @@
 
 /* —— 三柱：左边一窄列是标目（本、爻题、卦辞），右边与爻画齐头 —— */
 .pan { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 44px; transition: opacity .16s; }
-.gua-card { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
+.gua-card { min-width: 0; display: grid; grid-template-columns: minmax(0, calc(var(--lab) + var(--w))) minmax(52px, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 .gua-name { grid-column: 1 / -1; display: flex; align-items: baseline; padding: 0 0 8px; text-align: left; font-family: var(--font-title); }
 .gua-name > i { flex: 0 0 var(--lab); font-style: normal; font-size: 14px; color: var(--muted); }
 .gua-name.active > i { color: var(--zi-2); }
@@ -32,7 +31,7 @@
 .matched-name small { font-weight: 400; font-size: 14px; letter-spacing: 0; color: var(--muted); margin-right: 6px; }
 
 .yao-viz { grid-row: 2 / span 2; grid-column: 1; }
-.yao-row { height: var(--p); display: grid; grid-template-columns: var(--lab) var(--w); align-items: center; margin: 0 -8px; padding: 0 8px; border-radius: var(--r-xs); }
+.yao-row { width: calc(100% + 16px); height: var(--p); display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); align-items: center; margin: 0 -8px; padding: 0 8px; border-radius: var(--r-xs); }
 .yao-row:nth-child(4) { margin-top: 8px; }
 .yao-label { font-style: normal; font-family: var(--font-title); font-size: 12px; color: var(--faint); text-align: left; }
 .yao-line { position: relative; display: flex; justify-content: space-between; height: var(--h); color: var(--bar); }
@@ -40,11 +39,13 @@
 .yao-line.yang { background: currentColor; }
 .yao-line.yin::before, .yao-line.yin::after { content: ""; width: calc(50% - var(--cut) / 2); background: currentColor; }
 .yao-row.dong .yao-line, .yao-row.dong .yao-label { color: var(--zhu); }
-.yao-row:hover, .yao-row.active { background: var(--bg-4); }
-/* 老阳作圈，老阴作叉 */
-.mk { position: absolute; left: 50%; top: 50%; width: var(--mk); height: var(--mk); transform: translate(-50%, -50%); }
-.yang .mk { border: 2px solid currentColor; border-radius: 50%; background: var(--bg-2); }
-.yin .mk { background: linear-gradient(45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(-45deg, transparent calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); scale: .7; }
+.yao-row.active { background: var(--bg-4); }
+@media (hover: hover) { .yao-row:hover { background: var(--bg-4); } .gua-name:hover > i { color: var(--fg); } }
+/* 动爻右边照旧法记一笔：老阳作圈，老阴作叉 */
+.mk { position: absolute; left: calc(100% + 8px); top: 50%; width: var(--mk); height: var(--mk); transform: translateY(-50%); }
+.yang .mk { border: 2px solid currentColor; border-radius: 50%; }
+.yin .mk::before, .yin .mk::after { content: ""; position: absolute; left: calc(50% - 1px); top: -1px; bottom: -1px; width: 2px; background: currentColor; transform: rotate(45deg); }
+.yin .mk::after { transform: rotate(-45deg); }
 
 .tri { grid-column: 2; align-self: center; font-family: var(--font-title); line-height: 1.5; }
 .tri.up { grid-row: 2; }
@@ -70,7 +71,7 @@
 .ci .more span { display: block; color: var(--muted); }
 
 /* —— 二选一：两行三柱，行首是哪一边、吉凶、体的旺衰 —— */
-.pan.pair { --h: 8px; --p: 18px; --w: 136px; --cut: 22px; --mk: 14px; grid-template-columns: 96px repeat(3, minmax(0, 1fr)); column-gap: 36px; }
+.pan.pair { --h: 8px; --p: 18px; --w: 136px; --cut: 22px; --mk: 10px; grid-template-columns: 96px repeat(3, minmax(0, 1fr)); column-gap: 36px; }
 .side { grid-row: span 2; font-family: var(--font-title); }
 .mh .side input.nm[type=text] { width: 100%; min-height: 0; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0; font-family: var(--font-title); font-weight: 600; font-size: 20px; line-height: 34px; text-overflow: ellipsis; }
 .mh .side input.nm[type=text]:hover { border-color: var(--rule-2); }
@@ -81,7 +82,8 @@
 .pair .ci ~ .side::before { content: ""; position: absolute; left: 0; right: 0; margin-top: -12px; border-top: 1px solid var(--rule); }
 .pair .gua-name { padding-bottom: 4px; }
 .pair .matched-name { font-size: 20px; }
-.pair .yao-row { grid-template-columns: var(--w); }
+.pair .gua-card { grid-template-columns: minmax(0, var(--w)) minmax(52px, 1fr); }
+.pair .yao-row { grid-template-columns: 100%; }
 .pair .yao-row:nth-child(4) { margin-top: 5px; }
 .pair .yao-label { display: none; }
 .pair .tri b { font-size: 14px; }
@@ -95,14 +97,20 @@
 #shu { margin-left: auto; text-align: right; }
 #shu span { display: block; }
 #xiang { margin-top: 16px; }
-#xiang > div { padding: 0 16px 16px; font-size: 14px; line-height: 1.9; color: var(--fg-2); white-space: pre-line; columns: 2; column-gap: 48px; }
+#xiang > div { padding: 0 16px 16px; font-size: 14px; line-height: 1.8; color: var(--fg-2); columns: 2; column-gap: 44px; }
+#xiang p + p { margin-top: 8px; }
 
 @media (max-width: 860px) {
-  .mh { --h: 9px; --p: 22px; --w: 100%; --cut: 16px; --mk: 17px; --lab: 52px; padding: 12px; }
+  .mh-ctl #methodSeg, .mh-ctl input[type=datetime-local], .mh-sides, .mh-in { flex: 1 0 100%; width: 100%; }
+  .mh-in > span { flex: 0 0 4em; }
+  .mh-in input[type=number], .mh-in select { flex: 1 1 0; width: 0; }
+  .mh { --h: 9px; --p: 22px; --w: 100%; --cut: 14px; --mk: 10px; --lab: 52px; padding: 12px; }
   .mh .fb-ph { flex-wrap: wrap; margin-bottom: 8px; }
-  #qiguaInfo { order: 9; flex: 1 0 100%; justify-content: space-between; margin-left: 0; }
+  #mh #qiguaInfo { order: 9; flex: 1 0 100%; justify-content: space-between; margin-left: 0; }
+  #mh[data-m=pick] #qiguaInfo { order: 0; flex: 1 1 0; }      /* 自选没有翻动按钮，两句提到「复制」左边 */
   #copyBtn { margin-left: auto; }
-  .pan, .pan.pair { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; }
+  .pan, .pan.pair { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+  .mk { left: calc(100% + 6px); }
   .gua-card { display: block; }
   .gua-name { width: 100%; padding-bottom: 2px; }
   .gua-name > i { flex-basis: 18px; font-size: 12px; }
@@ -121,8 +129,9 @@
   .ci.cur .jing { font-size: 20px; }
   .ci:not(.cur) .bai, .ci:not(.cur) h3, .ci:not(.cur) .more { display: none; }
   /* 二选一：两行三柱挨着放，底下是点中那一边的三条辞 */
-  .pan.pair { --h: 6px; --p: 12px; --cut: 14px; --mk: 11px; }
-  .side { grid-row: auto; grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  .pan.pair { --h: 6px; --p: 12px; --cut: 14px; --mk: 9px; }
+  .side { position: relative; grid-row: auto; grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  .side.on::after { content: ""; position: absolute; left: -8px; top: 7px; width: 2px; height: 16px; background: var(--zi-2); }
   .mh .side input.nm[type=text] { flex: 1; min-height: 0; font-size: 16px; line-height: 30px; color: var(--muted); }
   .mh .side.on input.nm[type=text] { color: var(--fg); }
   .side b { font-size: 16px; }
@@ -131,8 +140,10 @@
   .pair .yao-row:nth-child(4) { margin-top: 3px; }
   .pair .ci { order: 1; }
   .pair .ci:not(.on) { display: none; }
-  .pair .ci ~ .side, .pair .ci ~ .gua-card { margin-top: 0; padding-top: 0; }
+  .pair .ci ~ .side { margin-top: 6px; padding-top: 0; }
+  .pair .ci ~ .gua-card { margin-top: 0; padding-top: 0; }
   .pair .ci ~ .side::before { display: none; }
   #shu { order: -1; flex-basis: 100%; margin: 0 0 4px 14px; text-align: left; }
   #xiang > div { columns: 1; }
 }
+@media (max-width: 350px) { .pan, .pan.pair { column-gap: 14px; } }

@@ -306,13 +306,17 @@
     say();
   }
 
-  // 正在读的爻、摊开的那一条辞
+  // 每柱原本该读的那一条：本卦动爻、变卦变爻、互卦卦辞
+  const home = (cast, type) => type === 'hu' ? null : cast.dong - 1;
+
+  // 点开别的爻才标出来，原本那一条不标；另记下摊开的是哪一条
   function mark() {
     const pan = $('pan');
     pan.querySelectorAll('.gua-card').forEach(el => {
-      const k = sides[el.dataset.i].sel[el.dataset.card];
-      el.querySelector('.gua-name').classList.toggle('active', k == null);
-      el.querySelectorAll('.yao-row').forEach(b => b.classList.toggle('active', +b.dataset.idx === k));
+      const s = sides[el.dataset.i], type = el.dataset.card, k = s.sel[type], away = k !== home(s.cast, type);
+      const set = (b, on) => { b.classList.toggle('active', on && away); b.setAttribute('aria-pressed', on); };
+      set(el.querySelector('.gua-name'), k == null);
+      el.querySelectorAll('.yao-row').forEach(b => set(b, +b.dataset.idx === k));
     });
     pan.querySelectorAll('[data-i]').forEach(el => {
       const on = +el.dataset.i === cur.i;
@@ -366,7 +370,11 @@
     if (!box.open || body.dataset.of === t) return;
     body.dataset.of = t;
     if (!detailData) body.textContent = '';
-    loadDetail().then(d => { if (body.dataset.of === t) body.textContent = (d[hex.name] && d[hex.name][k]) || '（原资料缺少此爻的详解）'; });
+    loadDetail().then(d => {
+      if (body.dataset.of !== t) return;
+      const txt = (d[hex.name] && d[hex.name][k]) || '（原资料缺少此爻的详解）';
+      body.innerHTML = txt.split(/\n+/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join('');
+    });
   }
 
   // =========================================================
@@ -424,11 +432,11 @@
 
   // 分享图：一卦以「本 之 变」为题；二选一以两边为题
   function shareCard() {
-    const s = sides[0], { r, j, cast } = s, T = textOf(r.ben), y = T.yao[cast.dong - 1], N = pairNames(), url = link(true);
+    const s = sides[0], { r, j, cast } = s, T = textOf(r.ben), N = pairNames(), url = link(true);
     const meta = `${METHOD_NAME[cast.method]} ${(lunarLabel(cast.date) || {}).text || Fabao.fmt(cast.date)}`;
     if (mode === 'pair') return { title: N.join(' / '), key: pairVerdict(sides, N).t, meta, url,
       lines: [].concat(...sides.map((x, i) => [[N[i], `${x.r.ben.name} 之 ${x.r.bian.name}，互${x.r.hu.short}，${x.j.ty.text}，${x.j.lean}`], ...threeOf(x.r, x.j).filter(b => b.k === '本' && b.ci).map(b => ['动爻', `${b.ci[0]}　${b.ci[1]}`])])) };
-    return { title: `${r.ben.name} 之 ${r.bian.name}`, key: tiyong(s), meta, url, lines: [['卦辞', T.gua], y && ['动爻', `${y[0]}　${y[1]}`], ['互卦', r.hu.name]].filter(Boolean) };
+    return { title: `${r.ben.name} 之 ${r.bian.name}`, key: tiyong(s), meta, url, lines: [['卦辞', T.gua], ...threeOf(r, j).filter(b => b.ci).map(b => b.k === '互' ? ['互卦', `${b.hex.name}　${b.ci[1]}`] : [b.k === '本' ? '动爻' : '变爻', b.ci.join('　')])] };
   }
 
   window.Meihua = { text: plainText, note: noteText, card: shareCard, isPair: () => mode === 'pair' };
@@ -461,7 +469,7 @@
     show(L.map(c => c || castRandom()));         // 浏览器不支持农历时退回随机
   }
   function show(casts) {
-    sides = casts.map(c => { const r = readCast(c), d = c.dong - 1; return { cast: c, r, j: judge(r, c.date), sel: { ben: d, hu: null, bian: d } }; });
+    sides = casts.map(c => { const r = readCast(c), sel = {}; TYPES.forEach(t => { sel[t] = home(c, t); }); return { cast: c, r, j: judge(r, c.date), sel }; });
     cur = { i: Math.min(cur.i, sides.length - 1), type: 'ben' };
     wait(false);
     render();
@@ -471,6 +479,7 @@
   function wait(on) {
     $('mh').classList.toggle('wait', on);
     document.querySelectorAll('#mh .fb-pf button, #copyBtn').forEach(b => { b.disabled = on; });
+    if (on) Fabao.sum((mode === 'pair' ? '二选一 · ' : '') + '报数');
   }
 
   // 这一盘的网址：?m=num&g=12-34（报数）、?m=random&g=2-5-3（上、下、动）、pair=1、t=时刻。时间起卦而没改过时刻的不带 t，刷新仍是此刻
@@ -490,6 +499,7 @@
     document.querySelectorAll('[data-two]').forEach(el => { el.hidden = mode !== 'pair'; });
     $('modeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
     $('methodSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === method));
+    document.body.dataset.mode = mode; $('mh').dataset.m = method;
     // 实心紫一屏一个：随机给「起卦」，其余给「复制」
     $('copyBtn').classList.toggle('primary', method !== 'random');
     naming();
@@ -525,7 +535,7 @@
     // 自选：上卦、下卦、动爻三格，按先天数排
     [0, 1].forEach(i => {
       ['U', 'L'].forEach(k => { $('pick' + k + i).innerHTML = TRIGRAMS.map((t, x) => `<option value="${x + 1}">${t.element} ${t.name}</option>`).join(''); });
-      $('pickD' + i).innerHTML = YAO_LABELS.map((t, x) => `<option value="${x + 1}">${t}爻动</option>`).join('');
+      $('pickD' + i).innerHTML = YAO_LABELS.map((t, x) => `<option value="${x + 1}">${t}爻</option>`).join('');
       ['U', 'L', 'D'].forEach(k => $('pick' + k + i).addEventListener('change', cast));
     });
     try { const n = JSON.parse(load('names')); if (Array.isArray(n) && n.length === 2) names = n.map(String); } catch (e) { /* 记坏了就当没记 */ }
@@ -563,7 +573,9 @@
     });
     $('methodSeg').addEventListener('click', e => {
       const b = e.target.closest('button');
-      if (b && b.dataset.m !== method) { method = b.dataset.m; save('method', method); turn(); }
+      if (!b || b.dataset.m === method) return;
+      method = b.dataset.m; save('method', method); turn();
+      if (method === 'random') Fabao.openFold(false);      // 没有要填的，手机上直接看盘
     });
     ['numA', 'numB', 'numC', 'numD'].forEach(id => {
       $(id).addEventListener('input', cast);
