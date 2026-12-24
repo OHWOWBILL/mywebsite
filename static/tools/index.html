@@ -5,89 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#17131F" />
   <title>法宝库 · 潜蛟阁</title>
-  <meta name="description" content="潜蛟阁法宝库：阁主自制的术数工具，通书（黄历 · 择日 · 流年）、梅花、六爻、三式（奇门 · 六壬 · 太乙）、灵签、命部（八字 · 紫微 · 七政 · 占星 · 合盘 · 姓名）、十二长生、堪舆（玄空 · 九星）、医部（子午流注 · 五运六气 · 体质辨识）、相部，打开即用，可装到桌面断网用。" />
+  <meta name="description" content="潜蛟阁法宝库：阁主自制的术数工具。易占（梅花 · 六爻 · 大衍 · 灵签）、命部（八字 · 紫微 · 七政 · 占星 · 合参 · 合盘 · 姓名 · 长生）、三式（奇门 · 六壬 · 太乙 · 金口诀）、通书（黄历 · 择日 · 流年）、堪舆（玄空八宅 · 九星气学）、医部（子午流注 · 五运六气 · 体质辨识），打开即用，断网也能用。" />
   <meta property="og:title" content="法宝库 · 潜蛟阁" />
-  <meta property="og:description" content="阁主自制的术数工具，按山医命卜相分门，打开即用。" />
+  <meta property="og:description" content="阁主自制的术数工具，打开即用。" />
   <link rel="canonical" href="https://ohwowbill.com/tools/" />
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=11">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=12">
   <style>
-    /* 法宝库大堂：一屏小牌，按五门分行；牌子由 /fabao/fabao.js 的 TOOLS 现排（与顶栏同一份名单） */
-    .ku-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 4px; color: var(--muted); font-size: 14px; letter-spacing: .12em; margin: -8px 0 24px; }
-    .ku-now span { color: var(--faint); margin-right: 6px; }
+    /* 法宝库大堂：像辞书的部首目录，一组一行；名单由 /fabao/fabao.js 的 TOOLS、FAMILIES 现排（与顶栏同一份） */
+    .ku-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 4px; min-height: 40px; line-height: 40px; color: var(--muted); font-size: 14px; }
+    .ku-now span { color: var(--faint); margin-right: 4px; }
     .ku-now b { font-family: var(--font-title); font-weight: 600; color: var(--fg); font-size: 16px; }
-    .ku-again { margin-left: auto; color: var(--jin); text-decoration: none; font-family: var(--font-title); letter-spacing: .15em; padding: 6px 14px; border: 1px solid rgba(217,174,78,.4); border-radius: var(--r-sm); }
-    .ku-again:hover { background: rgba(217,174,78,.1); }
+    .ku-again { margin-left: auto; color: var(--zi-2); text-decoration: none; }
+    .ku-again b { margin-left: 8px; }
+    .ku-again:hover b { color: var(--zi-2); }
+
+    .ku-list { display: grid; grid-template: repeat(4, auto) / minmax(0, 1.16fr) minmax(0, 1fr); grid-auto-flow: column; column-gap: 48px; border-bottom: 1px solid var(--rule); }
+    .ku-g { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: baseline; padding: 14px 0; border-top: 1px solid var(--rule); }
+    .ku-g h2 { font-family: var(--font-title); font-weight: 600; font-size: 28px; line-height: 40px; letter-spacing: .08em; white-space: nowrap; color: var(--fg); }
+    .ku-g h2 a { color: inherit; text-decoration: none; transition: color .16s; }
+    .ku-g h2 a:hover { color: var(--zi-2); }
+    .ku-g h2 i { font-style: normal; font-weight: 400; font-size: 12px; letter-spacing: 0; vertical-align: top; line-height: 20px; color: var(--faint); }
+    .ku-g p { display: flex; flex-wrap: wrap; margin: 0 -10px; }
+    .ku-g p a { padding: 0 10px; line-height: 40px; font-family: var(--font-title); font-size: 16px; color: var(--fg-2); text-decoration: none; white-space: nowrap; border-radius: var(--r-sm); transition: color .16s, background-color .16s; }
+    .ku-g p a:hover { color: var(--fg); background: var(--bg-4); }
 
     /* 我想问：一排问句，点了直达（名单在 data/wenti.yaml） */
-    .ku-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 24px; }
-    .ku-ask-h { font-family: var(--font-title); font-size: 13px; color: var(--faint); letter-spacing: .2em; margin-right: 4px; }
-    .ku-ask a { font-size: 14px; color: var(--fg-2); text-decoration: none; padding: 4px 12px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--bg-2); white-space: nowrap; transition: border-color .2s, color .2s; }
-    .ku-ask a:hover { color: var(--fg); border-color: var(--zi-2); }
-    .ku-ask-more { font-size: 13px; color: var(--zi-2); padding: 4px 8px; font-family: var(--font-title); letter-spacing: .1em; }
-    .ku-ask-more:hover { color: var(--fg); }
-
-    .ku-men { display: flex; flex-direction: column; gap: 14px; }
-    .ku-row { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
-    .ku-seal {
-      width: 40px; height: 40px; margin-top: 8px; display: grid; place-items: center; text-decoration: none;
-      font-family: var(--font-title); font-weight: 900; font-size: 19px; color: var(--zi-2);
-      border: 1px solid var(--rule-2); border-radius: 6px; transition: color .2s, border-color .2s;
-    }
-    .ku-seal:hover { color: var(--fg); border-color: var(--zi-2); }
-    .ku-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-    .ku-tile {
-      display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center;
-      padding: 12px 16px; text-decoration: none; color: var(--fg);
-      background: var(--bg-2); border: 1px solid var(--rule); border-radius: var(--r-lg);
-      transition: border-color .2s, transform .2s, background .2s;
-    }
-    .ku-tile:hover { border-color: var(--zi-2); background: var(--bg-3); transform: translateY(-1px); }
-    .ku-ico { grid-row: 1 / 3; width: 34px; height: 34px; display: grid; place-items: center; color: var(--zi-2); background: var(--bg-3); border-radius: 8px; }
-    .ku-ico svg { width: 20px; height: 20px; }
-    .ku-t { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .12em; display: inline-flex; align-items: center; gap: 8px; }
-    .ku-t i { font-style: normal; font-weight: 400; font-size: 12px; line-height: 16px; padding: 0 5px; border-radius: 3px; background: rgba(224,122,98,.2); color: var(--zhu); letter-spacing: 0; }
-    .ku-s { font-size: 13px; color: var(--muted); letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    /* 一家的牌子：整块点了进上回用的那件；下面一排各件浮在上面，可直接点 */
-    .ku-tile.is-fam { position: relative; }
-    .ku-hit { position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
-    .ku-hit:focus-visible { outline-offset: -2px; }
-    .ku-sub { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0 9px; white-space: normal; overflow: visible; margin-left: -3px; }
-    .ku-sub a { color: var(--muted); text-decoration: none; padding: 1px 3px; border-radius: 4px; transition: color .2s, background .2s; }
-    .ku-sub a:hover { color: var(--fg); background: var(--bg-3); }
+    .ku-ask { display: flex; flex-wrap: wrap; align-items: baseline; margin: 20px 0 0; }
+    .ku-ask-h { width: 104px; font-size: 14px; color: var(--faint); }
+    .ku-ask a, .ku-ask-more { font-size: 14px; line-height: 40px; color: var(--fg-2); text-decoration: none; padding: 0 10px; white-space: nowrap; transition: color .16s; }
+    .ku-ask a:hover { color: var(--zi-2); }
+    .ku-ask-h + a { margin-left: -10px; }
+    .ku-ask-more { color: var(--zi-2); }
 
     /* 本机存档：盘与人只在这台设备上，这里导出、导入、扫码带走 */
-    .ku-bk { margin-top: 28px; padding: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: var(--bg-2); border: 1px solid var(--rule); border-radius: var(--r-lg); }
-    .ku-bk-h { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .2em; }
-    .ku-bk-s { color: var(--muted); font-size: 14px; letter-spacing: .05em; }
-    .ku-bk-a { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
-    .ku-bk-a .fb-btn { padding: 8px 14px; font-size: 14px; }
-    .ku-bk .fb-fine { flex: 1 1 100%; }
+    .ku-bk { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+    .ku-bk-h { width: 104px; font-size: 14px; color: var(--faint); }
+    .ku-bk-s { font-size: 14px; color: var(--fg-2); }
+    .ku-bk-a { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+    .ku-bk .fb-fine { flex: 1 1 100%; padding-left: 104px; }
 
-    .ku-else { margin-top: 26px; font-size: 13px; color: var(--faint); letter-spacing: .1em; line-height: 2; }
-    .ku-else a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--rule-2); }
-    .ku-else a:hover { color: var(--fg); }
-
-    @media (max-width: 560px) {
-      .ku-row { grid-template-columns: 1fr; gap: 8px; }
-      .ku-seal { display: inline-flex; align-items: baseline; width: auto; height: auto; margin: 0; border: 0; font-size: 15px; letter-spacing: .3em; justify-self: start; }
-      .ku-seal::after { content: "门"; font-weight: 400; font-size: 13px; color: var(--faint); }
-      .ku-tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
-      .ku-tile { grid-template-columns: 28px 1fr; column-gap: 8px; padding: 12px; row-gap: 4px; }
-      .ku-ico { grid-row: 1; width: 28px; height: 28px; background: none; }
-      .ku-ico svg { width: 18px; height: 18px; }
-      .ku-t { font-size: 15px; letter-spacing: .06em; }
-      .ku-s { grid-column: 1 / 3; font-size: 12px; }
-      .ku-s { white-space: normal; }
-      .ku-sub { gap: 0 6px; }
-      .ku-sub a { padding: 3px 3px; }
-      .ku-bk { padding: 14px; }
-      .ku-bk-a { margin-left: 0; }
-      .ku-again { margin-left: 0; }
-      .ku-ask { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+    @media (max-width: 860px) {
+      .ku-list { display: block; }
+      .ku-g { grid-template-columns: 68px minmax(0, 1fr); padding: 6px 0; }
+      .ku-g h2 { font-size: 20px; }
+      .ku-g p { margin: 0 -8px; }
+      .ku-g p a { padding: 0 8px; }
+      .ku-ask { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 0 16px; }
       .ku-ask::-webkit-scrollbar { display: none; }
+      .ku-ask-h, .ku-bk-h { width: auto; margin-right: 12px; flex-shrink: 0; }
+      .ku-ask-h + a { margin-left: 0; }
+      .ku-bk { margin-top: 8px; }
+      .ku-bk-a { margin: 0 0 0 -14px; width: 100%; }
+      .ku-bk-a .fb-btn:first-child { margin-left: 14px; }
+      .ku-bk .fb-fine { padding-left: 0; }
     }
   </style>
 </head>
@@ -96,23 +69,15 @@
 <main class="fb-main">
   <div class="fb-head">
     <div class="fb-seal">术</div>
-    <div>
-      <h1 class="fb-title">法宝库</h1>
-      <div class="fb-sub">阁主自制之器，随手取用，不必言谢</div>
-    </div>
+    <h1 class="fb-title">法宝库</h1>
   </div>
 
   <div id="fbKu">
-    <noscript><p class="fb-empty">法宝要开脚本才能用。<br>顶栏各件：<a href="/huangli/">通书</a> · <a href="/meihua/">梅花</a> · <a href="/liuyao/">六爻</a> · <a href="/dayan/">大衍</a> · <a href="/qimen/">奇门</a> · <a href="/liuren/">六壬</a> · <a href="/taiyi/">太乙</a> · <a href="/jinkou/">金口诀</a> · <a href="/lingqian/">灵签</a> · <a href="/bazi/">命部</a> · <a href="/xingming/">姓名</a> · <a href="/changsheng/">长生</a> · <a href="/kanyu/">堪舆</a> · <a href="/ziwu/">流注</a> · <a href="/yunqi/">运气</a> · <a href="/tizhi/">体质</a> · <a href="/xiangbu/">相部</a></p></noscript>
+    <noscript><p class="fb-empty">法宝要开脚本才能用。<br><a href="/meihua/">梅花</a> · <a href="/liuyao/">六爻</a> · <a href="/dayan/">大衍</a> · <a href="/lingqian/">灵签</a> · <a href="/bazi/">八字</a> · <a href="/ziwei/">紫微</a> · <a href="/qizheng/">七政</a> · <a href="/xingpan/">占星</a> · <a href="/hecan/">合参</a> · <a href="/hepan/">合盘</a> · <a href="/xingming/">姓名</a> · <a href="/changsheng/">长生</a> · <a href="/qimen/">奇门</a> · <a href="/liuren/">六壬</a> · <a href="/taiyi/">太乙</a> · <a href="/jinkou/">金口诀</a> · <a href="/huangli/">黄历</a> · <a href="/zeri/">择日</a> · <a href="/liunian/">流年</a> · <a href="/kanyu/">玄空八宅</a> · <a href="/jiuxing/">九星气学</a> · <a href="/ziwu/">子午流注</a> · <a href="/yunqi/">五运六气</a> · <a href="/tizhi/">体质辨识</a> · <a href="/tianci/">填词</a> · <a href="/yanzhi/">谚文</a></p></noscript>
   </div>
-
-  <p class="ku-else">
-    另藏两件：<a href="/tianci/">填词器 · 依词谱逐字校平仄</a> · <a href="/yanzhi/">閩吳淮泰谚文 · 私人音位字母表</a><br>
-    门印可点，看那一门的文章；全部按术分门，见 <a href="/wushu/">五术门庭</a>。
-  </p>
 </main>
 
 <script src="/fabao/wenti.js"></script>
-<script src="/fabao/fabao.js?v=28"></script>
+<script src="/fabao/fabao.js?v=29"></script>
 </body>
 </html>

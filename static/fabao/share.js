@@ -10,12 +10,17 @@
 (function () {
   'use strict';
   const F = window.Fabao || {};
-  const C = { bg: '#17131F', rule: '#3E3452', fg: '#EDEBF2', fg2: '#CFCAD9', mute: '#A39DB0', faint: '#857E96', zi: '#7A5BC0', zi2: '#A994E0', jin: '#D9AE4E' };
-  const TITLE = '"Noto Serif SC", "Songti SC", serif', BODY = '"LXGW WenKai TC", "Kaiti SC", serif', MARK = 'Archivo, "Helvetica Neue", Arial, sans-serif';
+  const C = { bg: '#17131F', rule: '#3E3452', fg: '#EDEBF2', fg2: '#CFCAD9', mute: '#A39DB0', faint: '#9089A0', zi: '#7A5BC0', zi2: '#A994E0', jin: '#D9AE4E' };
+  const TITLE = '"QJ Num", "Noto Serif SC", "Songti SC", serif', BODY = '"QJ Num", "LXGW WenKai TC", "Kaiti SC", serif', MARK = 'Archivo, "Helvetica Neue", Arial, sans-serif';
   const W = 1080, H = 1440, X = 84, CW = W - X * 2, FOOT = 1180;
   const NO_HEAD = '，。、；：？！）」』》〉…·%,.;:!?)';     // 这些不放在行首
   const txt = el => el ? (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : '';
-  const visible = el => !!(el && el.getClientRects().length && !el.closest('[hidden]'));
+  // 收起来的白话（<details>）也算看得见，只要它那一行标题在页面上
+  const visible = el => {
+    if (!el || el.closest('[hidden]')) return false;
+    const d = el.closest('details:not([open])');
+    return d && !el.closest('summary') ? visible(d) : el.getClientRects().length > 0;
+  };
 
   // —— 从页面上取 ——
   function scrape() {
@@ -188,7 +193,7 @@
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     const p = Promise.all([
       document.fonts.load('900 66px "Noto Serif SC"', all), document.fonts.load('600 50px "Noto Serif SC"', all),
-      document.fonts.load('34px "LXGW WenKai TC"', all),
+      document.fonts.load('34px "LXGW WenKai TC"', all), document.fonts.load('600 50px "QJ Num"', '0123456789'),
       document.fonts.load('800 32px Archivo', 'ohwowbill'), document.fonts.load('500 30px Archivo', 'ohwowbill.com')
     ]).catch(() => {});
     return Promise.race([p, new Promise(ok => setTimeout(ok, 3500))]);
