@@ -21,134 +21,105 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=12">
   <style>
-    /* 旺衰分级：越旺越亮，越衰越暗 */
-    :root {
-      --p-peak:   var(--jin);
-      --p-strong: #E7C77E;
-      --p-rising: var(--zi-2);
-      --p-neutral: var(--fg-2);
-      --p-fading: var(--muted);
-      --p-weak:   #8C84A0;
-      --p-dead:   #7D7590;
-    }
-    [data-power="peak"]    { --pc: var(--p-peak); }
-    [data-power="strong"]  { --pc: var(--p-strong); }
-    [data-power="rising"]  { --pc: var(--p-rising); }
-    [data-power="neutral"] { --pc: var(--p-neutral); }
-    [data-power="fading"]  { --pc: var(--p-fading); }
-    [data-power="weak"]    { --pc: var(--p-weak); }
-    [data-power="dead"]    { --pc: var(--p-dead); }
+    /* 旺衰分级：只用亮度、字重与底色的深浅分，越旺越亮；金留给结论 */
+    [data-power]           { --pc: var(--fg-2); --lift: 0%; }
+    [data-power="peak"]    { --pc: var(--fg); --lift: 17%; }
+    [data-power="strong"]  { --pc: var(--fg); --lift: 9%; }
+    [data-power="neutral"] { --pc: color-mix(in oklab, var(--fg-2) 60%, var(--muted)); }
+    [data-power="fading"]  { --pc: var(--muted); }
+    [data-power="weak"], [data-power="dead"] { --pc: #9790A6; }
+    [data-power="peak"], [data-power="strong"] { font-weight: 600; }
     [data-wx="mu"]   { --wc: var(--wx-mu); }
     [data-wx="huo"]  { --wc: var(--wx-huo); }
     [data-wx="tu"]   { --wc: var(--wx-tu); }
     [data-wx="jin"]  { --wc: var(--wx-jin); }
     [data-wx="shui"] { --wc: var(--wx-shui); }
 
-    .cs-wrap { padding: 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
-    .cs-table { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 3px; font-family: var(--font-title); }
-    .cs-table th, .cs-table td { text-align: center; border-radius: 5px; }
-    .cs-table thead th { padding: 8px 0 6px; font-size: 17px; font-weight: 600; color: var(--wc); position: relative; }
-    .cs-table thead th::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 0; height: 2px; border-radius: 1px; background: var(--wc); opacity: .55; }
-    .cs-table thead th.corner { color: var(--faint); font-size: 12px; font-weight: 400; letter-spacing: .1em; line-height: 1.3; }
-    .cs-table thead th.corner::after { display: none; }
-    .cs-table tbody th {
-      position: sticky; left: 0; z-index: 1;
-      width: 52px; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--wc);
-      background: var(--bg-2);
-    }
-    .cs-table tbody th small { display: block; font-size: 12px; font-weight: 400; color: var(--faint); letter-spacing: .1em; line-height: 1; margin-top: 1px; }
-    .cs-table td {
-      padding: 9px 2px; font-size: 14px; letter-spacing: .05em; cursor: pointer;
-      color: var(--pc); background: color-mix(in oklab, var(--pc) 9%, var(--bg-2));
-      transition: background .15s, box-shadow .15s, color .15s, opacity .15s;
-    }
-    .cs-table td[data-power="peak"] { font-weight: 600; background: color-mix(in oklab, var(--pc) 18%, var(--bg-2)); }
-    .cs-table td:hover { box-shadow: inset 0 0 0 1px var(--pc); }
-    /* 选中行列：其余格淡下去 */
-    .cs-table.has-sel td { opacity: .55; }
-    .cs-table.has-sel td.in-row, .cs-table.has-sel td.in-col { opacity: 1; }
-    .cs-table td.sel { opacity: 1 !important; box-shadow: inset 0 0 0 2px var(--fg); color: var(--fg); background: color-mix(in oklab, var(--pc) 32%, var(--bg-2)); }
-    .cs-table th.hl { background: var(--bg-3); }
+    .cs-pan { --in: 13px; }
+    .cs-info { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; min-width: 0; margin-left: 12px; }
+    .cs-info .fb-key { font-size: 20px; line-height: 28px; }
 
-    .cs-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
-    .cs-panel { padding: 18px 20px; }
-    .cs-panel h2 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .25em; margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; }
-    .cs-panel h2 small { font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: .1em; }
-    .cs-ring { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-    .cs-step {
-      display: flex; flex-direction: column; align-items: center; gap: 1px;
-      padding: 8px 2px 7px; border-radius: var(--r-sm);
-      background: color-mix(in oklab, var(--pc) 9%, var(--bg-3));
-      font-family: var(--font-title); cursor: pointer; border: 1px solid transparent;
-    }
-    .cs-step b { font-size: 15px; font-weight: 600; color: var(--pc); letter-spacing: .05em; }
-    .cs-step span { font-size: 12px; color: var(--muted); }
-    .cs-step.sel { border-color: var(--fg); }
-    .cs-meaning { margin-top: 14px; font-size: 14px; line-height: 1.9; color: var(--fg-2); }
-    .cs-meaning b { font-family: var(--font-title); color: var(--fg); margin-right: 6px; }
-    .cs-rules { font-size: 14px; line-height: 2; color: var(--fg-2); }
-    .cs-rules li { list-style: none; padding-left: 14px; position: relative; }
-    .cs-rules li::before { content: ""; position: absolute; left: 0; top: .95em; width: 5px; height: 5px; border-radius: 50%; background: var(--zi-2); }
-    .cs-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
-    .cs-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .cs-legend i { width: 9px; height: 9px; border-radius: 2px; background: var(--wc, var(--pc)); }
+    /* 表：格线接在版框的内线上 */
+    .cs-table { width: calc(100% + 2 * var(--in)); margin: 0 calc(-1 * var(--in)); table-layout: fixed; border-collapse: separate; border-spacing: 0; font-family: var(--font-title); text-align: center; }
+    .cs-table th, .cs-table td { padding: 0; border-top: 1px solid var(--rule); }
+    .cs-table tr > * + * { border-left: 1px solid var(--rule); }
+    .cs-table tr:last-child > * { border-bottom: 1px solid var(--rule); }
+    .cs-table thead tr:last-child > * { border-bottom: 0; }
+    .cs-table th { font-size: 20px; font-weight: 600; line-height: 24px; color: var(--wc); }
+    .cs-table thead th { height: 40px; }
+    .cs-table tbody th { font-size: 20px; }
+    .cs-table th small { display: block; font-size: 12px; font-weight: 400; line-height: 14px; color: var(--muted); }
+    .cs-table thead .corner { width: 62px; }
+    .cs-table td { --base: var(--bg-2); height: 48px; font-size: 16px; line-height: 20px; color: var(--pc); background: color-mix(in oklab, var(--fg) var(--lift), var(--base)); cursor: pointer; transition: background-color .16s; }
+    .cs-table .in-row, .cs-table .in-col { --base: color-mix(in oklab, var(--zi) 14%, var(--bg-2)); }
+    .cs-table .hl { background: color-mix(in oklab, var(--zi) 14%, var(--bg-2)); }
+    .cs-table td:hover { box-shadow: inset 0 0 0 1px var(--rule-2); }
+    .cs-table td.sel { --base: color-mix(in oklab, var(--zi) 55%, var(--bg-2)); box-shadow: inset 0 0 0 1px var(--zi-2); color: var(--fg); font-weight: 600; }
 
+    /* 旁注：这一干走完十二宫 */
+    .cs-ring { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; margin-top: 8px; padding: 1px; background: var(--rule); }
+    .cs-step { display: grid; justify-items: center; padding: 6px 0 5px; background: color-mix(in oklab, var(--fg) var(--lift), var(--bg)); font-family: var(--font-title); transition: background-color .16s; }
+    .cs-step b { font-weight: inherit; font-size: 14px; line-height: 20px; color: var(--pc); }
+    .cs-step span { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--muted); }
+    .cs-step:hover { background: var(--bg-3); }
+    .cs-step.sel { box-shadow: 0 0 0 1px var(--zi-2); }
+    .cs-meaning { margin-top: 10px; }
+    .cs-meaning b { margin-right: 8px; font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+
+    @media (max-width: 1080px) { .cs-pan { order: 1; } }
     @media (max-width: 860px) {
-      .cs-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
-      .cs-panel { padding: 16px; }
-      .cs-ring { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .cs-table { min-width: 560px; border-spacing: 2px; }
-      .cs-table td { font-size: 13px; padding: 8px 0; }
-      .cs-table tbody th { width: 40px; }
+      .cs-pan { --in: 5px; }
+      .cs-pan .fb-ph { flex-wrap: wrap; }
+      .cs-info { order: 9; flex: 0 0 100%; margin: 0; gap: 0 12px; }
+      .cs-info .fb-key { font-size: 16px; }
+      /* 十二支一屏排完：两个字的竖着写 */
+      .cs-table thead .corner { width: 30px; }
+      .cs-table thead th { height: 32px; font-size: 16px; }
+      .cs-table tbody th { font-size: 16px; line-height: 20px; }
+      .cs-table th small { font-size: 10px; line-height: 12px; }
+      .cs-table td { height: 48px; font-size: 14px; line-height: 17px; }
+      .cs-table td span { display: inline-block; width: 1em; word-break: break-all; vertical-align: middle; }
     }
   </style>
 </head>
 <body data-tool="changsheng">
 
 <main class="fb-main">
-  <div class="fb-head">
-    <div class="fb-seal">生</div>
-    <div>
-      <h1 class="fb-title">十二长生</h1>
-      <div class="fb-sub">天干 × 地支，旺衰生灭对照</div>
-    </div>
-  </div>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">生</div><h1 class="fb-title">十二长生</h1></header>
 
-  <!-- 此刻：日干临时支 -->
-  <section class="fb-now">
-    <div class="fb-now-info" id="nowInfo" data-gloss></div>
-    <div class="fb-now-ctrl">
-      <div class="fb-row">
-        <input type="datetime-local" id="dtInput" class="grow" aria-label="查看时间">
-        <button type="button" class="fb-btn" id="nowBtn">此刻</button>
-      </div>
-      <div class="fb-row">
-        <button type="button" class="fb-btn primary grow" id="backBtn">回到日干 · 时支</button>
-      </div>
-      <button type="button" class="fb-btn ghost" id="shareBtn" title="把这一页的结论画成一张图，可存可分享" onclick="Fabao.share()">分享图</button>
-      <div class="fb-fine">点表中任一格，可改看别的干支</div>
-    </div>
+  <section class="fb-now" data-fold aria-label="时刻">
+    <div class="fb-row"><input type="datetime-local" id="dtInput" aria-label="时刻"></div>
   </section>
 
-  <div class="fb-card cs-wrap">
-    <table class="cs-table" id="csTable"><thead><tr></tr></thead><tbody></tbody></table>
-  </div>
-
-  <div class="cs-grid">
-    <section class="fb-card cs-panel">
-      <h2 id="ringTitle">全程</h2>
-      <div class="cs-ring" id="csRing"></div>
-      <div class="cs-meaning" id="csMeaning"></div>
-    </section>
-    <section class="fb-card cs-panel">
-      <h2>口诀 <small>怎么查</small></h2>
-      <ul class="cs-rules">
-        <li>行看天干，列看地支，交叉处即该干在该支的状态。</li>
-        <li>阳干顺行，阴干逆行；戊随丙，己随丁（火土同宫）。</li>
-        <li>甲长生亥、丙戊长生寅、庚长生巳、壬长生申；乙长生午、丁己长生酉、辛长生子、癸长生卯。</li>
-      </ul>
-      <div class="cs-legend" id="csLegend"></div>
-    </section>
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan cs-pan" aria-label="十二长生表">
+        <div class="fb-ph">
+          <span class="fb-step" id="step" data-unit="时辰"></span>
+          <button type="button" class="fb-btn ghost" id="nowBtn">此刻</button>
+          <div class="cs-info" id="nowInfo" aria-live="polite"></div>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
+        </div>
+        <table class="cs-table" id="csTable"><thead><tr></tr></thead><tbody></tbody></table>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" id="shareBtn">分享图</button>
+          <button type="button" class="fb-btn ghost" id="backBtn" hidden>回到日干时支</button>
+        </div>
+      </section>
+    </div>
+    <aside class="fb-side">
+      <section>
+        <h3 id="ringTitle">全程</h3>
+        <div class="cs-ring" id="csRing"></div>
+        <p class="cs-meaning" id="csMeaning"></p>
+      </section>
+      <section>
+        <h3>口诀</h3>
+        <p>阳干顺行，阴干逆行；戊随丙，己随丁（火土同宫）。</p>
+        <p>甲长生亥、丙戊长生寅、庚长生巳、壬长生申；乙长生午、丁己长生酉、辛长生子、癸长生卯。</p>
+      </section>
+    </aside>
   </div>
 </main>
 
@@ -182,18 +153,13 @@
 
   const table = document.getElementById('csTable');
   const thead = table.querySelector('thead tr'), tbody = table.querySelector('tbody');
-  thead.innerHTML = '<th class="corner">干＼支</th>' + [...ZHI].map((z, i) => `<th data-wx="${ZHI_WX[i]}" data-col="${i}">${z}</th>`).join('');
+  thead.innerHTML = '<th class="corner"></th>' + [...ZHI].map((z, i) => `<th data-wx="${ZHI_WX[i]}" data-col="${i}">${z}</th>`).join('');
   tbody.innerHTML = [...GAN].map((g, gi) => `<tr><th data-wx="${GAN_WX[gi]}" data-row="${gi}">${g}<small>${IS_YANG[gi] ? '阳' : '阴'}${WX_CN[GAN_WX[gi]]}</small></th>`
-    + [...ZHI].map((z, zi) => { const s = stageOf(gi, zi); return `<td data-g="${gi}" data-z="${zi}" data-power="${POWER[s]}">${s}</td>`; }).join('') + '</tr>').join('');
-
-  document.getElementById('csLegend').innerHTML =
-    ['mu','huo','tu','jin','shui'].map(w => `<span data-wx="${w}"><i></i>${WX_CN[w]}</span>`).join('')
-    + ['peak','strong','rising','fading','dead'].map((p, i) => `<span data-power="${p}"><i style="background:var(--pc)"></i>${['帝旺','临官','生胎冠','衰病','死绝'][i]}</span>`).join('');
+    + [...ZHI].map((z, zi) => { const s = stageOf(gi, zi); return `<td data-g="${gi}" data-z="${zi}" data-power="${POWER[s]}"><span>${s}</span></td>`; }).join('') + '</tr>').join('');
 
   let when, dh, sel = null;   // sel = {g, z} 自选；null 表示跟随此刻
 
   function select(g, z) {
-    table.classList.add('has-sel');
     table.querySelectorAll('.sel,.in-row,.in-col,.hl').forEach(el => el.classList.remove('sel', 'in-row', 'in-col', 'hl'));
     table.querySelectorAll(`td[data-g="${g}"]`).forEach(td => td.classList.add('in-row'));
     table.querySelectorAll(`td[data-z="${z}"]`).forEach(td => td.classList.add('in-col'));
@@ -205,7 +171,7 @@
 
   function renderRing(g, z) {
     const st = stageOf(g, z);
-    document.getElementById('ringTitle').innerHTML = `${GAN[g]}干全程 <small>${IS_YANG[g] ? '阳干顺行' : '阴干逆行'} · 长生在${ZHI[START[g]]}</small>`;
+    document.getElementById('ringTitle').innerHTML = `${GAN[g]}干全程<small>${IS_YANG[g] ? '阳干顺行' : '阴干逆行'} · 长生在${ZHI[START[g]]}</small>`;
     const ring = document.getElementById('csRing');
     ring.innerHTML = STAGES.map((s, k) => {
       const zi = IS_YANG[g] ? (START[g] + k) % 12 : (START[g] - k + 12) % 12;
@@ -215,27 +181,31 @@
     document.getElementById('csMeaning').innerHTML = `<b>${st}</b>${MEANING[st]}`;
   }
 
+  // 盘头：时辰、日柱，要紧一句
+  const lab = Fabao.stepper(document.getElementById('step'), n => {
+    const d = new Date(when); d.setHours(d.getHours() + 2 * n);
+    document.getElementById('dtInput').value = Fabao.toLocalInput(d);
+    Fabao.keepWhen(d); go(d);
+  });
+  function go(d) { when = d; dh = Fabao.dayHour(d); sel = null; renderInfo(); }
   function renderInfo() {
-    const info = document.getElementById('nowInfo');
-    const pillars = `<div class="fb-pillars">
-      <span class="fb-pillar"><small>日</small><b>${dh.day.name}</b></span>
-      <span class="fb-pillar"><small>时</small><b>${dh.hour.name}</b></span></div>`;
-    if (!sel) {
-      const g = dh.day.gan, hz = dh.hour.zhi, dz = dh.day.zhi;
-      info.innerHTML = `
-        <div class="fb-when"><span class="fb-tag">日干临时支</span><span>${Fabao.fmt(when)}</span></div>
-        ${pillars}
-        <div class="fb-key">日干 ${GAN[g]} 临 ${ZHI[hz]} 时<span class="sep">→</span><strong>${stageOf(g, hz)}</strong></div>
-        <div class="fb-note">${GAN[g]} 坐日支 ${ZHI[dz]}：${stageOf(g, dz)}</div>`;
-      select(g, hz);
-    } else {
-      info.innerHTML = `
-        <div class="fb-when"><span class="fb-tag">自选</span><span>${GAN[sel.g]}（${IS_YANG[sel.g] ? '阳' : '阴'}${WX_CN[GAN_WX[sel.g]]}）在 ${ZHI[sel.z]} 宫（${WX_CN[ZHI_WX[sel.z]]}）</span></div>
-        ${pillars}
-        <div class="fb-key">${GAN[sel.g]} 在 ${ZHI[sel.z]}<span class="sep">→</span><strong>${stageOf(sel.g, sel.z)}</strong></div>
-        <div class="fb-note">此刻日干 ${GAN[dh.day.gan]} 临 ${ZHI[dh.hour.zhi]} 时为 ${stageOf(dh.day.gan, dh.hour.zhi)}</div>`;
-      select(sel.g, sel.z);
-    }
+    const g = dh.day.gan, hz = dh.hour.zhi, dz = dh.day.zhi;
+    lab(dh.hour.name + '时');
+    Fabao.sum(Fabao.fmt(when));
+    document.getElementById('nowInfo').innerHTML = sel
+      ? `<span class="fb-note">${IS_YANG[sel.g] ? '阳' : '阴'}${WX_CN[GAN_WX[sel.g]]}在${WX_CN[ZHI_WX[sel.z]]}宫</span><span class="fb-key">${GAN[sel.g]}在${ZHI[sel.z]} <strong>${stageOf(sel.g, sel.z)}</strong></span>`
+      : `<span class="fb-note">${dh.day.name}日</span><span class="fb-key">${GAN[g]}临${ZHI[hz]} <strong>${stageOf(g, hz)}</strong></span><span class="fb-note">坐${ZHI[dz]} ${stageOf(g, dz)}</span>`;
+    document.getElementById('backBtn').hidden = !sel;
+    if (sel) select(sel.g, sel.z); else select(g, hz);
+  }
+  // 复制与分享图用的几句
+  function facts() {
+    const g = sel ? sel.g : dh.day.gan, z = sel ? sel.z : dh.hour.zhi, dz = dh.day.zhi, st = stageOf(g, z);
+    return {
+      key: `${GAN[g]}${sel ? '在' : '临'}${ZHI[z]} ${st}`, st,
+      sit: sel ? '' : `${GAN[g]}坐${ZHI[dz]} ${stageOf(g, dz)}`, way: `${IS_YANG[g] ? '阳干顺行' : '阴干逆行'}，长生在${ZHI[START[g]]}`,
+      all: STAGES.map((s, k) => s + ZHI[IS_YANG[g] ? (START[g] + k) % 12 : (START[g] - k + 12) % 12]).join(' '), g
+    };
   }
 
   table.addEventListener('click', e => {
@@ -245,12 +215,17 @@
     renderInfo();
   });
   document.getElementById('backBtn').addEventListener('click', () => { sel = null; renderInfo(); });
-
-  when = Fabao.bindWhen(document.getElementById('dtInput'), document.getElementById('nowBtn'), d => {
-    when = d; dh = Fabao.dayHour(d); sel = null; renderInfo();
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const f = facts();
+    Fabao.copy([...(sel ? [`十二长生 · ${f.key}`] : [`十二长生 · ${Fabao.fmt(when)}`, `${dh.day.name}日 ${dh.hour.name}时`, `${f.key}　${f.sit}`]), `${GAN[f.g]}干全程（${f.way}）`, f.all].join('\n'), '已复制');
   });
-  dh = Fabao.dayHour(when);
-  renderInfo();
+  document.getElementById('shareBtn').addEventListener('click', () => {
+    const f = facts();
+    Fabao.share({ key: f.key, lines: [[f.st, MEANING[f.st]], f.sit ? ['日支', f.sit] : null, ['全程', `${f.way}。${f.all}`]].filter(Boolean) });
+  });
+
+  when = Fabao.bindWhen(document.getElementById('dtInput'), document.getElementById('nowBtn'), go);
+  go(when);
 })();
 </script>
 </body>
