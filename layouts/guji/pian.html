@@ -62,6 +62,18 @@
     <a class="gj-tool gj-tool-yan" href="/xingping/?{{ . }}&amp;from={{ $.RelPermalink }}" title="对着八字盘练本篇">演道台</a>
     {{- end }}
     <button type="button" class="gj-tool" data-gj="huozi" aria-pressed="true" title="术语小注">活</button>
+  {{- else if eq $slug "yu-yi-cao" }}
+    {{- $yyUrl := "" }}{{- $yyLabel := "格物台" }}
+    {{- if or (eq $pian.slug "003") (eq $pian.slug "004") }}{{- $yyUrl = "tab=gewu&case=kanshui" }}{{- $yyLabel = "坎水缸" }}
+    {{- else if eq $pian.slug "005" }}{{- $yyUrl = "tab=gewu&case=quzei" }}{{- $yyLabel = "驱贼屋" }}
+    {{- else if eq $pian.slug "018" }}{{- $yyUrl = "tab=gewu&case=zhongzhou" }}{{- $yyLabel = "四运轴" }}
+    {{- else if eq $pian.slug "065" }}{{- $yyUrl = "tab=gewu&case=renshen" }}{{- $yyLabel = "用参仪" }}
+    {{- else if or (eq $pian.slug "001") (eq $pian.slug "002") (eq $pian.slug "006") (eq $pian.slug "021") (eq $pian.slug "034") }}{{- $yyUrl = "tab=logic" }}{{- $yyLabel = "议病树" }}
+    {{- else if or (eq $pian.slug "011") (eq $pian.slug "012") (eq $pian.slug "033") (eq $pian.slug "042") (eq $pian.slug "060") }}{{- $yyUrl = "tab=cross" }}{{- $yyLabel = "微象切" }}
+    {{- end }}
+    {{- with $yyUrl }}
+    <a class="gj-tool gj-tool-yan" href="/yuyicao/?{{ . }}&amp;from={{ $.RelPermalink }}" title="对照寓意格物台伴读本篇">{{ $yyLabel }}</a>
+    {{- end }}
   {{- end }}
   <button type="button" class="gj-tool" data-gj="mulu" aria-expanded="false" aria-controls="gj-drawer" title="目录与搜索">目</button>
   <button type="button" class="gj-tool" data-gj="smaller" title="字小些" aria-label="字小些">小</button>
@@ -88,7 +100,7 @@
   <h1 class="gj-pian-t">{{ range $i, $t := split $pian.title "／" }}{{ if $i }}<br>{{ end }}{{ $t }}{{ end }}</h1>
 </header>
 
-<article class="gj-text" id="gj-text" lang="zh-Hans">
+<article class="gj-text" id="gj-text" lang="{{ $bookPage.Params.lang | default "zh-Hans" }}">
   {{- range $pian.p }}
   {{- $t := .t | htmlEscape -}}
   {{- $zhu := eq .k "z" -}}

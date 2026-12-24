@@ -5,6 +5,11 @@ description: "读医案 · 喻嘉言寓意草第一案逐条拆解"
 categories: ["医"]
 series: "寓意草"
 series_order: 1
+guji:
+  - book: yu-yi-cao
+    at: "003-001"
+  - book: yu-yi-cao
+    at: "004-001"
 ---
 
 [寓意草原文](https://jicheng.tw/tcm/book/%e5%af%93%e6%84%8f%e8%8d%89/index.html)
