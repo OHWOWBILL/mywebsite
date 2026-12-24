@@ -21,226 +21,221 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    [data-wx="木"] { --wc: var(--wx-mu); }
-    [data-wx="火"] { --wc: var(--wx-huo); }
-    [data-wx="土"] { --wc: var(--wx-tu); }
-    [data-wx="金"] { --wc: var(--wx-jin); }
-    [data-wx="水"] { --wc: var(--wx-shui); }
-    .wx { color: var(--wc); }
+/* 五运六气 · 六气轮、司天在泉、六步主客（外框、一叶盘的版面见 /fabao/fabao.css） */
+[data-wx="木"] { --wc: var(--wx-mu); } [data-wx="火"] { --wc: var(--wx-huo); } [data-wx="土"] { --wc: var(--wx-tu); } [data-wx="金"] { --wc: var(--wx-jin); } [data-wx="水"] { --wc: var(--wx-shui); }
 
-    .yq-four { display: flex; gap: 6px; flex-wrap: wrap; }
-    .yq-four .fb-pillar { min-width: 64px; }
-    .yq-four .fb-pillar b { font-size: 15px; }
-    .yq-step { display: flex; gap: 8px; }
-    .yq-step .fb-btn { flex: 1; padding: 7px 10px; font-size: 13px; letter-spacing: .1em; }
+/* ---------- 盘：左六气轮，右岁运与司天在泉 ---------- */
+.yq-pan .fb-step b { min-width: 3.2em; }
+.yq-pan #dtInput { background: none; padding: 4px 6px; color: var(--muted); }
+.yq-pan #dtInput:hover, .yq-pan #dtInput:focus { background: var(--bg-4); color: var(--fg); }
+.yq-pan #dtInput::-webkit-calendar-picker-indicator { opacity: .5; }
+.yq-name { margin-left: 8px; font-size: 20px; font-weight: 600; white-space: nowrap; color: var(--jin); }
+.yq-body { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+.yq-body > * { background: var(--bg-2); }
 
-    .yq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
-    .yq-card { padding: 18px 20px; min-width: 0; }
-    .yq-card h2 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .25em; margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .yq-card h2 small { font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+.yq-wheel { display: grid; place-items: center; padding: 8px; }
+.yq-wheel svg { display: block; width: 100%; max-width: 384px; height: auto; overflow: visible; }
+.yq-wheel .sec { fill: color-mix(in oklab, var(--wc, var(--zi)) 9%, var(--bg-2)); stroke: var(--rule); stroke-width: 1; cursor: pointer; transition: fill .3s; }
+.yq-wheel .sec.ke { fill: color-mix(in oklab, var(--wc) 18%, var(--bg-2)); }
+.yq-wheel .sec.yun { fill: var(--bg-3); cursor: default; }
+.yq-wheel g:hover > .sec { fill: var(--bg-4); }
+.yq-wheel .sec.cur { stroke: var(--zi-2); stroke-width: 1.4; }
+.yq-wheel .sec.ke.cur { fill: color-mix(in oklab, var(--wc) 34%, var(--bg-2)); }
+.yq-wheel text { font-family: var(--font-title); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.yq-wheel .t-ke { font-size: 14px; font-weight: 600; fill: var(--wc); }
+.yq-wheel .t-step { font-size: 11px; fill: var(--muted); }
+.yq-wheel .t-zhu { font-size: 12px; fill: var(--fg-2); }
+.yq-wheel .t-yun { font-size: 11.5px; fill: var(--muted); }
+.yq-wheel .t-yun.cur { fill: var(--fg); }
+.yq-wheel .t-term { font-size: 11px; fill: var(--faint); }
+.yq-wheel .t-pos { font-size: 13px; font-weight: 600; fill: var(--zi-2); letter-spacing: .3em; }
+.yq-wheel .hub { fill: var(--bg-3); stroke: var(--rule-2); }
+.yq-wheel .hub-gz { font-size: 27px; font-weight: 900; fill: var(--fg); }
+.yq-wheel .hub-yun { font-size: 12px; fill: var(--zi-2); }
+.yq-wheel .hub-y { font-size: 11px; fill: var(--muted); }
+.yq-wheel .tick { stroke: var(--rule-2); stroke-width: 1; }
+.yq-wheel .hand { transition: transform .9s cubic-bezier(.3, .7, .2, 1); pointer-events: none; }
+.yq-wheel .hand line { stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; }
+.yq-wheel .hand circle { fill: var(--zi-2); stroke: var(--fg); stroke-width: 1.2; }
 
-    /* —— 六气轮 —— */
-    .yq-wheel { display: grid; place-items: center; }
-    .yq-wheel svg { width: 100%; max-width: 440px; height: auto; display: block; overflow: visible; }
-    .yq-wheel .sec { fill: color-mix(in oklab, var(--wc, var(--zi)) 9%, var(--bg-2)); stroke: var(--rule); stroke-width: 1; cursor: pointer; transition: fill .3s; }
-    .yq-wheel .sec.ke { fill: color-mix(in oklab, var(--wc) 18%, var(--bg-2)); }
-    .yq-wheel .sec.yun { fill: var(--bg-3); }
-    .yq-wheel .sec:hover { fill: var(--bg-3); }
-    .yq-wheel .sec.cur { stroke: var(--zi-2); stroke-width: 1.4; }
-    .yq-wheel .sec.ke.cur { fill: color-mix(in oklab, var(--wc) 34%, var(--bg-2)); }
-    .yq-wheel text { font-family: var(--font-title); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-    .yq-wheel .t-ke { font-size: 13.5px; font-weight: 600; fill: var(--wc); letter-spacing: .04em; }
-    .yq-wheel .t-ke2 { font-size: 9.5px; fill: var(--muted); }
-    .yq-wheel .t-zhu { font-size: 11.5px; fill: var(--fg-2); }
-    .yq-wheel .t-yun { font-size: 11px; fill: var(--muted); }
-    .yq-wheel .t-step { font-size: 9px; fill: var(--faint); letter-spacing: .1em; }
-    .yq-wheel .t-term { font-size: 8.5px; fill: var(--faint); font-family: var(--font-mark); }
-    .yq-wheel .t-pos { font-size: 12px; font-weight: 600; fill: var(--jin); letter-spacing: .3em; }
-    .yq-wheel .hub { fill: var(--bg-3); stroke: var(--rule-2); }
-    .yq-wheel .hub-gz { font-size: 26px; font-weight: 900; fill: var(--fg); }
-    .yq-wheel .hub-yun { font-size: 11px; fill: var(--zi-2); letter-spacing: .12em; }
-    .yq-wheel .hub-y { font-size: 9.5px; fill: var(--muted); font-family: var(--font-mark); }
-    .yq-wheel .tick { stroke: var(--rule-2); stroke-width: 1; }
-    .yq-wheel .hand { transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
-    .yq-wheel .hand line { stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; }
-    .yq-wheel .hand circle { fill: var(--zi-2); stroke: var(--fg); stroke-width: 1.2; }
-    .yq-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
-    .yq-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .yq-legend i { width: 9px; height: 9px; border-radius: 2px; background: var(--wc); }
+.yq-tian { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
+.yq-tian > div { padding: 12px 16px; }
+.yq-tian > div + div { border-top: 1px solid var(--rule); }
+.yq-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; }
+.yq-big b { font-size: 28px; font-weight: 600; letter-spacing: .08em; line-height: 40px; color: var(--wc); }
+.yq-big span { font-size: 12px; color: var(--muted); }
+/* 司天在泉六格：上下两行，中间一格是正位 */
+.yq-tian > .yq-sky { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 1px; padding: 0; background: var(--rule); }
+.yq-sky div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 10px 2px; background: var(--bg-2); text-align: center; line-height: 20px; }
+.yq-sky small, .yq-sky em { font-size: 12px; font-style: normal; color: var(--muted); }
+.yq-sky b { font-size: 16px; font-weight: 600; line-height: 26px; white-space: nowrap; color: var(--wc); }
+.yq-sky .main { background: color-mix(in oklab, var(--wc) 12%, var(--bg-2)); }
+.yq-sky .main b { font-size: 20px; }
+.yq-sky .main small { color: var(--fg-2); }
+.yq-he { font-size: 12px; line-height: 22px; color: var(--muted); }
+.yq-he p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.yq-he b { font-size: 16px; font-weight: 600; color: var(--fg); }
+.yq-he #tags span { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 8px; }
 
-    /* —— 岁运 · 司天在泉 —— */
-    .yq-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 4px; }
-    .yq-big b { font-family: var(--font-title); font-weight: 600; font-size: 26px; letter-spacing: .1em; color: var(--wc); }
-    .yq-big span { font-size: 13px; color: var(--muted); letter-spacing: .08em; }
-    .yq-quote { padding: 8px 14px; border-left: 2px solid var(--rule-2); font-size: 14px; line-height: 1.85; color: var(--fg-2); margin: 8px 0 14px; }
-    .yq-quote small { display: block; font-size: 12px; color: var(--faint); letter-spacing: .12em; }
-    .yq-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .yq-tags span { padding: 4px 10px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule-2); font-size: 12.5px; color: var(--fg-2); }
-    .yq-tags span b { font-family: var(--font-title); font-weight: 600; color: var(--zi-2); margin-right: 4px; }
-    .yq-tags span.none { border-style: dashed; color: var(--muted); }
-    .yq-sky { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .yq-sky div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px 8px; border-radius: var(--r-sm); background: var(--bg-3); text-align: center; min-width: 0; }
-    .yq-sky small { font-size: 12px; color: var(--faint); letter-spacing: .15em; }
-    .yq-sky b { font-family: var(--font-title); font-weight: 600; font-size: 15px; color: var(--wc); letter-spacing: .06em; }
-    .yq-sky em { font-style: normal; font-size: 11.5px; color: var(--muted); }   /* 手机上一格只有九十来像素宽，「三之气 · 主上半年」到 12 就折出一个孤字 */
-    .yq-sky .main { background: color-mix(in oklab, var(--wc) 14%, var(--bg-3)); }
-    .yq-sky .main b { font-size: 17px; }
-    .yq-sky .gap { visibility: hidden; }
-    .yq-rel { margin-top: 12px; font-size: 13px; line-height: 1.85; color: var(--fg-2); }
-    .yq-rel b { font-family: var(--font-title); color: var(--fg); font-weight: 600; margin-right: 4px; }
+/* 六步主客：一行六列，点一步换看 */
+.yq-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; margin: 0 -13px; background: var(--rule); border-bottom: 1px solid var(--rule); }
+.yq-steps button { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 10px 2px 9px; background: var(--bg-2); font-family: var(--font-title); font-size: 12px; line-height: 20px; text-align: center; color: var(--muted); transition: background-color .16s; }
+.yq-steps button:hover { background: var(--bg-4); }
+.yq-steps .on { background: var(--bg-3); }
+.yq-steps .on::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--zi-2); pointer-events: none; }
+.yq-steps h3 { font-size: 14px; font-weight: 600; line-height: 22px; color: var(--fg); }
+.yq-steps h3 em { margin-left: 4px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--zi-2); }
+.yq-steps .dt { color: var(--faint); }
+.yq-steps .ke { margin-top: 4px; font-size: 16px; font-weight: 600; line-height: 24px; white-space: nowrap; color: var(--wc); }
+.yq-steps .zhu { font-size: 14px; line-height: 22px; white-space: nowrap; color: var(--fg-2); }
+.yq-steps small { font-size: 12px; font-weight: 400; color: var(--faint); }
+.yq-steps .jl { margin-top: 2px; color: var(--lv); }
+.yq-steps .jl.ni { color: var(--zhu); }
+.yq-steps .jl span { display: block; color: var(--muted); }
+.yq-pan .fb-pf p { margin-left: auto; color: var(--faint); }
 
-    /* —— 六步 —— */
-    .yq-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-    .yq-steps > div { display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; min-width: 0; cursor: pointer; }
-    .yq-steps > div:hover { border-color: var(--rule-2); }
-    .yq-steps > div.on { border-color: var(--zi-2); background: color-mix(in oklab, var(--zi) 18%, var(--bg-3)); }
-    .yq-steps h3 { font-family: var(--font-title); font-weight: 600; font-size: 14px; letter-spacing: .15em; color: var(--fg); display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
-    .yq-steps h3 em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--jin); letter-spacing: .1em; }
-    .yq-steps .dt { font-size: 12px; color: var(--faint); font-family: var(--font-mark); letter-spacing: .02em; line-height: 1.5; }
-    .yq-steps .dt span { font-family: var(--font-title); }
-    .yq-steps .q { display: flex; flex-direction: column; gap: 1px; }
-    .yq-steps .q small { font-size: 12px; color: var(--faint); letter-spacing: .15em; }
-    .yq-steps .q b { font-family: var(--font-title); font-weight: 600; font-size: 14.5px; color: var(--wc); letter-spacing: .04em; }
-    .yq-steps .q.zhu b { font-weight: 400; font-size: 13.5px; color: var(--fg-2); }
-    .yq-steps .jl { font-size: 12px; line-height: 1.5; color: var(--muted); }
-    .yq-steps .jl b { font-family: var(--font-title); font-weight: 600; color: var(--lv); margin-right: 3px; }
-    .yq-steps .jl.ni b { color: var(--zhu); }
+/* ---------- 六十年 ---------- */
+.yq-liu > div { padding: 0 16px 16px; }
+.yq-filter { display: flex; margin: 0 0 12px; }
+.yq-filter .fb-seg { flex-wrap: wrap; }
+.yq-sixty { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); font-family: var(--font-title); }
+.yq-sixty button { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 7px 0 6px; background: var(--bg-2); font-family: inherit; font-size: 12px; line-height: 17px; text-align: center; color: var(--muted); }
+.yq-sixty button:hover { background: var(--bg-4); }
+.yq-sixty .on { background: var(--bg-4); }
+.yq-sixty .on::after { content: ""; position: absolute; inset: 2px; border: 1px solid var(--zi-2); pointer-events: none; }
+.yq-sixty .dim > * { opacity: .25; }
+.yq-sixty .gz { font-size: 16px; font-weight: 600; line-height: 22px; color: var(--fg); }
+.yq-sixty .yr { color: var(--faint); }
+.yq-sixty .yn { color: var(--wc); }
+.yq-sixty .tg { min-height: 17px; color: var(--zi-2); }
 
-    /* —— 五运 —— */
-    .yq-yun { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-size: 13.5px; }
-    .yq-yun th { font-family: var(--font-title); font-weight: 400; font-size: 12px; letter-spacing: .2em; color: var(--faint); text-align: left; padding: 6px 10px; }
-    .yq-yun td { padding: 8px 10px; background: var(--bg-3); color: var(--fg-2); }
-    .yq-yun td:first-child { border-radius: 5px 0 0 5px; font-family: var(--font-title); color: var(--fg); white-space: nowrap; }
-    .yq-yun td:last-child { border-radius: 0 5px 5px 0; }
-    .yq-yun tr.on td { background: color-mix(in oklab, var(--zi) 26%, var(--bg-3)); color: var(--fg); }
-    .yq-yun .y { font-family: var(--font-title); font-weight: 600; font-size: 15px; color: var(--wc); }
-    .yq-yun .y small { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 4px; }
-    .yq-yun .d { font-size: 12px; color: var(--muted); }
-    .yq-yun .d i { font-style: normal; color: var(--faint); }
+/* ---------- 旁注 ---------- */
+.yq-yun { width: 100%; border-collapse: collapse; font-family: var(--font-title); }
+.yq-yun th { padding: 0 0 2px; font-size: 12px; font-weight: 400; text-align: left; color: var(--faint); }
+.yq-yun td { padding: 4px 0; font-size: 14px; line-height: 20px; white-space: nowrap; color: var(--muted); }
+.yq-yun .y { font-weight: 600; color: var(--wc); }
+.yq-yun .y small, .yq-yun .d { font-size: 12px; font-weight: 400; color: var(--muted); }
+.yq-yun .y small { margin-left: 3px; }
+.yq-yun .d i { font-style: normal; color: var(--faint); }
+.yq-yun .on td { background: var(--bg-3); }
+.yq-yun .on td:first-child { color: var(--fg); box-shadow: inset 2px 0 0 var(--zi-2); }
+.yq-yun td:first-child, .yq-yun th:first-child { padding-left: 8px; }
+.yq-jing { font-size: 16px; line-height: 28px; color: var(--fg); text-wrap: pretty; }
+.yq-ko { display: grid; gap: 8px; }
+.yq-ko p { line-height: 24px; text-wrap: pretty; }
+.yq-ko p b { margin-right: 8px; font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+.yq-kou > div { padding: 0 16px 16px; font-size: 14px; color: var(--fg-2); }
+.yq-tong .fb-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.yq-tong .fb-dl > div { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
+.yq-tong .fb-dl > div:nth-child(n+5) { grid-column: 1 / -1; }
+.yq-tong .fb-dl dt, .yq-tong .fb-dl dd { font-family: var(--font-title); font-size: 12px; color: var(--muted); }
+.yq-tong .fb-dl .on dt { font-weight: 600; color: var(--fg); }
+.yq-tong .fb-dl .on dd { color: var(--fg-2); }
 
-    /* —— 六十年 —— */
-    .yq-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .yq-filter .fb-seg { flex-wrap: wrap; border-radius: 14px; }
-    .yq-sixty { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
-    .yq-sixty button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px 6px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; cursor: pointer; text-align: center; min-width: 0; transition: opacity .25s; }
-    .yq-sixty button:hover { border-color: var(--rule-2); }
-    .yq-sixty button:focus-visible { outline: 2px solid var(--zi-2); outline-offset: 1px; }
-    .yq-sixty button.on { border-color: var(--zi-2); background: color-mix(in oklab, var(--zi) 26%, var(--bg-3)); }
-    .yq-sixty button.dim { opacity: .22; }
-    .yq-sixty .gz { font-family: var(--font-title); font-weight: 600; font-size: 15px; color: var(--fg); letter-spacing: .05em; }
-    .yq-sixty .yr { font-family: var(--font-mark); font-size: 12px; color: var(--faint); }
-    .yq-sixty .yn { font-family: var(--font-title); font-size: 12px; color: var(--wc); }
-    .yq-sixty .st { font-family: var(--font-title); font-size: 12px; color: var(--muted); line-height: 1.35; }
-    .yq-sixty .tg { font-size: 10px; color: var(--zi-2); min-height: 1.3em; letter-spacing: .02em; }
-
-    .yq-notes { font-size: 13.5px; line-height: 1.95; color: var(--fg-2); }
-    .yq-notes li { list-style: none; padding-left: 14px; position: relative; }
-    .yq-notes li::before { content: ""; position: absolute; left: 0; top: .95em; width: 5px; height: 5px; border-radius: 50%; background: var(--zi-2); }
-    .yq-notes b { font-family: var(--font-title); color: var(--fg); font-weight: 600; margin-right: 4px; }
-    .yq-warn { margin-top: 12px; padding: 10px 14px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--zhu) 10%, var(--bg-3)); color: var(--fg-2); font-size: 13px; line-height: 1.8; }
-    .yq-rel2 { margin-top: 12px; font-size: 13px; color: var(--muted); line-height: 1.9; }
-
-    @media (max-width: 1000px) {
-      .yq-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .yq-sixty { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    }
-    @media (max-width: 860px) {
-      .yq-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
-      .yq-card { padding: 16px; }
-      .yq-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .yq-sixty { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-      .yq-yun th:nth-child(4), .yq-yun td:nth-child(4) { display: none; }
-    }
+@media (max-width: 1080px) {
+  /* 次序：盘、五运、素问、运气同化、六十年、推法 */
+  .yq-pan { order: 1; } .yq-wu { order: 2; } .yq-su { order: 3; } .yq-tong { order: 4; } .yq-liu { order: 5; } .yq-kou { order: 6; }
+}
+@media (max-width: 860px) {
+  .yq-pan .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 4px; }
+  .yq-pan .fb-ph > .end { order: 1; }
+  .yq-pan #copyBtn { order: 2; }
+  .yq-name { order: 3; flex: 1 0 auto; margin-left: 9px; line-height: 36px; }
+  .yq-pan #dtInput { order: 4; flex: 0 1 216px; margin-left: 3px; }
+  .yq-body, .yq-steps { margin: 0 -5px; }
+}
+@media (max-width: 760px) {
+  .yq-body { grid-template-columns: minmax(0, 1fr); }
+  .yq-wheel { padding: 6px 0; }
+  .yq-wheel svg { max-width: 312px; }
+  .yq-tian > div { padding: 8px; }
+  .yq-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .yq-liu > div, .yq-kou > div { padding: 0 8px 12px; }
+  .yq-sixty { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .yq-filter .fb-seg button { min-height: 36px; padding: 0 10px; }
+}
   </style>
 </head>
 <body data-tool="yunqi">
-
 <main class="fb-main">
-  <div class="fb-head">
-    <div class="fb-seal">气</div>
-    <div>
-      <h1 class="fb-title">五运六气</h1>
-      <div class="fb-sub">岁运太过不及，司天在泉，六步主客，一年一查</div>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">气</div><h1 class="fb-title">五运六气</h1></header>
+
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan yq-pan" aria-label="这一年的运气">
+        <div class="fb-ph">
+          <span class="fb-step" data-unit="年" id="step"></span>
+          <button type="button" class="fb-btn ghost" id="nowBtn">今年</button>
+          <input type="datetime-local" id="dtInput" aria-label="查看时间">
+          <b class="yq-name" id="name"></b>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
+        </div>
+        <div class="yq-body">
+          <div class="yq-wheel" id="wheel"></div>
+          <div class="yq-tian">
+            <div class="yq-big" id="yunBig"></div>
+            <div class="yq-sky" id="sky"></div>
+            <div class="yq-he"><p id="rel"></p><p id="tags"></p></div>
+          </div>
+        </div>
+        <div class="yq-steps" id="steps" role="group" aria-label="六步主客"></div>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" id="shareBtn">分享图</button>
+          <p class="fb-fine">外圈客气　中圈主气　内圈主运　<span id="span"></span></p>
+        </div>
+      </section>
+
+      <details class="fb-card fb-more yq-liu" data-keep="yq-60"><summary>六十年运气表</summary>
+        <div>
+          <div class="yq-filter">
+            <div class="fb-seg" id="filter" role="group" aria-label="只看">
+              <button type="button" data-k="" class="on">全部</button>
+              <button type="button" data-k="tianfu">天符</button>
+              <button type="button" data-k="suihui">岁会</button>
+              <button type="button" data-k="taiyi">太乙天符</button>
+              <button type="button" data-k="tongtianfu">同天符</button>
+              <button type="button" data-k="tongsuihui">同岁会</button>
+              <button type="button" data-k="ping">平气</button>
+            </div>
+          </div>
+          <div class="yq-sixty" id="sixty"></div>
+        </div>
+      </details>
+
+      <details class="fb-card fb-more yq-kou" data-keep="yq-kou"><summary>推法</summary>
+        <div class="yq-ko">
+          <p><b>岁运</b>甲己化土，乙庚化金，丙辛化水，丁壬化木，戊癸化火；阳干太过，阴干不及。</p>
+          <p><b>司天</b>子午少阴君火，丑未太阴湿土，寅申少阳相火，卯酉阳明燥金，辰戌太阳寒水，巳亥厥阴风木。司天管上半年，居三之气；在泉管下半年，居终之气。</p>
+          <p><b>客气</b>按一阴厥阴、二阴少阴、三阴太阴、一阳少阳、二阳阳明、三阳太阳之序轮转；司天之左为四之气、右为二之气，在泉之左为初之气、右为五之气。</p>
+          <p><b>主气</b>年年不变：初厥阴风木，二少阴君火，三少阳相火，四太阴湿土，五阳明燥金，终太阳寒水。六步分交于大寒、春分、小满、大暑、秋分、小雪。</p>
+          <p><b>客主加临</b>客胜为从，主胜为逆；二火相加，君位臣则顺，臣位君则逆（《至真要大论》）。</p>
+          <p><b>五运</b>主运年年角徵宫商羽，客运以本年岁运为初运，五行相生而下，各七十三日五刻；每音太少依五音建运、太少相生，与《六元正纪大论》所列一致。初运大寒日交，二运春分后十三日，三运芒种后十日，四运处暑后七日，五运立冬后四日。</p>
+          <p><b>交年</b>按大寒节气时刻交接，节气用天文近似公式现算，误差在一刻钟内；《六元正纪大论》另有各年交司时刻（如寅初一刻）之说，未取。平气亦未计干德符。</p>
+        </div>
+      </details>
     </div>
+
+    <aside class="fb-side" aria-label="旁注">
+      <section class="yq-wu"><h3>五运<small>主运角起羽终，客运以岁运为初</small></h3>
+        <table class="yq-yun" id="yunTab"><thead><tr><th>步</th><th>主运</th><th>客运</th><th>交运</th></tr></thead><tbody></tbody></table></section>
+      <section class="yq-su"><h3>素问<small>气交变大论</small></h3><p class="yq-jing" id="yunQuote"></p></section>
+      <section class="yq-tong"><h3>运气同化</h3>
+        <dl class="fb-dl" id="tong">
+          <div data-n="顺化"><dt>顺化</dt><dd>气生运</dd></div>
+          <div data-n="天刑"><dt>天刑</dt><dd>气克运</dd></div>
+          <div data-n="小逆"><dt>小逆</dt><dd>运生气</dd></div>
+          <div data-n="不和"><dt>不和</dt><dd>运克气</dd></div>
+          <div data-n="天符"><dt>天符</dt><dd>运与司天同气</dd></div>
+          <div data-n="岁会"><dt>岁会</dt><dd>运与岁支同气，只取四正四季</dd></div>
+          <div data-n="太乙天符"><dt>太乙天符</dt><dd>天符而兼岁会</dd></div>
+          <div data-n="同天符"><dt>同天符</dt><dd>太过之运同在泉</dd></div>
+          <div data-n="同岁会"><dt>同岁会</dt><dd>不及之运同在泉</dd></div>
+          <div data-n="平气"><dt>平气</dt><dd>太过被司天所抑，不及得司天或岁支之助</dd></div>
+        </dl></section>
+    </aside>
   </div>
-
-  <section class="fb-now">
-    <div class="fb-now-info" id="nowInfo" data-gloss></div>
-    <div class="fb-now-ctrl">
-      <div class="fb-row">
-        <input type="datetime-local" id="dtInput" class="grow" aria-label="查看时间">
-        <button type="button" class="fb-btn" id="nowBtn">此刻</button>
-      </div>
-      <div class="yq-step">
-        <button type="button" class="fb-btn" id="prevBtn">‹ 前一年</button>
-        <button type="button" class="fb-btn" id="nextBtn">后一年 ›</button>
-      </div>
-      <button type="button" class="fb-btn ghost" id="shareBtn" title="把这一页的结论画成一张图，可存可分享" onclick="Fabao.share()">分享图</button>
-      <div class="fb-fine">运气年自大寒交；点轮上一步或下方六十年表可换看</div>
-    </div>
-  </section>
-
-  <div class="yq-grid">
-    <section class="fb-card yq-card">
-      <h2>六气轮 <small>外圈客气 · 中圈主气 · 内圈主运</small></h2>
-      <div class="yq-wheel" id="wheel"></div>
-      <div class="yq-legend" id="legend"></div>
-    </section>
-    <section class="fb-card yq-card">
-      <h2>岁运 <small>甲己土 乙庚金 丙辛水 丁壬木 戊癸火</small></h2>
-      <div class="yq-big" id="yunBig"></div>
-      <div class="yq-quote" id="yunQuote"></div>
-      <div class="yq-tags" id="tags"></div>
-      <h2 style="margin-top:6px">司天 · 在泉 <small>左右间气</small></h2>
-      <div class="yq-sky" id="sky"></div>
-      <p class="yq-rel" id="rel"></p>
-    </section>
-  </div>
-
-  <section class="fb-card yq-card" style="margin-top:18px">
-    <h2 id="stepsTitle">六步主客</h2>
-    <div class="yq-steps" id="steps"></div>
-  </section>
-
-  <section class="fb-card yq-card" style="margin-top:18px">
-    <h2>五运 <small>主运角起羽终，客运以岁运为初，各七十三日五刻</small></h2>
-    <table class="yq-yun" id="yunTab">
-      <thead><tr><th>步</th><th>主运</th><th>客运</th><th>交运</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </section>
-
-  <section class="fb-card yq-card" style="margin-top:18px">
-    <h2>六十年运气表 <small>点一格换看那一年</small></h2>
-    <div class="yq-filter">
-      <div class="fb-seg" id="filter" role="group" aria-label="只看">
-        <button type="button" data-k="" class="on">全部</button>
-        <button type="button" data-k="tianfu">天符</button>
-        <button type="button" data-k="suihui">岁会</button>
-        <button type="button" data-k="taiyi">太乙天符</button>
-        <button type="button" data-k="tongtianfu">同天符</button>
-        <button type="button" data-k="tongsuihui">同岁会</button>
-        <button type="button" data-k="ping">平气</button>
-      </div>
-    </div>
-    <div class="yq-sixty" id="sixty"></div>
-  </section>
-
-  <section class="fb-card yq-card" style="margin-top:18px">
-    <h2>口诀 <small>怎么推的</small></h2>
-    <ul class="yq-notes">
-      <li><b>岁运</b>甲己化土，乙庚化金，丙辛化水，丁壬化木，戊癸化火；阳干太过，阴干不及。</li>
-      <li><b>司天</b>子午少阴君火，丑未太阴湿土，寅申少阳相火，卯酉阳明燥金，辰戌太阳寒水，巳亥厥阴风木。司天管上半年，居三之气；在泉管下半年，居终之气。</li>
-      <li><b>客气</b>按一阴厥阴、二阴少阴、三阴太阴、一阳少阳、二阳阳明、三阳太阳之序轮转；司天之左为四之气、右为二之气，在泉之左为初之气、右为五之气。</li>
-      <li><b>主气</b>年年不变：初厥阴风木，二少阴君火，三少阳相火，四太阴湿土，五阳明燥金，终太阳寒水。六步分交于大寒、春分、小满、大暑、秋分、小雪。</li>
-      <li><b>客主加临</b>客胜为从，主胜为逆；二火相加，君位臣则顺，臣位君则逆（《至真要大论》）。</li>
-      <li><b>五运</b>主运年年角徵宫商羽，客运以本年岁运为初运，五行相生而下；每音太少依五音建运、太少相生，与《六元正纪大论》所列一致。初运大寒日交，二运春分后十三日，三运芒种后十日，四运处暑后七日，五运立冬后四日。</li>
-      <li><b>天符岁会</b>中运与司天同气为天符，与岁支（四正四季）同气为岁会，兼之为太乙天符；太过之运同在泉为同天符，不及之运同在泉为同岁会。平气取「太过被司天所抑，不及得司天或岁支之助」一说，干德符未计。</li>
-      <li><b>交年</b>运气年按大寒节气时刻交接，节气用天文近似公式现算，误差在一刻钟内；《六元正纪大论》另有各年交司时刻（如寅初一刻）之说，未取。</li>
-    </ul>
-    <div class="yq-warn">仅供学习参考，不是医疗建议。身体不适请就医。</div>
-    <p class="yq-rel2">相关：<a href="/ziwu/">子午流注 · 按时开穴</a> · <a href="/wushu/#men-%E5%8C%BB">五术门庭 · 医门</a></p>
-  </section>
+  <p class="fb-foot">不是医疗建议，身体不适请就医</p>
 </main>
 
 <script src="/fabao/fabao.js?v=31"></script>
@@ -248,35 +243,18 @@
 <script>
 (function () {
   'use strict';
-  const Y = window.Yunqi, { QI, GAN, ZHI } = Y;
+  const Y = window.Yunqi, { QI, GAN } = Y;
+  const $ = id => document.getElementById(id);
 
   let when, live = !Fabao.linkedTime(), filterK = '', shownKey = '';
   const pad = n => String(n).padStart(2, '0');
   const md = d => `${d.getMonth() + 1}月${d.getDate()}日`;
   const md2 = d => `${d.getMonth() + 1}.${pad(d.getDate())}`;
   const ymd = d => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
-  const Q = (k, cls) => `<b class="${cls || ''}" data-wx="${QI[k].wx}">${QI[k].name}</b>`;
-
-  // ---------- 此刻 ----------
-  function renderNow(A) {
-    const R = A.year, s = R.steps[A.step], u = R.zhuyun[A.yun], ku = R.keyun[A.yun];
-    document.getElementById('nowInfo').innerHTML = `
-      <div class="fb-when"><span class="fb-tag">${live ? '此刻' : '所查'}</span><span>${Fabao.fmt(when)}</span></div>
-      <div class="fb-key">${R.gz.name}年<span class="sep">·</span><strong>${QI[R.sitian].name}司天</strong><span class="sep">·</span>${QI[R.zaiquan].name}在泉</div>
-      <div class="fb-note">${R.yun.name}（${R.yun.yinName}）· 运气年 ${ymd(R.start)} 大寒起至 ${ymd(R.end)} · 今在${s.name}、${'初二三四五'[A.yun]}运</div>
-      <div class="yq-four">
-        <span class="fb-pillar"><small>岁运</small><b>${R.yun.wx}${R.yun.tai ? '太过' : '不及'}</b></span>
-        <span class="fb-pillar"><small>司天</small><b>${QI[R.sitian].short}</b></span>
-        <span class="fb-pillar"><small>在泉</small><b>${QI[R.zaiquan].short}</b></span>
-        <span class="fb-pillar"><small>${s.name}·主</small><b>${QI[s.zhu].short}</b></span>
-        <span class="fb-pillar"><small>${s.name}·客</small><b>${QI[s.ke].short}</b></span>
-        <span class="fb-pillar"><small>主运·客运</small><b>${u.name}·${ku.name}</b></span>
-      </div>`;
-  }
 
   // ---------- 六气轮 ----------
   // 一年按时间铺满一圈，三之气（司天）正中朝上，终之气（在泉）朝下
-  const R_KE = [158, 124], R_ZHU = [124, 94], R_YUN = [94, 70];
+  const R_KE = [146, 110], R_ZHU = [110, 82], R_YUN = [82, 57];
   const pol = (r, a) => [+(r * Math.sin(a * Math.PI / 180)).toFixed(2), +(-r * Math.cos(a * Math.PI / 180)).toFixed(2)];
   function arc(r0, r1, a0, a1) {
     const big = a1 - a0 > 180 ? 1 : 0;
@@ -290,89 +268,85 @@
   }
   function renderWheel(A) {
     const R = A.year, ang = angler(R);
-    let s = '';
+    let s = '', t = '';                       // 先铺格子，再放指针，字写在最上面
     R.steps.forEach((st, i) => {
       const a0 = ang(st.at), a1 = ang(st.end), am = (a0 + a1) / 2, cur = i === A.step ? ' cur' : '';
-      const [xz, yz] = pol(109, am);
+      const [xz, yz] = pol(96, am);
       // 客气名沿圈写；下半圈翻过来，字别倒着
       const flip = am > 90 && am < 270, rot = flip ? am + 180 : am, sg = flip ? 1 : -1;
       s += `<g data-i="${i}">
         <path class="sec ke${cur}" data-wx="${QI[st.ke].wx}" d="${arc(R_KE[1], R_KE[0], a0, a1)}"/>
         <path class="sec${cur}" data-wx="${QI[st.zhu].wx}" d="${arc(R_ZHU[1], R_ZHU[0], a0, a1)}"/>
-        <g transform="rotate(${rot.toFixed(2)})">
-          <text class="t-ke" data-wx="${QI[st.ke].wx}" x="0" y="${sg * (flip ? 136 : 146)}">${QI[st.ke].name}</text>
-          <text class="t-step" x="0" y="${sg * (flip ? 150 : 132)}">${st.name}</text>
-        </g>
-        <text class="t-zhu" x="${xz}" y="${yz}">${QI[st.zhu].short}</text>
       </g>`;
-      const [tx0, ty0] = pol(R_ZHU[1], a0), [tx1, ty1] = pol(R_KE[0] + 6, a0), [lx, ly] = pol(R_KE[0] + 15, a0);
-      s += `<line class="tick" x1="${tx0}" y1="${ty0}" x2="${tx1}" y2="${ty1}"/><text class="t-term" x="${lx}" y="${ly}">${st.term}</text>`;
+      t += `<g transform="rotate(${rot.toFixed(2)})">
+          <text class="t-ke" data-wx="${QI[st.ke].wx}" x="0" y="${sg * (flip ? 121 : 134)}">${QI[st.ke].name}</text>
+          <text class="t-step" x="0" y="${sg * (flip ? 137 : 118)}">${st.name}</text>
+        </g>
+        <text class="t-zhu" x="${xz}" y="${yz}">${QI[st.zhu].short}</text>`;
+      const [tx0, ty0] = pol(R_ZHU[1], a0), [tx1, ty1] = pol(R_KE[0] + 5, a0), [lx, ly] = pol(R_KE[0] + 16, a0);
+      s += `<line class="tick" x1="${tx0}" y1="${ty0}" x2="${tx1}" y2="${ty1}"/>`;
+      t += `<text class="t-term" x="${lx}" y="${ly}">${st.term}</text>`;
     });
     R.zhuyun.forEach((u, i) => {
-      const a0 = ang(u.at), a1 = ang(u.end), am = (a0 + a1) / 2, [x, y] = pol(82, am);
-      s += `<path class="sec yun${i === A.yun ? ' cur' : ''}" d="${arc(R_YUN[1], R_YUN[0], a0, a1)}"/>
-        <text class="t-yun" x="${x}" y="${y}">${u.name}</text>`;
+      const a0 = ang(u.at), a1 = ang(u.end), am = (a0 + a1) / 2, [x, y] = pol(69.5, am), cur = i === A.yun ? ' cur' : '';
+      s += `<path class="sec yun${cur}" d="${arc(R_YUN[1], R_YUN[0], a0, a1)}"/>`;
+      t += `<text class="t-yun${cur}" x="${x}" y="${y}">${u.name}</text>`;
     });
-    const [px, py] = pol(R_KE[0] + 32, 0), [qx, qy] = pol(R_KE[0] + 32, 180);
-    const h = ang(when);
-    document.getElementById('wheel').innerHTML = `
-      <svg viewBox="-200 -200 400 400" role="img" aria-label="六气轮：${R.gz.name}年，${QI[R.sitian].name}司天，${QI[R.zaiquan].name}在泉，此时在${R.steps[A.step].name}">
-        <text class="t-pos" x="${px}" y="${py}">司天</text>
-        <text class="t-pos" x="${qx}" y="${qy}">在泉</text>
+    $('wheel').innerHTML = `
+      <svg viewBox="-176 -170 352 340" role="img" aria-label="六气轮：${R.gz.name}年，${QI[R.sitian].name}司天，${QI[R.zaiquan].name}在泉，此时在${R.steps[A.step].name}">
         ${s}
         <circle class="hub" r="${R_YUN[1] - 3}"/>
-        <text class="hub-gz" y="-12">${R.gz.name}</text>
-        <text class="hub-yun" y="13">${R.yun.name}</text>
+        <g class="hand" style="transform:rotate(${ang(when)}deg)"><line y1="-${R_YUN[1] - 1}" y2="-${R_KE[0] + 1}"/><circle cy="-${R_KE[0] + 1}" r="3.6"/></g>
+        <text class="t-pos" x="2" y="-161">司天</text>
+        <text class="t-pos" x="2" y="161">在泉</text>
+        ${t}
+        <text class="hub-gz" y="-13">${R.gz.name}</text>
+        <text class="hub-yun" y="12">${R.yun.name}</text>
         <text class="hub-y" y="29">${R.y}–${R.y + 1}</text>
-        <g class="hand" style="transform:rotate(${h}deg)"><line y1="-${R_YUN[1] - 1}" y2="-${R_KE[0] + 2}"/><circle cy="-${R_KE[0] + 2}" r="3.6"/></g>
       </svg>`;
-    document.querySelectorAll('#wheel [data-i]').forEach(g => g.addEventListener('click', () => goStep(+g.dataset.i)));
   }
 
-  // ---------- 岁运 · 司天在泉 ----------
+  // ---------- 岁运 · 司天在泉 · 运气相合 ----------
   function renderYun(A) {
-    const R = A.year, yn = R.yun;
-    document.getElementById('yunBig').innerHTML =
-      `<b data-wx="${yn.wx}">${yn.name}</b><span>${GAN[R.gz.gan]}为${yn.tai ? '阳' : '阴'}干 · 五音${yn.yinName} · 中运统一年</span>`;
-    document.getElementById('yunQuote').innerHTML = `<small>素问 · 气交变大论</small>${yn.jing}。`;
-    document.getElementById('tags').innerHTML = R.tags.length
-      ? R.tags.map(t => `<span><b>${t.name}</b>${t.note}</span>`).join('')
-      : '<span class="none">非天符、岁会，亦非平气之年</span>';
-    const j = R.jian;
+    const R = A.year, yn = R.yun, j = R.jian;
+    $('yunBig').innerHTML = `<b data-wx="${yn.wx}">${yn.name}</b><span>${GAN[R.gz.gan]}为${yn.tai ? '阳' : '阴'}干 · 五音${yn.yinName} · 中运统一年</span>`;
     const cell = (lab, k, sub, main) => `<div class="${main ? 'main' : ''}" data-wx="${QI[k].wx}"><small>${lab}</small><b>${QI[k].name}</b><em>${sub}</em></div>`;
-    document.getElementById('sky').innerHTML =
+    $('sky').innerHTML =
       cell('司天右间', j.stRight, '二之气') + cell('司天', R.sitian, '三之气 · 主上半年', true) + cell('司天左间', j.stLeft, '四之气') +
       cell('在泉左间', j.zqLeft, '初之气') + cell('在泉', R.zaiquan, '终之气 · 主下半年', true) + cell('在泉右间', j.zqRight, '五之气');
-    document.getElementById('rel').innerHTML =
-      `<b>运气${R.rel.name}</b>${R.rel.note}。气生运为顺化，气克运为天刑，运生气为小逆，运克气为不和，同气为天符。`;
+    $('rel').innerHTML = `<b>${R.rel.name}</b><span>${R.rel.note}</span>`;
+    $('tags').innerHTML = R.tags.length
+      ? R.tags.map(t => `<span><b>${t.name}</b>${t.note}</span>`).join('')
+      : '<span class="none">非天符、岁会，亦非平气之年</span>';
+    $('yunQuote').textContent = `${yn.jing}。`;
+    const on = R.tags.map(t => t.name).concat(R.rel.name);
+    document.querySelectorAll('#tong > div').forEach(d => d.classList.toggle('on', on.indexOf(d.dataset.n) >= 0));
   }
 
   // ---------- 六步 ----------
+  const stepDays = s => `${md2(s.at)}–${md2(new Date(s.end - 1))}`;
   function renderSteps(A) {
-    const R = A.year;
-    document.getElementById('stepsTitle').innerHTML = `六步主客 <small>${R.gz.name}年 · 主气不动，客气随年转 · 点一步看那一步</small>`;
-    document.getElementById('steps').innerHTML = R.steps.map((s, i) => `
-      <div class="${i === A.step ? 'on' : ''}" data-i="${i}">
-        <h3>${s.name}${i === 2 ? '<em>司天</em>' : i === 5 ? '<em>在泉</em>' : ''}</h3>
-        <div class="dt"><span>${s.term}</span> ${md2(s.at)}–${md2(new Date(s.end - 1))}</div>
-        <div class="q" data-wx="${QI[s.ke].wx}"><small>客气</small><b>${QI[s.ke].name}</b></div>
-        <div class="q zhu"><small>主气</small><b>${QI[s.zhu].name}</b></div>
-        <div class="jl${s.jl.shun ? '' : ' ni'}"><b>${s.jl.name}</b>${s.jl.note}</div>
-      </div>`).join('');
-    document.querySelectorAll('#steps [data-i]').forEach(el => el.addEventListener('click', () => goStep(+el.dataset.i)));
+    $('steps').innerHTML = A.year.steps.map((s, i) => `
+      <button type="button" data-i="${i}"${i === A.step ? ' class="on" aria-current="true"' : ''}>
+        <b class="nm">${s.name}${i === 2 ? '<em>司天</em>' : i === 5 ? '<em>在泉</em>' : ''}</b>
+        <span class="dt">${s.term} ${stepDays(s)}</span>
+        <span class="ke" data-wx="${QI[s.ke].wx}"><small>客</small><b>${QI[s.ke].name}</b></span>
+        <span class="zhu"><small>主</small><b>${QI[s.zhu].name}</b></span>
+        <span class="jl${s.jl.shun ? '' : ' ni'}"><b>${s.jl.name}</b><span>${s.jl.note}</span></span>
+      </button>`).join('');
   }
 
   // ---------- 五运 ----------
+  const fromOf = u => u.plus ? `${u.term}后${{ 13: '十三', 10: '十', 7: '七', 4: '四' }[u.plus]}日` : `${u.term}日`;
   function renderYunTab(A) {
     const R = A.year;
     document.querySelector('#yunTab tbody').innerHTML = R.zhuyun.map((u, i) => {
       const k = R.keyun[i];
-      const from = u.plus ? `${u.term}后${{ 13: '十三', 10: '十', 7: '七', 4: '四' }[u.plus]}日` : `${u.term}日`;
       return `<tr class="${i === A.yun ? 'on' : ''}">
         <td>${'初二三四终'[i]}运</td>
         <td><span class="y" data-wx="${u.wx}">${u.name}<small>${u.wx}</small></span></td>
         <td><span class="y" data-wx="${k.wx}">${k.name}<small>${k.wx}</small></span></td>
-        <td class="d">${md(u.at)} <i>${from}</i></td>
+        <td class="d">${md(u.at)} <i>${fromOf(u)}</i></td>
       </tr>`;
     }).join('');
   }
@@ -391,25 +365,62 @@
         <span class="tg">${tg.map(t => t.name.replace('太乙天符', '太乙')).join(' ')}</span>
       </button>`;
     }
-    const box = document.getElementById('sixty');
-    box.innerHTML = s;
-    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => goYear(+b.dataset.y)));
+    $('sixty').innerHTML = s;
   }
 
+  // ---------- 复制、分享图 ----------
+  const heText = R => [`${R.rel.name}，${R.rel.note}`].concat(R.tags.map(t => `${t.name}，${t.note}`));
+  function text() {
+    const R = Y.at(when).year, j = R.jian;
+    return [
+      `五运六气 · ${R.y} ${R.gz.name}年`,
+      `岁运　${R.yun.name}（${R.yun.yinName}）`,
+      `司天　${QI[R.sitian].name}　左间 ${QI[j.stLeft].name}　右间 ${QI[j.stRight].name}`,
+      `在泉　${QI[R.zaiquan].name}　左间 ${QI[j.zqLeft].name}　右间 ${QI[j.zqRight].name}`,
+      '',
+      '六步主客',
+      ...R.steps.map(s => `${s.name} ${stepDays(s)}　客 ${QI[s.ke].name}　主 ${QI[s.zhu].name}　${s.jl.name === s.jl.note ? s.jl.name : `${s.jl.name}（${s.jl.note}）`}`),
+      '',
+      '五运',
+      ...R.zhuyun.map((u, i) => `${'初二三四终'[i]}运 ${md(u.at)}起　主 ${u.name}${u.wx}　客 ${R.keyun[i].name}${R.keyun[i].wx}`),
+      '',
+      `运气相合　${heText(R).join('；')}`
+    ].join('\n');
+  }
+  function shareNow() {
+    const A = Y.at(when), R = A.year, s = R.steps[A.step];
+    Fabao.share({
+      title: `${R.y} · ${R.gz.name}年`,
+      key: `${R.yun.name}，${QI[R.sitian].name}司天，${QI[R.zaiquan].name}在泉`,
+      lines: [['素问', `${R.yun.jing}。`], ['相合', heText(R).join('；')], ['运气年', `${ymd(R.start)} 大寒起至 ${ymd(R.end)}`],
+        [s.name, `客 ${QI[s.ke].name}，主 ${QI[s.zhu].name}，${s.jl.name}`], ['五运', `${'初二三四终'[A.yun]}运 主 ${R.zhuyun[A.yun].name}，客 ${R.keyun[A.yun].name}`]],
+      meta: '潜蛟阁医部 · 五运六气', url: `${location.origin}${location.pathname}?t=${Fabao.toLocalInput(when)}`, qrLabel: '扫码看这一年'
+    });
+  }
+
+  // ---------- 起与翻 ----------
+  const lab = Fabao.stepper($('step'), n => goYear(Y.yearOf(when) + n));
   function render() {
-    const A = Y.at(when);
-    shownKey = A.year.y + ':' + A.step + ':' + A.yun;
-    renderNow(A); renderWheel(A); renderYun(A); renderSteps(A); renderYunTab(A); renderSixty(A);
+    const A = Y.at(when), R = A.year;
+    shownKey = R.y + ':' + A.step + ':' + A.yun;
+    lab(`${R.y}年`);
+    $('name').textContent = `${R.gz.name}年 · ${QI[R.sitian].name}司天`;
+    $('span').textContent = `大寒换年 ${ymd(R.start)}–${ymd(R.end)}`;
+    renderWheel(A); renderYun(A); renderSteps(A); renderYunTab(A); renderSixty(A);
   }
   function go(d, isNow) {
     when = d; live = !!isNow;
-    document.getElementById('dtInput').value = Fabao.toLocalInput(d);
+    $('dtInput').value = Fabao.toLocalInput(d);
+    Fabao.keepWhen(isNow ? null : d);
     render();
   }
-  // 换年：同月同日同时刻挪到目标运气年里
+  // 换年：同月同日同时刻挪到目标运气年里；正好落在大寒边上、挪过去成了邻年的，往里收一天
   function goYear(y) {
-    const cur = Y.yearOf(when), d = new Date(when);
+    const cur = Y.yearOf(when);
+    let d = new Date(when);
     d.setFullYear(d.getFullYear() + (y - cur));
+    const got = Y.yearOf(d);
+    if (got !== y) { const R = Y.year(y); d = new Date(got < y ? R.start.getTime() + 864e5 : R.end.getTime() - 864e5); }
     go(d);
   }
   // 换步：取那一步的中间一天正午
@@ -419,26 +430,30 @@
     go(d);
   }
 
-  document.getElementById('legend').innerHTML = ['木', '火', '土', '金', '水'].map(w => `<span data-wx="${w}"><i></i>${w}</span>`).join('') +
-    '<span>指针：此时在一年中的位置</span>';
-  document.getElementById('prevBtn').addEventListener('click', () => goYear(Y.yearOf(when) - 1));
-  document.getElementById('nextBtn').addEventListener('click', () => goYear(Y.yearOf(when) + 1));
-  document.querySelectorAll('#filter button').forEach(b => b.addEventListener('click', () => {
+  const on = (id, sel, fn) => $(id).addEventListener('click', e => { const b = e.target.closest(sel); if (b) fn(b); });
+  on('wheel', '[data-i]', g => goStep(+g.dataset.i));
+  on('steps', '[data-i]', b => goStep(+b.dataset.i));
+  on('sixty', '[data-y]', b => goYear(+b.dataset.y));
+  on('filter', 'button', b => {
     filterK = b.dataset.k;
     document.querySelectorAll('#filter button').forEach(x => x.classList.toggle('on', x === b));
     renderSixty(Y.at(when));
-  }));
-  when = Fabao.bindWhen(document.getElementById('dtInput'), document.getElementById('nowBtn'), (d, isNow) => go(d, isNow));
-  render();
+  });
+  $('copyBtn').addEventListener('click', () => Fabao.copy(text(), '这一年的运气已复制'));
+  $('shareBtn').addEventListener('click', shareNow);
+  when = Fabao.bindWhen($('dtInput'), $('nowBtn'), go);
+  // 流年页链过来带的是 ?y=年
+  const u = new URL(location.href), y = +u.searchParams.get('y');
+  if (u.searchParams.has('y')) { u.searchParams.delete('y'); history.replaceState(null, '', u); }
+  if (live && y >= 1900 && y <= 2100 && y !== Y.yearOf(when)) goYear(y); else render();
 
   // 停在「此刻」时，指针跟着走，换了步或运整页重排
   setInterval(() => {
     if (!live) return;
     when = new Date(); when.setSeconds(0, 0);
+    if (document.activeElement !== $('dtInput')) $('dtInput').value = Fabao.toLocalInput(when);
     const A = Y.at(when);
-    if (A.year.y + ':' + A.step + ':' + A.yun !== shownKey) { document.getElementById('dtInput').value = Fabao.toLocalInput(when); render(); return; }
-    const w = document.querySelector('#nowInfo .fb-when span:last-child');
-    if (w) w.textContent = Fabao.fmt(when);
+    if (A.year.y + ':' + A.step + ':' + A.yun !== shownKey) render();
   }, 60000);
 })();
 </script>
