@@ -18,7 +18,7 @@
   // 收起来的白话（<details>）也算看得见，只要它那一行标题在页面上
   const visible = el => {
     if (!el || el.closest('[hidden]')) return false;
-    const d = el.closest('details:not([open])');
+    const d = (el.matches('details') ? el.parentElement : el).closest('details:not([open])');
     return d && !el.closest('summary') ? visible(d) : el.getClientRects().length > 0;
   };
 
