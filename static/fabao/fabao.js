@@ -581,7 +581,7 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   // —— 分享图：把这一盘画成 3:4 竖图，可存可分享，图上二维码扫了回到这一盘 ——
   // Fabao.share({ title, key, lines: ['…' | ['标签', '…']], meta, url }) ；不给的从页面上取（印、标题、白话卡）
   function share(opt) {
-    return loadScript('/fabao/share.js?v=2').then(() => window.FabaoShare.open(opt || {}), () => toast('分享图没载入，联网后再试'));
+    return loadScript('/fabao/share.js?v=3').then(() => window.FabaoShare.open(opt || {}), () => toast('分享图没载入，联网后再试'));
   }
   // 二维码（Kazuhiko Arase 的 qrcode-generator，MIT，/fabao/vendor/）：{ n, dark(r, c) }
   function qr(text, ecc) {
