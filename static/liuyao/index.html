@@ -172,7 +172,8 @@
   /* 次序：盘、旺衰、其余旁注（3）、卦爻辞 */
   .ly { order: 1; }
   .fb-side > .s-zhu { display: none; }
-  .fb-side > .ly-ws { order: 2; padding-top: 0; border-top: 0; }
+  .fb-side > .ly-ws, #yongCard, #infoCard { order: 2; }
+  .fb-side > .ly-ws { padding-top: 0; border-top: 0; }
   .ly-ws .r { height: 26px; }
   .ly-ws .r:nth-child(4) { margin-top: 0; }
   #textCard { order: 3; }
@@ -231,7 +232,7 @@
 @media (max-width: 350px) {
   .ly { --cols: 28px 62px minmax(0, 1.4fr) 34px 62px minmax(0, 1fr); --cut: 8px; }
   .ly-qz em { display: none; }
-  .ly-ri { gap: 0 6px; }
+  .ly-ri { gap: 0 6px; font-size: 14px; }
   .ly .fb-ph .fb-btn { padding: 0 9px; }
 }
   </style>
@@ -353,7 +354,7 @@ const nowIn = () => { const d = new Date(); d.setSeconds(0, 0); $('whenIn').valu
 function setMode(v) {
   if (v === mode) return;
   run++; mode = v; settling = false; store.set(LS_MODE, v);
-  if (nums.length < 6) nums = [];      // 摇到一半换法，摇了的作罢
+  if (nums.length < 6 || (v === 'toss' && by && by !== 'toss')) { nums = []; by = ''; history.replaceState(null, '', location.pathname); }      // 摇到一半换法，摇了的作罢；换回摇卦，六位空出来
   if (v === 'manual' && !nums.length) { nums = [7, 7, 7, 7, 7, 7]; by = 'manual'; }
   if (v === 'time' && !nums.length) castTime(); else paint();
   // 手机上：摇卦、手动在盘上动手，输入区收起；报数要先填数，展开
@@ -399,7 +400,7 @@ async function throwOne(ms) {
   if (settling) { await sleep(700); if (me === run) { settling = false; paint(); } }
   busy = false;
 }
-async function throwAll() { const me = run; while (me === run && mode === 'toss' && nums.length < 6) { await throwOne(420); if (!calm) await sleep(90); } }
+async function throwAll() { const me = run; while (me === run && mode === 'toss' && nums.length < 6) { await throwOne(420); await sleep(calm ? 0 : 90); } }
 function reset() {
   run++; nums = []; by = ''; settling = false; grown = -1; if (!whenSet) nowIn();
   label(null); $('said').textContent = '';
@@ -460,15 +461,19 @@ $('numBtn').onclick = () => {
 $('numBox').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) $('numBtn').click(); });
 
 /* —— 时间（梅花法） —— */
-function castTime() {
-  const w = readWhen(); if (!w) { toast('时间不对'); paint(); return; }
+function timeNums() {
+  const w = readWhen(); if (!w) return null;
   // 23 点起为子时，按次日算农历日
   const dt = new Date(Date.UTC(w.y, w.mo - 1, w.d, w.h, w.mi) + (w.h >= 23 ? 3600e3 : 0));
   const lu = L.toLunar(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
-  if (!lu) { toast('超出农历表范围'); paint(); return; }
+  if (!lu) return null;
   const Y = ((lu.y - 4) % 12 + 12) % 12 + 1, M = lu.m, D = lu.d, H = Math.floor(((w.h + 1) % 24) / 2) + 1;
-  nums = LY.fromNumbers(Y + M + D, Y + M + D + H, Y + M + D + H); by = 'time';
   shuText = `${ZHI[Y - 1]}年 ${Y} + ${lu.leap ? '闰' : ''}${L.MONTH_CN[M - 1]}月 ${M} + ${L.dayCN(D)} ${D} = ${Y + M + D} 为上卦；加${ZHI[H - 1]}时 ${H} = ${Y + M + D + H}，为下卦、动爻`;
+  return LY.fromNumbers(Y + M + D, Y + M + D + H, Y + M + D + H);
+}
+function castTime() {
+  const r = timeNums();
+  if (r) { nums = r; by = 'time'; } else toast(readWhen() ? '超出农历表范围' : '时间不对');
   paint();
 }
 let shuText = '';
@@ -720,6 +725,7 @@ nowIn();
 if (q.get('t')) { $('whenIn').value = q.get('t'); whenSet = !q.get('g'); }
 $('qIn').value = q.get('q') || ''; yong = q.get('y') || '';
 if (q.get('g')) apply({ q: q.get('q'), when: $('whenIn').value, nums: q.get('g'), yong: q.get('y') });
+if (nums.length && mode === 'time') { const r = timeNums(); if (r && r.join('') === nums.join('')) { by = 'time'; paint(); } }
 if (!nums.length) {
   if (mode === 'manual') { nums = [7, 7, 7, 7, 7, 7]; by = 'manual'; }
   if (mode === 'time') castTime(); else paint();
