@@ -148,7 +148,7 @@
       .ky-ju #title { font-size: 16px; line-height: 40px; }
       .ky-ju small { display: none; }
       .ky-head #flowDate { order: 3; margin-bottom: 4px; }
-      .noflow .ky-ju { order: 0; flex-basis: calc(100% - 80px); }
+      .noflow .ky-ju { order: -1; flex-basis: calc(100% - 80px); }
       .noflow #copyBtn { order: 0; }
       .ky-grid, .ky-gew { margin-left: -5px; margin-right: -5px; }
       .ky-gew { padding: 8px 5px; }
@@ -468,7 +468,7 @@ function setHeading(h, fromSensor) {
   const r = KY.shanAt(heading);
   $('hd').textContent = heading.toFixed(1) + '°';
   $('hs').textContent = r.shan.n + (r.kind === '正' ? '' : ' · ' + r.kind);
-  $('lpRead').innerHTML = `手机所指 <b>${heading.toFixed(1)}°</b> · ${r.shan.n}山（${r.kind === '正' ? '正' : r.kind === '兼' ? '兼' + r.toward.n : r.kind}）· 若以此为向，则坐${KY.opposite(r.shan).n}向${r.shan.n}`;
+  $('lpRead').innerHTML = `所指 <b>${heading.toFixed(1)}°</b> · ${r.shan.n}山（${r.kind === '正' ? '正' : r.kind === '兼' ? '兼' + r.toward.n : r.kind}）· 坐${KY.opposite(r.shan).n}向${r.shan.n}`;
   if (!fromSensor) $('lpRange').value = String(heading);
 }
 $('lpRange').addEventListener('input', () => setHeading(+$('lpRange').value));
