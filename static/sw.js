@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-b31cf68164da';
+const V = 'fb-95d9295401dc';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -125,7 +125,7 @@ const PRE = [
   '/qizheng/wheel.css?v=2',
   '/qizheng/wheel.js?v=2',
   '/taiyi/taiyi.js?v=1',
-  '/tianci/app.js?v=2',
+  '/tianci/app.js?v=3',
   '/tianci/pu.json',
   '/tianci/tianci.js?v=2',
   '/tianci/zi.json',
@@ -142,7 +142,8 @@ const PRE = [
   '/xingpan/minor.js?v=1',
   '/xingpan/xingpan.js?v=4',
   '/yunqi/yunqi.js?v=1',
-  '/zeri/zeri.js?v=2',
+  '/zeri/nvming.js?v=1',
+  '/zeri/zeri.js?v=3',
   '/ziwei/dingshi.json',
   '/ziwei/iztro.min.js?v=2.6.3',
   '/ziwei/ziwei.js?v=2',

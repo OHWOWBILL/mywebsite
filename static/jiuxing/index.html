@@ -76,7 +76,10 @@
     .fb-side b.ji, .fb-side b.best, .fb-side b.xiong { white-space: nowrap; }
     .fb-side b.none { font-weight: 400; color: var(--muted); }
     .jx-nat .jx-star { color: var(--wc); }
-    .jx-nat > div:nth-child(5) { margin-top: 8px; }      /* 月命与本命隔开一点 */
+    .jx-natal { padding: 12px 16px 14px; font-size: 14px; line-height: 22px; color: var(--fg-2); }
+    .jx-natal h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-bottom: 6px; font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; color: var(--fg); }
+    .jx-natal h3 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+    .jx-nat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }   /* 本命、月命并排 */
     .jx-edge { margin-bottom: 4px; color: var(--zi-2); }
 
     /* ---------- 九星一览 ---------- */
@@ -96,9 +99,11 @@
       /* 次序：盘、旁注（3）、九星一览 */
       .jx-pan { order: 1; }
       .fb-side > section:first-child { padding-top: 10px; border-top: 1px solid var(--rule); }
-      #allBox { order: 4; }
+      #natalBox { order: 4; }
+      #allBox { order: 5; }
     }
     @media (max-width: 860px) {
+      .jx-nat { grid-template-columns: minmax(0, 1fr); }
       .jx-chip { min-height: 40px; }
       .jx-pan .fb-ph { flex-wrap: wrap; gap: 0 8px; margin-bottom: 4px; }
       .jx-ju { order: 2; flex: 1 1 auto; font-size: 16px; line-height: 40px; }
@@ -162,6 +167,8 @@
         </div>
       </section>
 
+      <section class="fb-card jx-natal" id="natalBox" hidden></section>
+
       <details class="fb-card fb-more" id="allBox" data-keep="jx-all">
         <summary>九星一览<small>按出生年查本命星，立春前生的算上一年</small></summary>
         <div class="jx-allgrid" id="allGrid"></div>
@@ -172,7 +179,6 @@
       <section id="monSec" data-gloss></section>
       <section id="yearSec" data-gloss></section>
       <section id="moveSec" data-gloss></section>
-      <section id="natalBox" hidden></section>
     </aside>
   </div>
 </main>
@@ -286,8 +292,8 @@ function renderNatal(W, N) {
       <div><dt></dt><dd>${x.sketch}</dd></div>`;
   };
   box.innerHTML = `<h3>${esc(W.name)}<small>${esc(W.when.replace('T', ' '))} 生 · ${N.gz}年${N.month}</small></h3>${edge ? `<p class="fb-fine jx-edge">${edge}</p>` : ''}
-    <dl class="fb-dl jx-nat">${row('本命', N.honmei, `${N.Y} ${N.gz}年生 · ${N.lichun.n} ${JX.fmtT(N.lichun.t, N.tz, true)} 之后`, '看一生的大势与对外的样子，吉方以它为主')}
-    ${row('月命', N.getsumei, `${N.month}生 · ${N.jie.n} ${JX.fmtT(N.jie.t, N.tz, true)} 之后`, '看内在性情，也常用来看少年时；与本命同吉之方即最大吉方')}</dl>`;
+    <div class="jx-nat"><dl class="fb-dl">${row('本命', N.honmei, `${N.Y} ${N.gz}年生 · ${N.lichun.n} ${JX.fmtT(N.lichun.t, N.tz, true)} 之后`, '看一生的大势与对外的样子，吉方以它为主')}</dl>
+    <dl class="fb-dl">${row('月命', N.getsumei, `${N.month}生 · ${N.jie.n} ${JX.fmtT(N.jie.t, N.tz, true)} 之后`, '看内在性情，也常用来看少年时；与本命同吉之方即最大吉方')}</dl></div>`;
 }
 
 /* ================ 摘要 ================ */
