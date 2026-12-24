@@ -196,7 +196,8 @@
       .hrs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
       .hr { padding: 5px 0 4px; line-height: 16px; } .hr .gz { line-height: 24px; } .hr .gz b { font-size: 16px; } .hr .sh { line-height: 18px; }
       .hl-f > .sky { gap: 0 14px; }
-      .sky label { margin-left: 0; }
+      .sky label { margin-left: 0; } .sky select { min-height: 40px; }
+      .hl-f details summary { margin: -9px 0; padding: 9px 0; }
       .hl-key { margin: 0 0 6px 14px; }
       .hl-ev .chip { min-height: 40px; }
       .c .jc, .c .rk.plain { display: none; }
@@ -291,7 +292,7 @@
   const q = new URLSearchParams(location.search);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   let sel = (() => { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(q.get('d') || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(today); })();
-  if (!TS.day(sel)) sel = new Date(today);              // 网址里的日子不在 1900–2100：看今天
+  if (sel.getFullYear() < 1900 || sel.getFullYear() > 2100) sel = new Date(today);   // 网址里的日子排不了：看今天
   let vy = sel.getFullYear(), vm = sel.getMonth() + 1;
   let ev = q.get('do') || ls('tongshu.ev') || '';
   if (ev && !TS.EV_BY[ev]) ev = '';
@@ -358,7 +359,7 @@
     const notes = r.notes.map(n => `<span class="warn">${n.n}：${n.d}</span>`).join('');
     const H = r.hou, se = H && (window.QJ_JIEQI_SE || {})[H.jie];
     return `
-      <div class="d-ln">${jq || fest ? `<span class="tags">${jq}${fest}</span>` : ''}<span class="d-lunar">农历${r.lunarText}${r.lunar && r.lunar.d === 1 ? '（初一）' : ''}</span>
+      <div class="d-ln"><span class="tags">${jq}${fest}</span><span class="d-lunar">农历${r.lunarText}${r.lunar && r.lunar.d === 1 ? '（初一）' : ''}</span>
         <span class="d-gz"><b>${r.year.name}</b>年 <b>${r.month.name}</b>月 <b>${r.gz.name}</b>日 <i class="dot">·</i> <span class="ny">纳音<b>${r.nayin}</b> · ${r.season}${r.doyo ? '（土用）' : ''}</span>${preText(r) ? `<span class="pre">${preText(r)}</span>` : ''}</span></div>
       <dl class="yj">
         <div class="yi"><dt>宜</dt><dd>${list(r.yi, 'yi', 12, hits, ' ')}</dd></div>
