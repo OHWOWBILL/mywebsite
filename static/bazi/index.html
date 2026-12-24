@@ -47,7 +47,6 @@
     .bz-main > [data-book]:empty { display: none; }
 
     /* 盘：外粗内细的版框，四柱、神煞、运年同一排行名、同一条竖线 */
-    .fb-birth { margin-bottom: 12px; }
     .bz-pan { --lab: 48px; padding: 6px 16px 4px; border: 2px solid var(--rule-2); border-radius: var(--r-xs); box-shadow: inset 0 0 0 2px var(--bg-2), inset 0 0 0 3px var(--rule); font-family: var(--font-title); }
     .bz-pan .fb-ph { margin-bottom: 2px; }
     .bz-pan .fb-pf { margin-top: 2px; margin-bottom: 0; }
@@ -327,6 +326,7 @@
     }
 
     @media (max-width: 1080px) {      /* 放不下旁注：挪到盘下面 */
+      #cityIn { width: 9em; }
       .bz-wrap { grid-template-columns: minmax(0, 1fr); }
       .bz-main, .bz-side { display: contents; }
       .bz-wrap > *, .bz-main > *, .bz-side > * { order: 3; }
@@ -344,6 +344,7 @@
 
       .bz-wrap { gap: 16px; }
       .bz-pan { --lab: 30px; padding: 4px 8px; }
+      .bz-pan .fb-ph { flex-wrap: wrap; }
       .bz-title { display: none; }      /* 手机上收起的那一行已写着是谁、哪一刻 */
       .bz-t th, .bz-t td, .bz-g { font-size: 12px; line-height: 20px; }
       .bz-t thead th { line-height: 16px; vertical-align: top; padding-bottom: 2px; }
@@ -656,7 +657,7 @@ function keepBirth() {
     when, male: C.male, name: C.name, now: isNow && !C.name,
     tz: +view.tz, lon: +view.lon, lat: view.city ? view.lat : null, sun: !!view.sun, dst: !!C.input.dst, city: view.city || ''
   });
-  Fabao.sum([C.name, C.male ? '乾造' : '坤造', when.replace('T', ' '), C.solar ? `真太阳时 ${pad(C.clock.h)}:${pad(C.clock.mi)}` : '', view.city].filter(Boolean).join(' '));
+  Fabao.sum([C.name, C.male ? '乾造' : '坤造', when.replace('T', ' '), C.solar ? `真太阳时 ${pad(C.clock.h)}:${pad(C.clock.mi)}` : '', C.late ? (C.zi === 'next' ? '晚子换日' : '晚子当日') : '', view.city].filter(Boolean).join(' '));
 }
 // 盘头翻时辰：前后各挪一个时辰，钟点那几格跟着改
 const shiLab = Fabao.stepper($('shiStep'), n => {
@@ -1019,7 +1020,7 @@ function renderYun() {
     const st = B.stage(gRef, z);
     return `<span class="ty-st ${T.stageTier(st)}">${st}</span>`;
   };
-  const cls = (on, cur, x) => ` class="${[on && 'on', cur && 'now', x].filter(Boolean).join(' ')}"`, tipOf = t => t ? ` title="${esc(t)}"` : '', jin = cur => cur ? '<i>今</i>' : '';
+  const cls = (on, cur, x) => ` class="${[on && 'on', cur && 'now', x].filter(Boolean).join(' ')}" aria-pressed="${!!on}"`, tipOf = t => t ? ` title="${esc(t)}"` : '', jin = cur => cur ? '<i>今</i>' : '';
   let h = '', cur;
   if (Y.xiaoyun.length) { cur = NOW_Y >= C.std.y && NOW_Y < Y.start.y; h += `<button type="button"${cls(sel.dy === -1, cur)} data-dy="-1"><b>童限</b><em>小运</em><span>${C.std.y}–${Y.start.y - 1}</span>${jin(cur)}</button>`; }
   h += Y.dayun.map((d, k) => {
@@ -1027,7 +1028,7 @@ function renderYun() {
     return `<button type="button" data-dy="${k}"${cls(sel.dy === k, cur)}${tipOf(bdg.tip)}>${bdg.dot}<b>${d.name}</b><em>${B.shishen(gRef, d.gan)}</em>${stageOf(d.zhi)}<span>${d.startYear}<s> · </s>${d.startAge}岁</span>${jin(cur)}</button>`;
   }).join('');
   const nDy = Y.dayun.length + (Y.xiaoyun.length ? 1 : 0);
-  strip('dyRow', h, nDy, nDy > 10 ? 6 : 5);
+  strip('dyRow', h, nDy, 5);
   const lowerOff = (...ids) => ids.forEach(id => strip(id, '', 1, 1));
   if (sel.dy == null) { lowerOff('lnRow', 'lyRow', 'lrRow', 'lsRow'); return; }
   let years;
