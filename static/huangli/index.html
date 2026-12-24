@@ -21,210 +21,243 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    .hl-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; align-items: start; }
-    .hl-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-    .hl-day { padding: 20px 22px; position: sticky; top: calc(var(--top-h) + 14px); }
-    /* 窄屏一栏：先「找吉日」，再选中那天，再月历（点日子时滚到那天） */
-    @media (max-width: 1080px) {
-      .hl-wrap { grid-template-columns: 1fr; }
-      .hl-col { display: contents; }
-      .gzq { order: 0; } .find { order: 1; } .hl-day { order: 2; position: static; } .cal { order: 3; }
-    }
+    /* 黄历 · 左边这一天，右边月历（外框、一叶盘的版面见 /fabao/fabao.css） */
 
-    /* —— 一天 —— */
-    .d-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .d-date { font-family: var(--font-title); font-size: 30px; font-weight: 600; letter-spacing: .08em; line-height: 1.15; }
-    .d-date small { font-size: 15px; color: var(--muted); margin-left: 8px; letter-spacing: .15em; font-weight: 400; }
-    .d-lunar { font-family: var(--font-title); color: var(--zi-2); font-size: 15px; letter-spacing: .15em; }
-    .d-gz { margin-top: 6px; color: var(--muted); font-size: 13.5px; letter-spacing: .1em; }
-    .d-gz b { color: var(--fg-2); font-weight: 400; font-family: var(--font-title); }
-    .d-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .bd { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule-2); font-family: var(--font-title); font-size: 14px; letter-spacing: .1em; color: var(--fg-2); }
-    .bd small { font-size: 12px; color: var(--faint); letter-spacing: .15em; }
-    .bd.ok { border-color: rgba(141, 191, 151, .55); color: var(--lv); }
-    .bd.ng { border-color: rgba(224, 122, 98, .55); color: var(--zhu); }
-    .bd.me { background: rgba(224, 122, 98, .16); }
-    .yj { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; margin-top: 16px; align-items: baseline; }
-    .yj dt { font-family: var(--font-title); font-weight: 900; font-size: 20px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
-    .yj dt.yi { background: rgba(141, 191, 151, .16); color: var(--lv); }
-    .yj dt.ji { background: rgba(224, 122, 98, .14); color: var(--zhu); }
-    .yj dd { font-size: 15.5px; line-height: 1.75; letter-spacing: .08em; color: var(--fg-2); }
-    .yj dd .warn { display: block; font-size: 13px; color: var(--jin); }
-    .d-ev { margin-top: 14px; padding: 10px 12px; border-radius: var(--r); background: var(--bg-3); font-size: 13.5px; line-height: 1.7; }
-    .d-ev b { font-family: var(--font-title); letter-spacing: .1em; }
-    .d-ev .p { color: var(--lv); } .d-ev .n { color: var(--zhu); }
-    .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin-top: 16px; font-size: 13.5px; }
-    .facts div { display: flex; gap: 8px; min-width: 0; }
-    .facts dt { font-family: var(--font-title); color: var(--faint); letter-spacing: .15em; flex-shrink: 0; }
-    .facts dd { color: var(--fg-2); min-width: 0; }
-    .facts .wide { grid-column: 1 / -1; }
-    .jp { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule-2); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13px; }
-    .jp .lab { font-family: var(--font-title); color: var(--faint); letter-spacing: .15em; margin-right: 2px; }
-    .tag { display: inline-block; padding: 1px 9px; border-radius: var(--r-xs); font-size: 12.5px; border: 1px solid var(--rule-2); color: var(--fg-2); white-space: nowrap; font-family: var(--font-title); letter-spacing: .05em; }
-    .tag.g { color: var(--lv); border-color: rgba(141, 191, 151, .5); }
-    .tag.b { color: var(--zhu); border-color: rgba(224, 122, 98, .5); }
-    .tag.k { color: var(--jin); border-color: rgba(217, 174, 78, .55); }
-    .hrs-h { margin-top: 18px; font-family: var(--font-title); font-size: 12px; color: var(--muted); letter-spacing: .25em; display: flex; justify-content: space-between; }
-    .hrs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
-    .hr { border-radius: var(--r-sm); padding: 6px 2px 5px; text-align: center; background: var(--bg-3); border: 1px solid transparent; line-height: 1.35; }
-    .hr b { display: block; font-family: var(--font-title); font-size: 15px; font-weight: 600; letter-spacing: .05em; }
-    .hr small { display: block; font-size: 12px; color: var(--faint); font-family: var(--font-mark); }
-    .hr span { display: block; font-size: 12px; font-family: var(--font-title); }
-    .hr.h b, .hr.h span { color: var(--lv); }
-    .hr.k b, .hr.k span { color: var(--zhu); opacity: .92; }
-    .hr.now { border-color: var(--jin); }
-    .hr.me { background: rgba(224, 122, 98, .14); }
-    .d-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-    .d-act .fb-btn { flex: 1 1 auto; text-decoration: none; }
+    /* ---------- 盘头 ---------- */
+    .hl-card { scroll-margin-top: calc(var(--top-h) + 12px); }
+    .hl-date { display: flex; align-items: baseline; gap: 0 10px; margin-left: 8px; white-space: nowrap; }
+    .hl-date b { font-size: 20px; font-weight: 600; color: var(--jin); }
+    .hl-date small { font-size: 14px; color: var(--fg-2); }
+    #todayBtn.on { color: var(--fg); }
 
-    .yj dd .it { white-space: nowrap; }
-    .yj dd .it.hit { color: var(--fg); font-weight: 600; border-bottom: 2px solid var(--zi-2); }
-    .yj dt.ji ~ dd .it.hit { border-bottom-color: var(--zhu); }
-    .yj dd .none { color: var(--faint); }
-    .yj .more, .ss .more { margin-left: 4px; padding: 0 8px; border-radius: var(--r-xs); border: 1px solid var(--rule-2); font-size: 12px; color: var(--muted); font-family: var(--font-title); letter-spacing: .05em; vertical-align: 1px; }
-    .yj .more:hover, .ss .more:hover { color: var(--fg); border-color: var(--zi-2); }
-    .ss { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin-top: 12px; font-size: 13px; line-height: 1.7; align-items: baseline; }
-    .ss dt { font-family: var(--font-title); color: var(--faint); letter-spacing: .12em; white-space: nowrap; }
-    .ss dd { color: var(--fg-2); letter-spacing: .05em; min-width: 0; }
-    .ss dd.j span { color: var(--lv); } .ss dd.x span { color: #d79b8b; }
-    .ss dd span { white-space: nowrap; margin-right: .55em; }
-    .ss dd span.big { color: var(--jin); }
-    .facts dd small { color: var(--faint); font-size: 12px; }
-    .facts dd .lk { color: var(--lv); } .facts dd .xk { color: var(--zhu); }
-    .facts details summary { cursor: pointer; list-style: none; display: inline; }
-    .facts details summary::-webkit-details-marker { display: none; }
-    .facts details summary::after { content: " ＋"; color: var(--zi-2); font-size: 12px; }
-    .facts details[open] summary::after { content: " －"; }
-    .facts details p { margin-top: 4px; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
-    .facts .hou-jp { display: block; color: var(--qing); font-size: 12.5px; }
-    .facts .se { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(237, 235, 242, .18); }
-    .facts .hou-jp small { color: var(--faint); }
-    .sky { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; padding: 10px 12px; border-radius: var(--r); background: var(--bg-3); font-size: 13px; color: var(--fg-2); }
-    .sky .k { font-family: var(--font-title); color: var(--faint); letter-spacing: .1em; margin-right: 3px; }
-    .sky b { font-family: var(--font-mark); font-weight: 500; letter-spacing: .02em; color: var(--fg); }
-    .sky .moon { display: inline-flex; align-items: center; gap: 5px; }
-    .sky .moon svg { width: 16px; height: 16px; }
+    /* ---------- 盘身：格与格只隔一条细线，线接到版框 ---------- */
+    .hl-body { display: flex; flex-direction: column; gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+    .hl-body > * { background: var(--bg-2); }
+    .d-ln { padding: 9px 16px; font-size: 16px; line-height: 26px; color: var(--fg); }
+    .d-ln .d-lunar { margin-right: 14px; color: var(--zi-2); }
+    .d-ln .d-gz { color: var(--muted); }
+    .d-ln .d-gz b { font-weight: 500; color: var(--fg); }
+    .d-ln .ny { font-size: 14px; }
+    .nw, .d-ln .ny { display: inline-block; white-space: nowrap; }
+    .d-ln .ny b { color: var(--fg-2); font-weight: 400; }
+    .d-ln .pre { display: block; font-size: 12px; line-height: 20px; }
+    .d-ln .tags { float: right; }
+    .tag { display: inline-block; margin-left: 12px; font-size: 14px; color: var(--fg-2); white-space: nowrap; }
+    .tag.k { color: var(--zi-2); } .tag.g { color: var(--lv); } .tag.b { color: var(--zhu); }
+
+    /* 宜、忌：最先看见 */
+    .yj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--rule) !important; }
+    .yj > div { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 16px; padding: 16px 12px 18px 16px; background: var(--bg-2); }
+    .yj dt { font-size: 28px; line-height: 34px; font-weight: 600; }
+    .yj .yi dt { color: var(--lv); } .yj .ji dt { color: var(--zhu); }
+    .yj dd { font-size: 20px; line-height: 34px; color: var(--fg); }
+    .yj .it { margin-right: 14px; white-space: nowrap; }
+    .yj .it.hit { box-shadow: 0 2px 0 var(--zi-2); }
+    .yj .none { color: var(--faint); }
+    .yj .warn { display: block; font-size: 14px; line-height: 22px; color: var(--zhu); }
+    .more { padding: 0 6px; border-radius: var(--r-xs); background: var(--bg-4); font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--muted); vertical-align: 2px; }
+    .more:hover { color: var(--fg); }
+
+    /* 细目 */
+    .hl-f { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule) !important; }
+    .hl-f > div { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 10px; align-items: baseline; padding: 8px 10px 8px 16px; background: var(--bg-2); font-size: 14px; line-height: 22px; }
+    .hl-f > .w2, .hl-f > .w4 { grid-column: span 2; grid-template-columns: 48px minmax(0, 1fr); }
+    .hl-f > .w4 { grid-column: 1 / -1; }
+    .hl-f dt { font-size: 12px; color: var(--faint); white-space: nowrap; }
+    .hl-f dd { min-width: 0; color: var(--fg-2); }
+    .hl-f small, .hl-f .fine { font-size: 12px; color: var(--muted); }
+    .hl-f .v { font-size: 16px; }
+    .hl-f .ok, .hl-f .lk, .hl-f .p { color: var(--lv); } .hl-f .ng, .hl-f .xk, .hl-f .n { color: var(--zhu); }
+    .hl-f .ss .it { margin-right: 10px; white-space: nowrap; }
+    .hl-f .ss.j .it { color: var(--lv); } .hl-f .ss.x .it { color: var(--zhu); }
+    .hl-f .ss .it.big { font-size: inherit; font-weight: 600; }
+    .hl-f .jp .tag { margin: 0 12px 0 0; }
+    .hl-f details summary { cursor: pointer; list-style: none; }
+    .hl-f details summary::-webkit-details-marker { display: none; }
+    .hl-f details summary::after { content: "＋"; margin-left: 4px; color: var(--zi-2); font-size: 12px; }
+    .hl-f details[open] summary::after { content: "－"; }
+    .hl-f details p { margin-top: 2px; font-size: 12px; line-height: 20px; color: var(--muted); }
+    .hl-f .hou-jp { display: block; font-size: 12px; line-height: 20px; color: var(--qing); }
+    .hl-f .hou-jp small { color: var(--faint); }
+    .hl-f .se { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(237, 235, 242, .18); }
+    .hl-f > .sky { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; padding-top: 4px; padding-bottom: 4px; color: var(--fg-2); }
+    .sky .k { margin-right: 8px; font-size: 12px; color: var(--faint); }
+    .sky b { font-weight: 500; }
+    .sky .moon { display: inline-flex; align-items: center; } .sky .moon b { margin-right: 8px; }
+    .sky .moon svg { width: 16px; height: 16px; margin-right: 8px; }
     .sky .mo-dark { fill: var(--bg-2); stroke: var(--rule-2); stroke-width: 1; } .sky .mo-lit { fill: var(--fg-2); }
-    .sky label { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--faint); font-size: 12px; }
-    .sky select { padding: 3px 6px; font-size: 12.5px; max-width: 9.5em; }
-    .tg.ics { color: var(--fg-2); border-color: var(--zi-2); }
-    .tg.ics::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid currentColor; border-top-width: 3px; border-radius: 2px; box-sizing: border-box; }
+    .sky label { margin-left: auto; font-size: 12px; color: var(--faint); }
+    .sky select { width: 6.4em; min-height: 30px; margin-left: 4px; padding: 2px 6px; font-size: 14px; background: none; color: var(--fg-2); }
 
-    /* —— 查干支：日期 ⇄ 干支 —— */
-    .gzq { padding: 16px 18px; }
-    .gzq .row { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 6px 10px; align-items: center; margin-top: 12px; }
-    .gzq .row > .k { font-family: var(--font-title); font-size: 13.5px; color: var(--muted); letter-spacing: .08em; }
-    .gzq .flds { display: flex; flex-wrap: wrap; gap: 8px; }
-    .gzq .flds > * { flex: 1 1 7em; width: 100%; }
-    .gzq input::placeholder { color: var(--faint); }
-    .gzq .out { grid-column: 2; font-size: 13.5px; line-height: 1.75; color: var(--fg-2); }
-    .gzq .out:empty { display: none; }
-    .gzq .out b { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; color: var(--fg); }
-    .gzq .out p { color: var(--muted); font-size: 13px; }
-    .gzq .hits { display: flex; flex-direction: column; gap: 6px; }
-    .gzq .hits button { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13px; color: var(--muted); }
-    .gzq .hits button:hover, .gzq .hits button.on { box-shadow: inset 0 0 0 1px var(--zi-2); }
-    .gzq .hits .t { display: block; color: var(--jin); font-size: 12.5px; }
-    @media (max-width: 480px) { .gzq .row { grid-template-columns: 1fr; } .gzq .out { grid-column: 1; } .gzq .flds > * { flex-basis: 5.5em; } }
+    /* 十二时辰：干支、起止、值神（绿黄道、朱黑道）、冲 */
+    .hrs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--rule) !important; }
+    .hr { position: relative; padding: 8px 0 7px; background: var(--bg-2); text-align: center; font-size: 12px; line-height: 18px; color: var(--faint); }
+    .hr > * { display: block; }
+    .hr small { font-size: 12px; }
+    .hr .gz { font-size: 14px; line-height: 26px; color: var(--muted); }
+    .hr .gz b { margin-left: 1px; font-size: 20px; font-weight: 500; color: var(--fg); }
+    .hr .sh { font-size: 14px; line-height: 20px; color: var(--zhu); }
+    .hr.h .sh { color: var(--lv); }
+    .hr.now::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--zi-2); pointer-events: none; }
+    .hr.me { background: #2F2030; } .hr.me .ch { color: var(--zhu); }
 
-    /* —— 找吉日 —— */
-    .find { padding: 16px 18px; }
-    .find-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--font-title); font-size: 16px; letter-spacing: .2em; }
-    .find-h small { font-size: 12px; color: var(--faint); letter-spacing: .1em; font-family: var(--font-body); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip { border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 6px 13px; font-size: 14px; color: var(--muted); background: var(--bg-3); font-family: var(--font-title); letter-spacing: .08em; }
-    .chip:hover { color: var(--fg); }
-    .chip.on { border-color: var(--zi-2); color: var(--fg); background: rgba(122, 91, 192, .25); }
-    .best { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .best button { display: grid; grid-template-columns: 5.6em 3em 1fr; gap: 8px; align-items: baseline; text-align: left; padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13.5px; color: var(--fg-2); }
-    .best button:hover { box-shadow: inset 0 0 0 1px var(--zi-2); }
-    .best .w { font-family: var(--font-title); letter-spacing: .05em; color: var(--fg); }
-    .best .g { font-family: var(--font-title); font-weight: 600; }
-    .best .r { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .g-上吉 { color: var(--jin); } .g-吉 { color: var(--lv); } .g-平 { color: var(--muted); } .g-次 { color: #c99a8c; } .g-凶 { color: var(--zhu); }
-    .set { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
-    .set select { padding: 4px 8px; font-size: 13px; }
-    .tg { border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 2px 11px; font-size: 12.5px; color: var(--faint); font-family: var(--font-title); }
-    .tg.on { color: var(--fg-2); border-color: var(--zi-2); }
+    .hl-key { display: flex; align-items: center; gap: 14px; margin-left: auto; white-space: nowrap; }
+    .hl-key span, .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .hd { width: 6px; height: 6px; border-radius: 50%; background: var(--lv); flex-shrink: 0; }
+    .hd.k { background: var(--zhu); opacity: .8; }
 
-    /* —— 月历 —— */
-    .cal { padding: 14px 14px 16px; }
-    .cal-head { display: flex; align-items: center; gap: 6px; }
-    .cal-head b { font-family: var(--font-title); font-size: 18px; letter-spacing: .12em; flex: 1; text-align: center; }
-    .cal-head b small { display: block; font-size: 12px; color: var(--faint); letter-spacing: .15em; font-weight: 400; }
-    .cal-head .fb-btn { padding: 6px 12px; }
-    .wk, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-    .wk { margin-top: 10px; text-align: center; font-size: 12px; color: var(--faint); font-family: var(--font-title); letter-spacing: .2em; }
-    .grid { margin-top: 4px; }
-    .c { position: relative; min-height: 92px; padding: 5px 5px 4px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; text-align: left; display: flex; flex-direction: column; gap: 1px; color: var(--fg-2); transition: background .15s, border-color .15s, opacity .15s; }
-    .c:hover { border-color: var(--rule-2); }
-    .c.blank { background: none; pointer-events: none; }
-    .c .n { font-family: var(--font-mark); font-weight: 800; font-size: 16px; line-height: 1.1; color: var(--fg); }
+    /* ---------- 月历 ---------- */
+    .cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .cal-h small { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
+    .hl-ev { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+    .hl-ev .chip { min-height: 32px; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 14px; color: var(--muted); transition: color .16s, background-color .16s; }
+    .hl-ev .chip:hover { color: var(--fg); }
+    .hl-ev .chip.on { background: var(--rule-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--zi-2); }
+    .wk, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .grid { overflow: hidden; }
+    .c:last-child::before { content: ""; position: absolute; top: -1px; left: 100%; width: 100vw; border-top: 1px solid var(--rule); }      /* 末行不满七天，线仍画到头 */
+    .wk { padding: 4px 0; text-align: center; font-family: var(--font-title); font-size: 12px; line-height: 16px; color: var(--faint); }
+    .c { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 5px 0 6px 4px; border-top: 1px solid var(--rule); text-align: left; font-family: var(--font-title); font-size: 12px; line-height: 16px; color: var(--muted); }
+    .c > span { white-space: nowrap; }
+    .c:hover { background: var(--bg-3); }
+    .c.blank { pointer-events: none; }
+    .c .n { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--fg); }
     .c.wkend .n { color: var(--zi-2); }
-    .c .l { font-size: 12px; color: var(--muted); font-family: var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .c .gz { font-size: 12px; line-height: 1.3; color: var(--fg-2); font-family: var(--font-title); white-space: nowrap; }
-    .c .l.q { color: var(--jin); }
-    .c .l.f { color: var(--zi-2); }
-    .c .m { margin-top: auto; display: flex; gap: 3px; align-items: center; flex-wrap: wrap; font-size: 12px; font-family: var(--font-title); }
+    .c .l { overflow: hidden; text-overflow: ellipsis; }
+    .c .l.q, .c .l.f { color: var(--zi-2); }
+    .c .gz { color: var(--fg-2); }
+    .c .m { display: flex; align-items: center; flex-wrap: wrap; gap: 0 3px; }
     .c .m i { font-style: normal; }
-    .c .hd { width: 6px; height: 6px; border-radius: 50%; background: var(--lv); flex-shrink: 0; }
-    .c .hd.k { background: var(--zhu); opacity: .7; }
-    .c .jc { color: var(--faint); }
-    .c .rk { color: var(--faint); }
-    .c .rk.da { color: var(--lv); } .c .rk.bm { color: var(--zhu); }
-    .c .s { padding: 0 3px; border-radius: 3px; font-size: 12px; line-height: 14px; }
-    .c .s.g { background: rgba(141, 191, 151, .2); color: var(--lv); }
-    .c .s.k { background: rgba(217, 174, 78, .25); color: var(--jin); }
-    .c .s.b { background: rgba(224, 122, 98, .18); color: var(--zhu); }
-    .c.today { border-color: var(--zi-2); }
-    .c.sel { background: rgba(122, 91, 192, .32); border-color: var(--zi-2); }
-    .c.me::after { content: "冲"; position: absolute; top: 4px; right: 5px; font-size: 12px; color: var(--zhu); font-family: var(--font-title); }
+    .c .jc, .c .rk { color: var(--faint); }
+    .c .rk.da, .c .s { color: var(--lv); } .c .rk.bm, .c .s.b { color: var(--zhu); }
+    .c.me::after { content: "冲"; position: absolute; top: 7px; right: 5px; color: var(--zhu); }
+    .c.today { box-shadow: inset 0 0 0 1px var(--rule-2); }
+    .c.sel { background: var(--bg-4); box-shadow: inset 0 0 0 1px var(--zi-2); }
     .grid.ev .c { opacity: .5; }
-    .grid.ev .c.v-上吉, .grid.ev .c.v-吉 { opacity: 1; }
-    .grid.ev .c.v-上吉 { background: rgba(217, 174, 78, .2); box-shadow: inset 0 0 0 1px rgba(217, 174, 78, .7); }
-    .grid.ev .c.v-吉 { background: rgba(141, 191, 151, .16); box-shadow: inset 0 0 0 1px rgba(141, 191, 151, .5); }
     .grid.ev .c.v-平 { opacity: .8; }
-    .grid.ev .c.sel { opacity: 1; }
-    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: var(--faint); }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .grid.ev .c.v-上吉, .grid.ev .c.v-吉, .grid.ev .c.sel { opacity: 1; }
+    .grid.ev .c.v-吉 { background: rgba(141, 191, 151, .1); }
+    .grid.ev .c.v-上吉 { background: rgba(141, 191, 151, .26); }
+    .legend { display: flex; flex-wrap: wrap; gap: 0 14px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: 12px; line-height: 20px; color: var(--faint); }
+    .legend .sq { width: 10px; height: 10px; border-radius: var(--r-xs); background: rgba(141, 191, 151, .5); } .legend .sq.l2 { background: rgba(141, 191, 151, .22); }
 
+    /* 合适的日子 */
+    .best { margin-top: 8px; }
+    .best:empty { display: none; }
+    .best button { display: grid; grid-template-columns: 76px 32px minmax(0, 1fr); gap: 0 8px; align-items: center; width: 100%; min-height: 34px; border-top: 1px solid var(--rule); text-align: left; font-family: var(--font-title); font-size: 14px; }
+    .best button:hover { background: var(--bg-3); }
+    .best .w { color: var(--fg); }
+    .best .r { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-body); font-size: 12px; color: var(--muted); }
+    .g-上吉, .g-吉 { color: var(--lv); } .g-上吉 { font-weight: 600; } .g-平 { color: var(--muted); } .g-次, .g-凶 { color: var(--zhu); }
+    .hl-set { display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; margin-top: 8px; font-family: var(--font-title); font-size: 12px; color: var(--faint); }
+    .hl-set select { min-height: 32px; margin-left: 6px; padding: 2px 6px; font-size: 14px; background: none; color: var(--fg-2); }
+    .hl-set .fb-chip { margin-left: auto; }
+    .hl-set .fb-chip span, .hl-set .fb-btn { min-height: 32px; padding: 0 10px; font-size: 12px; background: none; }
+    .hl-set .fb-chip input:checked + span { background: var(--bg-3); }
+
+    /* ---------- 查干支：日期 ⇄ 干支 ---------- */
+    .gzq .row { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; }
+    .gzq .row + .row { margin-top: 6px; }
+    .gzq .k { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
+    .gzq .flds { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .gzq .flds > input[type=text], .gzq .flds > select { flex: 1 1 0; width: 0; padding: 4px 8px; }
+    .gzq input::placeholder { color: var(--faint); }
+    #gzOfDate { flex: 1; min-width: 0; margin-left: 6px; line-height: 20px; }
+    #gzOfDate b { font-family: var(--font-title); font-weight: 500; font-size: 14px; color: var(--fg); }
+    .gzq p { font-size: 12px; line-height: 18px; color: var(--muted); }
+    #gzHits { grid-column: 2; }
+    #gzHits:not(:empty) { margin-top: 6px; }
+    #gzHits button { display: block; width: 100%; min-height: 34px; padding: 5px 0; border-top: 1px solid var(--rule); text-align: left; font-family: var(--font-title); font-size: 12px; color: var(--muted); }
+    #gzHits button b { font-size: 14px; font-weight: 500; color: var(--fg); }
+    #gzHits button:hover b, #gzHits button.on b { color: var(--zi-2); }
+    #gzHits .t { display: block; color: var(--zi-2); }
+
+    @media (min-width: 1081px) {
+      .fb-leaf { grid-template-columns: minmax(0, 1fr) 400px; }
+      .cal-h { margin-top: 8px; }
+      .hl-key { margin-right: 2px; }
+    }
+    @media (min-width: 1081px) and (min-height: 860px) {
+      .fb-leaf-main { position: sticky; top: calc(var(--top-h) + 16px); }
+    }
     @media (max-width: 860px) {
-      .hl-day { padding: 16px; }
-      .d-date { font-size: 24px; }
-      .facts { grid-template-columns: 1fr; }
-      .hrs { gap: 4px; }
-      .hr b { font-size: 14px; }
-      .c { min-height: 76px; padding: 4px 3px 3px; }
-      .c .n { font-size: 14px; }
-      .c .l, .c .gz { font-size: 11px; }
-      .c .m { font-size: 11px; gap: 2px; }
+      .hl-card .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 4px; }
+      .hl-card .fb-ph > .end { display: none; }
+      .hl-card #copyDay { margin-left: auto; }
+      .hl-date { order: 5; flex: 1 1 100%; margin-left: 4px; }
+      .hl-body { margin: 0 -5px; }
+      .d-ln { padding: 6px 12px; font-size: 14px; line-height: 22px; }
+      .d-ln .dot { display: none; }
+      .d-ln .d-lunar { margin-right: 10px; }
+      .yj > div { display: block; padding: 8px 4px 10px 12px; }
+      .yj dt { line-height: 38px; }
+      .yj dd { font-size: 16px; line-height: 27px; }
+      .yj .it { margin-right: 10px; }
+      .hl-f > div { padding: 7px 4px 7px 12px; }
+      .hl-f > .c2 { grid-column: span 2; }
+      .hl-f > .w2 { grid-column: 1 / -1; }
+      .hl-f > .q { grid-template-columns: 24px minmax(0, 1fr); gap: 0 4px; padding-left: 8px; }
+      .hl-f.top > .w2 { grid-template-columns: 24px minmax(0, 1fr); }
+      /* 时辰提到细目前面，第一屏就看得到 */
+      .hl-body .rest { order: 2; }
+      .hrs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .hr { padding: 5px 0 4px; line-height: 16px; } .hr .gz { line-height: 24px; } .hr .gz b { font-size: 16px; } .hr .sh { line-height: 18px; }
+      .hl-f > .sky { gap: 0 14px; }
+      .sky label { margin-left: 0; } .sky select { min-height: 40px; }
+      .hl-f details summary { margin: -9px 0; padding: 9px 0; }
+      .hl-key { margin: 0 0 6px 14px; }
+      .hl-ev .chip { min-height: 40px; }
       .c .jc, .c .rk.plain { display: none; }
-      .best button { grid-template-columns: 5.2em 2.6em 1fr; font-size: 13px; }
-      .sky { gap: 4px 12px; }
-      .sky label { margin-left: 0; width: 100%; }
+      .best button, #gzHits button { min-height: 40px; }
+      .hl-set .fb-chip span, .hl-set .fb-btn, .hl-set select { min-height: 40px; }
+      .gzq .flds > input[type=date] { flex: 0 1 10.5em; }
     }
   </style>
 </head>
 <body data-tool="huangli">
 <main class="fb-main">
-  <div class="fb-head">
-    <div class="fb-seal">历</div>
-    <div>
-      <h1 class="fb-title">黄历</h1>
-      <div class="fb-sub">宜忌神煞 · 冲煞方位 · 宿与候 · 日月出没 · 时辰吉凶 · 六曜選日</div>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">历</div><h1 class="fb-title">黄历</h1></header>
+
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan hl-card" id="dayCard" aria-label="这一天">
+        <div class="fb-ph">
+          <span class="fb-step" data-unit="日" id="stepD"></span>
+          <button type="button" class="fb-btn ghost" id="todayBtn">今天</button>
+          <div class="hl-date" aria-live="polite"><b id="dDate"></b><small id="dWeek"></small></div>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyDay">复制</button>
+        </div>
+        <div class="hl-body" id="day" data-gloss></div>
+        <div class="fb-pf">
+          <a class="fb-btn ghost" id="toZeri" href="/zeri/">挑时辰</a>
+          <a class="fb-btn ghost" id="toQimen" href="/qimen/">起奇门</a>
+          <button type="button" class="fb-btn ghost" id="shareDay">分享图</button>
+          <p class="fb-fine hl-key" id="hrKey"></p>
+        </div>
+      </section>
     </div>
-  </div>
 
-  <div class="hl-wrap">
-    <section class="fb-card hl-day" id="day" aria-live="polite" data-gloss></section>
+    <aside class="fb-side" aria-label="月历与查干支">
+      <section class="cal" aria-label="月历">
+        <div class="cal-h"><span class="fb-step" data-unit="月" id="stepM"></span><small id="monSub"></small></div>
+        <div class="hl-ev" id="evChips" role="group" aria-label="找吉日"></div>
+        <div class="wk" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+        <div class="grid" id="grid"></div>
+        <div class="legend" id="legend"></div>
+        <div class="best" id="best"></div>
+        <div class="hl-set">
+          <label>属相<select id="sxSel" aria-label="属相，看冲"></select></label>
+          <label class="fb-chip" title="六曜、一粒万倍日、天赦日等日本历注"><input type="checkbox" id="jpTg"><span>日本历注</span></label>
+          <button type="button" class="fb-btn ghost" id="icsBtn">加入日历</button>
+        </div>
+      </section>
 
-    <div class="hl-col">
-      <section class="fb-card gzq" aria-label="查干支">
-        <div class="find-h">查干支<small>日期查干支，干支找日期</small></div>
+      <section class="gzq">
+        <h3>查干支</h3>
         <div class="row">
           <label class="k" for="gzDate">日期</label>
-          <div class="flds"><input type="date" id="gzDate" min="1900-01-01" max="2100-12-31"></div>
-          <div class="out" id="gzOfDate" aria-live="polite"></div>
+          <div class="flds"><input type="date" id="gzDate" min="1900-01-01" max="2100-12-31"><div id="gzOfDate" aria-live="polite"></div></div>
         </div>
         <div class="row">
           <span class="k">干支</span>
@@ -233,35 +266,11 @@
             <select id="gzM" aria-label="月"></select>
             <select id="gzD" aria-label="日柱"></select>
           </div>
-          <div class="out hits" id="gzHits" aria-live="polite"></div>
+          <div id="gzHits" aria-live="polite"></div>
         </div>
       </section>
-
-      <section class="fb-card find">
-        <div class="find-h">找吉日<small>点一项，本月合适的日子就亮起来</small></div>
-        <div class="chips" id="evChips"></div>
-        <div class="best" id="best"></div>
-        <div class="set">
-          <label>按属相看冲 <select id="sxSel" aria-label="属相"></select></label>
-          <button type="button" class="tg" id="jpTg" title="六曜、一粒万倍日、天赦日等日本历注">日本历注</button>
-          <button type="button" class="tg ics" id="icsBtn">加入日历</button>
-        </div>
-      </section>
-
-      <section class="fb-card cal">
-        <div class="cal-head">
-          <button type="button" class="fb-btn" id="prevM" aria-label="上个月">‹</button>
-          <b id="monT"></b>
-          <button type="button" class="fb-btn" id="nextM" aria-label="下个月">›</button>
-          <button type="button" class="fb-btn ghost" id="todayBtn">今天</button>
-        </div>
-        <div class="wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-        <div class="grid" id="grid"></div>
-        <div class="legend" id="legend"></div>
-      </section>
-    </div>
+    </aside>
   </div>
-
 </main>
 
 <script src="/fabao/fabao.js?v=31"></script>
@@ -290,6 +299,7 @@
   const q = new URLSearchParams(location.search);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   let sel = (() => { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(q.get('d') || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(today); })();
+  if (sel.getFullYear() < 1900 || sel.getFullYear() > 2100) sel = new Date(today);   // 网址里的日子排不了：看今天
   let vy = sel.getFullYear(), vm = sel.getMonth() + 1;
   let ev = q.get('do') || ls('tongshu.ev') || '';
   if (ev && !TS.EV_BY[ev]) ev = '';
@@ -306,11 +316,11 @@
   $('sxSel').innerHTML = '<option value="">不计</option>' + SX.split('').map((s, i) => `<option value="${i}">属${s}</option>`).join('');
   $('sxSel').value = sx == null ? '' : String(sx);
   $('sxSel').onchange = () => { sx = $('sxSel').value === '' ? null : +$('sxSel').value; lss('huangli.sx', $('sxSel').value); render(); };
-  const paintJp = () => { $('jpTg').classList.toggle('on', jp); $('jpTg').textContent = '日本历注 · ' + (jp ? '开' : '关'); };
-  $('jpTg').onclick = () => { jp = !jp; lss('tongshu.jp', jp ? '1' : '0'); paintJp(); render(); };
-  paintJp();
-  $('evChips').innerHTML = `<button type="button" class="chip" data-k="">只看黄历</button>` + TS.EVENTS.map(e => `<button type="button" class="chip" data-k="${e.k}">${e.name}</button>`).join('');
-  $('evChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { ev = b.dataset.k; lss('tongshu.ev', ev); render(); });
+  $('jpTg').checked = jp;
+  $('jpTg').onchange = () => { jp = $('jpTg').checked; lss('tongshu.jp', jp ? '1' : '0'); render(); };
+  // 找吉日：再点一下选中的，或点「不挑」，就回到只看黄历
+  $('evChips').innerHTML = `<button type="button" class="chip" data-k="">不挑</button>` + TS.EVENTS.map(e => `<button type="button" class="chip" data-k="${e.k}" title="${e.name}">${e.k}</button>`).join('');
+  $('evChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { ev = b.dataset.k === ev ? '' : b.dataset.k; lss('tongshu.ev', ev); render(); });
   $('icsBtn').onclick = () => monthICS();
 
   // —— 一天 ——
@@ -320,8 +330,8 @@
     const all = open[key], vis = [], rest = [];
     items.forEach((x, i) => (all || i < n || hits.indexOf(x) >= 0 ? vis : rest).push(x));
     return vis.map(x => `<span class="it${hits.indexOf(x) >= 0 ? ' hit' : ''}${TS.BIG_JI.indexOf(x) >= 0 ? ' big' : ''}">${x}</span>`).join(sep) +
-      (rest.length ? `<button type="button" class="more" data-open="${key}" aria-label="再列 ${rest.length} 项">＋${rest.length}</button>` : '') +
-      (all && items.length > n ? `<button type="button" class="more" data-close="${key}">收起</button>` : '');
+      (rest.length ? `<button type="button" class="more tap" data-open="${key}" aria-label="再列 ${rest.length} 项">＋${rest.length}</button>` : '') +
+      (all && items.length > n ? `<button type="button" class="more tap" data-close="${key}">收起</button>` : '');
   }
   function moonSVG(age) {
     const f = age / 29.530589, k = Math.cos(2 * Math.PI * f), r = 7, rx = Math.abs(k) * r, wax = f < 0.5;
@@ -339,70 +349,55 @@
     const { p, s } = k, hm = t => t == null ? '<b title="这一天没有">—</b>' : `<b>${SKY.hm(t, p)}</b>`;
     const devOff = -new Date(r.y, r.m - 1, r.d, 12).getTimezoneOffset(), cityOff = SKY.offsetMin(p, Date.UTC(r.y, r.m - 1, r.d, 3));
     const sel = `<select id="citySel" aria-label="看日月出没的地点">${QJ_CITIES.GROUPS.map(g => `<optgroup label="${g[0]}">${g[1].map(c => `<option${c[0] === city ? ' selected' : ''}>${c[0]}</option>`).join('')}</optgroup>`).join('')}</select>`;
-    return `<div class="sky">
+    return `<div class="w4 sky">
       ${s.polar ? `<span><span class="k">太阳</span>${s.polar === 'day' ? '终日不落' : '终日不出'}</span>` : `<span><span class="k">日出</span>${hm(s.sunrise)}</span><span><span class="k">日落</span>${hm(s.sunset)}</span>`}
       ${s.age != null ? `<span><span class="k">月出</span>${hm(s.moonrise)}</span><span><span class="k">月落</span>${hm(s.moonset)}</span>
         <span class="moon" title="月龄：上一次朔到当地正午的天数">${moonSVG(s.age)}<span class="k">月龄</span><b>${s.age.toFixed(1)}</b>${s.phase}</span>` : ''}
       <label>${cityOff !== devOff ? `${QJ_CITIES.tzLabel(cityOff / 60)} ` : ''}${sel}</label></div>`;
   }
+  const isDay = (r, d) => r.y === d.getFullYear() && r.m === d.getMonth() + 1 && r.d === d.getDate();
   function dayHTML(r) {
-    const isToday = r.y === today.getFullYear() && r.m === today.getMonth() + 1 && r.d === today.getDate();
-    const hrs = TS.hours(r), nowH = isToday ? TS.hourOf(new Date()) : -1;
+    const hrs = TS.hours(r), nowH = isDay(r, today) ? TS.hourOf(new Date()) : -1;
     const me = sx != null && r.chong.zhi === sx;
-    const s = ev ? TS.score(r, ev, opt()) : null;
+    const s = ev ? TS.score(r, ev, opt()) : null, g = s && TS.grade(s.score, jp);
     const E = ev && TS.EV_BY[ev], hits = E ? (r.yjSrc === 'xj' ? E.yi : E.jc) : [];
     const jq = r.jieqi ? `<span class="tag k">${pad(new Date(r.jieqi.t).getHours())}:${pad(new Date(r.jieqi.t).getMinutes())} 交${r.jieqi.n}</span>` : '';
     const fest = r.fest.filter(f => f.kind === 'cn' || jp).map(f => `<span class="tag ${f.kind === 'cn' ? 'k' : ''}">${f.n}</span>`).join('');
     const notes = r.notes.map(n => `<span class="warn">${n.n}：${n.d}</span>`).join('');
     const H = r.hou, se = H && (window.QJ_JIEQI_SE || {})[H.jie];
     return `
-      <div class="d-top">
-        <div>
-          <div class="d-date">${r.m}月${r.d}日<small>${r.y !== today.getFullYear() ? r.y + '年 · ' : ''}${r.week}${isToday ? ' · 今天' : ''}</small></div>
-          <div class="d-lunar">农历${r.lunarText}${r.lunar && r.lunar.d === 1 ? '（初一）' : ''}</div>
-        </div>
-        <div>${jq}${fest}</div>
-      </div>
-      <div class="d-gz"><b>${r.year.name}</b>年 <b>${r.month.name}</b>月 <b>${r.gz.name}</b>日 · 纳音<b>${r.nayin}</b> · ${r.season}${r.doyo ? '（土用）' : ''}${preText(r) ? `<br>${preText(r)}` : ''}</div>
-      <div class="d-badges">
-        <span class="bd ${r.jcTone > 0 ? 'ok' : 'ng'}"><small>建除</small>${r.jianchu}日</span>
-        <span class="bd ${r.huang ? 'ok' : 'ng'}"><small>值神</small>${r.shen} · ${r.huang ? '黄道' : '黑道'}</span>
-        <span class="bd ng${me ? ' me' : ''}"><small>冲煞</small>冲${r.chong.sx}（${r.chong.gz}）煞${r.chong.sha}${me ? ' · 冲你' : ''}</span>
-      </div>
+      <div class="d-ln"><span class="tags">${jq}${fest}</span><span class="d-lunar">农历${r.lunarText}</span>
+        <span class="d-gz"><span class="nw"><b>${r.year.name}</b>年 <b>${r.month.name}</b>月 <b>${r.gz.name}</b>日</span> <i class="dot">·</i> <span class="ny">纳音<b>${r.nayin}</b> · ${r.season}${r.doyo ? '（土用）' : ''}</span>${preText(r) ? `<span class="pre">${preText(r)}</span>` : ''}</span></div>
       <dl class="yj">
-        <dt class="yi">宜</dt><dd>${list(r.yi, 'yi', 12, hits, '　')}</dd>
-        <dt class="ji">忌</dt><dd>${list(r.ji, 'ji', 12, hits, '　')}${notes}</dd>
+        <div class="yi"><dt>宜</dt><dd>${list(r.yi, 'yi', 12, hits, ' ')}</dd></div>
+        <div class="ji"><dt>忌</dt><dd>${list(r.ji, 'ji', 12, hits, ' ')}${notes}</dd></div>
       </dl>
-      ${s ? `<div class="d-ev"><b>对「${E.name}」：</b><span class="g-${TS.grade(s.score, jp)}">${TS.grade(s.score, jp)}</span>（${s.score > 0 ? '+' : ''}${s.score}）
-        ${s.plus.length ? `<br><span class="p">＋ ${s.plus.map(x => x.t).join('；')}</span>` : ''}
-        ${s.minus.length ? `<br><span class="n">－ ${s.minus.map(x => x.t).join('；')}</span>` : ''}</div>` : ''}
-      ${r.yjSrc === 'xj' ? `<dl class="ss">
-        <dt>吉神宜趋</dt><dd class="j">${list(r.jishen, 'js', 10, [], '')}</dd>
-        <dt>凶煞宜忌</dt><dd class="x">${list(r.xiongsha, 'xs', 10, [], '')}</dd>
-      </dl>` : ''}
-      ${skyHTML(r)}
-      <dl class="facts">
-        <div><dt>喜神</dt><dd>${r.fang.xi}</dd></div>
-        <div><dt>财神</dt><dd>${r.fang.cai}</dd></div>
-        <div><dt>阳贵</dt><dd>${r.fang.yangGui}</dd></div>
-        <div><dt>阴贵</dt><dd>${r.fang.yinGui}</dd></div>
-        ${r.tai ? `<div class="wide"><dt>胎神</dt><dd>${r.tai.day}${r.tai.month ? ` <small>· 本月${r.tai.month}</small>` : ''}</dd></div>` : ''}
-        ${r.xiu ? `<div class="wide"><dt>星宿</dt><dd><details><summary><span class="${r.xiu.luck === '吉' ? 'lk' : 'xk'}">${r.xiu.full} · ${r.xiu.luck}</span> <small>${r.xiu.gong}方${r.xiu.shou}</small> ${r.xiu.note}</summary><p>${r.xiu.song}</p></details></dd></div>` : ''}
-        ${H && H.cn ? `<div class="wide"><dt>七十二候</dt><dd>${se ? `<i class="se" style="background:${se[1]}" title="${H.jie}色 · ${se[0]}：${se[2]}"></i>` : ''}${H.cnName} · ${H.cn}${H.first ? ' <small>（今日入候）</small>' : ''}${se ? ` <small>· ${se[0]}</small>` : ''}${jp ? `<span class="hou-jp">本朝 ${H.jpName} · ${H.jp} <small>${H.yomi}</small></span>` : ''}</dd></div>` : ''}
-        <div class="wide"><dt>彭祖</dt><dd>${r.pengzu.join('；')}</dd></div>
+      <dl class="hl-f top">
+        ${s ? `<div class="w4 d-ev"><dt>${E.k}</dt><dd><b class="g-${g}">${g} ${s.score > 0 ? '+' : ''}${s.score}</b>
+          ${s.plus.length ? `<span class="p">＋ ${s.plus.map(x => x.t).join('；')}</span>` : ''}
+          ${s.minus.length ? `<span class="n">－ ${s.minus.map(x => x.t).join('；')}</span>` : ''}</dd></div>` : ''}
+        <div class="c2"><dt>建除</dt><dd class="v ${r.jcTone > 0 ? 'ok' : 'ng'}">${r.jianchu}日</dd></div>
+        <div class="c2"><dt>值神</dt><dd class="v ${r.huang ? 'ok' : 'ng'}">${r.shen} · ${r.huang ? '黄道' : '黑道'}</dd></div>
+        <div class="w2"><dt>冲煞</dt><dd class="v ng">冲${r.chong.sx}（${r.chong.gz}）煞${r.chong.sha}${me ? ' · 冲你' : ''}</dd></div>
       </dl>
-      ${jp ? `<div class="jp"><span class="lab">日本历注</span><span class="tag ${r.rokuyo === '大安' ? 'g' : r.rokuyo === '仏滅' ? 'b' : ''}" title="${r.rokuyoNote}">${r.rokuyo}</span>
-        ${r.sen.map(x => `<span class="tag ${x.n === '天赦日' ? 'k' : x.good ? 'g' : 'b'}" title="${x.note}">${x.n}</span>`).join('')}
-        <span class="fb-fine">旧暦${r.kyuText} · ${r.rokuyoNote}</span></div>` : ''}
-      <div class="hrs-h"><span>十二时辰</span><span>绿黄道 · 朱黑道${sx != null ? ' · 底红冲你' : ''}</span></div>
-      <div class="hrs">${hrs.map(h => `<div class="hr ${h.huang ? 'h' : 'k'}${h.zhi === nowH ? ' now' : ''}${sx != null && (h.zhi + 6) % 12 === sx ? ' me' : ''}" title="${h.name} ${h.range} ${h.gz} · ${h.shen}${h.huang ? '（黄道）' : '（黑道）'} · 冲${h.chong}">
-        <b>${ZHI[h.zhi]}</b><small>${h.range}</small><span>${h.shen}</span></div>`).join('')}</div>
-      <div class="d-act">
-        <a class="fb-btn primary" href="/zeri/?d=${r.key}${ev ? '&do=' + encodeURIComponent(ev) : ''}">挑这天的好时辰</a>
-        <a class="fb-btn" href="/qimen/?t=${r.key}T${isToday ? pad(new Date().getHours()) + ':' + pad(new Date().getMinutes()) : '12:00'}${ev && E.qm !== '自由' ? '&type=' + encodeURIComponent(E.qm) : ''}">起一局奇门</a>
-        <button type="button" class="fb-btn" id="copyDay">复制</button>
-        <button type="button" class="fb-btn" id="shareDay" title="把这一天画成一张日签，可存可分享">分享图</button>
-      </div>`;
+      <dl class="hl-f rest">
+        ${r.yjSrc === 'xj' ? `<div class="w2 ss j"><dt>吉神宜趋</dt><dd>${list(r.jishen, 'js', 10, [], ' ')}</dd></div>
+        <div class="w2 ss x"><dt>凶煞宜忌</dt><dd>${list(r.xiongsha, 'xs', 10, [], ' ')}</dd></div>` : ''}
+        <div class="q"><dt>喜神</dt><dd>${r.fang.xi}</dd></div>
+        <div class="q"><dt>财神</dt><dd>${r.fang.cai}</dd></div>
+        <div class="q"><dt>阳贵</dt><dd>${r.fang.yangGui}</dd></div>
+        <div class="q"><dt>阴贵</dt><dd>${r.fang.yinGui}</dd></div>
+        ${r.tai ? `<div class="w2"><dt>胎神</dt><dd>${r.tai.day}${r.tai.month ? ` <small>· 本月${r.tai.month}</small>` : ''}</dd></div>` : ''}
+        ${r.xiu ? `<div class="w2"><dt>星宿</dt><dd><details><summary><span class="${r.xiu.luck === '吉' ? 'lk' : 'xk'}">${r.xiu.full} · ${r.xiu.luck}</span> <small>${r.xiu.gong}方${r.xiu.shou}</small> ${r.xiu.note}</summary><p>${r.xiu.song}</p></details></dd></div>` : ''}
+        ${H && H.cn ? `<div class="w2"><dt>七十二候</dt><dd>${se ? `<i class="se" style="background:${se[1]}" title="${H.jie}色 · ${se[0]}：${se[2]}"></i>` : ''}${H.cnName} · ${H.cn}${H.first ? ' <small>（今日入候）</small>' : ''}${se ? ` <small>· ${se[0]}</small>` : ''}${jp ? `<span class="hou-jp">本朝 ${H.jpName} · ${H.jp} <small>${H.yomi}</small></span>` : ''}</dd></div>` : ''}
+        <div class="w2"><dt>彭祖</dt><dd><span class="nw">${r.pengzu.join('；</span><span class="nw">')}</span></dd></div>
+        ${skyHTML(r)}
+        ${jp ? `<div class="w4 jp"><dt>日本历注</dt><dd><span class="tag ${r.rokuyo === '大安' ? 'g' : r.rokuyo === '仏滅' ? 'b' : ''}" title="${r.rokuyoNote}">${r.rokuyo}</span>
+          ${r.sen.map(x => `<span class="tag ${x.good ? 'g' : 'b'}" title="${x.note}">${x.n}</span>`).join('')}
+          <span class="fine">旧暦${r.kyuText} · ${r.rokuyoNote}</span></dd></div>` : ''}
+      </dl>
+      <div class="hrs" role="group" aria-label="十二时辰">${hrs.map(h => `<div class="hr ${h.huang ? 'h' : 'k'}${h.zhi === nowH ? ' now' : ''}${sx != null && (h.zhi + 6) % 12 === sx ? ' me' : ''}" title="${h.name} ${h.range} ${h.gz} · ${h.shen}${h.huang ? '（黄道）' : '（黑道）'} · 冲${h.chong}">
+        <span class="gz">${h.gz[0]}<b>${ZHI[h.zhi]}</b></span><small>${h.range}</small><span class="sh">${h.shen}</span><span class="ch">冲${h.chong}</span></div>`).join('')}</div>`;
   }
   function skyText(r) {
     const k = skyOf(r);
@@ -424,8 +419,7 @@
       H && H.cn ? `七十二候：${H.cnName} ${H.cn}${jp ? ' · 本朝 ' + H.jp : ''}` : '',
       skyText(r),
       `黄道吉时：${hrs}`, `彭祖百忌：${r.pengzu.join('；')}`,
-      jp ? `六曜${r.rokuyo}${r.sen.length ? ' · ' + r.sen.map(x => x.n).join('、') : ''}` : '',
-      '—— 潜蛟阁 · 黄历 ohwowbill.com/huangli/'].filter(Boolean).join('\n');
+      jp ? `六曜${r.rokuyo}${r.sen.length ? ' · ' + r.sen.map(x => x.n).join('、') : ''}` : ''].filter(Boolean).join('\n');
   }
 
   // —— 存进日历：本月（今天起）这件事的上吉、吉日，与本月节气；都是整天事项 ——
@@ -464,17 +458,17 @@
   function renderGrid() {
     const first = new Date(vy, vm - 1, 1), days = TS.month(vy, vm);
     const L0 = days[0].lunarText, L1 = days[days.length - 1].lunarText;
-    $('monT').innerHTML = `${vy}年${vm}月<small>${days[0].month.name}月 → ${days[days.length - 1].month.name}月 · 农历${L0.replace(/月.*/, '月')}至${L1.replace(/月.*/, '月')}</small>`;
+    monLab(`${vy}年${vm}月`);
+    $('monSub').textContent = `${days[0].month.name}月 → ${days[days.length - 1].month.name}月 · 农历${L0.replace(/月.*/, '月')}至${L1.replace(/月.*/, '月')}`;
     const scores = ev ? days.map(r => TS.score(r, ev, opt())) : null;
     let html = '';
     for (let i = 0; i < first.getDay(); i++) html += '<div class="c blank"></div>';
     days.forEach((r, i) => {
-      const isT = r.y === today.getFullYear() && r.m === today.getMonth() + 1 && r.d === today.getDate();
-      const isS = r.y === sel.getFullYear() && r.m === sel.getMonth() + 1 && r.d === sel.getDate();
+      const isT = isDay(r, today), isS = isDay(r, sel);
       const lab = r.jieqi ? `<span class="l q">${r.jieqi.n}</span>` : r.fest.find(f => f.kind === 'cn') ? `<span class="l f">${r.fest.find(f => f.kind === 'cn').n}</span>`
         : `<span class="l">${r.lunar && r.lunar.d === 1 ? r.lunarText.replace(/初一$/, '') : r.lunarText.replace(/^.*月/, '')}</span>`;
       const g = scores ? TS.grade(scores[i].score, jp) : '';
-      html += `<button type="button" class="c${isT ? ' today' : ''}${isS ? ' sel' : ''}${r.w === 0 || r.w === 6 ? ' wkend' : ''}${sx != null && r.chong.zhi === sx ? ' me' : ''}${g ? ' v-' + g : ''}" data-d="${r.d}"
+      html += `<button type="button"${isT ? ' aria-current="date"' : ''}${isS ? ' aria-pressed="true"' : ''} class="c${isT ? ' today' : ''}${isS ? ' sel' : ''}${r.w === 0 || r.w === 6 ? ' wkend' : ''}${sx != null && r.chong.zhi === sx ? ' me' : ''}${g ? ' v-' + g : ''}" data-d="${r.d}"
         title="${r.key} ${r.gz.name} ${r.jianchu}日 ${r.shen}${r.huang ? '黄道' : '黑道'}${r.xiu ? ' · ' + r.xiu.full : ''}${r.hou && r.hou.first ? ' · ' + r.hou.cnName : ''}${g ? ' · ' + TS.EV_BY[ev].name + g : ''}">
         <span class="n">${r.d}</span>${lab}<span class="gz">${r.gz.name}</span>
         <span class="m"><span class="hd${r.huang ? '' : ' k'}"></span><i class="jc">${r.jianchu}</i>${jp ? `<i class="rk${r.rokuyo === '大安' ? ' da' : r.rokuyo === '仏滅' ? ' bm' : ' plain'}">${r.rokuyo}</i>${cellMarks(r)}` : ''}</span>
@@ -483,30 +477,32 @@
     $('grid').innerHTML = html;
     $('grid').classList.toggle('ev', !!ev);
     $('grid').querySelectorAll('.c[data-d]').forEach(b => b.onclick = () => pick(new Date(vy, vm - 1, +b.dataset.d), true));
-    $('legend').innerHTML = `<span><span class="c-dot" style="width:6px;height:6px;border-radius:50%;background:var(--lv);display:inline-block"></span>黄道日</span>
-      <span><span style="width:6px;height:6px;border-radius:50%;background:var(--zhu);opacity:.7;display:inline-block"></span>黑道日</span>
-      ${sx != null ? `<span style="color:var(--zhu)">冲＝冲属${SX[sx]}</span>` : ''}
-      ${jp ? '<span>天赦·万倍·寅巳＝日本吉日，不成·三隣·受死＝凶日</span>' : ''}
-      ${ev ? `<span>亮金＝上吉，亮绿＝吉（${TS.EV_BY[ev].name}）</span>` : ''}`;
+    $('legend').innerHTML = `<span><i class="hd"></i>黄道</span><span><i class="hd k"></i>黑道</span>${sx != null ? `<span class="bad">冲属${SX[sx]}</span>` : ''}${ev ? '<span><i class="sq"></i>上吉</span><span><i class="sq l2"></i>吉</span>' : ''}`;
   }
   function renderBest() {
-    $('evChips').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.k === ev));
+    $('evChips').querySelectorAll('.chip').forEach(b => { b.classList.toggle('on', b.dataset.k === ev); b.setAttribute('aria-pressed', b.dataset.k === ev); });
     const plan = icsPlan();
-    $('icsBtn').textContent = ev ? `${vm}月吉日加入日历` : `${vm}月节气加入日历`;
+    $('icsBtn').textContent = ev ? '吉日加入日历' : '节气加入日历';
     $('icsBtn').title = (ev ? `「${TS.EV_BY[ev].name}」上吉与吉的日子 ${plan.good.length} 天，另加节气 ${plan.terms.length} 个` : `本月节气 ${plan.terms.length} 个（选上一件事就连吉日一起）`) + '，存成 .ics，手机上点开即可加入日历';
     if (!ev) { $('best').innerHTML = ''; return; }
     const from = (vy === today.getFullYear() && vm === today.getMonth() + 1) ? today.getDate() : 1;
     const rows = TS.month(vy, vm).filter(r => r.d >= from).map(r => ({ r, s: TS.score(r, ev, opt()) }))
       .sort((a, b) => b.s.score - a.s.score).slice(0, 5);
-    $('best').innerHTML = `<div class="fb-fine">${vm}月${from > 1 ? '（今天起）' : ''}最宜「${TS.EV_BY[ev].name}」的日子：</div>` + rows.map(x => `<button type="button" data-d="${x.r.d}">
+    $('best').innerHTML = `<p class="fb-fine">${vm}月${from > 1 ? '今天起' : ''}最宜${TS.EV_BY[ev].name}</p>` + rows.map(x => `<button type="button" data-d="${x.r.d}">
       <span class="w">${x.r.m}/${x.r.d} ${x.r.week}</span><span class="g g-${TS.grade(x.s.score, jp)}">${TS.grade(x.s.score, jp)}</span>
       <span class="r">${x.s.plus.slice(0, 2).map(p => p.t.replace(/：.*/, '')).join('，')}${x.s.minus.some(m => m.v <= -1) ? '；但' + x.s.minus.find(m => m.v <= -1).t.replace(/：.*/, '') : ''}</span></button>`).join('');
     $('best').querySelectorAll('button[data-d]').forEach(b => b.onclick = () => pick(new Date(vy, vm - 1, +b.dataset.d), true));
   }
   function renderDay() {
-    const r = TS.day(sel);
-    if (!r) { $('day').innerHTML = '<div class="fb-empty">超出可排范围（1900–2100）</div>'; return; }
+    const r = TS.day(sel), isToday = isDay(r, today), now = new Date();
+    dayLab(r.gz.name + '日');
+    $('dDate').textContent = `${r.y !== today.getFullYear() ? r.y + '年' : ''}${r.m}月${r.d}日`;
+    $('dWeek').textContent = r.week;
+    $('todayBtn').classList.toggle('on', isToday);
     $('day').innerHTML = dayHTML(r);
+    $('hrKey').innerHTML = `<span><i class="hd"></i>黄道</span><span><i class="hd k"></i>黑道</span>${sx != null ? '<span class="bad">底红冲你</span>' : ''}`;
+    $('toZeri').href = `/zeri/?d=${r.key}${ev ? '&do=' + encodeURIComponent(ev) : ''}`;
+    $('toQimen').href = `/qimen/?t=${r.key}T${isToday ? pad(now.getHours()) + ':' + pad(now.getMinutes()) : '12:00'}${ev && TS.EV_BY[ev].qm !== '自由' ? '&type=' + encodeURIComponent(TS.EV_BY[ev].qm) : ''}`;
     $('copyDay').onclick = () => Fabao.copy(dayText(r), '这一天的黄历已复制');
     // 分享图：日子为题，宜忌作金句，值神冲煞、七十二候、吉时、彭祖随后；二维码回到这一天
     $('shareDay').onclick = () => {
@@ -565,7 +561,7 @@
   function renderHits() {
     const Y = readYear($('gzY').value), box = $('gzHits');
     paintMonths(Y);
-    if (!Y) { box.innerHTML = '<p>年请填 1900–2100 的年数（26 也可），或填年柱，如丙午</p>'; return; }
+    if (!Y) { box.innerHTML = '<p>年填 1900–2100，26 也可；或填年柱，如丙午</p>'; return; }
     if ($('gzD').value === '') { box.innerHTML = ''; return; }
     const day = +$('gzD').value, month = $('gzM').value === '' ? null : +$('gzM').value;
     const ask = $('gzY').value.trim().replace(/年$/, ''), mName = month == null ? '' : ZHI[month] + '月';
@@ -595,20 +591,40 @@
   $('gzY').oninput = $('gzM').onchange = $('gzD').onchange = renderHits;
 
   function render() { renderDateGZ(); renderHits(); renderDay(); renderGrid(); renderBest(); }
+  /* 换了日子：变了的字各亮一下（一次，四百毫秒）；宜忌只亮新出来的几项，十二时辰从子到亥顺着走 */
+  const POS = '#stepD b, #dDate, .d-lunar, .d-gz b, .hl-f.top .v, .hr .gz, .hr .sh';
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const marks = () => [...document.querySelectorAll(POS)].map((e, i) => [e, i + e.textContent])
+    .concat([...document.querySelectorAll('.yj .it')].map(e => [e, (e.closest('.ji') ? '忌' : '宜') + e.textContent]));
+  let glow = [];
+  function sweep(was) {
+    glow.forEach(a => a.cancel()); glow = [];
+    if (calm || !Element.prototype.animate) return;
+    marks().forEach(([e, k]) => {
+      if (was.has(k)) return;
+      const h = e.closest('.hr');
+      glow.push(e.animate([
+        { filter: 'brightness(1)', textShadow: '0 0 0 transparent', easing: 'cubic-bezier(.2,.8,.3,1)' },
+        { filter: 'brightness(1.4)', textShadow: '0 0 12px currentColor', offset: .22, easing: 'cubic-bezier(.3,0,.5,1)' },
+        { filter: 'brightness(1)', textShadow: '0 0 12px transparent' }], { duration: 400, delay: h ? [...h.parentElement.children].indexOf(h) * 22 : 0 }));
+    });
+  }
   function pick(d, scroll) {
+    if (d.getFullYear() < 1900 || d.getFullYear() > 2100) { Fabao.toast('只能看 1900–2100 年'); return; }
+    const was = new Set(marks().map(x => x[1]));
     sel = d; vy = d.getFullYear(); vm = d.getMonth() + 1;
     Object.keys(open).forEach(k => { open[k] = false; });
     const u = new URL(location.href); u.searchParams.set('d', `${vy}-${pad(vm)}-${pad(d.getDate())}`); history.replaceState(null, '', u);
-    render();
-    if (scroll && window.matchMedia('(max-width: 1080px)').matches) $('day').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    render(); sweep(was);
+    if (scroll && window.matchMedia('(max-width: 1080px)').matches) $('dayCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  const flip = n => { const d = new Date(sel); d.setDate(d.getDate() + n); pick(d, false); };
   const step = k => { vm += k; if (vm < 1) { vm = 12; vy--; } if (vm > 12) { vm = 1; vy++; } if (vy < 1900 || vy > 2100) { vy = Math.min(2100, Math.max(1900, vy)); } renderGrid(); renderBest(); };
-  $('prevM').onclick = () => step(-1);
-  $('nextM').onclick = () => step(1);
+  const dayLab = Fabao.stepper($('stepD'), flip), monLab = Fabao.stepper($('stepM'), step);
   $('todayBtn').onclick = () => pick(new Date(today), false);
   document.addEventListener('keydown', e => {
     if (e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = new Date(sel); d.setDate(d.getDate() + (e.key === 'ArrowLeft' ? -1 : 1)); pick(d, false); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') flip(e.key === 'ArrowLeft' ? -1 : 1);
   });
   render();
 })();
