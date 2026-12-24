@@ -24,7 +24,6 @@
     .wx-0 { --wc: var(--wx-mu); } .wx-1 { --wc: var(--wx-huo); } .wx-2 { --wc: var(--wx-tu); } .wx-3 { --wc: var(--wx-jin); } .wx-4 { --wc: var(--wx-shui); }
 
     /* —— 生辰卡 —— */
-    .fb-birth .when { display: contents; }      /* 随历法、开关换的几格，照样跟着整行排 */
     #lonBox[aria-disabled=true] input { color: var(--faint); }
     .bz-dst { font-size: 12px; color: var(--fg-2); }
     /* 四柱反推：一柱一格，逐级点选 */
@@ -327,16 +326,12 @@
     }
 
     @media (max-width: 1080px) {      /* 放不下旁注：挪到盘下面 */
-      #cityIn { width: 9em; }
       .bz-wrap { grid-template-columns: minmax(0, 1fr); }
       .bz-main, .bz-side { display: contents; }
       .bz-wrap > *, .bz-main > *, .bz-side > * { order: 3; }
       [data-book="up"] { order: 0; } .bz-pan, .bz-notes { order: 1; } [data-book="down"] { order: 2; } #tyCard, #bhMore, #dupan, #dpOut { order: 4; }
     }
     @media (max-width: 860px) {
-      .fb-birth .qj-cq { flex: 1 1 8em; }
-      .fb-birth .qj-cq input { width: 100%; }
-      .fb-birth input[type=time] { flex: 1 1 8em; }
       .bz-pick { flex: 1 1 240px; }
       .bz-chips { display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); }
       .bz-chips button { min-width: 0; padding: 4px 2px; }
