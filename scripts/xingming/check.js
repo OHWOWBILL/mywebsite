@@ -79,6 +79,10 @@ for (let a = 1; a <= 30; a++) for (let b = 0; b <= 30; b++) for (let c = 1; c <=
   if (w.zong !== a + b + c + d) zOK = false;
 }
 eq([wOK, zOK], [true, true], '外格：单姓单名恒2、单姓双名＝名末+1、复姓单名＝姓首+1、复姓双名＝姓首+名末；总格不加假数');
+// 三字名：地格三字全加，外格＝总格－人格（单姓再加 1）
+eq(G5(XM.analyze('白', '龙亨勃')), [6, 21, 32, 17, 37], '单姓三字名 白龙亨勃（5·16·7·9）：天6 人21＝5+16 地32＝16+7+9 外17＝1+7+9 总37');
+eq(G5(XM.analyze('歐陽', '龙亨勃')), [32, 33, 32, 31, 64], '复姓三字名 歐陽龙亨勃（15·17·16·7·9）：天32 人33 地32 外31＝15+7+9 总64');
+eq([XM.analyze('白', '龙亨勃').ge.di.formula, XM.analyze('白', '龙亨勃').ge.wai.formula], ['龍 16 ＋ 亨 7 ＋ 勃 9', '1 ＋ 亨 7 ＋ 勃 9'], '三字名的公式写全各字');
 eq([82, 81, 160, 161, 2].map(XM.shuliNum), [2, 81, 80, 81, 2], '数过81减80再查：82→2、160→80、161→81');
 eq([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 23, 30].map(XM.wxOf).join(''), '木木火火土土金金水水火水', '数的五行看尾数：1、2木 3、4火 5、6土 7、8金 9、0水');
 eq([XM.analyze('劉', '德華').sancai.key, XM.analyze('王', '菲').sancai.key], ['土水水', '土金土'], '三才：劉德華 土水水、王菲 土金土');
@@ -101,7 +105,8 @@ const sp = s => { const p = XM.split(s); return p.err ? 'ERR' : p.sur.join('') +
 eq(['张伟', '欧阳娜娜', '歐陽娜娜', '司马迁', '诸葛亮', '張 子涵', '欧 阳娜', '张简志明', '张简明', '上官婉儿', '东方'].map(sp),
   ['张|伟|dan', '欧阳|娜娜|fu', '歐陽|娜娜|fu', '司马|迁|fu', '诸葛|亮|fu', '張|子涵|sep', '欧|阳娜|sep', '张简|志明|fu4', '张|简明|dan', '上官|婉儿|fu', '东方||fu'],
   '拆姓名：认复姓（简繁皆可）、空格手分、台湾双姓只认四字、只填复姓也认');
-eq([XM.split('爱新觉罗').err.length > 0, XM.split('张小明明').err.length > 0, XM.split('abc').err], [true, true, '只认汉字'], '认不出的四字名、非汉字给提示');
+eq(['白龙亨勃', '白 龙亨勃', '张小明明', '欧阳龙亨勃'].map(sp), ['白|龙亨勃|dan', '白|龙亨勃|sep', '张|小明明|dan', '欧阳|龙亨勃|fu'], '三字名：常见姓连写、空格手分、复姓都认');
+eq([XM.split('爱新觉罗').err.length > 0, XM.split('白 龙亨勃勃').err, XM.split('abc').err], [true, '名最多三个字', '只认汉字'], '认不出的四字名、名过三字、非汉字给提示');
 eq(XM.analyzeName('Mary 李').ok, false, '缺名不排');
 eq(XM.analyzeName('佐々木').chars.map(x => x.t).join(''), '佐佐木', '叠字符号照前一字');
 
@@ -111,6 +116,7 @@ const G3 = { 吉: 2, 半吉: 1, 凶: 0 }, S5 = { 大吉: 4, 吉: 3, 半吉: 2, �
 eq(cs.map(r => r.name), cs.slice().sort((a, b) => b.score - a.score || G3[b.ge.ren.lv] - G3[a.ge.ren.lv] || G3[b.ge.zong.lv] - G3[a.ge.zong.lv] || S5[b.sancai.lv] - S5[a.sancai.lv] || a.order - b.order).map(r => r.name),
   '候选按参考分从高到低排；同分看人格、总格、三才，再按输入次序');
 eq([cs.length, cs.some(r => r.name === '欧阳娜娜'), cs.filter(r => r.name === '張子涵').length], [5, true, 1], '空格逗号顿号都能分；三字以上当全名；重复的只算一次');
+eq(XM.compare('龙亨勃 白子涵 浩然 白龙亨', ['白'], { givLen: 3 }).map(r => r.sur.join('') + '|' + r.giv.join('')).sort(), ['白|龙亨勃', '白|子涵', '白|浩然', '白|龙亨'].sort(), '上面是三字名时，三个字的候选当作名；以该姓开头的仍当全名');
 const score = R => Math.round(30 * { 吉: 1, 半吉: .5, 凶: 0 }[R.ge.ren.lv] + 20 * { 吉: 1, 半吉: .5, 凶: 0 }[R.ge.di.lv] + 20 * { 吉: 1, 半吉: .5, 凶: 0 }[R.ge.zong.lv] + 10 * { 吉: 1, 半吉: .5, 凶: 0 }[R.ge.wai.lv] + 20 * { 大吉: 1, 吉: .8, 半吉: .5, 凶: .2, 大凶: 0 }[R.sancai.lv]);
 eq(cs.every(r => r.score === score(r)), true, '参考分＝人格30＋地格20＋总格20＋外格10＋三才20');
 const W = XM.analyze('王', '菲'), L = XM.analyze('劉', '德華');
@@ -119,12 +125,12 @@ eq([W.score, W.grade, L.score, L.grade], [90, '上佳', 45, '偏弱'], '王菲 9
 const H = XM.analyze(['后'], ['羿'], { pick: { 后: '後' } }), F2 = XM.analyze(['刘'], ['备'], { fix: { 劉: 16 } });
 eq([H.chars[0].t, H.chars[0].n, F2.chars[0].n, F2.chars[0].src, F2.ge.tian.n], ['後', 9, 16, 'user', 17], '可改选繁体（后→後9），可手改笔画（劉改16，天格随之为17）');
 
-// 随机两千个名字（四种姓名形状，字取自简繁表两边）：不抛错、五格自洽、文字齐全
+// 随机两千个名字（六种姓名形状，字取自简繁表两边）：不抛错、五格自洽、文字齐全
 const pool = Array.from(new Set(STS.replace(/ /g, '')));
 let seed = 7; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
 const fuzzBad = [];
 for (let i = 0; i < 2000; i++) {
-  const ns = 1 + (i % 2), ng = 1 + ((i >> 1) % 2);
+  const ns = 1 + (i % 2), ng = 1 + ((i >> 1) % 3);
   const sur = Array.from({ length: ns }, () => pool[rnd(pool.length)]), giv = Array.from({ length: ng }, () => pool[rnd(pool.length)]);
   let R2;
   try { R2 = XM.analyze(sur, giv); } catch (e) { fuzzBad.push('抛错 ' + sur.join('') + giv.join('') + ' ' + e.message); continue; }

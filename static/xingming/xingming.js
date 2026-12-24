@@ -5,7 +5,7 @@
      · 笔画：《康熙字典》笔画。简体先转繁体（OpenCC 单字表，另有一小张姓名用字取舍），
        再查 data/kangxi.js（部首按原字：氵4 扌4 忄4 艹6 辶7 阝左8 阝右7 王旁5 礻5 衤6 ⺼6 犭4 罒6……）。
        数字一至十按数意计（四作 4、九作 9、十作 10），百 6、千 3、萬 15 照康熙笔画。
-     · 五格（熊崎氏）：天格＝单姓＋1（复姓两字相加）；人格＝姓末字＋名首字；地格＝单名＋1（双名相加）；
+     · 五格（熊崎氏）：天格＝单姓＋1（复姓两字相加）；人格＝姓末字＋名首字；地格＝单名＋1（双名、三字名各字相加）；
        外格＝天格＋地格－人格；总格＝各字笔画之和（不加假数）。数过 81 者减 80 再查。
      · 数的五行看尾数：1、2 木，3、4 火，5、6 土，7、8 金，9、0 水；奇数为阳，偶数为阴。
      · 81 数理分吉、半吉、凶三等；三才按 125 种配置表分大吉、吉、半吉、凶、大凶五等。
@@ -101,13 +101,14 @@
       out.how = 'sep'; out.sur = parts[0]; out.giv = [].concat.apply([], parts.slice(1));
     } else {
       var a = parts[0], two = a.slice(0, 2).join('');
-      if (a.length >= 2 && FU_SET[two] && a.length <= 4) { out.how = 'fu'; out.sur = a.slice(0, 2); out.giv = a.slice(2); }
+      if (a.length >= 2 && FU_SET[two] && a.length <= 5) { out.how = 'fu'; out.sur = a.slice(0, 2); out.giv = a.slice(2); }
       else if (a.length === 4 && FU4_SET[two]) { out.how = 'fu4'; out.sur = a.slice(0, 2); out.giv = a.slice(2); }
       else { out.sur = a.slice(0, 1); out.giv = a.slice(1); }
     }
     if (out.sur.length > 2) out.err = '姓最多两个字';
-    else if (out.giv.length > 2) out.err = out.how === 'dan' && out.sur.length + out.giv.length === 4
-      ? '四个字认不出复姓；若是复姓，请在姓和名之间加空格' : '名最多两个字（本页只排一两字的名）';
+    else if (out.giv.length > 3) out.err = '名最多三个字';
+    // 四个字连写：首字是常见姓的作三字名，否则分不清姓到哪里为止
+    else if (out.how === 'dan' && out.giv.length === 3 && (!DAN_SET[out.sur[0]] || /^(爱新觉罗|愛新覺羅|叶赫那拉|葉赫那拉)$/.test(parts[0].join('')))) out.err = '分不清姓和名，请在中间加空格';
     return out;
   }
 
@@ -282,9 +283,9 @@
     { k: 'wai', n: '外格', role: '副运', d: '人缘、外援、社交' },
     { k: 'zong', n: '总格', role: '后运', d: '中年以后，一生的收成' }
   ];
-  // 五格：S 姓各字笔画，G 名各字笔画
+  // 五格：S 姓各字笔画，G 名各字笔画（一至三字）
   function wuge(S, G) {
-    var s1 = S[0], s2 = S.length > 1 ? S[1] : 0, g1 = G[0], g2 = G.length > 1 ? G[1] : 0;
+    var s1 = S[0], s2 = S.length > 1 ? S[1] : 0, g1 = G[0], g2 = G.slice(1).reduce(function (a, b) { return a + b; }, 0);   // g2：名首字以外各字之和
     var tian = S.length > 1 ? s1 + s2 : s1 + 1;
     var ren = S[S.length - 1] + g1;
     var di = G.length > 1 ? g1 + g2 : g1 + 1;
@@ -294,12 +295,12 @@
   // 公式（写给人看的）：L 为各字的 { t: 繁体, n: 笔画 }
   function formulas(L, ns) {
     var S = L.slice(0, ns), G = L.slice(ns), f = function (x) { return x.t + ' ' + x.n; };
-    var two = S.length > 1, dbl = G.length > 1;
+    var two = S.length > 1, dbl = G.length > 1, rest = G.slice(1).map(f).join(' ＋ ');
     return {
       tian: two ? f(S[0]) + ' ＋ ' + f(S[1]) : f(S[0]) + ' ＋ 1',
       ren: f(S[S.length - 1]) + ' ＋ ' + f(G[0]),
-      di: dbl ? f(G[0]) + ' ＋ ' + f(G[1]) : f(G[0]) + ' ＋ 1',
-      wai: two ? f(S[0]) + ' ＋ ' + (dbl ? f(G[1]) : '1') : dbl ? '1 ＋ ' + f(G[1]) : '1 ＋ 1（单姓单名恒为 2）',
+      di: dbl ? G.map(f).join(' ＋ ') : f(G[0]) + ' ＋ 1',
+      wai: two ? f(S[0]) + ' ＋ ' + (dbl ? rest : '1') : dbl ? '1 ＋ ' + rest : '1 ＋ 1（单姓单名恒为 2）',
       zong: L.map(function (x) { return x.n; }).join(' ＋ ')
     };
   }
@@ -345,8 +346,8 @@
       name: sur.join('') + giv.join(''), tname: L.map(function (x) { return x.t; }).join(''),
       missing: L.filter(function (x) { return !x.n; }).map(function (x) { return x.t; })
     };
-    R.kind = (sur.length > 1 ? '复姓' : '单姓') + (giv.length > 1 ? '双名' : '单名');
-    R.ok = sur.length >= 1 && sur.length <= 2 && giv.length >= 1 && giv.length <= 2 && !R.missing.length;
+    R.kind = (sur.length > 1 ? '复姓' : '单姓') + (giv.length > 2 ? '三字名' : giv.length > 1 ? '双名' : '单名');
+    R.ok = sur.length >= 1 && sur.length <= 2 && giv.length >= 1 && giv.length <= 3 && !R.missing.length;
     if (!R.ok) return R;
     var ns = sur.length, S = L.slice(0, ns).map(function (x) { return x.n; }), G = L.slice(ns).map(function (x) { return x.n; });
     var w = wuge(S, G), F = formulas(L, ns);
@@ -387,15 +388,21 @@
   }
 
   /* ================ 候选名 ================ */
-  // 一段文字 → 候选名：空格、逗号、顿号、换行都可分隔；有姓时两字以内当作名
-  function parseCands(text, sur) {
+  // 一段文字 → 候选名：空格、逗号、顿号、换行都可分隔；有姓时两字以内当作名；
+  // givLen = 3（上面排的就是三字名）时，不以该姓开头的三个字也当作名
+  function parseCands(text, sur, givLen) {
     var toks = String(text || '').normalize('NFC').split(/[\s,，、;；|/／]+/), out = [], seen = {};
     toks.forEach(function (tk) {
       var a = hanOnly(tk);
       if (!a.length) return;
       var p;
-      if (sur && sur.length && a.length <= 2) p = { sur: sur.slice(), giv: a, how: 'given' };
-      else p = split(a.join(''));
+      var has = sur && sur.length, led = has && a.slice(0, sur.length).join('') === sur.join('');
+      if (has && (a.length <= 2 || (givLen === 3 && a.length === 3 && !led))) p = { sur: sur.slice(), giv: a, how: 'given' };
+      else {
+        p = split(a.join(''));
+        // 少见的姓连写认不出，照上面填的姓来拆
+        if (p.err && led && a.length - sur.length <= 3) p = { sur: sur.slice(), giv: a.slice(sur.length), how: 'given' };
+      }
       var key = p.sur.join('') + '|' + p.giv.join('');
       if (seen[key]) return; seen[key] = 1;
       out.push({ raw: tk, sur: p.sur, giv: p.giv, err: p.err || (!p.giv.length ? '缺名' : '') });
@@ -404,7 +411,7 @@
   }
   var MAX_CANDS = 60;
   function compare(text, sur, opt) {
-    var all = parseCands(text, sur), extra = Math.max(0, all.length - MAX_CANDS);
+    var all = parseCands(text, sur, opt && opt.givLen), extra = Math.max(0, all.length - MAX_CANDS);
     var list = all.slice(0, MAX_CANDS).map(function (p, i) {
       var R = p.err ? { ok: false, name: p.sur.join('') + p.giv.join(''), err: p.err } : analyze(p.sur, p.giv, opt);
       R.order = i; R.raw = p.raw;
@@ -425,7 +432,7 @@
     ['笔画', '以《康熙字典》为准：简体先转繁体（刘→劉、陈→陳），部首按原字算——氵4（水）、扌4（手）、忄4（心）、艹6（艸）、辶7（辵）、阝在左8（阜）、阝在右7（邑）、王字旁5（玉）、礻5（示）、衤6（衣）、月作肉旁6（肉；作月亮讲的仍是4，如朋、期）、犭4（犬）、罒6（网）；纟、钅、讠、门、页等简化偏旁随繁体还原（糸6、金8、言7、門8、頁9）。'],
     ['数字', '一至十按数意计：一1、二2……四4、五5、六6、七7、八8、九9、十10（康熙原书四5、五4、六4、七2、八2、九2、十2）；百6、千3、萬15照康熙笔画。这是姓名学的通行做法。'],
     ['字库', '康熙笔画主表取 breezyreeds/kangxi-strokecount（Unihan kRSKangXi 快照，MIT）；常用字另与《康熙字典》原书位置、三家姓名学字库比对，多数与主表不同的 28 字从多数（如熙13、姬9、妍7、羲17），原值留作「另说」；曹字原书收在十画（10），不少起名网站按 11 算，也列为「另说」。简繁对照取 OpenCC（Apache-2.0），姓名用字另有取舍（后、余、于、郁、岳、游、涂等不转；范、朴、种作姓时不转）。各家字库在个别字上本有出入，字下可改选、改画数。'],
-    ['五格', '熊崎氏算法：天格＝单姓＋1（复姓两字相加）；人格＝姓末字＋名首字；地格＝单名＋1（双名两字相加）；外格＝天格＋地格－人格（单姓单名恒为2，单姓双名＝名末字＋1，复姓单名＝姓首字＋1，复姓双名＝姓首字＋名末字）；总格＝全部笔画相加，不加假数。数过81的减80再查。'],
+    ['五格', '熊崎氏算法：天格＝单姓＋1（复姓两字相加）；人格＝姓末字＋名首字；地格＝单名＋1（双名、三字名各字相加）；外格＝天格＋地格－人格（单姓单名恒为2，单姓双名＝名末字＋1，复姓单名＝姓首字＋1，复姓双名＝姓首字＋名末字；三字名把名首字以外的两字都算上）；总格＝全部笔画相加，不加假数。数过81的减80再查。'],
     ['数理', '81数分吉、半吉、凶三等，比对四家取多数（两两相持时从流传最广的分法）；天格由姓而来，只列不论。数的五行看尾数：1、2木，3、4火，5、6土，7、8金，9、0水。'],
     ['三才', '天格、人格、地格三数的五行，按125种配置表定吉凶，并作大吉、吉、半吉、凶、大凶五等；天对人看成功运，人对地看基础运。'],
     ['候选名排序', '本页自拟的简单加权：人格30、地格20、总格20、外格10、三才20（吉得满分、半吉一半、凶零分；三才大吉1、吉0.8、半吉0.5、凶0.2、大凶0），只作比较参考。人格落凶数或三才大凶的，总评最多算「中平」。'],

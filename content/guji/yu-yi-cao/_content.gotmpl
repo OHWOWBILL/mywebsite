@@ -1,0 +1,22 @@
+{{- /* 《寓意草》正文：每篇一页，网址 /guji/yu-yi-cao/005/。
+       文字在 data/guji/yu-yi-cao.json，这里只登记页面，正文由 layouts/guji/pian.html 现排。 */ -}}
+{{- $book := index hugo.Data.guji "yu-yi-cao" -}}
+{{- range $book.pian -}}
+  {{- $first := "" -}}
+  {{- with index .p 0 }}{{ $first = .t }}{{ end -}}
+  {{- $.AddPage (dict
+    "path" .slug
+    "title" .title
+    "kind" "page"
+    "layout" "pian"
+    "params" (dict
+      "book" "yu-yi-cao"
+      "n" .n
+      "juan" .juan
+      "description" (printf "《寓意草》%s · %s：%s" .juan .title ($first | truncate 70 "…"))
+      "showDate" false "showAuthor" false "showReadingTime" false
+      "showTableOfContents" false "showRelatedContent" false
+      "showPagination" false "showEdit" false "showComments" false)
+    "outputs" (slice "HTML")
+  ) -}}
+{{- end -}}

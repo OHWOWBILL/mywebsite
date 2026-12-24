@@ -234,6 +234,8 @@ h1, h2, h3, h4,
 
 /* 「返回顶部」：主题 3.x 把它钉在视窗右下角，宽屏上离正文很远。挪回正文栏的右缘（原来的位置）。 */
 #scroll-to-top { right: 1.5rem; bottom: 2.5rem; }
+/* 主题只把它变透明，里面的链接仍点得着，会挡住首页右下的「开盘」「跳过」 */
+#scroll-to-top.opacity-0 { visibility: hidden; }
 @media (min-width: 640px) { #scroll-to-top { right: 3.5rem; } }
 @media (min-width: 768px) { #scroll-to-top { right: 6rem; } }
 @media (min-width: 1024px) { #scroll-to-top { right: max(8rem, calc(50vw - 32rem)); } }
@@ -254,20 +256,23 @@ h1, h2, h3, h4,
    =========================================================== */
 
 /* 尺寸用 cqw 而非 cqi：竖排元素的 inline 轴是竖的，cqi 会量成高度 */
+/* 大图铺满第一屏，顶栏浮在图上。上边距抵掉主题给定位顶栏留的空（手机 7rem，桌面 9.25rem） */
 .qj-hero {
   position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 78vh;
-  width: 100%;
-  border-radius: 3px;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  min-height: 30rem;
+  margin: -7rem 0 0 calc(50% - 50vw);
   overflow: hidden;
   container-type: inline-size;
-  background: var(--ge-bg-2);
+  background: #000;
+  --iw: max(100vw, 133.34vh);   /* 大图（4:3）铺满后的宽 */
+  --iy: 60%;
 }
-
+html:has(.qj-hero) body { overflow-x: clip; }
 @media (min-width: 640px) {
-  .qj-hero { aspect-ratio: 16 / 10; }
-  .qj-hero .qj-hero-img { object-position: 50% 60%; }
+  .qj-hero { margin-top: -9.25rem; }
 }
 
 .qj-hero-img {
@@ -276,8 +281,21 @@ h1, h2, h3, h4,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 40%;
+  object-position: 50% var(--iy);
   margin: 0 !important;
+}
+
+/* 殿里的灯：位置跟着大图的裁切走 */
+.qj-hero-deng {
+  left: calc(50% + var(--iw) * .004);
+  top: calc((100% - var(--iw) * .75) * .6 + var(--iw) * .498);
+  width: calc(var(--iw) * .26);
+  aspect-ratio: 2.2;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 196, 96, .5), rgba(255, 170, 70, .14) 45%, transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 3.5s ease 1.2s;
 }
 
 /* 时令粒子的画布（assets/js/qj/season.js 插在图后、字前） */
@@ -298,12 +316,12 @@ h1, h2, h3, h4,
 
 .qj-hero-v {
   right: 7%;
-  top: 9%;
+  top: max(5.5rem, 13vh);
   margin: 0;
   writing-mode: vertical-rl;
   font-family: var(--font-title);
   font-weight: 900;
-  font-size: clamp(3.4rem, 13cqw, 6.4rem);
+  font-size: clamp(3.4rem, min(9cqw, 15.5vh), 8.4rem);
   line-height: 1;
   letter-spacing: .24em;
   color: var(--ge-fg);
@@ -312,24 +330,15 @@ h1, h2, h3, h4,
 
 /* 旁题两句，竖排两列：右列「昂首天外望」，左列「无我这般人」 */
 .qj-hero-v2 {
-  right: calc(7% + clamp(4.6rem, 17cqw, 8.6rem));
-  top: 9.5%;
+  right: calc(7% + clamp(4.7rem, min(12cqw, 20.5vh), 11.4rem));
+  top: max(5.8rem, 13.6vh);
   writing-mode: vertical-rl;
   font-family: var(--font-body);
-  font-size: clamp(.95rem, 3.4cqw, 1.6rem);
+  font-size: clamp(.95rem, 1.7cqw, 1.6rem);
   line-height: 1.7;
   letter-spacing: .3em;
-  color: var(--ge-zi);
+  color: var(--ge-fg-2);
   text-shadow: 0 1px 10px rgba(18, 12, 28, .7);
-}
-
-/* 一道金线：本屏唯一的金 */
-.qj-hero-line {
-  right: calc(7% + clamp(1.1rem, 5cqw, 3rem));
-  bottom: 9%;
-  width: 2px;
-  height: 14%;
-  background: var(--jin);
 }
 
 .qj-hero-sig {
@@ -340,9 +349,109 @@ h1, h2, h3, h4,
   align-items: center;
   gap: .8em;
   font-family: var(--font-body);
-  font-size: clamp(.9rem, 3cqw, 1.35rem);
+  font-size: clamp(.95rem, 1.4cqw, 1.3rem);
   letter-spacing: .24em;
   color: var(--ge-fg);
+}
+
+/* 右下两枚竖印：入阁、开盘 */
+.qj-hero-in { right: 7%; bottom: 5%; display: flex; gap: .7rem; }
+
+/* 罗盘（assets/js/qj/pan.js）：黑漆、描金、朱砂只在盘上用，不带到别处。
+   qj-kai 开场，qj-yu 字已落成雨、阁名可以出来了，qj-pan-on 开着盘 */
+.qj-hero::after,
+.qj-hero > :is(.qj-hero-v, .qj-hero-v2, .qj-hero-sig, .qj-hero-in, .qj-hero-cv) { transition: opacity 1.6s ease, visibility 0s; }
+html:is(.qj-kai:not(.qj-yu), .qj-pan-on) .qj-hero > :is(.qj-hero-v, .qj-hero-v2, .qj-hero-sig, .qj-hero-in, .qj-hero-cv, .qj-hero-deng) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease, visibility 0s .6s;
+}
+html:is(.qj-kai:not(.qj-yu), .qj-pan-on) .qj-hero::after { opacity: 0; }
+html.qj-kai .qj-hero-img { opacity: 0; }
+html.qj-kai header .fixed { opacity: 0; pointer-events: none; }
+header .fixed:has(.qj-brand) { transition: opacity 1.6s ease; }
+
+.qj-pan-cv {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;   /* 画布的黑底透明，大图从字的后面现出来 */
+  transition: opacity 1.1s ease;
+}
+html:is(.qj-kai, .qj-pan-on) .qj-pan-cv { opacity: 1; pointer-events: auto; touch-action: pan-y; cursor: grab; }
+html.qj-pan-on .qj-pan-cv:active { cursor: grabbing; }
+.qj-pan { inset: 0; pointer-events: none; color: #ead9b4; font-family: var(--font-body); }
+.qj-pan p { margin: 0; }
+.qj-pan button { color: inherit; font: inherit; cursor: pointer; }
+.qj-pan button:focus-visible { outline: 2px solid #c8321f; outline-offset: 3px; }
+.qj-pan-s {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 5vw;
+  background:
+    linear-gradient(180deg, rgba(10, 8, 7, .94) 0, rgba(10, 8, 7, .8) 3rem, rgba(10, 8, 7, 0) 8rem),
+    linear-gradient(90deg, rgba(10, 8, 7, .96) 0, rgba(10, 8, 7, .88) 24%, rgba(10, 8, 7, 0) 52%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.1s ease, visibility 0s 1.1s;
+}
+html.qj-pan-on .qj-pan-s { opacity: 1; visibility: visible; transition: opacity 1.1s ease; }
+html.qj-pan-on .qj-pan-s button { pointer-events: auto; }
+.qj-pan-t {
+  font: 900 clamp(3.25rem, 8.4vw, 8rem)/1.1 var(--font-title);
+  background: linear-gradient(100deg, #8f6526, #f6dc9c 32%, #c4934a 55%, #f3d793 78%, #94692a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.qj-pan-v { padding: .9rem 0 1.4rem; font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 2; }
+.qj-pan-v button { border-bottom: 1px solid #c8321f; line-height: 1.6; }
+.qj-pan-v button:hover, .qj-pan-v button.on { color: #f0523a; }
+.qj-pan-gz { font: 600 clamp(1.05rem, 1.6vw, 1.4rem)/1.6 var(--font-title); }
+.qj-pan-inf { padding: .2rem 0 1rem; font-size: .95rem; color: #a8946a; font-variant-numeric: tabular-nums; }
+.qj-pan-b { display: flex; align-items: center; gap: 1.4rem; }
+.qj-pan-fix { padding: .25rem 1.2rem; border: 1px solid #c8321f; border-radius: var(--r-xs); color: #f3d793; }
+.qj-pan-fix:hover { background: #c8321f; color: #fff; }
+.qj-pan-out { padding: .25rem 0; border-bottom: 1px solid #a8946a; color: #d9c79c; }
+.qj-pan-skip {
+  position: absolute;
+  right: 5vw;
+  bottom: 1.6rem;
+  padding: .3rem 0;
+  border-bottom: 1px solid #a8946a;
+  opacity: 0;
+  visibility: hidden;
+}
+html.qj-kai:not(.qj-yu) .qj-pan-skip { opacity: 1; visibility: visible; pointer-events: auto; }
+.qj-pan-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: .15rem .75rem;
+  background: #c8321f;
+  color: #fbeecb;
+  font: 600 .95rem/1.6 var(--font-title);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.qj-pan-tip b { margin-left: .6rem; font-weight: 900; font-size: 1.12rem; }
+@media (max-width: 760px) {
+  .qj-pan-s {
+    justify-content: flex-end;
+    padding: 0 1.25rem 1.2rem;
+    background:
+      linear-gradient(180deg, rgba(10, 8, 7, .94) 0, rgba(10, 8, 7, .8) 3rem, rgba(10, 8, 7, 0) 8rem),
+      linear-gradient(0deg, rgba(10, 8, 7, .98) 0, rgba(10, 8, 7, .9) 34%, rgba(10, 8, 7, 0) 58%);
+  }
+  .qj-pan-v { padding: .3rem 0 .5rem; line-height: 1.8; }
+  .qj-pan-inf { padding-bottom: .6rem; }
 }
 
 .qj-home {
@@ -895,7 +1004,8 @@ main > header h1 {
    系统设了「减少动态效果」的人看到的是原来的静态页。
    =========================================================== */
 
-/* --- 开阁：雾散、三字逐个洇出、金线垂下、落款展开 --- */
+/* --- 开阁：雾散、三字逐个洇出、落款展开 ---
+   没有 WebGL2、放不了罗盘开场的，看这个 */
 
 @media (prefers-reduced-motion: no-preference) {
   html:not(.qj-opened) .qj-hero-img {
@@ -907,10 +1017,6 @@ main > header h1 {
   }
   html:not(.qj-opened) .qj-hero-v2 {
     animation: qj-fade 1.4s ease both 1.6s;
-  }
-  html:not(.qj-opened) .qj-hero-line {
-    transform-origin: top;
-    animation: qj-drop 1.1s cubic-bezier(.6, 0, .2, 1) both 1.9s;
   }
   html:not(.qj-opened) .qj-hero-sig {
     animation: qj-sign 1.6s cubic-bezier(.2, .7, .2, 1) both 2.4s;
@@ -929,24 +1035,10 @@ main > header h1 {
   100% { color: var(--ge-fg); text-shadow: 0 1px 16px rgba(18, 12, 28, .6); }
 }
 @keyframes qj-fade { from { opacity: 0; } }
-@keyframes qj-drop { from { transform: scaleY(0); } }
 @keyframes qj-sign {
   from { opacity: 0; letter-spacing: .7em; }
   to   { opacity: 1; letter-spacing: .24em; }
 }
-
-/* 金线有气息：极慢的明暗起伏 */
-@media (prefers-reduced-motion: no-preference) {
-  .qj-hero-line::after {
-    content: "";
-    position: absolute;
-    inset: -6px -5px;
-    background: radial-gradient(closest-side, rgba(217, 174, 78, .55), transparent);
-    animation: qj-breathe 4.5s ease-in-out infinite 3s;
-    opacity: 0;
-  }
-}
-@keyframes qj-breathe { 50% { opacity: 1; } }
 
 /* --- 门径：悬停时字印亮起 --- */
 .qj-door-z { transition: color .3s ease, text-shadow .3s ease, transform .3s ease; }
@@ -1678,8 +1770,8 @@ html.qj-ge-on body { overflow-x: clip; }
   .ge-place.go:hover .draw { transform: translateY(-2.5px) scale(1.06); }
 }
 
-/* 入阁 / 出阁 两枚竖印 */
-.qj-ge-in, .qj-ge-out, .qj-ge-back {
+/* 入阁 / 出阁 / 开盘 竖印 */
+.qj-ge-in, .qj-ge-out, .qj-ge-back, .qj-pan-in {
   writing-mode: vertical-rl;
   font-family: var(--font-title);
   font-weight: 600;
@@ -1693,9 +1785,9 @@ html.qj-ge-on body { overflow-x: clip; }
   cursor: pointer;
   transition: color .3s ease, border-color .3s ease;
 }
-.qj-ge-in:hover, .qj-ge-out:hover, .qj-ge-back:hover,
+.qj-pan-in { color: #e3bd68; border-color: rgba(217, 174, 78, .55); }
+.qj-ge-in:hover, .qj-ge-out:hover, .qj-ge-back:hover, .qj-pan-in:hover, .qj-pan-in:focus-visible,
 .qj-ge-in:focus-visible, .qj-ge-out:focus-visible, .qj-ge-back:focus-visible { color: var(--jin); border-color: var(--jin); }
-.qj-ge-in { position: absolute; z-index: 3; top: 5%; left: 5%; }
 .qj-ge-out { position: absolute; z-index: 3; top: 1rem; right: max(1rem, calc(50vw - 40rem)); }
 .qj-ge-back { position: fixed; z-index: 70; left: 1rem; bottom: 1.2rem; text-decoration: none; }
 

@@ -2,7 +2,8 @@
 {{- /* ===========================================================
      首页 · 潜蛟阁
      视觉基调「放到实处 · 网站首屏」：进门就是潜蛟阁。
-     竖排阁名，旁题两句「昂首天外望，无我这般人」，一道金线，落款「阁主 潜蛟子」。
+     大图铺满第一屏，竖排阁名，旁题两句「昂首天外望，无我这般人」，落款「阁主 潜蛟子」。
+     每次来访第一次进来，先开一次罗盘（assets/js/qj/pan.js），字落成雨，雨里现出大图；右下「开盘」随时再开。
      走主题的 baseof（导航、搜索、页脚与内页一致），不再有加载帘幕。
      =========================================================== */ -}}
 {{- $posts := where site.RegularPages "Section" "posts" -}}
@@ -19,22 +20,64 @@
 {{- $wenFile := $wen | jsonify | resources.FromString "fabao/wen.json" -}}
 {{- $wenFile.Publish -}}
 
-{{- /* 开阁动效只在本次会话第一次进首页时放；再回来直接静态呈现 */}}
-<script>try{if(sessionStorage.getItem('qj-opened'))document.documentElement.classList.add('qj-opened');sessionStorage.setItem('qj-opened','1')}catch(e){}
+{{- /* 开场只在本次会话第一次进首页时放，再回来直接是大图：
+     qj-opened 已开过；qj-kai 正在开场（大图与字先隐着，等罗盘）。
+     减少动态效果、没有 WebGL2、直接入阁或带锚点进来的，不放罗盘 */}}
+<script>
 {{- /* 入阁：首页打开总是文字版，点「入阁」才换全景（assets/js/qj/ge.js）。
      网址 ?ge=1 直接入阁（内页的「回阁」用它）；从下一页按返回回来时，本标签页里刚才在阁中（sessionStorage qj-ge）就仍在阁中。
      旧版记在 localStorage 的 qj-ge / qj-ge3d 顺手清掉 */ -}}
-(function(){try{localStorage.removeItem('qj-ge');localStorage.removeItem('qj-ge3d');var g=new URLSearchParams(location.search).get('ge'),n=performance.getEntriesByType('navigation')[0];if(g==='1'||g==='0')sessionStorage.setItem('qj-ge',g);if(g==='1'||(g!=='0'&&n&&n.type==='back_forward'&&sessionStorage.getItem('qj-ge')==='1'))document.documentElement.classList.add('qj-ge-on')}catch(e){}})();</script>
-<section class="qj-hero" aria-label="潜蛟阁">
+(function(){try{localStorage.removeItem('qj-ge');localStorage.removeItem('qj-ge3d');var g=new URLSearchParams(location.search).get('ge'),n=performance.getEntriesByType('navigation')[0];if(g==='1'||g==='0')sessionStorage.setItem('qj-ge',g);if(g==='1'||(g!=='0'&&n&&n.type==='back_forward'&&sessionStorage.getItem('qj-ge')==='1'))document.documentElement.classList.add('qj-ge-on')}catch(e){}})();
+(function(){var h=document.documentElement,o;try{o=sessionStorage.getItem('qj-opened');sessionStorage.setItem('qj-opened','1')}catch(e){}
+if(o)h.classList.add('qj-opened');
+else if(window.WebGL2RenderingContext&&!location.hash&&!h.classList.contains('qj-ge-on')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('qj-opened','qj-kai')})();</script>
+{{- $pan := slice (resources.Get "js/qj/pan-sky.js") (resources.Get "js/qj/pan-rings.js") (resources.Get "js/qj/pan.js") | resources.Concat "js/qj-pan.js" | minify | fingerprint "sha512" }}
+{{- $panFont := resources.Get "fonts/qj-pan.woff2" | fingerprint }}
+<section class="qj-hero" aria-label="潜蛟阁" data-pan="{{ $pan.RelPermalink }}" data-pan-font="{{ $panFont.RelPermalink }}">
   {{- with $hero }}
   <img class="qj-hero-img nozoom" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="雾中杉林，石阶通往亮着灯的社殿" fetchpriority="high"/>
   {{- end }}
+  <i class="qj-hero-deng" aria-hidden="true"></i>
   <span class="qj-hero-v2">昂首天外望<br/>无我这般人</span>
   <h1 class="qj-hero-v">{{ range $i, $c := split "潜蛟阁" "" }}<span class="qj-ch" style="--i:{{ $i }}">{{ $c }}</span>{{ end }}</h1>
-  <span class="qj-hero-line" aria-hidden="true"></span>
   <p class="qj-hero-sig">阁主　潜蛟子</p>
-  <button type="button" class="qj-ge-in" hidden title="以图游阁：点场所进各处">入阁</button>
+  <div class="qj-hero-in">
+    <button type="button" class="qj-ge-in" hidden title="以图游阁：点场所进各处">入阁</button>
+    <button type="button" class="qj-pan-in" hidden title="开罗盘：诸圈流转，天池是此刻的星空">开盘</button>
+  </div>
 </section>
+{{- /* 罗盘用到时才下载：开场，或点「开盘」。八秒还没备好就不等了，直接现出大图 */}}
+<script>
+(function () {
+  var root = document.documentElement, hero = document.querySelector('.qj-hero'), btn = hero.querySelector('.qj-pan-in'), job;
+  function load() {
+    return job || (job = new Promise(function (ok, no) {
+      function add() {
+        var s = document.createElement('script');
+        s.src = hero.dataset.pan;
+        s.onload = function () { window.QJPan ? ok() : no(); };
+        s.onerror = no;
+        document.head.appendChild(s);
+      }
+      // 干支取自下面日课载入的通书底座
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+    }));
+  }
+  function go(how) {
+    return load().then(function () { return window.QJPan(how); }).catch(function () { job = null; root.classList.remove('qj-kai'); });
+  }
+  if (!window.WebGL2RenderingContext) return;
+  btn.hidden = false;
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    go('pan').then(function (p) { btn.disabled = false; if (!p) btn.hidden = true; });
+  });
+  if (root.classList.contains('qj-kai')) {
+    var wait = setTimeout(function () { root.classList.remove('qj-kai'); }, 8000);
+    go('kai').then(function () { clearTimeout(wait); });
+  }
+})();
+</script>
 
 <div class="qj-home">
   <p class="qj-verse">只手攀南斗，翻身倚北辰。<br/>举头天外望，无我这般人。</p>
