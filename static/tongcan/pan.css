@@ -99,10 +99,25 @@
 #cFeats:not(:has(section)) { display: none; }
 #dSrc { min-height: min(52vh, 420px); }
 #dView { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-#dList { max-height: 52vh; overflow-y: auto; padding-right: 6px; }
+#dForm .acts { position: sticky; bottom: -16px; margin: 0 0 -16px; padding: 10px 0 16px; background: inherit; }
+#dForm .sp-h input { flex: 0 1 19em; }
 #dList .mb-dy { font-weight: 400; margin: 0; }
 #dList .pg-h { cursor: default; }
 #dSay { text-align: left; }
+.sp-t { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+.sp-t button[aria-pressed=false] { color: var(--faint); }
+.sp-t button[aria-pressed=true] { color: var(--jin); }
+.tc-form .sp-h select { max-width: 15em; }
+.it-r.pf { grid-template-columns: max-content minmax(0, 1fr); }
+.it-r.pf > b { font-family: var(--font-mark); }
+.it-fb input { justify-self: start; padding: 5px 9px; font-size: 13.5px; color-scheme: dark; background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); }
+.dr { display: grid; gap: 6px; }
+.dr:empty { display: none; }
+.dr summary, details.dr > summary { cursor: pointer; font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--muted); padding: 4px 0; }
+.dr summary:hover { color: var(--jin); }
+.dr-t { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; font-size: 13.5px; line-height: 1.85; color: var(--fg-2); padding: 6px 12px; border-left: 2px solid var(--rule-2); }
+#dSkip { display: block; } #dSkip .dr-t { max-height: 22vh; overflow-y: auto; }
+#gX { min-height: min(56vh, 460px); }
 .sp-w { margin: 0; font-size: 12.5px; color: var(--zhu); }
 .sp-i { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
 .sp-h, .sp-a { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }

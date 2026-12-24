@@ -1,13 +1,15 @@
 /* =========================================================
    命簿（引擎）
    ---------------------------------------------------------
-   簿里只有三种「笔」（op），按时间先后叠起来就是整本簿：
+   簿里只有这几种「笔」（op），按时间先后叠起来就是整本簿：
      { op: 'p', id, t, name, rel, birth: { when, male, tz, lon, lat, sun, dst, city }, gone, note }  一个人
      { op: 'e', id, t, pid, kind: 'qian'|'jie'|'yu', at, due, text, li, tags: [], lei, chart: { tool, url, sum }, verdict, vnote, made, k }  一条纪事：一事一条
-     { op: 'e', id, t, pid, kind: 'yj', scope: 'yj', cid, dim, text, li }                                   一条原局特征，挂在点评 cid 名下
+     { op: 'e', id, t, pid, kind: 'yj', scope: 'yj', cid, dim, text, li, tags: [] }                         一条原局特征，挂在点评 cid 名下；tags 是用到的几家，没标的哪家都看得到
      { op: 'c', id, t, pid, who, ws, wr, gj, xi, ji, zong }                                                 一份点评（旺衰、旺弱、格局、喜、忌、总结）
+     { op: 'd', id, t, pid, tag, text }                                                                  原始拆盘草稿，一人一家一份
      { op: 'x', id, t }                                                                                  删去某人、某条或某份点评
    一条纪事分三层：text 是「事／断」（发生了什么、断定会发生什么），li 是「理」（依据），vnote 是「验」（事后实况）；哪一层都可以空。
+   纪事带 fid 的是「现实印证」：某条原局特征在那一天落到了什么事上。它照样排在时间轴里，也列在那张特征卡下面。
      早先的记录另有 title，读时与 text 上下相接当作「事」（TC.shi），原文不改。
    kind：'yu' 是事前推演，'qian'、'jie' 都是实事复盘（早先分两类，现在一样看待）。made：头一回落笔的时刻，没写就取同 id 最早的一笔。
      拆成几条时各条沿用原来的 made，k 是拆出来的次序。
@@ -94,19 +96,20 @@
       var cur = last[o.id];
       if (!cur || (o.t || 0) > (cur.t || 0) || ((o.t || 0) === (cur.t || 0) && o.op === 'x')) last[o.id] = o;
     });
-    var people = [], entries = [], comments = [], feats = [];
+    var people = [], entries = [], comments = [], feats = [], drafts = [];
     Object.keys(last).forEach(function (id) {
       var o = last[id];
       o._t0 = Date.parse(o.sealedAt || '') || o.made || first[id] || o.t || 0;
       if (o.op === 'p') people.push(o);
       else if (o.op === 'e') (o.kind === 'yj' ? feats : entries).push(o);
       else if (o.op === 'c') comments.push(o);
+      else if (o.op === 'd') drafts.push(o);
     });
     comments.sort(function (a, b) { return (a.made || a.t) - (b.made || b.t); });
     people.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'zh-Hans-CN') || (a.t - b.t); });
     entries.sort(function (a, b) { return atKey(b.at) - atKey(a.at) || (b._t0 - a._t0) || (a.k || 0) - (b.k || 0); });
     feats.sort(byMade);
-    return { people: people, entries: entries, comments: comments, feats: feats, byId: last };
+    return { people: people, entries: entries, comments: comments, feats: feats, drafts: drafts, byId: last };
   }
 
   /* ---------------- 封与解 ---------------- */
@@ -291,41 +294,56 @@
 
   /* ---------------- 整段贴入 ---------------- */
   // 把已经拆好的稿子认成一条条。认这几样：
-  //   时间标题「2025 辛亥大运【凶】」「2026 丙午年」「2026年6月」「甲午月」；领域或特征「【感情】」；「象/断：」「事：」「理法：」「验：」；原局的「格局：」「喜：」等
+  //   时间标题「2025 辛亥大运【凶】」「2026 丙午年」「2026年6月」「甲午月」；带日期的一行「2025-05-05｜取象补注：…」；
+  //   领域、特征或故事线「【感情】」；「象/断：」「事：」「理法：」「验：」，底下可再分几行；原局的「格局：」「喜：」等
+  //   「一、盘面总纲」这类大标题定下面一段归哪里：总纲归点评的总纲，故事线、原局归特征，印证、补记归带日期的纪事
   // 时间标题之前的算原局特征。没标记的行接在上一条后面，带项目符号的另起一条。
-  // 返回 { ping: { ws, gj… }, items: [{ when: null | { y, gz, dy, mgz, at }, lab, jx, text, li, vnote, fact }], skip: [没收进来的标题行] }
-  var GZ = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]';
+  // 返回 { ping: { ws, gj…, zong }, items: [{ when: null | { y, gz, dy, mgz, at }, lab, jx, text, li, vnote, fact }], skip: [没收进来的行] }
+  var GZ = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]', END = '(?=$|[\\s:：|｜【\\[（(，,])';
   var RE_MARK = /^(象\s*[\/／、]\s*断|事\s*[\/／、]\s*断|断\s*[\/／、]\s*事|象\s*[\/／、]\s*事|断语|断事|象|断|事|实事|理\s*[\/／、]\s*法|理法|理|依据|验证|验|反馈|实况|事后实况)\s*[:：]\s*/;
   var RE_PING = /^(旺衰|旺弱|格局|喜用神|喜用|喜神|喜|忌神|忌)\s*[:：]\s*/;
   var PING_K = { 旺衰: 'ws', 旺弱: 'wr', 格局: 'gj', 喜用神: 'xi', 喜用: 'xi', 喜神: 'xi', 喜: 'xi', 忌神: 'ji', 忌: 'ji' };
-  var RE_DY = new RegExp('^(?:(\\d{4})\\s*年?\\s*(?:起\\s*)?)?(' + GZ + ')\\s*(?:大运|运)(?=$|[\\s:：【\\[（(，,])');
-  var RE_LN = new RegExp('^(?:(\\d{4})\\s*年?\\s*(' + GZ + ')\\s*(?:流年|年)?|(\\d{4})\\s*(?:流年|年)?|(' + GZ + ')\\s*(?:流年|年))(?=$|[\\s:：【\\[（(，,])');
-  var RE_LY = new RegExp('^(' + GZ + ')\\s*(?:流月|月)(?=$|[\\s:：【\\[（(，,])');
-  var RE_AT = /^(\d{4}\s*[-\/.年]\s*\d{1,2}(?:\s*[-\/.月]\s*\d{1,2})?)\s*[月日]?(?=$|[\s:：【\[（(，,])/;
+  var RE_DY = new RegExp('^(?:(\\d{4})\\s*年?\\s*(?:起\\s*)?)?(' + GZ + ')\\s*(?:大运|运)' + END);
+  var RE_LN = new RegExp('^(?:(\\d{4})\\s*年?\\s*(' + GZ + ')\\s*(?:流年|年)?|(\\d{4})\\s*(?:流年|年)?|(' + GZ + ')\\s*(?:流年|年))' + END);
+  var RE_LY = new RegExp('^(' + GZ + ')\\s*(?:流月|月)' + END);
+  var RE_AT = new RegExp('^(\\d{4}\\s*[-\\/.年]\\s*\\d{1,2}(?:\\s*[-\\/.月]\\s*\\d{1,2})?)\\s*[月日]?' + END);
+  var RE_NUM = /^[一二三四五六七八九十]+[、.．]/;
   function jxOf(s) { return /^(大|小|中|偏)?吉$/.test(s) ? 'ji' : /^(大|小|中|偏)?凶$/.test(s) ? 'xiong' : /^(中)?平$/.test(s) ? 'ping' : ''; }
+  // 大标题管的是哪一段。只看括号前的字：括号里多半是「放网站某处」的说明
+  function sectionOf(s) {
+    var h = s.replace(/[（(].*$/, '');
+    return /印证|补记|复盘|反馈|纪事/.test(h) ? 'yz' : /大运|流年|节点|岁运/.test(h) ? 'yun' : /总纲|概览/.test(h) ? 'zg' : 'yj';
+  }
   function parseDraft(src) {
-    var out = { ping: {}, items: [], skip: [] }, when = null, hjx = '', lab = '', jx = '', cur = null, last = '';
-    function fresh() { cur = { when: when, lab: lab, jx: jx || hjx, text: '', li: '', vnote: '' }; out.items.push(cur); last = ''; return cur; }
+    var out = { ping: {}, items: [], skip: [] }, when = null, hjx = '', lab = '', jx = '', cur = null, last = '', sec = '', sub = -1, gap = false, zg = [];
+    function reset() { hjx = jx = lab = ''; cur = null; last = ''; sub = -1; }
+    function fresh() { cur = { when: when, lab: lab, jx: jx || hjx, text: '', li: '', vnote: '' }; if (sec === 'yz' && when) cur.fact = true; out.items.push(cur); last = ''; sub = -1; return cur; }
     function put(k, s) { if (!cur) fresh(); if (s) cur[k] = cur[k] ? cur[k] + '\n' + s : s; last = k; }
-    function head(w, rest) { when = w; hjx = jx = lab = ''; cur = null; last = ''; return rest; }
+    function head(w, rest) { when = w; reset(); if (sec === 'zg' || sec === 'out') sec = ''; return rest; }
     // 行首的【…】：吉凶或标签；其余原样留给后面
     function brackets(s, timed) {
       var m;
-      while ((m = /^\s*[【\[]\s*([^】\]]{1,16}?)\s*[】\]]\s*/.exec(s))) {
-        var j = jxOf(m[1]);
+      while ((m = /^\s*(?:【\s*([^】]{1,40}?)\s*】|\[\s*([^\]]{1,16}?)\s*\](?!\())\s*/.exec(s))) {
+        var b = m[1] || m[2], j = jxOf(b);
         if (j) { if (timed) hjx = j; else { jx = j; if (cur && !cur.text && !cur.li) cur.jx = j; } }
-        else { lab = m[1]; jx = ''; cur = null; last = ''; timed = false; }
+        else { lab = b; jx = ''; cur = null; last = ''; sub = -1; timed = false; if (sec === 'zg' || sec === 'out') sec = 'yj'; }
         s = s.slice(m[0].length);
       }
-      return s.replace(/^\s*[:：]\s*/, '').trim();
+      return s.replace(/^\s*[:：|｜]\s*/, '').trim();
     }
-    String(src || '').replace(/\r/g, '').replace(/\[cite[^\]]*\]/g, '').split('\n').forEach(function (raw) {
-      var s = raw.replace(/\*\*|__/g, '').replace(/[\u200b\u00a0\ufffc]/g, ' ').trim(), m;
+    var lines = String(src || '').replace(/\r/g, '').replace(/\[cite[^\]]*\]/g, '').split('\n').map(function (raw) { return raw.replace(/\*\*|__/g, '').replace(/[\u200b\u00a0\ufffc]/g, ' ').replace(/\t/g, '    '); });
+    // 稿子分了「一、二、三」的，头一个大标题之前是客套话，除非里面已有标记
+    var first = lines.findIndex(function (l) { return RE_NUM.test(l.replace(/^[\s#]+/, '')); }), numbered = first >= 0;
+    if (first > 0 && !lines.slice(0, first).some(function (l) { var t = l.replace(/^[\s#•◦○●▪▫■□·*\-–—]+/, ''); return RE_MARK.test(t) || RE_PING.test(t) || /^【/.test(t) || RE_DY.test(t) || RE_LN.test(t) || RE_AT.test(t); })) sec = 'out';
+    lines.forEach(function (raw) {
+      var ind = /^ */.exec(raw)[0].length, s = raw.trim(), m;
       var hash = /^#+\s*/.exec(s), dot = /^(?:[•◦○●▪▫■□·*\-–—]|o(?=\s)|\d{1,2}[.、)](?=\D))\s*/.exec(s);
+      if (!s) { gap = true; return; }
       if (hash) s = s.slice(hash[0].length); else if (dot) s = s.slice(dot[0].length);
       if (!s || /^[-—=_]+$/.test(s)) return;
-      if (/^[一二三四五六七八九十]+[、.．]/.test(s) && s.length <= 24 && !/[。；]/.test(s)) {      // 「一、原局总论」
-        out.skip.push(s); head(/大运|流年|节点|岁运/.test(s) ? when : null, ''); return;
+      var wasGap = gap; gap = false;
+      if (RE_NUM.test(s) && s.length <= 40 && !/[。；]/.test(s)) {      // 「一、原局总论」
+        out.skip.push(s); sec = sectionOf(s); if (sec !== 'yun') when = null; reset(); return;
       }
       var timed = true, rest = null;
       if ((m = RE_DY.exec(s))) rest = head({ dy: m[2], y: +m[1] || 0 }, s.slice(m[0].length));
@@ -339,7 +357,9 @@
       if (rest != null) {
         // 标题里括着的年份岁数（2025–2034、21–30 岁）是重复的说明，不当正文
         s = rest.replace(/^\s*[（(]\s*[\d\s年岁起至到~～–—\-.]+[）)]\s*/, '');
+        var bar = /^\s*[|｜]/.test(s);
         s = brackets(s, true).replace(/^[，,]\s*/, '');
+        if (bar && !RE_MARK.test(s) && (m = /^([^:：，。；]{1,12})[:：]\s*(?=\S)/.exec(s))) { lab = m[1].trim(); s = s.slice(m[0].length); }      // 「日期｜取象补注：…」
         if (!s) return;
       } else {
         var s0 = s;
@@ -352,21 +372,42 @@
       if (!when && !lab && (m = RE_PING.exec(s)) && !out.ping[PING_K[m[1]]]) { out.ping[PING_K[m[1]]] = s.slice(m[0].length).trim(); return; }
       if ((m = RE_MARK.exec(s))) {
         var k = /^(理|依据)/.test(m[1]) ? 'li' : /^(验|反馈|实况|事后)/.test(m[1]) ? 'vnote' : 'text', body = s.slice(m[0].length).trim();
+        if (sec === 'zg' || sec === 'out') sec = 'yj';
         if (k === 'text' && cur && (cur.text || cur.li || cur.vnote)) fresh();
         put(k, body);
+        sub = body ? ind + 1 : 0;      // 往后缩进到这么深的项目，都算这一栏的下一层；这一栏只写了个名目，下面的就都是
         if (/^(事|实事)$/.test(m[1])) cur.fact = true;
         return;
       }
-      if (dot && cur && (cur.text || cur.li)) fresh();
+      if (sec === 'zg') { zg.push({ ind: ind, s: s }); return; }
+      if (sec === 'out') { out.skip.push(s); return; }
+      if (numbered && !dot && !timed && s === raw.trim().replace(/^#+\s*/, '')) {
+        if (!cur && !lab && /[:：]$/.test(s)) { out.skip.push(s); return; }                                   // 大标题下的引子
+        if ((sec === 'yz' || wasGap && cur) && s.length <= 40 && !/[。；，！？….]$/.test(s)) { sec = 'out'; when = null; reset(); out.skip.push(s); return; }      // 隔行另起的小标题：稿子到此为止
+      }
+      if (dot && cur && (cur.text || cur.li) && !(sub >= 0 && ind >= sub)) fresh();
       put(last || 'text', s);
     });
     out.items = out.items.filter(function (x) { return x.text || x.li || x.vnote; });
+    if (zg.length) {
+      var base = Math.min.apply(null, zg.map(function (z) { return z.ind; }));
+      out.ping.zong = zg.map(function (z) { return (z.ind > base ? '· ' : '') + z.s; }).join('\n');
+    }
     return out;
   }
+  // 一段话用到了哪几家：看术语。占不准的（六合、七杀、命宫几家都用）不算
+  var TAG_RE = { bazi: new RegExp('八字|四柱|日主|日柱|月柱|年柱|时柱|食伤|伤官|食神|比劫|劫财|[正偏][印财官]|建禄|用神|大运|天干|地支|' + GZ + '|[甲乙丙丁戊己庚辛壬癸]{2}(?:五合|合|冲)|[甲乙丙丁戊己庚辛壬癸][木火土金水]'),
+    qizheng: /七政|四余|罗睺|计都|紫气|月孛|命度|果老/, xingpan: /占星|星盘|[白牡]羊|金牛|双子|巨蟹|狮子|处女|天秤|天蝎|射手|人马|摩羯|水瓶|双鱼|合相|凯龙|冥王|海王|天王|北交|南交/, ziwei: /紫微|天府|贪狼|廉贞|武曲|破军|巨门|化[禄权科忌]/ };
+  function tagsIn(s) { return TAGS.map(function (x) { return x.k; }).filter(function (k) { return TAG_RE[k].test(s || ''); }); }
   // 自写的标签大致归到哪个领域（应验统计用）；归不进就留空
   var LEI_RE = [['qing', /感情|婚|恋|桃花|姻缘|配偶|伴侣/], ['xue', /学业|学习|考试|读书|升学/], ['cai', /财|钱|投资/], ['gong', /工作|事业|职|官|创业/], ['qian', /迁|搬|出行|出国|远行/],
     ['bing', /病|健康|身体|伤|灾/], ['qin', /亲|父|母|家|子女|长辈/], ['ren', /人际|朋友|贵人|小人|社交|合作/], ['qi', /^其他$/]];
   function leiOf(lab) { var h = lab && LEI_RE.filter(function (r) { return r[1].test(lab); })[0]; return h ? h[0] : ''; }
+
+  // 按体系筛：没标体系的特征，哪家都看得到
+  function hasTag(o, tag) { return !tag || !(o.tags || []).length || o.tags.indexOf(tag) >= 0; }
+  // 某条特征名下的现实印证，按日子排
+  function proofs(S, fid) { return S.entries.filter(function (e) { return e.fid === fid; }).sort(byAt); }
 
   /* ---------------- 簿（浏览器里用：取簿、解、落笔、送仓库） ---------------- */
   // 钥匙与读盘同一把；未送达仓库的文件先存本机 tongcan.pending.v1；GitHub 钥匙存 tongcan.gh.v1
@@ -467,7 +508,7 @@
   };
   function strip(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k[0] !== '_') c[k] = o[k]; }); return c; }
 
-  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, parseDraft: parseDraft, leiOf: leiOf, byAt: byAt,
+  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, parseDraft: parseDraft, tagsIn: tagsIn, hasTag: hasTag, proofs: proofs, leiOf: leiOf, byAt: byAt,
     uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
     merge: merge, matchBirth: matchBirth, flowOf: flowOf, flowLabel: flowLabel, monthDays: monthDays, yearNotes: yearNotes, monthNotes: monthNotes, dayNotes: dayNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;
