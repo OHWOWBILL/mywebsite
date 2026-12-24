@@ -21,199 +21,241 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    .q-旺 { --qc: var(--jin); } .q-生 { --qc: var(--lv); } .q-退 { --qc: var(--muted); } .q-死 { --qc: #9B8FA6; } .q-煞 { --qc: var(--zhu); }
-    .ky-form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    .ky-form .fb-row { gap: 8px 10px; }
-    .ky-form input[type=number] { width: 6.4em; }
-    .ky-form input[type=text] { width: 9em; }
-    .ky-read { font-family: var(--font-title); font-size: 13.5px; color: var(--fg-2); letter-spacing: .06em; }
-    .ky-read b { color: var(--fg); font-weight: 600; }
-    .ky-read .warn { color: var(--jin); } .ky-read .bad { color: var(--zhu); }
-    .ky-side-ctrl { display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
-    .ky-side-ctrl .fb-row .fb-btn { flex: 1; }
-    .ky-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); letter-spacing: .08em; cursor: pointer; white-space: nowrap; }
-    .ky-chk input { accent-color: var(--zi); }
+    /* 堪舆 · 飞星盘与旁注（外框、一叶盘的版面见 /fabao/fabao.css） */
+    .q-旺 { --qc: var(--fg); } .q-生 { --qc: var(--lv); } .q-退 { --qc: var(--fg-2); } .q-死 { --qc: var(--faint); } .q-煞 { --qc: var(--zhu); }
 
-    .ky-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
-    .ky-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .ky-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--top-h) + 14px); }
+    /* ---------- 输入：坐向、元运；宅名与宅库在第二行 ---------- */
+    .ky-now { display: flex; flex-direction: column; gap: 8px; }
+    .ky-lab { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; }
+    .ky-now input[type=number] { width: 5.8em; }
+    .ky-read { margin-left: 8px; font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+    .ky-read .warn { color: var(--zi-2); }
+    .ky-now #libBtn { margin-left: auto; }
+    .ky-lib #nameIn, .ky-lib #libSel { flex: 0 1 22em; }
 
-    /* 九宫 */
-    .ky-board { padding: 16px; }
-    .ky-bhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .ky-bhead h2 { font-family: var(--font-title); font-weight: 600; font-size: 19px; letter-spacing: .2em; }
-    .ky-bhead h2 .jin { color: var(--jin); }
-    .ky-bhead p { font-size: 12.5px; color: var(--muted); letter-spacing: .06em; }
-    .ky-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--r-lg); overflow: hidden; max-width: 620px; margin: 0 auto; }
-    .ky-cell { position: relative; background: var(--bg-2); aspect-ratio: 1 / .86; padding: 8px 10px; cursor: pointer; display: grid; grid-template-rows: auto 1fr auto; transition: background .2s; min-width: 0; }
-    .ky-cell:hover { background: #211a2c; }
-    .ky-cell.sel { background: color-mix(in oklab, var(--zi) 18%, var(--bg-2)); box-shadow: inset 0 0 0 1px var(--zi-2); }
-    .ky-cell.zuo::after, .ky-cell.xiang::after { position: absolute; top: 6px; right: 8px; font-family: var(--font-title); font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: 3px; line-height: 18px; }
-    .ky-cell.zuo::after { content: "坐"; background: rgba(169, 148, 224, .2); color: var(--zi-2); }
-    .ky-cell.xiang::after { content: "向"; background: rgba(217, 174, 78, .18); color: var(--jin); }
-    .ky-cell .pn { font-family: var(--font-title); font-size: 12px; color: var(--muted); letter-spacing: .1em; }
-    .ky-cell .pn b { color: var(--fg-2); font-weight: 600; margin-right: 4px; }
-    .ky-stars { display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; }
-    .ky-stars .s { font-family: var(--font-title); font-weight: 600; font-size: clamp(26px, 5.4vw, 40px); line-height: 1; color: var(--qc); }
-    .ky-stars .s small { display: block; text-align: center; font-size: 12px; font-weight: 400; color: var(--faint); letter-spacing: .1em; margin-top: 3px; }
-    .ky-yun { text-align: center; font-family: var(--font-title); font-size: 16px; color: var(--fg-2); }
-    .ky-yun small { font-size: 12px; color: var(--faint); margin-left: 2px; }
-    .ky-flow { position: absolute; left: 8px; bottom: 6px; display: flex; gap: 4px; }
-    .ky-flow span { font-family: var(--font-title); font-size: 12px; padding: 0 5px; border-radius: 3px; line-height: 17px; }
-    .ky-flow .fy { background: rgba(141, 191, 151, .14); color: var(--lv); }
-    .ky-flow .fm { background: rgba(201, 165, 120, .14); color: var(--wx-tu); }
-    .ky-you { position: absolute; right: 8px; bottom: 6px; font-family: var(--font-title); font-size: 12px; padding: 0 5px; border-radius: 3px; line-height: 17px; }
-    .ky-you.ji { background: rgba(141, 191, 151, .14); color: var(--lv); }
-    .ky-you.xiong { background: rgba(224, 122, 98, .14); color: var(--zhu); }
-    .ky-cell.center { background: var(--bg); }
-    .ky-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 10px; font-size: 12px; color: var(--faint); }
-    .ky-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--qc); margin-right: 4px; vertical-align: 0; }
+    /* ---------- 盘头：头一行翻节月，第二行坐向与运、叠什么、哪边朝上；不叠流年流月时并成一行 ---------- */
+    .ky-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-bottom: 8px; }
+    .ky-head .fb-ph, .ky-head .ky-bar { display: contents; }
+    .ky-head::after { content: ""; order: 1; flex: 0 0 100%; height: 2px; }
+    .ky-head #flowDate { width: 9.6em; }
+    .ky-ju { order: 2; flex: 1 1 0; display: flex; align-items: baseline; gap: 0 12px; min-width: 0; }
+    .ky-head .fb-chip, .ky-head .fb-seg { order: 4; }
+    .noflow .ky-head::after { display: none; }
+    .noflow #copyBtn { order: 5; }
+    .ky-ju #title { font-size: 20px; font-weight: 600; color: var(--jin); white-space: nowrap; }
+    .ky-ju small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--fg-2); }
+    .noflow .fb-step, .noflow #flowDate, .noflow #todayBtn, .noflow .end { display: none; }
 
-    .ky-card { padding: 16px 18px; }
-    .ky-card h3 { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .2em; margin-bottom: 10px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-    .ky-card h3 small { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .08em; }
-    .ky-ge { display: flex; flex-direction: column; gap: 8px; }
-    .ky-ge .g { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.7; color: var(--fg-2); }
-    .ky-ge .g b { font-family: var(--font-title); font-weight: 600; font-size: 14px; padding: 0 8px; border-radius: 4px; white-space: nowrap; background: var(--bg-3); color: var(--fg); }
-    .ky-ge .g.good b { background: rgba(141, 191, 151, .16); color: var(--lv); }
-    .ky-ge .g.bad b { background: rgba(224, 122, 98, .14); color: var(--zhu); }
-    .ky-ge .g.mid b { background: rgba(217, 174, 78, .14); color: var(--jin); }
-    .ky-dl { font-size: 13px; line-height: 1.75; color: var(--fg-2); }
-    .ky-dl > div { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 8px; padding: 4px 0; border-top: 1px dashed var(--rule); }
-    .ky-dl > div:first-child { border-top: none; }
-    .ky-dl dt { font-family: var(--font-title); color: var(--faint); letter-spacing: .1em; font-size: 12px; padding-top: 1px; }
-    .ky-dl b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
-    .ky-dl .q { font-family: var(--font-title); font-size: 12px; color: var(--qc); margin-left: 4px; }
-    .ky-dl .fine { color: var(--muted); font-size: 12px; }
+    /* ---------- 九宫：左山右向，下运星；左下流年流月，右下宅星 ---------- */
+    .ky-grid { --h: 140px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, var(--h)); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+    .ky-cell { position: relative; display: grid; grid-template-rows: 20px 1fr 20px; min-width: 0; padding: 12px; background: var(--bg-2); cursor: pointer; transition: background-color .16s; }
+    @media (hover: hover) { .ky-cell:hover { background: var(--bg-3); } }
+    .ky-cell:focus-visible { outline-offset: -4px; }
+    .ky-cell.sel::before { content: ""; position: absolute; inset: 5px; border: 1px solid var(--zi-2); opacity: .7; pointer-events: none; }
+    .ky-cell.zuo::after, .ky-cell.xiang::after { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--zi-2); border-radius: 50%; font-size: 12px; line-height: 1; color: var(--zi-2); }
+    .ky-cell.zuo::after { content: "坐"; }
+    .ky-cell.xiang::after { content: "向"; }
+    .ky-cell .pn { font-size: 12px; line-height: 20px; color: var(--faint); white-space: nowrap; }
+    .ky-cell .pn b { margin-right: 6px; font-size: 14px; font-weight: 500; color: var(--fg-2); }
+    .ky-cell .pn i { font-style: normal; }
+    .ky-stars { display: grid; grid-template-columns: 1fr 1fr; place-items: center; }
+    .ky-stars .s { display: grid; justify-items: center; color: var(--qc); }
+    .ky-stars .s i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-style: normal; font-size: 28px; font-weight: 500; line-height: 1; }
+    .ky-stars .q-旺 i { border: 1px solid var(--muted); }
+    .ky-stars .s small { font-size: 12px; line-height: 18px; color: var(--faint); }
+    .ky-yun { text-align: center; font-size: 16px; line-height: 20px; color: var(--fg-2); }
+    .ky-yun small { margin-left: 2px; font-size: 12px; color: var(--faint); }
+    .ky-flow, .ky-you { position: absolute; bottom: 12px; line-height: 20px; }
+    .ky-flow { left: 12px; display: flex; gap: 8px; font-size: 14px; color: var(--fg-2); }
+    .ky-flow span::before { margin-right: 2px; font-size: 12px; color: var(--faint); }
+    .ky-flow .fy::before { content: "年"; } .ky-flow .fm::before { content: "月"; }
+    .ky-you { right: 12px; font-size: 12px; }
+    .ky-you.ji { color: var(--lv); } .ky-you.xiong { color: var(--zhu); }
 
-    /* 八宅 */
-    .ky-bz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; margin-top: 10px; }
-    .ky-bz div { background: var(--bg-2); padding: 7px 4px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.4; }
-    .ky-bz b { display: block; font-family: var(--font-title); font-size: 14px; font-weight: 600; }
+    /* ---------- 格局紧跟盘下 ---------- */
+    .ky-gew { margin: 0 -13px; padding: 10px 13px; border-bottom: 1px solid var(--rule); }
+    .ky-gew h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-bottom: 4px; font-weight: 600; font-size: 16px; letter-spacing: .08em; color: var(--fg); }
+    .ky-gew h3 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+    .ky-ge .g { display: grid; grid-template-columns: 6em minmax(0, 1fr); align-items: baseline; font-family: var(--font-body); font-size: 14px; line-height: 24px; color: var(--fg-2); }
+    .ky-ge .g b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+    .ky-ge .g.good b { color: var(--lv); } .ky-ge .g.bad b { color: var(--zhu); }
+    .ky-key { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin-left: auto; white-space: nowrap; }
+    .ky-key .q { color: var(--qc); }
+    .ky-key .q-旺 { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--muted); border-radius: 50%; line-height: 1; }
+
+    /* ---------- 旁注：选中的宫、八宅 ---------- */
+    .fb-side .fb-dl > div { grid-template-columns: 44px minmax(0, 1fr); }
+    .fb-side .fb-dl > .two { grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, 1fr); }
+    .fb-dl .q { margin-left: 4px; font-family: var(--font-title); font-size: 12px; color: var(--qc); }
+    .fb-dl .q-旺 { color: var(--fg); }
+    .ky-ming { margin: 4px 0 8px; }
+    .ky-ming #birthIn { flex: 1; }
+    .ky-bz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 8px; background: var(--rule); border: 1px solid var(--rule); }
+    .ky-bz div { display: grid; align-content: center; min-height: 52px; padding: 6px 4px; background: var(--bg); text-align: center; font-family: var(--font-title); font-size: 12px; line-height: 18px; color: var(--faint); }
+    .ky-bz b { display: block; font-size: 14px; font-weight: 500; line-height: 20px; }
+    .ky-bz i { display: block; font-style: normal; }
     .ky-bz .ji b, .ky-bz .ji2 { color: var(--lv); } .ky-bz .xiong b, .ky-bz .xiong2 { color: var(--zhu); }
-    .ky-bz i { display: block; font-style: normal; font-family: var(--font-title); }
-    .ky-bz-h { font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .08em; margin-top: 10px; }
-    .ky-bz .mid { background: var(--bg); color: var(--fg-2); font-family: var(--font-title); }
+    .ky-bz .mid { color: var(--fg-2); }
 
-    /* 罗盘 */
-    .ky-luopan { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: center; }
-    .ky-dial { position: relative; width: 100%; aspect-ratio: 1; }
+    /* ---------- 罗盘 ---------- */
+    .ky-luopan { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 16px 24px; align-items: center; padding: 4px 16px 16px; }
+    .ky-dial { width: 100%; aspect-ratio: 1; }
     .ky-dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .ky-dial text { font-family: var(--font-title); text-anchor: middle; dominant-baseline: central; }
     .ky-dial .rot { transition: transform .12s linear; transform-origin: 150px 150px; }
     .ky-dial .ring { fill: none; stroke: var(--rule-2); stroke-width: 1; }
     .ky-dial .tick { stroke: var(--muted); stroke-width: .6; opacity: .6; }
     .ky-dial .tick.big { stroke-width: 1; opacity: .9; }
-    .ky-dial .shan { font-family: var(--font-title); font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+    .ky-dial .shan { font-size: 14px; }
     .ky-dial .shan.yang { fill: var(--fg); font-weight: 600; }
     .ky-dial .shan.yin { fill: var(--muted); }
-    .ky-dial .gua { font-size: 17px; fill: var(--zi-2); text-anchor: middle; dominant-baseline: central; }
-    .ky-dial .deg { font-family: var(--font-mark); font-size: 8px; fill: var(--faint); text-anchor: middle; dominant-baseline: central; }
+    .ky-dial .gua { font-size: 16px; fill: var(--zi-2); }
+    .ky-dial .deg { font-size: 12px; fill: var(--faint); }
     .ky-dial .ptr { stroke: var(--zhu); stroke-width: 2; }
     .ky-dial .ptr-h { fill: var(--zhu); }
     .ky-dial .core { fill: var(--bg-3); stroke: var(--rule-2); }
-    .ky-dial .hd { font-family: var(--font-mark); font-size: 22px; font-weight: 800; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
-    .ky-dial .hs { font-family: var(--font-title); font-size: 12px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
-    .ky-lp-ctrl { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--fg-2); line-height: 1.7; }
-    .ky-lp-ctrl input[type=range] { width: 100%; accent-color: var(--zi); }
+    .ky-dial .hd { font-size: 20px; font-weight: 600; fill: var(--fg); }
+    .ky-dial .hs { font-size: 12px; fill: var(--muted); }
+    .ky-lp { display: flex; flex-direction: column; gap: 12px; }
+    .ky-lp .ky-read { margin: 0; color: var(--fg-2); }
+    .ky-lp .ky-read b { font-weight: 600; color: var(--fg); }
+    .fb-main .ky-lp input[type=range] { width: 100%; padding: 0; background: none; accent-color: var(--zi-2); }
 
-
-    @media (max-width: 1100px) {
-      .ky-wrap { grid-template-columns: 1fr; }
-      .ky-side { position: static; display: grid; grid-template-columns: 1fr 1fr; }
+    @media (min-width: 1081px) {
+      .fb-leaf { grid-template-columns: minmax(0, 1fr) 320px; }
+    }
+    @media (max-width: 1080px) {
+      /* 次序：盘与格局、选中的宫、八宅（3）、罗盘 */
+      .ky-pan { order: 1; }
+      .fb-side > #cellCard { padding-top: 10px; border-top: 1px solid var(--rule); scroll-margin: calc(var(--top-h) + 8px) 0 calc(var(--nav-h) + 12px); }
+      #lpCard { order: 4; }
+    }
+    @media (min-width: 861px) and (max-height: 860px) {
+      .ky-grid { --h: 124px; }
     }
     @media (max-width: 860px) {
-      .ky-side { grid-template-columns: 1fr; }
-      .ky-board { padding: 12px 8px; margin: 0 -10px; border-radius: var(--r); }
-      .ky-cell { padding: 5px 6px; aspect-ratio: 1 / .95; }
-      .ky-cell .pn { font-size: 11px; letter-spacing: .02em; }
-      .ky-yun { font-size: 13px; }
-      .ky-you { right: 4px; bottom: 4px; padding: 0 3px; }
-      .ky-flow { left: 4px; bottom: 4px; gap: 2px; }
-      .ky-luopan { grid-template-columns: 1fr; }
-      .ky-dial { max-width: 320px; margin: 0 auto; }
+      .ky-now #zuoIn { flex: 1 1 40%; }
+      .ky-now .ky-lab { flex: 1 1 40%; margin-left: 0; }
+      .ky-now .ky-lab input { flex: 1; width: auto; }
+      .ky-now #yunIn, .ky-now #tiSeg { flex: 1 1 30%; }
+      .ky-now .ky-read { flex: 1 1 100%; order: 9; margin-left: 0; }
+      .ky-now #libBtn { margin-left: 0; }
+      .ky-lib #nameIn { flex: 1 1 60%; }
+      .ky-lib #libSel { flex: 1 1 100%; }
+      /* 盘头三行：节月、今天、复制；坐向与运、日期；叠什么、哪边朝上 */
+      .ky-head::after { display: none; }
+      .ky-ju { flex: 1 1 auto; }
+      .ky-ju #title { font-size: 16px; line-height: 40px; }
+      .ky-ju small { display: none; }
+      .ky-head #flowDate { order: 3; margin-bottom: 4px; }
+      .noflow .ky-ju { order: -1; flex-basis: calc(100% - 80px); }
+      .noflow #copyBtn { order: 0; }
+      .ky-grid, .ky-gew { margin-left: -5px; margin-right: -5px; }
+      .ky-gew { padding: 8px 5px; }
+      .ky-luopan { grid-template-columns: minmax(0, 1fr); padding: 4px 12px 16px; }
+      .ky-dial { max-width: 340px; margin: 0 auto; }
+    }
+    /* 手机竖屏：九宫在第一屏看全 */
+    @media (max-width: 700px) {
+      .ky-grid { --h: 108px; }
+      .ky-cell { padding: 6px 7px; }
+      .ky-cell.sel::before { inset: 2px; }
+      .ky-cell.zuo::after, .ky-cell.xiang::after { top: 6px; right: 6px; width: 18px; height: 18px; }
+      .ky-cell .pn b { margin-right: 3px; }
+      .ky-cell .pn i { display: inline-block; width: 3px; height: 0; overflow: hidden; }
+      .ky-stars .s i { width: 30px; height: 30px; font-size: 20px; }
+      .ky-stars .s small { line-height: 14px; }
+      .ky-flow, .ky-you { bottom: 6px; }
+      .ky-flow { left: 7px; gap: 6px; }
+      .ky-flow span::before { display: none; }
+      .ky-you { right: 7px; }
+      .ky-yun { font-size: 14px; }
+      .ky-key { gap: 0 8px; }
+    }
+    /* 更窄的手机：坐、向两宫让出小圈的位置，方位看旁注 */
+    @media (max-width: 380px) {
+      .ky-cell.zuo .pn span, .ky-cell.xiang .pn span { display: none; }
     }
   </style>
 </head>
 <body data-tool="kanyu">
 <main class="fb-main">
-  <header class="fb-head">
-    <div class="fb-seal" aria-hidden="true">山</div>
-    <div>
-      <h1 class="fb-title">堪舆</h1>
-      <p class="fb-sub">玄空飞星 · 下卦替卦 · 格局 · 流年流月 · 八宅命卦 · 罗盘</p>
-    </div>
-  </header>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">山</div><h1 class="fb-title">堪舆</h1></header>
 
-  <section class="fb-now" aria-label="立向">
-    <div class="ky-form">
-      <div class="fb-row">
-        <select id="zuoIn" aria-label="坐山"></select>
-        <label class="ky-chk">向度 <input type="number" id="degIn" min="0" max="359.9" step="0.1" inputmode="decimal" aria-label="向首度数"></label>
-        <button class="fb-btn" id="lpJump" type="button">罗盘量向</button>
-        <input type="text" id="nameIn" placeholder="宅名或备注" maxlength="24" aria-label="宅名">
-      </div>
-      <div class="fb-row">
-        <label class="ky-chk">建成 / 入住年 <input type="number" id="yearIn" min="1800" max="2200" inputmode="numeric" aria-label="建成或入住年份"></label>
-        <select id="yunIn" aria-label="元运"></select>
-        <div class="fb-seg" id="tiSeg" role="group" aria-label="下卦替卦"><button data-v="0" class="on">下卦</button><button data-v="1">替卦</button></div>
-        <div class="fb-seg" id="oriSeg" role="group" aria-label="盘面方位"><button data-v="s" class="on">南上</button><button data-v="n">北上</button></div>
-      </div>
-      <div class="fb-row">
-        <label class="ky-chk"><input type="checkbox" id="flowIn" checked>叠流年流月</label>
-        <label class="ky-chk"><input type="checkbox" id="youIn" checked>叠八宅游星</label>
-        <input type="date" id="flowDate" aria-label="流年流月所看之日">
-        <span class="ky-read" id="readOut"></span>
-      </div>
+  <section class="fb-now ky-now" data-fold aria-label="立向">
+    <div class="fb-row">
+      <select id="zuoIn" aria-label="坐山"></select>
+      <label class="ky-lab" title="罗盘所量向首之度：磁北为零，顺时针。偏离本山中线三度以上为兼向，可用替卦；近两山交界为空亡">向度 <input type="number" id="degIn" min="0" max="359.9" step="0.1" inputmode="decimal" aria-label="向首度数"></label>
+      <button class="fb-btn" id="lpJump" type="button">罗盘量向</button>
+      <label class="ky-lab">建成入住 <input type="number" id="yearIn" min="1800" max="2200" inputmode="numeric" aria-label="建成或入住年份"></label>
+      <select id="yunIn" aria-label="元运"></select>
+      <div class="fb-seg" id="tiSeg" role="group" aria-label="下卦替卦"><button type="button" data-v="0" class="on">下卦</button><button type="button" data-v="1">替卦</button></div>
+      <span class="ky-read" id="readOut" aria-live="polite"></span>
+      <button type="button" class="fb-btn ghost" id="libBtn" aria-expanded="false" aria-controls="libBox">宅库</button>
     </div>
-    <div class="fb-now-ctrl ky-side-ctrl">
-      <div class="fb-row">
-        <button class="fb-btn primary" id="saveBtn" type="button">存盘</button>
-        <button class="fb-btn" id="copyBtn" type="button">复制</button>
-        <button class="fb-btn" id="shareBtn" type="button" title="把飞星盘画成一张图，可存可分享">分享图</button>
-      </div>
+    <div class="fb-row ky-lib" id="libBox" hidden>
+      <input type="text" id="nameIn" placeholder="宅名" maxlength="24" aria-label="宅名" autocomplete="off">
+      <button class="fb-btn" id="saveBtn" type="button">存盘</button>
       <select id="libSel" aria-label="宅库"><option value="">宅库（存过的盘）</option></select>
-      <p class="fb-fine">向度为罗盘所量向首之度（磁北为零，顺时针）。偏离本山中线三度以上为兼向，可改用替卦；近两山交界为空亡。</p>
     </div>
   </section>
 
-  <div class="ky-wrap">
-    <div class="ky-main">
-      <section class="fb-card ky-board" aria-label="飞星盘">
-        <div class="ky-bhead"><h2 id="title"></h2><p id="subtitle"></p></div>
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan ky-pan" id="panCard" aria-label="飞星盘">
+        <div class="ky-head">
+        <div class="fb-ph">
+          <span class="fb-step" data-unit="个节月" id="step"></span>
+          <input type="date" id="flowDate" min="1900-02-05" max="2100-12-31" aria-label="流年流月所看之日">
+          <button type="button" class="fb-btn ghost" id="todayBtn">今天</button>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
+        </div>
+        <div class="ky-bar">
+          <div class="ky-ju" aria-live="polite"><b id="title"></b><small id="nameOut"></small></div>
+          <label class="fb-chip" title="叠流年、流月紫白"><input type="checkbox" id="flowIn" checked><span>流年流月</span></label>
+          <label class="fb-chip" title="叠八宅游星，依坐山宅卦"><input type="checkbox" id="youIn" checked><span>八宅游星</span></label>
+          <div class="fb-seg" id="oriSeg" role="group" aria-label="盘面方位"><button type="button" data-v="s" class="on">南上</button><button type="button" data-v="n">北上</button></div>
+        </div>
+        </div>
         <div class="ky-grid" id="grid"></div>
-        <div class="ky-legend"><span class="q-旺"><i></i>当运旺星</span><span class="q-生"><i></i>生气</span><span class="q-退"><i></i>退气</span><span class="q-死"><i></i>死气</span><span class="q-煞"><i></i>五黄</span><span>左山星 · 右向星 · 下运星</span><span id="youLegend">右下八宅游星（依坐山宅卦）</span></div>
-      </section>
-      <section class="fb-card ky-card" aria-label="格局">
-        <h3>格局<small id="geNote"></small></h3>
-        <div class="ky-ge" id="geBox" data-gloss></div>
-      </section>
-      <section class="fb-card ky-card" id="lpCard" aria-label="罗盘">
-        <h3>罗盘<small id="lpNote">手机上可开指南针；电脑上拖动滑杆</small></h3>
-        <div class="ky-luopan">
-          <div class="ky-dial" id="dial"></div>
-          <div class="ky-lp-ctrl">
-            <div class="fb-row"><button class="fb-btn primary" id="lpStart" type="button">开启指南针</button><button class="fb-btn" id="lpLock" type="button">以此为向</button></div>
-            <input type="range" id="lpRange" min="0" max="359.5" step="0.5" value="180" aria-label="手动转盘">
-            <p id="lpRead" class="ky-read"></p>
-            <p class="fb-fine">站在门内或宅中，手机顶端朝外（朝向首），读数即向度。指南针读的是磁北，与传统罗盘同一口径，不必改正磁偏角；但离铁器、电器远些，手机放平，先画「8」字校准。</p>
-          </div>
+        <div class="ky-gew">
+          <h3>格局<small id="geNote"></small></h3>
+          <div class="ky-ge" id="geBox" data-gloss></div>
+        </div>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" id="shareBtn">分享图</button>
+          <p class="fb-fine ky-key"><span class="q q-旺" title="当运旺星">旺</span><span class="q q-生" title="未来生气">生</span><span class="q q-退" title="退气">退</span><span class="q q-死" title="死气">死</span><span class="q q-煞" title="五黄为煞">煞</span><span id="flowLegend">左下年月星</span><span id="youLegend">右下宅星</span></p>
         </div>
       </section>
+
+      <details class="fb-card fb-more" id="lpCard">
+        <summary>罗盘<small id="lpNote">手机开指南针，电脑拖滑杆</small></summary>
+        <div class="ky-luopan">
+          <div class="ky-dial" id="dial"></div>
+          <div class="ky-lp">
+            <p id="lpRead" class="ky-read"></p>
+            <input type="range" id="lpRange" min="0" max="359.5" step="0.5" value="180" aria-label="手动转盘">
+            <div class="fb-row"><button class="fb-btn" id="lpStart" type="button" title="读的是磁北，与罗盘同一口径，不必改磁偏角">开启指南针</button><button class="fb-btn" id="lpLock" type="button">以此为向</button></div>
+            <p class="fb-fine">手机放平，顶端朝向首；离铁器远些，先画「8」字校准。</p>
+          </div>
+        </div>
+      </details>
     </div>
-    <aside class="ky-side">
-      <section class="fb-card ky-card" id="cellCard" aria-live="polite" data-gloss></section>
-      <section class="fb-card ky-card" aria-label="八宅">
-        <h3>八宅<small>命卦与宅卦</small></h3>
-        <div class="fb-row" style="gap:8px">
+
+    <aside class="fb-side" aria-label="旁注">
+      <section id="cellCard" aria-live="polite" data-gloss></section>
+      <section aria-label="八宅">
+        <h3>八宅</h3>
+        <div class="fb-row ky-ming" title="填宅主生日，再叠本命游星、看宅命配否">
+          <label class="ky-lab" style="margin:0" for="birthIn">宅主</label>
           <input type="date" id="birthIn" aria-label="宅主生日">
-          <div class="fb-seg" id="sexSeg" role="group" aria-label="性别"><button data-v="1" class="on">男</button><button data-v="0">女</button></div>
+          <div class="fb-seg" id="sexSeg" role="group" aria-label="性别"><button type="button" data-v="1" class="on">男</button><button type="button" data-v="0">女</button></div>
         </div>
         <div id="bzBox"></div>
       </section>
     </aside>
   </div>
-
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
 </main>
 
 <script src="/qimen/jieqi.js?v=1"></script>
@@ -238,6 +280,7 @@ const NOW = new Date();
 let view = Object.assign({ ori: 's', flow: true }, store.get(LS_VIEW, {}));
 let st = { deg: 180, yun: KY.yunOf(NOW.getFullYear()), year: NOW.getFullYear(), ti: false, tiAuto: true, name: '' };
 let C = null, sel = null;
+const tidy = v => Math.round(mod(v, 360) * 100) / 100 % 360;      // 去掉浮点尾巴：173.2 不写成 173.20000000000005
 
 /* ================ 面板 ================ */
 function seg(el, val, on) {
@@ -262,6 +305,24 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥', GAN = '甲乙丙丁戊己庚
 const gzYear = Y => GAN[mod(Y - 4, 10)] + ZHI[mod(Y - 4, 12)];
 const MONTH_CN = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
 
+/* ================ 流年流月所看之日 ================ */
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const noon = s => new Date(s + 'T12:00:00').getTime();      // 年月都按这天正午论
+const inRange = s => s >= '1900-02-05' && s <= '2100-12-31';
+const JIE = TERMS.filter(t => /^(立春|惊蛰|清明|立夏|芒种|小暑|立秋|白露|寒露|立冬|大雪|小寒)$/.test(t.n));
+let day = today();
+function setDay(s) { day = $('flowDate').value = s; render(); writeURL(); }
+// 翻一个节月，落在交节之后的头一天（午后交节的，从次日算）
+const stepLab = Fabao.stepper($('step'), dir => {
+  const t = noon(day);
+  let j = JIE.length - 1; while (j > 0 && JIE[j].t > t) j--;
+  const to = JIE[j + dir], d = to && new Date(to.t);
+  if (d && noon(ymd(d)) < to.t) d.setDate(d.getDate() + 1);
+  if (!d || !inRange(ymd(d))) { toast('超出可排范围（1900–2100）'); return; }
+  setDay(ymd(d));
+});
+
 /* ================ 起盘 ================ */
 function cast() {
   const r = KY.shanAt(mod(st.deg + 180, 360));
@@ -282,26 +343,31 @@ function syncForm() {
   const kindTxt = r.kind === '正' ? '正向' : r.kind === '兼' ? `兼${r.toward.n}${KY.opposite(r.toward).n}（偏 ${Math.abs(r.off).toFixed(1)}°）` : `${r.kind}（偏 ${Math.abs(r.off).toFixed(1)}°，近${r.toward.n}山）`;
   const cls = r.kind === '正' ? '' : r.kind === '兼' ? 'warn' : 'bad';
   const span = KY.yunSpan(st.yun, st.year || NOW.getFullYear());
-  $('readOut').innerHTML = `坐<b>${C.zuo.n}</b>向<b>${C.xiang.n}</b> · <span class="${cls}">${kindTxt}</span> · ${CN[st.yun]}运（${span[0]}–${span[1]}）${r.kind === '兼' && !st.ti ? ' · <span class="warn">兼向宜用替卦</span>' : ''}`;
+  $('readOut').innerHTML = `<span class="${cls}">${kindTxt}</span> · ${CN[st.yun]}运（${span[0]}–${span[1]}）${r.kind === '兼' && !st.ti ? ' · <span class="warn">宜用替卦</span>' : ''}`;
+  $('nameOut').textContent = st.name || '';
+  Fabao.sum(`${st.name ? st.name + ' · ' : ''}${C.zuo.n}山${C.xiang.n}向${r.kind === '正' ? '' : r.kind === '兼' ? '兼' + r.toward.n + KY.opposite(r.toward).n : ' ' + r.kind} · ${CN[st.yun]}运 · ${C.ti ? '替卦' : '下卦'}`);
 }
 
 /* ================ 盘面 ================ */
 const ORDER = { s: [4, 9, 2, 3, 5, 7, 8, 1, 6], n: [6, 1, 8, 7, 5, 3, 2, 9, 4] };
 function palaceShan(p) { return SHAN.filter(s => s.gua === p).map(s => s.n).join(''); }
 function render() {
-  const fl = view.flow && $('flowDate').value ? ganzhiYM(new Date($('flowDate').value + 'T12:00:00')) : null;
+  const fl = view.flow ? ganzhiYM(new Date(noon(day))) : null;
   const yearPan = fl ? KY.fly(KY.yearStar(fl.Y), 1) : null, monthPan = fl ? KY.fly(KY.monthStar(fl.Y, fl.k), 1) : null;
   C.flow = fl ? { Y: fl.Y, k: fl.k, yearPan, monthPan } : null;
   const n = C.yun, yz = view.you !== false ? KY.youNian(C.zuo.gua) : null;
-  $('youLegend').hidden = !yz;
-  $('title').innerHTML = `${C.zuo.n}山${C.xiang.n}向 · <span class="jin">${CN[n]}运</span>${C.ti ? '替卦' : '下卦'}`;
-  $('subtitle').textContent = `运星${CN[n]}入中 · 山星${CN[C.sa.center]}${C.sa.dir > 0 ? '顺' : '逆'}飞 · 向星${CN[C.xa.center]}${C.xa.dir > 0 ? '顺' : '逆'}飞${fl ? ` · ${gzYear(fl.Y)}年${MONTH_CN[fl.k]}月` : ''}`;
+  $('youLegend').hidden = !yz; $('flowLegend').hidden = !fl;
+  $('panCard').classList.toggle('noflow', view.flow === false);
+  if (fl) stepLab(`${gzYear(fl.Y)}年${MONTH_CN[fl.k]}月`);
+  $('title').textContent = `${C.zuo.n}山${C.xiang.n}向 · ${CN[n]}运${C.ti ? '替卦' : '下卦'}`;
+  $('geNote').textContent = `运星${CN[n]}入中 · 山星${CN[C.sa.center]}${C.sa.dir > 0 ? '顺' : '逆'}飞 · 向星${CN[C.xa.center]}${C.xa.dir > 0 ? '顺' : '逆'}飞`;
+  const at = sel || C.xp;                 // 没点过时，旁注看向首那一宫
   $('grid').innerHTML = ORDER[view.ori].map(p => {
     const s = C.shan[p], x = C.xiangPan[p], y = C.yunPan[p];
-    const cls = ['ky-cell', p === 5 ? 'center' : '', p === C.zp ? 'zuo' : '', p === C.xp ? 'xiang' : '', p === sel ? 'sel' : ''].join(' ');
+    const cls = ['ky-cell', p === 5 ? 'center' : '', p === C.zp ? 'zuo' : '', p === C.xp ? 'xiang' : '', p === at ? 'sel' : ''].join(' ');
     return `<div class="${cls}" data-p="${p}" tabindex="0" role="button" aria-label="${PALACE[p].n}宫">
-      <span class="pn"><b>${PALACE[p].n}</b>${p === 5 ? '' : PALACE[p].dir + ' · ' + palaceShan(p)}</span>
-      <div class="ky-stars"><span class="s q-${KY.qiOf(s, n)}">${s}<small>山</small></span><span class="s q-${KY.qiOf(x, n)}">${x}<small>向</small></span></div>
+      <span class="pn"><b>${PALACE[p].n}</b>${p === 5 ? '' : `<span>${PALACE[p].dir}<i> · </i></span>${palaceShan(p)}`}</span>
+      <div class="ky-stars"><span class="s q-${KY.qiOf(s, n)}"><i>${s}</i><small>山</small></span><span class="s q-${KY.qiOf(x, n)}"><i>${x}</i><small>向</small></span></div>
       <div class="ky-yun">${CN[y]}<small>运</small></div>
       ${yz && p !== 5 ? `<span class="ky-you ${yz[p].luck === '吉' ? 'ji' : 'xiong'}" title="八宅游星（${KY.GUA_NAME[C.zuo.gua]}宅）">${yz[p].name}</span>` : ''}
       ${fl ? `<div class="ky-flow"><span class="fy" title="流年">${yearPan[p]}</span><span class="fm" title="流月">${monthPan[p]}</span></div>` : ''}
@@ -310,7 +376,6 @@ function render() {
   renderGe(); renderCell(); renderBazhai();
 }
 function renderGe() {
-  $('geNote').textContent = `${C.zuo.n}山${C.xiang.n}向 · ${CN[C.yun]}运${C.ti ? '替卦' : '下卦'}`;
   $('geBox').innerHTML = C.ge.map(g => `<div class="g ${g.good === true ? 'good' : g.good === false ? 'bad' : 'mid'}"><b>${g.k}</b><span>${g.d}</span></div>`).join('');
 }
 function renderCell() {
@@ -319,11 +384,10 @@ function renderCell() {
   const cb = KY.combo(s, x);
   const fl = C.flow, mg = mingOf();
   $('cellCard').innerHTML = `<h3>${PALACE[p].n}宫<small>${p === 5 ? '中宫' : PALACE[p].dir + ' · ' + palaceShan(p)}${p === C.zp ? ' · 坐山' : p === C.xp ? ' · 向首' : ''}</small></h3>
-    <dl class="ky-dl">
-      <div><dt>山星</dt><dd>${line('山', s)}</dd></div>
-      <div><dt>向星</dt><dd>${line('向', x)}</dd></div>
+    <dl class="fb-dl">
+      <div class="two"><dt>山星</dt><dd>${line('山', s)}</dd><dt>向星</dt><dd>${line('向', x)}</dd></div>
       <div><dt>运星</dt><dd>${line('运', y)}</dd></div>
-      ${fl ? `<div><dt>流年</dt><dd>${line('年', fl.yearPan[p])}</dd></div><div><dt>流月</dt><dd>${line('月', fl.monthPan[p])}</dd></div>` : ''}
+      ${fl ? `<div class="two"><dt>流年</dt><dd>${line('年', fl.yearPan[p])}</dd><dt>流月</dt><dd>${line('月', fl.monthPan[p])}</dd></div>` : ''}
       ${p !== 5 ? youLine('宅星', KY.youNian(C.zuo.gua)[p], KY.GUA_NAME[C.zuo.gua] + '宅') : ''}
       ${p !== 5 && mg ? youLine('命星', KY.youNian(mg.g.num)[p], mg.g.name + '命') : ''}
       <div><dt>山向</dt><dd>${cb ? cb : `<span class="fine">${s}${x}同宫，${STAR[s].wx}${STAR[x].wx}${rel(STAR[s].wx, STAR[x].wx)}</span>`}</dd></div>
@@ -334,8 +398,13 @@ function rel(a, b) {
   const d = mod(WX5.indexOf(b) - WX5.indexOf(a), 5);
   return ['比和', '相生（山生向）', '相克（山克向）', '相克（向克山）', '相生（向生山）'][d];
 }
-$('grid').addEventListener('click', e => { const c = e.target.closest('.ky-cell'); if (!c) return; sel = +c.dataset.p; render(); });
-$('grid').addEventListener('keydown', e => { const c = e.target.closest('.ky-cell'); if (!c || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); sel = +c.dataset.p; render(); const a = $('grid').querySelector(`[data-p="${sel}"]`); if (a) a.focus(); });
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+function pickCell(c) {
+  sel = +c.dataset.p; render();
+  if (window.matchMedia('(max-width: 1080px)').matches) $('cellCard').scrollIntoView({ behavior: calm, block: 'nearest' });
+}
+$('grid').addEventListener('click', e => { const c = e.target.closest('.ky-cell'); if (c) pickCell(c); });
+$('grid').addEventListener('keydown', e => { const c = e.target.closest('.ky-cell'); if (!c || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); pickCell(c); const a = $('grid').querySelector(`[data-p="${sel}"]`); if (a) a.focus({ preventScroll: true }); });
 
 /* ================ 八宅 ================ */
 let male = true;
@@ -355,16 +424,14 @@ function youLine(dt, y, who) {
 function renderBazhai() {
   const zhai = C.zuo.gua, zhaiEast = [1, 3, 4, 9].includes(zhai), yz = KY.youNian(zhai), mg = mingOf();
   const ym = mg ? KY.youNian(mg.g.num) : null;
-  let h = `<p class="ky-read" style="margin-top:8px">宅卦：坐${C.zuo.n}为<b>${KY.GUA_NAME[zhai]}宅</b>（${zhaiEast ? '东四宅' : '西四宅'}）</p>`;
+  let h = `<dl class="fb-dl"><div><dt>宅卦</dt><dd>坐${C.zuo.n}为<b>${KY.GUA_NAME[zhai]}宅</b>（${zhaiEast ? '东四宅' : '西四宅'}）</dd></div>`;
   if (mg) {
     const g = mg.g, match = g.east === zhaiEast;
-    h += `<p class="ky-read">命卦：${mg.Y} ${gzYear(mg.Y)}年${male ? '男' : '女'}命 <b>${g.name}</b>（${g.east ? '东四命' : '西四命'}）· <span class="${match ? '' : 'warn'}">${match ? '宅命相配' : '宅命不配，宜以门、床、灶取本命吉方'}</span></p>`;
+    h += `<div><dt>命卦</dt><dd>${mg.Y} ${gzYear(mg.Y)}年${male ? '男' : '女'}命 <b>${g.name}</b>（${g.east ? '东四命' : '西四命'}）· <span class="${match ? 'good' : 'bad'}">${match ? '宅命相配' : '宅命不配，宜以门、床、灶取本命吉方'}</span></dd></div>`;
   }
-  h += `<p class="ky-bz-h">${KY.GUA_NAME[zhai]}宅游星${ym ? ` · 下行小字为${mg.g.name}命游星` : ''}</p>`;
-  h += `<div class="ky-bz">${ORDER[view.ori].map(p => p === 5
+  h += `</dl><div class="ky-bz">${ORDER[view.ori].map(p => p === 5
     ? `<div class="mid">${KY.GUA_NAME[zhai]}宅${mg ? `<br>${mg.g.name}命` : ''}</div>`
     : `<div class="${yz[p].luck === '吉' ? 'ji' : 'xiong'}"><b>${yz[p].name}</b>${ym ? `<i class="${ym[p].luck === '吉' ? 'ji2' : 'xiong2'}">命·${ym[p].name}</i>` : ''}${PALACE[p].n} · ${PALACE[p].dir}</div>`).join('')}</div>`;
-  if (!mg) h += '<p class="fb-fine" style="margin-top:6px">填宅主生日，再叠本命游星、看宅命配否。</p>';
   $('bzBox').innerHTML = h;
 }
 $('birthIn').addEventListener('change', () => { renderBazhai(); renderCell(); saveView(); });
@@ -374,24 +441,24 @@ const R = 150;
 function pt(a, r) { const t = a * Math.PI / 180; return [R + r * Math.sin(t), R - r * Math.cos(t)]; }
 function dialSVG() {
   let s = `<svg viewBox="0 0 300 300" role="img" aria-label="罗盘"><g class="rot" id="rot">`;
-  s += `<circle cx="150" cy="150" r="146" class="ring"/><circle cx="150" cy="150" r="126" class="ring"/><circle cx="150" cy="150" r="96" class="ring"/><circle cx="150" cy="150" r="66" class="ring"/>`;
+  s += `<circle cx="150" cy="150" r="146" class="ring"/><circle cx="150" cy="150" r="123" class="ring"/><circle cx="150" cy="150" r="96" class="ring"/><circle cx="150" cy="150" r="66" class="ring"/>`;
   for (let a = 0; a < 360; a += 2.5) {
     const big = a % 15 === 0, mid = a % 5 === 0;
-    const [x1, y1] = pt(a, 146), [x2, y2] = pt(a, big ? 134 : mid ? 138 : 141);
+    const [x1, y1] = pt(a, 146), [x2, y2] = pt(a, big ? 137 : mid ? 140 : 142);
     s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="tick${big ? ' big' : ''}"/>`;
-    if (a % 30 === 0) { const [tx, ty] = pt(a, 129); s += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="deg" transform="rotate(${a} ${tx.toFixed(1)} ${ty.toFixed(1)})">${a}</text>`; }
+    if (a % 30 === 0) { const [tx, ty] = pt(a, 130); s += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="deg" transform="rotate(${a} ${tx.toFixed(1)} ${ty.toFixed(1)})">${a}</text>`; }
   }
   SHAN.forEach(m => {
-    const [b1, b2] = pt(m.deg + 7.5, 126), [b3, b4] = pt(m.deg + 7.5, 96);
+    const [b1, b2] = pt(m.deg + 7.5, 123), [b3, b4] = pt(m.deg + 7.5, 96);
     s += `<line x1="${b1.toFixed(1)}" y1="${b2.toFixed(1)}" x2="${b3.toFixed(1)}" y2="${b4.toFixed(1)}" class="tick"/>`;
-    const [x, y] = pt(m.deg, 111);
+    const [x, y] = pt(m.deg, 109.5);
     s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="shan ${m.yy > 0 ? 'yang' : 'yin'}" transform="rotate(${m.deg} ${x.toFixed(1)} ${y.toFixed(1)})">${m.n}</text>`;
   });
   [['☵', 0], ['☶', 45], ['☳', 90], ['☴', 135], ['☲', 180], ['☷', 225], ['☱', 270], ['☰', 315]].forEach(([g, a]) => {
     const [x, y] = pt(a, 81); s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="gua" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})">${g}︎</text>`;
   });
   s += `</g><circle cx="150" cy="150" r="52" class="core"/><text x="150" y="143" class="hd" id="hd">180°</text><text x="150" y="168" class="hs" id="hs">午</text>`;
-  s += `<line x1="150" y1="2" x2="150" y2="62" class="ptr"/><path d="M150 0 l-6 -10 h12 z" class="ptr-h" transform="translate(0 8)"/></svg>`;
+  s += `<line x1="150" y1="2" x2="150" y2="14" class="ptr"/><path d="M150 0 l-6 -10 h12 z" class="ptr-h" transform="translate(0 8)"/></svg>`;
   return s;
 }
 $('dial').innerHTML = dialSVG();
@@ -406,12 +473,12 @@ function setHeading(h, fromSensor) {
   const r = KY.shanAt(heading);
   $('hd').textContent = heading.toFixed(1) + '°';
   $('hs').textContent = r.shan.n + (r.kind === '正' ? '' : ' · ' + r.kind);
-  $('lpRead').innerHTML = `手机所指 <b>${heading.toFixed(1)}°</b> · ${r.shan.n}山（${r.kind === '正' ? '正' : r.kind === '兼' ? '兼' + r.toward.n : r.kind}）· 若以此为向，则坐${KY.opposite(r.shan).n}向${r.shan.n}`;
+  $('lpRead').innerHTML = `所指 <b>${heading.toFixed(1)}°</b> · ${r.shan.n}山（${r.kind === '正' ? '正' : r.kind === '兼' ? '兼' + r.toward.n : r.kind}）· 坐${KY.opposite(r.shan).n}向${r.shan.n}`;
   if (!fromSensor) $('lpRange').value = String(heading);
 }
 $('lpRange').addEventListener('input', () => setHeading(+$('lpRange').value));
-$('lpLock').onclick = () => { st.deg = Math.round(heading * 10) / 10; st.tiAuto = true; cast(); toast(`已立向：${KY.shanAt(st.deg).shan.n}向，${st.deg}°`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-$('lpJump').onclick = () => $('lpCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+$('lpLock').onclick = () => { st.deg = Math.round(heading * 10) / 10; st.tiAuto = true; cast(); toast(`已立向：${KY.shanAt(st.deg).shan.n}向，${st.deg}°`); window.scrollTo({ top: 0, behavior: calm }); };
+$('lpJump').onclick = () => { $('lpCard').open = true; $('lpCard').scrollIntoView({ behavior: calm, block: 'center' }); };
 $('lpStart').onclick = async () => {
   if (live) return;
   try {
@@ -485,32 +552,38 @@ function writeURL() {
   q.set('x', st.deg); q.set('y', st.yun); if (st.ti) q.set('t', '1'); if (!st.tiAuto) q.set('m', '1');
   if (st.year) q.set('yr', st.year);
   if ($('nameIn').value.trim()) q.set('n', $('nameIn').value.trim());
+  if (day !== today()) q.set('d', day);
   history.replaceState(null, '', '?' + q.toString());
 }
 function saveView() { view.birth = $('birthIn').value; view.male = male; store.set(LS_VIEW, view); }
 
 /* ================ 绑定 ================ */
 $('zuoIn').onchange = () => { const s = KY.SHAN_BY[$('zuoIn').value]; st.deg = KY.opposite(s).deg; st.tiAuto = true; sel = null; cast(); };
-$('degIn').onchange = () => { const v = parseFloat($('degIn').value); if (isFinite(v)) { st.deg = mod(v, 360); st.tiAuto = true; sel = null; cast(); } else toast('度数不对'); };
+$('degIn').onchange = () => { const v = parseFloat($('degIn').value); if (isFinite(v)) { st.deg = tidy(v); st.tiAuto = true; sel = null; cast(); } else toast('度数不对'); };
 $('yearIn').onchange = () => { const v = parseInt($('yearIn').value, 10); if (v >= 1800 && v <= 2200) { st.year = v; st.yun = KY.yunOf(v); cast(); } };
 $('yunIn').onchange = () => { st.yun = +$('yunIn').value; if (st.year && KY.yunOf(st.year) !== st.yun) st.year = null; cast(); };
-$('nameIn').addEventListener('change', () => { st.name = $('nameIn').value.trim(); writeURL(); });
+$('nameIn').addEventListener('change', () => { st.name = $('nameIn').value.trim(); syncForm(); writeURL(); });
+$('libBtn').onclick = () => { const on = $('libBox').hidden; $('libBox').hidden = !on; $('libBtn').setAttribute('aria-expanded', on); };
 seg($('oriSeg'), view.ori, v => { view.ori = v; saveView(); render(); });
 $('flowIn').checked = view.flow !== false;
 $('flowIn').onchange = () => { view.flow = $('flowIn').checked; saveView(); render(); };
 $('youIn').checked = view.you !== false;
 $('youIn').onchange = () => { view.you = $('youIn').checked; saveView(); render(); };
-$('flowDate').value = `${NOW.getFullYear()}-${pad(NOW.getMonth() + 1)}-${pad(NOW.getDate())}`;
-$('flowDate').addEventListener('change', render);
+// 键盘逐位填年份时会先成 0002、0020，出了范围的先不理；离开输入框还不对，就退回原来那天
+$('flowDate').addEventListener('change', () => { const v = $('flowDate').value; if (v && inRange(v)) setDay(v); });
+$('flowDate').addEventListener('blur', () => { $('flowDate').value = day; });
+$('todayBtn').onclick = () => setDay(today());
 if (view.birth) $('birthIn').value = view.birth;
 if (view.male === false) { male = false; seg($('sexSeg'), '0', v => { male = v === '1'; renderBazhai(); renderCell(); saveView(); }); }
 
 renderLib();
 const q = new URLSearchParams(location.search);
 if (q.get('x')) {
-  st.deg = mod(parseFloat(q.get('x')) || 0, 360); st.yun = +q.get('y') || st.yun; st.ti = q.get('t') === '1'; st.tiAuto = q.get('m') !== '1';
+  st.deg = tidy(parseFloat(q.get('x')) || 0); st.yun = +q.get('y') || st.yun; st.ti = q.get('t') === '1'; st.tiAuto = q.get('m') !== '1';
   st.year = +q.get('yr') || (q.get('y') ? null : st.year); st.name = q.get('n') || '';
 }
+if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '') && inRange(q.get('d')) && !isNaN(noon(q.get('d')))) day = ymd(new Date(noon(q.get('d'))));
+$('flowDate').value = day;
 cast();
 setHeading(st.deg);
 })();
