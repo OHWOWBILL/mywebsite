@@ -88,6 +88,12 @@
     .xm-ge .f { font-size: 12px; color: var(--faint); }
     .xm-ge p { font-family: var(--font-body); font-size: 14px; line-height: 20px; color: var(--fg-2); }
     .xm-ge.is-tian .num b, .xm-ge.is-tian p, .xm-ge.is-tian .xm-word { color: var(--muted); font-weight: 400; }
+    /* 三字名：多一格，地格括住名的三个字，外格连到名的后两字 */
+    .xm-fig.g3 { grid-template-rows: 24px repeat(8, minmax(32px, 1fr)) 24px auto auto; }
+    .g3 .k3 { align-self: auto; height: auto; } .k4 { grid-row: 9 / span 2; align-self: end; height: 48px; }
+    .g3 .bk.b3 { grid-row: 6 / span 4; } .g3 .bk.b3::after { left: 4px; width: auto; }
+    .g3 .wl { grid-row: 2 / span 9; } .g3 .wd { grid-row: 8 / span 2; border-bottom: 1px solid var(--ln); } .g3 .wh { grid-row: 11; }
+    .g3 .xm-ge.is-ren { grid-row: 5 / span 3; } .g3 .xm-ge.is-di { grid-row: 8 / span 3; } .g3 .xm-ge.is-wai { grid-row: 11; } .g3 .xm-ge.is-zong { grid-row: 12; }
     .xm-wait { grid-area: 4 / 4 / span 2 / span 1; align-self: center; font-size: 14px; color: var(--muted); }
 
     /* 有别的字形、别家的数、手改过的字，才有这一行 */
@@ -224,8 +230,8 @@
 
 <script src="/xingming/data/kangxi.js?v=1"></script>
 <script src="/xingming/data/st.js?v=1"></script>
-<script src="/xingming/xingming.js?v=1"></script>
-<script src="/fabao/fabao.js?v=30"></script>
+<script src="/xingming/xingming.js?v=2"></script>
+<script src="/fabao/fabao.js?v=31"></script>
 <script>
 (function () {
 'use strict';
@@ -252,7 +258,7 @@ const opt = () => ({ fix: S.fix, pick: S.pick });
 /* ================ 人名 ================ */
 // 命部存的名字像一个完整姓名（认得出姓）才拿来用
 function looksFull(n) {
-  if (!/^\p{Script=Han}{2,4}$/u.test(n)) return false;
+  if (!/^\p{Script=Han}{2,5}$/u.test(n)) return false;
   const p = XM.split(n);
   return !p.err && p.sur.length > 0 && p.giv.length > 0 && XM.isSurname(p.sur.join(''));
 }
@@ -271,7 +277,7 @@ let P = null, R = null, C = [], refocus = null;
 function compute() {
   P = XM.split($('nameIn').value);
   R = P.sur.length && P.giv.length && !P.err ? XM.analyze(P.sur, P.giv, opt()) : null;
-  C = XM.compare($('candIn').value, P.err ? [] : P.sur, opt());
+  C = XM.compare($('candIn').value, P.err ? [] : P.sur, Object.assign(opt(), { givLen: P.giv.length }));
 }
 function update() {
   compute();
@@ -323,7 +329,7 @@ $('aiBtn').onclick = () => F.askAI('姓名学（五格剖象）', XM.toText(R, C
 $('shareBtn').onclick = () => F.share({ title: R.tname !== R.name ? `${R.name}（${R.tname}）` : R.name, meta: `${R.kind} · 参考分 ${R.score} / 100`, url: location.origin + '/xingming/', qrLabel: '扫码也测一个名字' });
 
 /* ================ 笔画 · 五格 · 三才 ================ */
-// 五格图固定四格：单姓前面、单名后面各添一个 1
+// 五格图四格（三字名五格）：单姓前面、单名后面各添一个 1
 function figHTML() {
   const L = R.chars.map((x, i) => `<div class="xm-ch k${i + (R.compound ? 0 : 1)}"><b class="t">${esc(x.t)}</b><span class="s">${x.c !== x.t ? esc(x.c) : ''}</span><input type="number" inputmode="numeric" min="1" max="64" placeholder="?" data-i="${i}" aria-label="${esc(x.t)} 的笔画"></div>`);
   const one = k => `<div class="xm-one k${k}"><span>添</span><b>1</b></div>`;
@@ -350,6 +356,7 @@ function renderDetail() {
   });
   $('optBox').innerHTML = R.chars.map(optHTML).join('');
   $('optBox').hidden = !$('optBox').innerHTML;
+  $('fig').classList.toggle('g3', R.giv.length > 2);
   $('fig').classList.toggle('wait', !R.ok);
   if (!R.ok) { $('geBox').innerHTML = '<p class="xm-wait">补齐笔画后即出。</p>'; $('scBox').innerHTML = ''; return; }
   $('geBox').innerHTML = XM.GE.map(g => {

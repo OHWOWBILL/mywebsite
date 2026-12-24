@@ -461,7 +461,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=30"></script>
+<script src="/fabao/fabao.js?v=31"></script>
 <script>
 (function () {
 'use strict';
@@ -482,6 +482,7 @@ const store = {
 };
 const guessCity = window.QJ_CITIES.guess();
 let view = Object.assign({ city: guessCity[0], lon: guessCity[1], lat: guessCity[2], tz: guessCity[3], sun: false, zi: 'next', mode: 'std' }, store.get(LS_VIEW, {}));
+if (!view.city) view.lat = null;      // 自填的经度没有纬度，别留着上一座城的
 if (view.lat == null) { const c0 = CITY_LIST.find(c => c[0] === view.city); view.lat = c0 ? c0[2] : null; }
 let form = { cal: 'solar', male: true, name: '' };
 let C = null, A = null;          // 当前命盘与分析
@@ -634,13 +635,15 @@ function cast(keepSel) {
 }
 // 起好的这一盘：告诉命部别的几页，手机上收成一行
 let isNow = false;               // 是不是按「此刻」起的；亲手选的时刻、写了名字的，换到哪一页都带着
+let guessed = false;             // 出生地是按时区猜的：不开真太阳时就用不上，也不记到人身上
+const placed = () => !guessed || view.sun;
 function keepBirth() {
   const w = C.wall, when = `${w.y}-${pad(w.mo)}-${pad(w.d)}T${pad(w.h)}:${pad(w.mi)}`;
   Fabao.birth.save({
     when, male: C.male, name: C.name, now: isNow && !C.name,
-    tz: +view.tz, lon: +view.lon, lat: view.city ? view.lat : null, sun: !!view.sun, dst: !!C.input.dst, city: view.city || ''
+    tz: +view.tz, lon: placed() ? +view.lon : null, lat: placed() ? view.lat : null, sun: !!view.sun, dst: !!C.input.dst, city: placed() ? view.city || '' : ''
   });
-  Fabao.sum([C.name, C.male ? '乾造' : '坤造', when.replace('T', ' '), C.solar ? `真太阳时 ${pad(C.clock.h)}:${pad(C.clock.mi)}` : '', C.late ? (C.zi === 'next' ? '晚子换日' : '晚子当日') : '', view.city].filter(Boolean).join(' '));
+  Fabao.sum([C.name, C.male ? '乾造' : '坤造', when.replace('T', ' '), C.solar ? `真太阳时 ${pad(C.clock.h)}:${pad(C.clock.mi)}` : '', C.late ? (C.zi === 'next' ? '晚子换日' : '晚子当日') : '', placed() ? view.city : ''].filter(Boolean).join(' '));
 }
 // 盘头翻时辰：前后各挪一个时辰，钟点那几格跟着改
 const shiLab = Fabao.stepper($('shiStep'), n => {
@@ -1269,7 +1272,7 @@ function apply(s) {
   syncPlaceUI();
   if (s.cal === 'lunar') { $('lyIn').value = s.ly; setCal('lunar'); fillLunarMonths(s.lm); fillLunarDays(s.ld); $('ltIn').value = s.lt || '12:00'; }
   else { $('whenIn').value = s.when; setCal('solar'); }
-  isNow = !!s.now; cast();
+  guessed = !!s.guess; isNow = !!s.now; cast();
 }
 function renderLib() {
   const lib = store.get(LS_LIB, []);
@@ -1354,6 +1357,7 @@ function writeURL() {
   else q.set('d', s.when);
   q.set('g', s.male ? '1' : '0'); q.set('tz', s.tz);
   if (s.sun) q.set('lon', s.lon);
+  if (placed()) q.set('at', `${s.lon},${s.lat != null ? s.lat : ''}`);
   if (s.zi === 'same') q.set('zi', 'same');
   if (s.dst) q.set('dst', '1');
   if (s.name) q.set('n', s.name);
@@ -1363,8 +1367,15 @@ function readURL() {
   const q = new URLSearchParams(location.search);
   if (!q.get('d') && !q.get('l')) return null;
   const s = { male: q.get('g') !== '0', name: q.get('n') || '', tz: q.get('tz') != null ? +q.get('tz') : 8, zi: q.get('zi') === 'same' ? 'same' : 'next', dst: q.get('dst') === '1' };
-  if (q.get('lon')) { s.sun = true; s.lon = +q.get('lon'); const c = CITY_LIST.find(x => Math.abs(x[1] - s.lon) < 0.005 && x[3] === s.tz); s.city = c ? c[0] : ''; s.lat = c ? c[2] : null; }
-  else { const c = guessCity[3] === s.tz ? guessCity : CITY_LIST.find(x => x[3] === s.tz); s.sun = false; s.lon = c ? c[1] : s.tz * 15; s.city = c ? c[0] : ''; s.lat = c ? c[2] : null; }
+  // 出生地写在 at（经,纬；纬可空）。旧链接没有这一格，本机记着的是同一人就用他的；都不是才按时区猜一处，猜的不记到人身上
+  const at = /^(-?[\d.]+),(-?[\d.]+)?$/.exec(q.get('at') || ''), b = Fabao.birth.load();
+  s.sun = !!q.get('lon');
+  if (s.sun || at) { s.lon = +(q.get('lon') || at[1]); s.lat = at && at[2] ? +at[2] : null; }
+  else if (b && b.lon != null && b.when === q.get('d') && b.tz === s.tz) { s.lon = b.lon; s.lat = b.lat; }
+  else s.guess = true;
+  const c = !s.guess ? CITY_LIST.find(x => x[3] === s.tz && Math.abs(x[1] - s.lon) < 0.005 && (s.lat == null || Math.abs(x[2] - s.lat) < 0.005))
+    : guessCity[3] === s.tz ? guessCity : CITY_LIST.find(x => x[3] === s.tz);
+  if (c) { s.city = c[0]; s.lon = c[1]; s.lat = c[2]; } else if (s.guess) s.lon = s.tz * 15;
   if (q.get('l')) { const [y, m, d] = q.get('l').split('-'); Object.assign(s, { cal: 'lunar', ly: +y, lm: m, ld: +d, lt: q.get('t') || '12:00' }); }
   else Object.assign(s, { cal: 'solar', when: q.get('d') });
   return s;
@@ -1393,12 +1404,13 @@ $('dstIn').onchange = () => cast(true);
 $('sunIn').onchange = () => { view.sun = $('sunIn').checked; saveView(); syncPlaceUI(); cast(true); };
 $('cityIn').onchange = () => {
   const c = CITY_LIST.find(x => x[0] === $('cityIn').value);
+  guessed = false;
   if (c) { view.city = c[0]; view.lon = c[1]; view.lat = c[2]; view.tz = c[3]; saveView(); syncPlaceUI(); cast(true); }
   else { view.city = ''; view.sun = true; saveView(); syncPlaceUI(); $('lonIn').focus(); }
 };
 $('lonIn').onchange = () => {
   const v = parseFloat($('lonIn').value);
-  if (isFinite(v) && v >= -180 && v <= 180) { view.lon = Math.round(v * 100) / 100; view.city = ''; view.sun = true; saveView(); syncPlaceUI(); cast(true); }
+  if (isFinite(v) && v >= -180 && v <= 180) { guessed = false; view.lon = Math.round(v * 100) / 100; view.lat = null; view.city = ''; view.sun = true; saveView(); syncPlaceUI(); cast(true); }
   else toast('经度应在 −180 到 180 之间');
 };
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); if (form.cal === 'sizhu' && STEPS.every(st => pick[st.key] !== undefined)) runPick(); cast(true); };
