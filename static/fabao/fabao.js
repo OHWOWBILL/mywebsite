@@ -130,8 +130,10 @@
     Object.keys(b).forEach(k => { if (b[k] !== undefined && b[k] !== null && b[k] !== '') nb[k] = b[k]; });
     if (b.name === '') delete nb.name;
     if (b.now == null && nb.when !== old.when) delete nb.now;      // 换了时刻又没说是不是「此刻」起的
-    // 换了地方又没给纬度（八字自定义经度、紫微），旧纬度作废
-    if (b.lon != null && old.lon != null && Math.abs(b.lon - old.lon) > 0.005 && b.lat == null) delete nb.lat;
+    // 换了地方又没给纬度、地名（八字自定义经度、紫微），旧的作废
+    if (b.lon != null && old.lon != null && Math.abs(b.lon - old.lon) > 0.005) { if (b.lat == null) delete nb.lat; if (!b.city) delete nb.city; }
+    // 换了人，又明说不知道他生在哪儿：不把上一位的地方安到他头上
+    if (b.lon === null && nb.when !== old.when) ['lon', 'lat', 'city'].forEach(k => delete nb[k]);
     putBirth(nb);
     // 正在看的是存过的某人：同一生辰就顺手更新他的记录（改了城市、名字之类）
     const list = loadPeople(), i = list.findIndex(p => personKey(p) === personKey(nb));
@@ -163,6 +165,7 @@
       q.set('d', b.when); q.set('g', b.male === false ? '0' : '1');
       if (b.tz != null) q.set('tz', b.tz);
       if (b.sun && b.lon != null) q.set('lon', b.lon);
+      if (b.lon != null) q.set('at', b.lon + ',' + (b.lat != null ? b.lat : ''));      // 出生地跟着人走，不开真太阳时也带
       if (b.dst) q.set('dst', '1');
     } else if (id === 'ziwei') {
       q.set('d', b.dst ? minusHour(b.when) : b.when);       // 紫微不认夏令时，先扣回标准时

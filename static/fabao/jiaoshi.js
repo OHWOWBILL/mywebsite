@@ -72,8 +72,8 @@
         '<input type="text" class="js-n" maxlength="40" placeholder="一句话记下这件事" aria-label="事件备注">' +
         '<button type="button" class="fb-btn js-go">记下</button></div>' +
         (L.length ? '<ul class="js-evs">' + L.map(function (e, i) {
-          return '<li><b>' + esc(e.d) + '</b><span class="js-kind k-' + esc(e.k) + '">' + esc(KIND_N[e.k] || '其他') + '</span><span class="js-note">' + esc(e.n || '') + '</span><button type="button" class="fb-btn ghost js-del" data-i="' + i + '" aria-label="删去这件事">删</button></li>';
-        }).join('') + '</ul>' : '<p class="fb-fine js-empty">还没记事件。</p>');
+          return '<li><b>' + esc(e.d) + '</b><span class="js-kind">' + esc(KIND_N[e.k] || '其他') + '</span><span class="js-note">' + esc(e.n || '') + '</span><button type="button" class="fb-btn ghost js-del" data-i="' + i + '" aria-label="删去这件事">删</button></li>';
+        }).join('') + '</ul>' : '');
       el.querySelector('.js-go').onclick = function () {
         var d = el.querySelector('.js-d').value;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { if (root.Fabao) root.Fabao.toast('先选日期'); return; }
@@ -107,9 +107,11 @@
     runs.forEach(function (R, ri) { for (var a = R[0]; a <= R[1]; a += bin) cells.push({ a: a, b: Math.min(R[1], a + bin - 1), v: 0, gap: ri > 0 && a === R[0] }); });
     hits.forEach(function (h) { for (var i = 0; i < cells.length; i++) if (h.m >= cells[i].a && h.m < cells[i].b + 1) { cells[i].v += h.w || 1; break; } });
     var mx = 0, best = -1; cells.forEach(function (c, i) { if (c.v > mx) { mx = c.v; best = i; } });
-    var every = Math.max(1, Math.ceil(cells.length / 8));
+    var every = Math.max(1, Math.ceil(cells.length / 8)), nth = -1;
     var html = '<div class="js-hist" role="img" aria-label="命中分布">' + cells.map(function (c, k) {
-      return (c.gap ? '<b class="js-hgap"></b>' : '') + '<span class="' + (k === best ? 'top' : '') + '" title="' + fmt(c.a) + '–' + fmt(c.b) + ' · ' + (Math.round(c.v * 10) / 10) + '"><i style="height:' + (mx ? Math.max(c.v ? 8 : 0, c.v / mx * 100) : 0).toFixed(1) + '%"></i>' + (k % every === 0 || c.gap ? '<em>' + fmt(c.a) + '</em>' : '') + '</span>';
+      nth = c.gap ? 0 : nth + 1;
+      var lab = nth % every === 0 && !(every > 1 && nth && cells[k + 1] && cells[k + 1].gap);
+      return (c.gap ? '<b class="js-hgap"></b>' : '') + '<span class="' + (k === best ? 'top' : '') + '" title="' + fmt(c.a) + '–' + fmt(c.b) + ' · ' + (Math.round(c.v * 10) / 10) + '"><i style="height:' + (mx ? Math.max(c.v ? 8 : 0, c.v / mx * 100) : 0).toFixed(1) + '%"></i>' + (lab ? '<em>' + fmt(c.a) + '</em>' : '') + '</span>';
     }).join('') + '</div>';
     return { html: html, best: best < 0 ? null : { from: cells[best].a, to: cells[best].b, w: mx } };
   }
@@ -130,15 +132,13 @@
   function mountCand(el, key, def, onChange) {
     var R = candGet(key) || norm(def);
     var draw = function () {
-      var total = covered(R, 0, 1439);
       el.innerHTML = '<div class="js-shi" role="group" aria-label="勾候选时辰（钟表时间）">' + SHI.map(function (x, i) {
         var c = covered(R, x[1], x[2]), st = c === 0 ? '' : c === x[2] - x[1] + 1 ? ' on' : ' half';
         return '<button type="button" class="js-chip' + st + '" data-i="' + i + '" title="' + fmt(x[1]) + '–' + fmt(x[2] + 1) + '">' + x[0] + '<small>' + fmt(x[1]).slice(0, 2) + '</small></button>';
       }).join('') + '</div>' +
         '<div class="js-add2"><label class="js-rg">自 <input type="time" class="js-a" step="60" aria-label="另加一段：起"></label><label class="js-rg">至 <input type="time" class="js-b" step="60" aria-label="另加一段：止"></label>' +
         '<button type="button" class="fb-btn js-plus">加一段</button><button type="button" class="fb-btn ghost js-all">全天</button><button type="button" class="fb-btn ghost js-clr">清空</button></div>' +
-        '<div class="js-rl">' + (R.length ? R.map(function (r, i) { return '<span class="js-r">' + fmt(r[0]) + '–' + fmt(r[1]) + '<button type="button" class="js-x" data-i="' + i + '" aria-label="去掉这一段">×</button></span>'; }).join('') +
-          '<span class="fb-fine">共 ' + total + ' 分</span>' : '<span class="fb-fine">还没有候选钟点。</span>') + '</div>';
+        '<div class="js-rl">' + (R.length ? R.map(function (r, i) { return '<span class="js-r">' + fmt(r[0]) + '–' + fmt(r[1]) + '<button type="button" class="js-x" data-i="' + i + '" aria-label="去掉这一段">×</button></span>'; }).join('') : '') + '</div>';
       var set = function (N) { R = norm(N); candSet(key, R); draw(); onChange(R); };
       el.querySelectorAll('.js-chip').forEach(function (b) {
         b.onclick = function () { var x = SHI[+b.dataset.i]; set(covered(R, x[1], x[2]) === x[2] - x[1] + 1 ? minus(R, x[1], x[2]) : R.concat([[x[1], x[2]]])); };
@@ -156,48 +156,59 @@
     return R;
   }
 
-  var CSS = '' +
-    '.js-bar{display:flex;gap:3px;margin:12px 0 6px;min-height:52px}.js-bar.many{flex-wrap:wrap}.js-bar.many .js-seg{flex:0 0 auto;max-width:100%}' +
-    '.js-gap{flex:0 0 10px;align-self:stretch;background:repeating-linear-gradient(135deg,var(--rule-2) 0 2px,transparent 2px 5px);border-radius:2px}' +
-    '.js-shi{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}' +
-    '.js-chip{border:1px solid var(--rule-2);background:var(--bg-3);color:var(--muted);border-radius:var(--r-sm);padding:3px 8px;font-family:var(--font-title);font-size:14px;cursor:pointer;display:inline-flex;gap:4px;align-items:baseline}' +
-    '.js-chip small{font-family:var(--font-mark);font-size:11px;color:var(--faint)}.js-chip.on{background:var(--zi);border-color:var(--zi);color:#fff}.js-chip.on small{color:#e6defa}' +
-    '.js-chip.half{border-color:var(--zi-2);color:var(--fg);background:color-mix(in srgb,var(--zi) 22%,var(--bg-3))}' +
-    '.js-add2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.js-rl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}' +
-    '.js-r{font-family:var(--font-mark);font-size:13px;border:1px solid var(--rule-2);border-radius:var(--r-xs);padding:1px 2px 1px 7px;display:inline-flex;align-items:center;gap:2px;color:var(--fg-2)}' +
-    '.js-x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:15px;line-height:1;padding:0 4px}.js-x:hover{color:var(--zhu)}' +
-    '.js-hgap{flex:0 0 8px;align-self:stretch;background:repeating-linear-gradient(135deg,var(--rule) 0 2px,transparent 2px 5px)}' +
-    '.js-seg{min-width:0;border:1px solid var(--rule-2);background:var(--bg-3);color:var(--fg-2);border-radius:var(--r-sm);padding:6px 6px 5px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden;font:inherit}' +
-    '.js-seg b{font-family:var(--font-title);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.js-seg small{font-family:var(--font-mark);font-size:12px;color:var(--faint);white-space:nowrap}' +
-    '.js-seg.s1{background:color-mix(in srgb,var(--zi) 16%,var(--bg-3))}.js-seg.s2{background:color-mix(in srgb,var(--qing) 14%,var(--bg-3))}.js-seg.s3{background:color-mix(in srgb,var(--jin) 12%,var(--bg-3))}' +
-    '.js-seg.on{border-color:var(--jin);box-shadow:0 0 0 1px var(--jin) inset}' +
-    '.js-chg{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:14px}' +
-    '.js-chg li{display:flex;gap:10px;align-items:baseline}.js-chg time{font-family:var(--font-mark);color:var(--jin);min-width:3.4em}' +
-    '.js-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.js-add .js-n{flex:1 1 12em;min-width:0}' +
-    '.js-evs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}' +
-    '.js-evs li{display:flex;gap:8px;align-items:center;font-size:14px;border-bottom:1px dashed var(--rule);padding:3px 0}' +
-    '.js-evs b{font-family:var(--font-mark);font-weight:500;color:var(--fg)}.js-note{flex:1;color:var(--fg-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.js-kind{font-size:12px;border:1px solid var(--rule-2);border-radius:var(--r-xs);padding:0 5px;color:var(--zi-2)}.js-kind.k-qing{color:var(--zhu);border-color:color-mix(in srgb,var(--zhu) 50%,transparent)}' +
-    '.js-rg{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:14px;margin-right:8px}' +
-    '.js-hist{display:flex;align-items:flex-end;gap:2px;height:72px;margin:12px 0 22px;border-bottom:1px solid var(--rule-2)}' +
-    '.js-hist span{flex:1 1 0;height:100%;display:flex;align-items:flex-end;position:relative}' +
-    '.js-hist i{display:block;width:100%;background:var(--zi);border-radius:2px 2px 0 0;opacity:.75}.js-hist span.top i{background:var(--jin);opacity:1}' +
-    '.js-hist em{position:absolute;top:100%;left:0;font-style:normal;font-family:var(--font-mark);font-size:11px;color:var(--faint);margin-top:3px;white-space:nowrap}' +
-    '.js-ev{border-top:1px solid var(--rule);padding-top:10px;margin-top:12px}.js-ev h4{margin:0 0 6px;font-family:var(--font-title);font-size:15px;font-weight:600;color:var(--fg)}' +
-    '.js-ev h4 small{font-weight:400;color:var(--muted);margin-left:.6em;font-size:13px}' +
-    '.js-hits{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px}' +
-    '.js-hits li{display:flex;gap:10px;align-items:baseline}.js-hits time{font-family:var(--font-mark);color:var(--jin);min-width:5.2em;white-space:nowrap}' +
-    '.js-hits .sp{font-size:12px;border-radius:var(--r-xs);padding:0 4px;border:1px solid var(--rule-2);color:var(--muted);white-space:nowrap}' +
-    '.js-hits .sp.f{color:var(--lv);border-color:color-mix(in srgb,var(--lv) 45%,transparent)}.js-hits .sp.p{color:var(--qing);border-color:color-mix(in srgb,var(--qing) 45%,transparent)}' +
-    '.js-hits li.slow{color:var(--muted)}' +
-    '.js-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}@media (max-width:640px){.js-two{grid-template-columns:1fr}}' +
-    '.js-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}' +
-    '.js-cmp{width:100%;border-collapse:collapse;font-size:14px}.js-cmp th,.js-cmp td{padding:4px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}' +
-    '.js-cmp th{color:var(--muted);font-weight:400;white-space:nowrap}.js-cmp tr.same td{color:var(--faint)}.js-cmp tr.diff td{color:var(--fg)}.js-cmp tr.diff th{color:var(--jin)}' +
-    '.js-cmp td.ch{background:color-mix(in srgb,var(--jin) 10%,transparent)}' +
-    '.js-segrow{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:4px 0}.js-segrow time{font-family:var(--font-mark);color:var(--muted);white-space:nowrap}' +
-    '.js-segrow .hit{color:var(--fg)}.js-segrow .hit b{color:var(--jin);font-weight:500}.js-segrow .no{color:var(--faint)}';
+  // 样式照新外框：字号 12/14/16、数字用标题宋、只有细实线，小牌不描边
+  var CSS = [
+    // 候选时辰：十三格，电脑一行、手机两行；勾上的与外框小牌同色，只占了一部分的填半格
+    '.js-shi{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:0 0 8px}',
+    '.js-chip{display:grid;grid-auto-flow:column;place-content:center;align-items:baseline;gap:0 4px;min-height:36px;padding:0;border:0;border-radius:var(--r-sm);background:var(--bg-3);font-family:var(--font-title);font-size:14px;line-height:1.4;color:var(--muted);white-space:nowrap;cursor:pointer;transition:color .16s}',
+    '.js-chip small{font-size:12px;color:var(--faint)}.js-chip:hover{color:var(--fg)}',
+    '.js-chip.on{background:var(--rule-2);color:var(--fg)}.js-chip.half{background:linear-gradient(90deg,var(--rule-2) 50%,var(--bg-3) 50%);color:var(--fg)}',
+    '.js-chip.on small,.js-chip.half small{color:var(--fg-2)}',
+    '.js-add2,.js-rl,.js-add,.js-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.js-rl{gap:4px;margin-top:8px}.js-rl:empty{display:none}',
+    '.js-r{display:inline-flex;align-items:center;padding-left:12px;border-radius:var(--r-sm);background:var(--bg-3);font-family:var(--font-title);font-size:14px;color:var(--fg)}',
+    '.js-x{width:36px;height:36px;padding:0;border:0;background:none;font-size:16px;line-height:1;color:var(--faint);cursor:pointer}.js-x:hover{color:var(--fg)}',
+    '.js-rg{display:inline-flex;gap:8px;align-items:center;margin-right:8px;font-family:var(--font-title);font-size:14px;color:var(--muted)}',
+    // 换段条：宽窄照钟点长短，太窄的留够写钟点的宽，排不下就折行
+    '.js-bar{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.js-bar.many .js-seg{flex:0 0 auto}',
+    '.js-gap,.js-hgap{flex:0 0 8px}',
+    '.js-seg{display:flex;flex-direction:column;min-width:92px;max-width:100%;padding:6px 8px;overflow:hidden;border:0;border-radius:var(--r-sm);background:var(--bg-3);font:inherit;text-align:left;color:var(--fg-2);cursor:pointer}',
+    '.js-seg b{font-family:var(--font-title);font-size:14px;font-weight:600;word-break:keep-all}',
+    '.js-seg small{margin-top:auto;font-family:var(--font-title);font-size:12px;color:var(--faint);white-space:nowrap}',
+    '.js-seg:hover{color:var(--fg)}.js-seg.on{background:var(--rule-2);color:var(--fg)}.js-seg.on small{color:var(--fg-2)}',
+    '.js-chg,.js-evs,.js-hits{list-style:none;margin:8px 0 0;padding:0}',
+    '.js-chg,.js-hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:4px 24px;font-size:14px}',
+    '.js-chg li,.js-hits li{display:flex;gap:12px;align-items:baseline;min-width:0;color:var(--fg-2)}',
+    '.js-chg li.fb-fine,.js-chg li:has(>details){grid-column:1/-1;color:var(--faint)}.js-chg details{flex:1;min-width:0}',
+    '.js-chg summary,.js-ev summary{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;list-style:none;font-family:var(--font-title);font-size:14px;color:var(--muted)}',
+    '.js-chg summary::-webkit-details-marker,.js-ev summary::-webkit-details-marker{display:none}.js-chg summary:hover,.js-ev summary:hover{color:var(--fg)}',
+    '.js-chg summary::before,.js-ev summary::before{content:"›";margin-top:-3px;font-size:16px;line-height:1;color:var(--zi-2);transition:transform .16s}',
+    '.js-chg [open]>summary::before,.js-ev [open]>summary::before{transform:rotate(90deg)}',
+    '.js-chg time,.js-hits time,.js-segrow time{font-family:var(--font-title);font-variant-numeric:tabular-nums;color:var(--fg)}',
+    '.js-chg time{min-width:3em}.js-hits time{min-width:5em;white-space:nowrap}',
+    '.js-add .js-n{flex:1 1 12em;min-width:0}',
+    '.js-evs li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:40px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--fg-2)}',
+    '.js-evs li:last-child{border-bottom:0}',
+    '.js-evs b{font-family:var(--font-title);font-weight:400;font-variant-numeric:tabular-nums;color:var(--fg)}.js-kind{font-family:var(--font-title);color:var(--zi-2)}',
+    '.js-note{min-width:0;padding:4px 0;overflow-wrap:anywhere}',
+    '.js-hist{display:flex;align-items:flex-end;gap:2px;height:72px;margin:12px 0 28px;border-bottom:1px solid var(--rule-2)}',
+    '.js-hist span{flex:1 1 0;height:100%;display:flex;align-items:flex-end;position:relative}',
+    '.js-hist i{display:block;width:100%;background:var(--rule-2)}.js-hist span.top i{background:var(--zi-2)}',
+    '.js-hist em{position:absolute;top:100%;left:0;margin-top:4px;font-family:var(--font-title);font-style:normal;font-size:12px;line-height:1.4;color:var(--faint);white-space:nowrap}',
+    '.js-ev{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}',
+    '.js-ev h4{margin:0 0 4px;font-family:var(--font-title);font-size:14px;font-weight:600;color:var(--fg)}.js-ev h4 small{margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}',
+    '.js-hits .sp{flex:0 0 2em;font-size:12px;color:var(--muted)}.js-hits .sp.f{color:var(--lv)}.js-hits .sp.p{color:var(--qing)}.js-hits li.slow,.js-hits li.slow time{color:var(--faint)}',
+    '.js-segrow{display:grid;grid-template-columns:fit-content(8em) minmax(0,1fr);gap:4px 12px;margin:4px 0;font-size:14px}.js-segrow time{color:var(--muted)}',
+    '.js-segrow .hit{color:var(--fg)}.js-segrow .hit b{font-weight:600}#twoHits .hit b{color:var(--jin)}.js-segrow .no{color:var(--faint)}',
+    '.js-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;align-items:start}.js-pick{margin:4px 0 12px}',
+    // 两盘比表：不同的行写亮，相同的退后；底色一概不铺
+    '.js-cmp{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}.js-cmp th,.js-cmp td{padding:4px 12px 4px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;color:var(--fg)}',
+    '.js-cmp th{font-family:var(--font-title);font-weight:400;color:var(--muted);white-space:nowrap}.js-cmp tr.same>*{color:var(--faint)}.js-cmp tr.same:has(button)>*{color:var(--fg-2)}.js-cmp tr:has(button)>*{padding-top:0;padding-bottom:0;vertical-align:middle}',
+    '.js-cmp td.ch>b{color:var(--jin)}',
+    '@media (max-width:720px){.js-shi{grid-template-columns:repeat(7,minmax(0,1fr))}.js-chip{grid-auto-flow:row;justify-items:center;min-height:44px}',
+    '.js-two{grid-template-columns:minmax(0,1fr)}.js-rg{margin-right:0}.js-pick>.js-rg:has(input),.js-add2>.js-rg{flex:1 1 40%;min-width:0}.js-rg input{flex:1;width:0;min-width:0}',
+    '.js-cmp th[title]{padding-right:8px;writing-mode:vertical-rl;font-size:12px}.js-cmp td,.js-cmp th{padding-right:8px;white-space:normal;word-break:keep-all}.js-cmp td:nth-child(3):nth-last-child(n+3){white-space:nowrap}.js-cmp td .fb-btn{padding:0 4px;white-space:nowrap}}'
+  ].join('');
   if (root.document && !root.document.getElementById('js-css')) {
     var st = root.document.createElement('style'); st.id = 'js-css'; st.textContent = CSS; root.document.head.appendChild(st);
   }
