@@ -297,6 +297,26 @@ html:not(.is-owner) .owner-only { display: none !important; }
 .fb-birth input[type=time] { width: 8em; }
 .fb-birth select { max-width: 12em; }
 
+/* 一叶盘：左边是盘，外粗内细的版框；右边旁注不画框，段与段之间一条细线。
+   <div class="fb-leaf"><div class="fb-leaf-main"><section class="fb-card fb-pan">盘头 盘 盘脚</section>…</div><aside class="fb-side"><section>…</section>…</aside></div>
+   1080px 以下并成一列，左右两栏的块一起排，次序由各页写 order（没写的是 3） */
+.fb-leaf { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px 24px; align-items: start; }
+.fb-leaf-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.fb-leaf-main > [data-book]:empty { display: none; }
+.fb-pan { padding: 6px 16px 4px; border: 2px solid var(--rule-2); border-radius: var(--r-xs); box-shadow: inset 0 0 0 2px var(--bg-2), inset 0 0 0 3px var(--rule); font-family: var(--font-title); }
+.fb-pan .fb-pf { margin-bottom: 0; }
+.fb-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; font-size: 14px; line-height: 22px; color: var(--fg-2); }
+.fb-side > section + section { padding-top: 10px; border-top: 1px solid var(--rule); }
+.fb-side h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-bottom: 4px; font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; color: var(--fg); }
+.fb-side h3 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.fb-side .fb-key { letter-spacing: 0; }
+/* 旁注里的「名 · 说」：<dl class="fb-dl"><div><dt>节气</dt><dd>…</dd></div>…</dl>，一行放两对用 <div class="two"> */
+.fb-dl > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); }
+.fb-dl > .two { grid-template-columns: 40px minmax(0, 1fr) 40px minmax(0, 1fr); }
+.fb-dl dt { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
+.fb-dl dd b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+.fb-dl .fine { font-size: 12px; color: var(--muted); }
+
 /* 次要内容：收成一行标题，点了展开（fabao.js mountKeep 记住开合） */
 .fb-more > summary {
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; cursor: pointer; list-style: none;
@@ -342,7 +362,12 @@ html:not(.is-owner) .owner-only { display: none !important; }
 /* 手机底栏：梅花、命部、三式、通书、全部，五格固定（fabao.js mountDock），电脑上不出 */
 .fb-dock { display: none; }
 
-@media (max-width: 1080px) { .fb-birth #cityIn { width: 9em; } }
+@media (max-width: 1080px) {
+  .fb-birth #cityIn { width: 9em; }
+  .fb-leaf { grid-template-columns: minmax(0, 1fr); }
+  .fb-leaf-main, .fb-side { display: contents; }
+  .fb-leaf > *, .fb-leaf-main > *, .fb-side > * { order: 3; }
+}
 
 /* 手机 ----------------------------------------------------- */
 @media (max-width: 860px) {
@@ -387,6 +412,7 @@ html:not(.is-owner) .owner-only { display: none !important; }
   .fb-birth .qj-cq input { width: 100%; }
   .fb-birth input[type=number] { flex: 1 1 5em; }
   .fb-birth .end { margin-left: 0; }
+  .fb-pan { padding: 4px 8px; }
   .fb-toast { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
   /* 不到 16px 的输入框，iOS 一点就把整页放大；各页不要再改小 */
   .fb-main input:not([type=checkbox]):not([type=radio]), .fb-main textarea, .fb-main select { font-size: 16px !important; min-height: 40px; }
