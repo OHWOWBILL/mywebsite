@@ -26,7 +26,7 @@
 /* 七政四余 · 一叶盘（外框见 /fabao/fabao.css，圆盘见 wheel.css） */
 /* 生辰卡：比别页多一格纬度，经纬两格各带一个字 */
 .qz-ll{display:inline-flex;align-items:center;padding-left:10px;border-radius:var(--r-sm);background:var(--bg-4);font-family:var(--font-title);font-size:12px;color:var(--faint)}
-.fb-main .qz-ll input[type=number][id]{width:5em;padding:4px 6px 4px 8px;background:none}
+.fb-main .qz-ll input[type=number][id]{width:5.6em;padding:4px 4px 4px 8px;background:none}
 .qz-dst{font-size:12px;color:var(--fg-2)}
 
 /* 盘 */
@@ -45,7 +45,7 @@
 .qz-bz i{display:block;font-style:normal;color:var(--wc)}
 
 .qz-gong{font-family:var(--font-title)}
-.qz-gong .g{display:grid;grid-template-columns:52px 52px 32px minmax(0,1fr);align-items:baseline;line-height:24px}
+.qz-gong .g{display:grid;grid-template-columns:52px 52px 34px minmax(0,1fr);align-items:baseline;line-height:24px}
 .qz-gong .h{font-weight:600;color:var(--fg)}
 .qz-gong .h small{font-size:12px;font-weight:400;color:var(--zi-2)}
 .qz-gong .z small,.qz-gong .l{font-size:12px;color:var(--muted)}
@@ -56,7 +56,7 @@
 
 .qz-t{width:100%;border-spacing:0;font-family:var(--font-title);font-size:14px;line-height:24px;white-space:nowrap}
 .qz-t th{padding:0 6px 0 0;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:var(--faint)}
-.qz-t td{padding:0 6px 0 0;color:var(--fg-2)}
+.qz-t td{padding:0 6px 0 0;vertical-align:baseline;color:var(--fg-2)}
 .qz-t th:last-child,.qz-t td:last-child{padding-right:0;text-align:right}
 .qz-t .n{font-weight:600;color:var(--wc,var(--fg))}
 .qz-t small,.qz-t .deg{font-size:12px;color:var(--muted)}
@@ -78,10 +78,12 @@
 .qz-xiu small{display:block;font-size:12px;color:var(--faint)}
 .qz-xiu .on b{color:var(--jin)}
 .qz-below{margin-top:16px}
+#jsKey{margin-top:12px;font-size:16px}
+#jsCmp{margin-top:16px}
 
 @media (max-width:1080px){
   .fb-leaf{grid-template-columns:minmax(0,1fr)}
-  .qz-pan{order:1} .qz-o2{order:2} .qz-o4{order:4}
+  .qz-pan{order:1} .qz-o2{order:2} .qz-o4{order:4} .qz-o5{order:5}
 }
 @media (max-width:860px){
   .fb-birth .qz-ll{flex:1 1 6em}
@@ -160,7 +162,7 @@
         </div>
       </section>
       <div data-book="down"></div>
-      <section class="fb-card qz-card qz-o4" data-view="pan" aria-label="二十八宿">
+      <section class="fb-card qz-card qz-o5" data-view="pan" aria-label="二十八宿">
         <h3>二十八宿<small>宿主 · 今宿宽</small></h3>
         <div class="qz-xiu" id="xiuBox"></div>
       </section>

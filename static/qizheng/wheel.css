@@ -21,6 +21,7 @@
 .qz-wheel .gh.ming{fill:var(--jin);font-weight:600}
 .qz-wheel .gh.shen{fill:var(--zi-2)}
 .qz-wheel .gz.ming,.qz-wheel .gh.ming,.qz-wheel .st{paint-order:stroke;stroke:var(--bg-2);stroke-width:4px;stroke-linejoin:round}      /* 命度线从字后面过 */
+.qz-wheel .gz.ming,.qz-wheel .gh.ming{stroke:color-mix(in srgb,var(--jin) 10%,var(--bg-2))}
 .qz-wheel .tick{stroke:var(--muted);stroke-width:.6;opacity:.5}
 .qz-wheel .st{font-size:20px;font-weight:600;fill:var(--wc,var(--fg));cursor:pointer}
 .qz-wheel .st.yu{font-weight:400}
@@ -35,11 +36,14 @@
 .qz-wheel .c3{font-size:13px;fill:var(--fg-2)}
 /* 画得小的时候（手机）：只留宿、宫、星的名，度数看下面的表；最小的字也有十来个像素 */
 @container (max-width:460px){
-  .qz-wheel .xl,.qz-wheel .gc,.qz-wheel .sd,.qz-wheel .sr,.qz-wheel .sh,.qz-wheel .ascl{display:none}
+  .qz-wheel :is(.xl,.gc,.sd,.sr,.sh,.ascl),.qz-wheel .qz-overlay :is(.qzp-palace-tag,.qzp-tr-tag){display:none}
   .qz-wheel .xn{font-size:20px}
-  .qz-wheel .gz{font-size:24px}
-  .qz-wheel .gh{font-size:19px}
+  .qz-wheel .gz{font-size:24px;transform:translateY(-2px)}
+  .qz-wheel .gh{font-size:19px;transform:translateY(2px)}
   .qz-wheel .st{font-size:25px}
-  .qz-wheel .c1,.qz-wheel .c3{font-size:19px}
+  .qz-wheel .c1{font-size:19px;transform:translateY(-8px)}
   .qz-wheel .c2{font-size:32px}
+  .qz-wheel .c3{font-size:19px;transform:translateY(8px)}
+  .qz-wheel .qz-overlay .qzp-tr-node circle{r:17px}
+  .qz-wheel .qz-overlay .qzp-tr-glyph{font-size:19px}
 }

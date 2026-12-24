@@ -1,5 +1,5 @@
 /* 七政圆盘：把 QZ.chart 的一盘画成 SVG。七政（/qizheng/）、合参（/hecan/）共用。
-   样式在 wheel.css；要先载 /qizheng/qizheng.js。挂 window.QZ_WHEEL = { svg(X, posOut), pt(黄经, 半径), side(黄经), R } */
+   样式在 wheel.css；要先载 /qizheng/qizheng.js。挂 window.QZ_WHEEL = { svg(X, posOut), pt(黄经, 半径), R } */
 (function () {
 'use strict';
 const QZ = window.QZ, ST = QZ.STAR, Z = QZ.ZHI;
@@ -9,17 +9,15 @@ const CX = 300, f1 = x => x.toFixed(1);
 // 黄经 → 盘上角度：宝瓶（子宫）居下、狮子（午宫）居上，黄经增则逆时针
 const ang = lon => (270 + lon - 315) * Math.PI / 180;
 const PT = (lon, r) => [CX + r * Math.cos(ang(lon)), CX - r * Math.sin(ang(lon))];
-// 沿弧往哪边走是「左、上」：上半圈黄经增是往左，下半圈是往右
-const side = lon => Math.sin(ang(lon)) + Math.cos(ang(lon)) >= 0 ? 1 : -1;
 function arc(a0, a1, r1, r2) {
   const [x0, y0] = PT(a0, r1), [x1, y1] = PT(a1, r1), [x2, y2] = PT(a1, r2), [x3, y3] = PT(a0, r2), big = mod(a1 - a0, 360) > 180 ? 1 : 0;
   return `M${f1(x0)} ${f1(y0)} A${r1} ${r1} 0 ${big} 0 ${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)} A${r2} ${r2} 0 ${big} 1 ${f1(x3)} ${f1(y3)}Z`;
 }
 function wheelSVG(X, posOut) {
-  const R1 = 294, R2 = 252, R3 = 198, R4 = 118, RG = 221;
+  const R1 = 294, R2 = 252, R3 = 198, R4 = 118;
   let s = '<svg viewBox="0 0 600 600" role="img" aria-label="七政四余圆盘">', t = '';      // s 是线与底色，t 是字：先画线后写字，字都压在线上
   const line = (c, l1, r1, l2, r2) => { const [ax, ay] = PT(l1, r1), [bx, by] = PT(l2, r2); return `<line class="${c}" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}"/>`; };
-  const text = (c, lon, r, w) => { const [x, y] = PT(lon, r); return `<text class="${c}" x="${f1(x)}" y="${f1(y)}">${w}</text>`; };
+  const text = (c, lon, r, w, dy) => { const [x, y] = PT(lon, r); return `<text class="${c}" x="${f1(x)}" y="${f1(y + (dy || 0))}">${w}</text>`; };
   // 二十八宿
   X.xiu.forEach((x, i) => {
     const a0 = x.start, a1 = x.start + x.width, mid = a0 + x.width / 2, narrow = x.width < 3;
@@ -29,13 +27,12 @@ function wheelSVG(X, posOut) {
   });
   s += `<circle class="ring" cx="${CX}" cy="${CX}" r="${R1}"/><circle class="ring" cx="${CX}" cy="${CX}" r="${R2}"/>`;
   for (let d = 0; d < 360; d += 1) s += line('tick', d, R2, d, R2 - (d % 10 === 0 ? 7 : d % 5 === 0 ? 4.5 : 2.2));
-  // 十二宫：支、宫名、宫主三样沿着弧排开，支总在左（两侧的宫在上），横写的字才不会撞在一起
+  // 十二宫：支在上、宫名在下，叠成两行居中，左右两侧的宫字也不相撞；宫主写在宫起处一侧，另一侧空着（理法透视、合参在那里添字）
   for (let k = 0; k < 12; k++) {
     const a0 = k * 30, zhi = mod(10 - k, 12), g = X.gongs[zhi], ming = zhi === X.ming.zhi, shen = zhi === X.shen.zhi, mark = ming ? ' ming' : shen ? ' shen' : '';
-    const at = d => a0 + 15 + side(a0 + 15) * d;
     s += `<path class="gbg${mark}" data-gong-zhi="${zhi}" d="${arc(a0, a0 + 30, R2 - 8, R3)}"/>` + line('seg', a0, R2, a0, R4);
-    t += text('gz' + mark, at(6.5), RG, `<title>${Z[zhi]}宫${QZ.CI[zhi]} · ${ST[g.lord].n}主</title>${Z[zhi]}`) + text('gc', at(-11.5), RG, ST[g.lord].s) +
-      text('gh' + mark, at(-3), RG, g.house + (shen ? '<tspan class="sh">·身</tspan>' : ''));
+    t += text('gz' + mark, a0 + 15, 221, `<title>${Z[zhi]}宫${QZ.CI[zhi]} · ${ST[g.lord].n}主</title>${Z[zhi]}`, -9) + text('gc', a0 + 5.5, R2 - 21, ST[g.lord].s) +
+      text('gh' + mark, a0 + 15, 221, g.house + (shen ? '<tspan class="sh">·身</tspan>' : ''), 11);
   }
   s += `<circle class="ring" cx="${CX}" cy="${CX}" r="${R3}"/><circle class="inner" cx="${CX}" cy="${CX}" r="${R4}"/>` + line('asc', X.asc, R1, X.asc, R4);
   // 十一曜：按黄经排开，挤在一起的往旁边让
@@ -63,5 +60,5 @@ function wheelSVG(X, posOut) {
   return s + t + '</svg>';
 }
 
-window.QZ_WHEEL = { svg: wheelSVG, pt: PT, side, R: { xiu: 294, gong: 252, star: 198, inner: 118 } };
+window.QZ_WHEEL = { svg: wheelSVG, pt: PT, R: { xiu: 294, gong: 252, star: 198, inner: 118 } };
 })();
