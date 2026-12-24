@@ -19,239 +19,213 @@
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=12">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
     .wx-0 { --wc: var(--wx-mu); } .wx-1 { --wc: var(--wx-huo); } .wx-2 { --wc: var(--wx-tu); } .wx-3 { --wc: var(--wx-jin); } .wx-4 { --wc: var(--wx-shui); }
     .t-good { --tc: var(--lv); } .t-bad { --tc: var(--zhu); } .t-mid { --tc: var(--qing); }
+    .xm-word { font-weight: 600; color: var(--tc); white-space: nowrap; }
 
-    /* —— 输入 —— */
-    .fb-now.xm-in { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: start; }
-    .fb-now.xm-in.solo { grid-template-columns: minmax(0, 1fr); }
-    .xm-in-l { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .xm-field { position: relative; max-width: 620px; }
-    /* fabao.css 的 .fb-main input:not(…):not(…) 权重较高，这里用 id 压过它 */
-    #nameIn { width: 100%; padding: 10px 46px 10px 16px; font-family: var(--font-title); font-weight: 600; font-size: 24px; letter-spacing: .22em; }
-    #nameIn::placeholder { font-weight: 400; font-size: 17px; letter-spacing: .1em; color: var(--faint); }
-    .xm-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; color: var(--faint); font-size: 20px; line-height: 1; }
-    .xm-clear:hover { color: var(--fg); background: var(--bg-2); }
-    .xm-split { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 26px; font-size: 13px; color: var(--muted); letter-spacing: .05em; }
-    .xm-split b { font-family: var(--font-title); font-weight: 600; color: var(--fg); letter-spacing: .12em; }
+    /* —— 姓名 —— */
+    .xm-in > .fb-row { grid-column: 1 / -1; gap: 8px 16px; }
+    .xm-field { position: relative; flex: 0 1 300px; }
+    #nameIn { width: 100%; min-height: 40px; padding: 0 40px 0 12px; font-family: var(--font-title); font-weight: 600; font-size: 20px !important; letter-spacing: .08em; }
+    #nameIn::placeholder { font-weight: 400; font-size: 14px; letter-spacing: 0; color: var(--faint); }
+    .xm-clear { position: absolute; right: 0; top: 0; width: 40px; height: 40px; color: var(--faint); font-size: 20px; line-height: 1; }
+    .xm-clear:hover { color: var(--fg); }
+    .xm-split { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 14px; color: var(--muted); }
+    .xm-split b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
     .xm-split .err { color: var(--zhu); }
-    .xm-mini { padding: 2px 10px; border-radius: var(--r-sm); border: 1px solid var(--rule-2); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .08em; color: var(--zi-2); white-space: nowrap; }
-    .xm-mini:hover { border-color: var(--zi-2); color: var(--fg); }
-    .xm-in-r { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .xm-in-r .fb-label { margin-bottom: 0; }
-    .xm-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-    .xm-chip { padding: 4px 13px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--fg-2); white-space: nowrap; transition: border-color .2s, color .2s; }
-    .xm-chip:hover { border-color: var(--zi-2); color: var(--fg); }
-    .xm-chip.me { border-style: dashed; color: var(--zi-2); }
+    .xm-split:empty { display: none; }
+    .xm-quick { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    /* —— 总评 —— */
-    .fb-card.bh.xm-verdict { padding: 18px 24px 16px; margin-bottom: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; animation: fbIn .35s ease both; }
-    .xm-verdict > * { grid-column: 1 / -1; }
-    .xm-verdict > .xm-vhead { grid-column: 1; grid-row: 1; }
-    .xm-verdict > .acts { grid-column: 2; grid-row: 1; display: flex; gap: 8px; }
-    .xm-vhead { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; min-width: 0; }
-    .xm-vhead .who { font-family: var(--font-title); font-weight: 600; font-size: 22px; letter-spacing: .2em; color: var(--fg); overflow-wrap: anywhere; }
-    .xm-vhead .sub { font-size: 13px; color: var(--muted); letter-spacing: .06em; }
-    .xm-vhead .pts { font-size: 12.5px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
-    .xm-vhead .pts b { font-family: var(--font-mark); font-weight: 800; font-size: 15px; color: var(--fg-2); margin: 0 2px; letter-spacing: 0; }
-    .xm-verdict .fb-key { font-size: 20px; line-height: 1.6; }
-    .xm-verdict .xm-lines { display: flex; flex-direction: column; }
-    .xm-verdict .fb-empty { padding: 22px 10px; }
+    /* —— 盘头 —— */
+    .xm-pan .fb-ph { gap: 0 16px; }
+    .xm-pan .who { font-weight: 600; font-size: 20px; letter-spacing: .08em; }
+    .xm-pan .sub { font-size: 14px; color: var(--muted); white-space: nowrap; }
+    .xm-pan .sub b { margin-left: 4px; font-weight: 600; color: var(--fg); }
+    .xm-pan .fb-key { letter-spacing: 0; }
+    .xm-pan .fb-key small { font-size: 14px; color: var(--fg-2); }
 
-    /* —— 三栏 —— */
-    .xm-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; margin-bottom: 18px; }
-    .xm-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-    .xm-sec { padding: 16px 20px 14px; min-width: 0; }
-    .xm-sec h3, .xm-cmp h3 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .2em; margin-bottom: 10px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-    .xm-sec h3 small, .xm-cmp h3 small { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .08em; }
-    .xm-wait { font-size: 13px; color: var(--faint); padding: 6px 0; }
+    /* —— 五格图：字竖排在左，右边三道括号两两相加得天、人、地，左边一道绕下去得外格，总格在底 ——
+       上半张分八小行（头尾两行矮些），字心都落在行缝上；天、人、地各从两字正中那条缝起笔，括号总对着字心 */
+    .xm-fig {
+      --lw: 16px; --cw: 156px; --bw: 32px; --hd: 28px; --ln: color-mix(in oklab, var(--zi-2) 50%, var(--rule));
+      display: grid; grid-template-columns: var(--lw) var(--cw) var(--bw) minmax(0, 1fr); grid-template-rows: 24px repeat(6, minmax(32px, 1fr)) 24px auto auto;
+      border-top: 1px solid var(--rule);
+    }
+    #charsBox, #geBox { display: contents; }
+    .k0 { grid-row: 1 / span 2; align-self: start; height: 48px; } .k1 { grid-row: 3 / span 2; } .k2 { grid-row: 5 / span 2; } .k3 { grid-row: 7 / span 2; align-self: end; height: 48px; }
+    .xm-ch, .xm-one { grid-column: 2; display: grid; grid-template-columns: 48px minmax(0, 1fr) 56px; align-items: center; justify-items: center; }
+    .xm-ch .t { font-weight: 600; font-size: 28px; line-height: 40px; color: var(--fg); }
+    .xm-ch .s { justify-self: start; font-size: 14px; color: var(--faint); }
+    .fb-main .xm-ch input[type=number] { width: 52px; padding: 0; text-align: center; font-family: var(--font-title); font-weight: 600; font-size: 16px; background: var(--bg-3); -moz-appearance: textfield; appearance: textfield; }
+    .xm-ch input::-webkit-outer-spin-button, .xm-ch input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .fb-main .xm-ch.is-user input { color: var(--zi-2); }
+    .fb-main .xm-ch.is-miss input { border-color: var(--zhu); }
+    .xm-one { font-size: 14px; color: var(--faint); }
+    .xm-one b { grid-column: 3; font-weight: 400; font-size: 16px; }
 
-    /* 每个字 */
-    .xm-chars { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
-    .xm-ch { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 3px 9px; border-radius: var(--r); background: var(--bg-3); border: 1px solid var(--rule); }
-    .xm-ch.is-user { border-color: var(--zi-2); }
-    .xm-ch.is-miss { border-color: var(--zhu); border-style: dashed; }
-    .xm-ch .pos { font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .25em; }
-    .xm-ch .t { font-family: var(--font-title); font-weight: 600; font-size: 34px; line-height: 1.15; color: var(--fg); }
-    .xm-ch .s { min-height: 1.4em; font-size: 12px; color: var(--muted); line-height: 1.4; }
-    .xm-stp { display: inline-flex; align-items: center; gap: 2px; }
-    .xm-stp button { width: 21px; height: 26px; border-radius: 5px; border: 1px solid var(--rule-2); color: var(--muted); font-size: 15px; line-height: 1; }
-    .xm-stp button:hover { color: var(--fg); border-color: var(--zi-2); }
-    .fb-main .xm-ch .xm-stp input[type=number] { width: 2.2em; height: 26px; padding: 0; text-align: center; font-family: var(--font-mark); font-weight: 800; font-size: 15px; -moz-appearance: textfield; appearance: textfield; }
-    .xm-stp input::-webkit-outer-spin-button, .xm-stp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .xm-ch .src { font-size: 12px; color: var(--faint); letter-spacing: .06em; text-align: center; line-height: 1.4; }
-    .xm-ch.is-user .src { color: var(--zi-2); }
-    .xm-ch .opt { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
-    .xm-ch .opt button { padding: 0 6px; border-radius: 4px; border: 1px solid var(--rule-2); font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--muted); white-space: nowrap; }
-    .xm-ch .opt button:hover { color: var(--fg); border-color: var(--zi-2); }
-    .xm-ch .opt button.on { background: var(--zi); border-color: var(--zi); color: #fff; }
-    .xm-ch .opt button small { font-family: var(--font-mark); font-size: 12px; margin-left: 2px; }
-    .xm-ch .opt .alt, .xm-ch .opt .undo { border-style: dashed; color: var(--qing); }
-    .xm-note { margin-top: 10px; font-size: 12px; color: var(--faint); line-height: 1.7; }
+    .xm-fig.wait > i { display: none; }
+    .xm-fig .bk { grid-column: 3; position: relative; }
+    .xm-fig .bk::before { content: ""; position: absolute; inset: 5px 16px 5px 4px; border: solid var(--ln); border-width: 1px 1px 1px 0; }
+    .xm-fig .bk::after { content: ""; position: absolute; right: 4px; top: 50%; width: 12px; border-top: 1px solid var(--ln); }
+    .bk.b1 { grid-row: 2 / span 2; } .bk.b1::before { top: 0; } .bk.b2 { grid-row: 4 / span 2; } .bk.b3 { grid-row: 6 / span 2; } .bk.b3::before { bottom: 0; }
+    .xm-fig .wl { grid-area: 2 / 1 / span 7 / span 1; border: solid var(--ln); border-width: 1px 0 0 1px; }
+    .xm-fig .wd { grid-area: 8 / 1; border-top: 1px solid var(--ln); }
+    .xm-fig .wh { grid-area: 9 / 1 / span 1 / span 3; height: calc(var(--hd) / 2 + 8px); margin-right: 8px; border: solid var(--ln); border-width: 0 0 1px 1px; }
 
-    /* 五格 */
-    .xm-ge { display: grid; grid-template-columns: 3.3em minmax(0, 1fr) auto; gap: 2px 12px; padding: 11px 0; border-top: 1px dashed var(--rule); align-items: baseline; }
-    .xm-ge:first-child { border-top: none; padding-top: 2px; }
-    .xm-ge .lab { grid-row: span 3; display: flex; flex-direction: column; font-family: var(--font-title); font-size: 14.5px; line-height: 1.45; color: var(--fg); letter-spacing: .12em; }
-    .xm-ge .lab small { font-size: 12px; color: var(--faint); letter-spacing: .12em; }
-    .xm-ge .num { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
-    .xm-ge .num b { font-family: var(--font-mark); font-weight: 800; font-size: 22px; line-height: 1.2; color: var(--fg); letter-spacing: 0; }
-    .xm-ge .num small { font-size: 12px; color: var(--faint); }
-    .xm-wx { font-style: normal; font-family: var(--font-title); font-size: 12px; line-height: 19px; padding: 0 6px; border-radius: 3px; color: var(--wc); background: color-mix(in oklab, var(--wc) 16%, transparent); white-space: nowrap; }
-    .xm-ge .f { grid-column: 2 / 4; font-size: 12px; color: var(--faint); letter-spacing: .03em; overflow-wrap: anywhere; }
-    .xm-ge .why { grid-column: 2 / 4; font-size: 13.5px; line-height: 1.75; color: var(--fg-2); }
-    .xm-ge.is-tian .num b, .xm-ge.is-tian .why { color: var(--muted); }
-    .xm-word { justify-self: end; display: inline-block; padding: 1px 11px 2px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; white-space: nowrap; color: var(--tc); background: color-mix(in oklab, var(--tc) 16%, transparent); }
-    .xm-word.dim { color: var(--muted); background: var(--bg-3); }
+    .xm-ge { grid-column: 3 / span 2; position: relative; display: grid; align-content: start; padding: 0 0 calc(var(--hd) / 2 + 4px) calc(var(--bw) + 4px); }
+    .xm-ge.is-tian { grid-row: 3 / span 2; } .xm-ge.is-ren { grid-row: 5 / span 2; } .xm-ge.is-di { grid-row: 7 / span 2; padding-bottom: 0; }
+    .xm-ge.is-tian .hd, .xm-ge.is-ren .hd, .xm-ge.is-di .hd { margin-top: calc(var(--hd) / -2); }
+    .xm-ge.is-wai { grid-row: 9; padding-top: 8px; padding-bottom: 8px; }
+    .xm-ge.is-zong { grid-row: 10; grid-column: 1 / -1; padding: 8px 0 8px calc(var(--lw) + var(--cw) + var(--bw) + 4px); border-top: 1px solid var(--rule); }
+    .xm-ge .hd { display: grid; grid-template-columns: 76px minmax(40px, max-content) 56px 48px minmax(0, 1fr); align-items: baseline; line-height: var(--hd); }
+    .xm-ge .lab { font-size: 16px; color: var(--fg); white-space: nowrap; }
+    .xm-ge .lab small { margin-left: 4px; font-size: 12px; color: var(--faint); }
+    .xm-ge .num { padding-right: 6px; }
+    .xm-ge .num b { font-weight: 600; font-size: 20px; color: var(--fg); }
+    .xm-wx { font-style: normal; font-size: 14px; color: var(--wc); white-space: nowrap; }
+    .xm-ge .f { font-size: 12px; color: var(--faint); }
+    .xm-ge p { font-family: var(--font-body); font-size: 14px; line-height: 20px; color: var(--fg-2); }
+    .xm-ge.is-tian .num b, .xm-ge.is-tian p, .xm-ge.is-tian .xm-word { color: var(--muted); font-weight: 400; }
+    .xm-wait { grid-area: 4 / 4 / span 2 / span 1; align-self: center; font-size: 14px; color: var(--muted); }
 
-    /* 三才 */
-    .xm-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .xm-node { display: inline-flex; flex-direction: column; align-items: center; min-width: 50px; padding: 4px 8px 5px; border-radius: var(--r-sm); line-height: 1.25; background: color-mix(in oklab, var(--wc) 12%, var(--bg-3)); border: 1px solid color-mix(in oklab, var(--wc) 40%, var(--rule)); }
-    .xm-node small { font-size: 12px; color: var(--faint); letter-spacing: .2em; }
-    .xm-node b { font-family: var(--font-title); font-weight: 600; font-size: 19px; color: var(--wc); }
-    .xm-node em { font-style: normal; font-family: var(--font-mark); font-size: 12px; color: var(--muted); }
-    .xm-arr { font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+    /* 有别的字形、别家的数、手改过的字，才有这一行 */
+    .xm-opts { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 8px 0 4px; border-top: 1px solid var(--rule); }
+    .xm-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--muted); }
+    .xm-opt > b { font-weight: 600; color: var(--fg); }
+    .xm-opt button { min-width: 44px; height: 28px; padding: 0 8px; border-radius: var(--r-xs); background: var(--bg-3); color: var(--muted); white-space: nowrap; }
+    .xm-opt button:hover { color: var(--fg); }
+    .xm-opt button.on { background: var(--rule-2); color: var(--fg); }
+    .xm-opt button small { margin-left: 4px; font-size: 12px; }
+
+    /* —— 三才 —— */
+    .xm-flow { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 4px 0 8px; font-family: var(--font-title); line-height: 20px; }
+    .xm-node { display: grid; justify-items: center; }
+    .xm-node small { font-size: 12px; color: var(--faint); }
+    .xm-node b { font-weight: 600; font-size: 20px; line-height: 28px; color: var(--wc); }
+    .xm-node em { font-style: normal; font-size: 12px; color: var(--muted); }
+    .xm-arr { font-size: 14px; color: var(--muted); white-space: nowrap; }
     .xm-arr.sheng { color: var(--lv); } .xm-arr.ke { color: var(--zhu); }
-    .xm-flow .xm-word { margin-left: auto; }
-    .xm-sc .r { display: flex; gap: 8px; padding: 3px 0; font-size: 13.5px; line-height: 1.75; color: var(--fg-2); }
-    .xm-sc .r > i { flex: 0 0 3.6em; font-style: normal; font-family: var(--font-title); font-size: 12px; line-height: 23px; color: var(--faint); letter-spacing: .1em; white-space: nowrap; }
-    .xm-sc .r > span { min-width: 0; }
+    .xm-flow .xm-word { font-size: 16px; }
+    .xm-sc .fb-dl > div { grid-template-columns: 44px minmax(0, 1fr); }
 
     /* —— 候选名 —— */
-    .xm-cmp { padding: 16px 20px 16px; }
-    .fb-main .xm-cmp textarea { display: block; width: 100%; min-height: 66px; resize: vertical; font-family: var(--font-title); font-size: 16px; line-height: 1.7; letter-spacing: .12em; }
-    .fb-main .xm-cmp textarea::placeholder { color: var(--faint); letter-spacing: .06em; font-size: 14px; }
-    .xm-cmp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 12.5px; color: var(--faint); }
-    .xm-rank { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
-    .xm-rh, .xm-rr { display: grid; grid-template-columns: 2.2em minmax(0, 1.5fr) minmax(0, .9fr) repeat(4, minmax(0, .7fr)) minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 10px; align-items: center; }
-    .xm-rh { padding: 0 12px 2px; font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .12em; }
-    .xm-rh span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .xm-rr { padding: 8px 12px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg-2); text-decoration: none; border: 1px solid transparent; transition: border-color .2s, background .2s; }
-    .xm-rr:hover { border-color: var(--rule-2); background: color-mix(in oklab, var(--zi) 8%, var(--bg-3)); }
-    .xm-rr.cur { border-color: var(--zi-2); }
-    .xm-rr .rk { font-family: var(--font-mark); font-weight: 800; font-size: 14px; color: var(--muted); text-align: center; }
-    .xm-rr.top .rk { color: #fff; background: var(--zi); border-radius: 50%; width: 24px; height: 24px; line-height: 24px; justify-self: center; font-size: 13px; }
+    .xm-cmp { padding: 12px 16px; }
+    .xm-cmp h3 { margin-bottom: 8px; font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; }
+    .fb-main .xm-cmp textarea { display: block; width: 100%; min-height: 40px; padding: 8px 12px; resize: none; overflow: hidden; font-family: var(--font-title); font-size: 16px; line-height: 24px; }
+    .fb-main .xm-cmp textarea::placeholder { font-size: 14px; color: var(--faint); }
+    .xm-hint { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .xm-hint .fb-btn { margin-left: -14px; }
+    .xm-rh, .xm-rr { display: grid; grid-template-columns: 24px minmax(0, 1.5fr) minmax(0, 1fr) repeat(4, minmax(0, .8fr)) minmax(0, 1.2fr) 48px; gap: 0 12px; align-items: center; font-family: var(--font-title); }
+    .xm-rh { padding: 8px 0 4px; font-size: 12px; color: var(--faint); }
+    .xm-rh span { white-space: nowrap; }
+    .xm-rh span:last-child, .xm-sv { text-align: right; }
+    .xm-rr { min-height: 40px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--fg-2); text-decoration: none; transition: background-color .16s; }
+    a.xm-rr:hover { background: var(--bg-3); }
+    .xm-rr.cur { background: color-mix(in oklab, var(--zi) 14%, var(--bg-2)); }
+    .xm-rr .rk { padding-left: 4px; color: var(--muted); }
     .xm-rr .nm { min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
-    .xm-rr .nm b { font-family: var(--font-title); font-weight: 600; font-size: 17px; letter-spacing: .14em; color: var(--fg); }
-    .xm-rr .nm small { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
-    .xm-rr .bs { font-family: var(--font-mark); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .xm-rr .nm b { font-weight: 600; font-size: 16px; color: var(--fg); }
+    .xm-rr .nm small { font-size: 12px; color: var(--muted); }
+    .xm-rr .bs { color: var(--muted); white-space: nowrap; }
+    .xm-rr .bs-m { display: none; font-size: 12px; color: var(--faint); }
     .xm-rr .gs { display: contents; }
-    .xm-g { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; font-family: var(--font-title); font-size: 13px; color: var(--tc); }
-    .xm-g b { font-family: var(--font-mark); font-weight: 800; font-size: 14px; color: var(--fg-2); }
-    .xm-g i { display: none; font-style: normal; color: var(--faint); font-size: 12px; }
+    .xm-g { white-space: nowrap; color: var(--tc); }
+    .xm-g b { display: inline-block; min-width: 1.5em; font-weight: 400; color: var(--fg-2); }
+    .xm-g i { display: none; }
     .xm-g em { font-style: normal; margin-left: 4px; }
-    .xm-sv { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .xm-sv b { font-family: var(--font-mark); font-weight: 800; font-size: 16px; color: var(--fg); min-width: 1.6em; text-align: right; }
-    .xm-sv span { flex: 1; height: 5px; border-radius: 3px; background: var(--rule); overflow: hidden; min-width: 24px; }
-    .xm-sv span i { display: block; height: 100%; background: var(--zi-2); border-radius: 3px; }
-    .xm-rr.bad-row { grid-template-columns: 2.2em minmax(0, 1fr); }
-    .xm-rr.bad-row .why { color: var(--zhu); font-size: 13px; }
+    .xm-sv { padding-right: 4px; font-weight: 600; font-size: 16px; color: var(--fg); }
+    .xm-rr.top .rk, .xm-rr.top .nm b { color: var(--zi-2); }
+    .xm-rr.bad-row { grid-template-columns: 24px minmax(0, 1fr); }
+    .xm-rr.bad-row .why { color: var(--zhu); }
 
-    /* —— 口径 —— */
-
-    @media (max-width: 1100px) {
-      .xm-grid { grid-template-columns: minmax(0, 1fr); }
-    }
+    @media (max-width: 1080px) { .xm-pan { order: 1; } .xm-sc { order: 2; } }
     @media (max-width: 860px) {
-      .fb-now.xm-in { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      #nameIn { font-size: 21px; padding: 9px 44px 9px 12px; }
-      .fb-card.bh.xm-verdict { padding: 16px 16px 14px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-      .xm-verdict > .acts { grid-column: 1; grid-row: auto; }
-      .xm-verdict > .acts .fb-btn { flex: 1; }
-      .xm-verdict .fb-key { font-size: 17.5px; }
-      .xm-vhead .who { font-size: 20px; }
-      .xm-sec { padding: 14px 14px 12px; }
-      .xm-grid, .xm-col { gap: 14px; }
-      .xm-grid { margin-bottom: 14px; }
-      .xm-chars { gap: 6px; }
-      .xm-ch .t { font-size: 30px; }
-      .xm-ge { grid-template-columns: 2.9em minmax(0, 1fr) auto; gap: 2px 8px; }
-      .xm-ge .lab { font-size: 14px; letter-spacing: .06em; }
-      .xm-ge .why { font-size: 13px; }
-      .xm-cmp { padding: 14px 14px 14px; }
-      .xm-rh { display: none; }
-      .xm-rr { grid-template-columns: 1.9em minmax(0, 1fr) auto; grid-template-areas: "rk nm sv" "rk gs gs"; gap: 4px 8px; padding: 8px 10px; }
-      .xm-rr .rk { grid-area: rk; align-self: start; margin-top: 2px; }
-      .xm-rr .nm { grid-area: nm; }
-      .xm-rr .bs { display: none; }
-      .xm-rr .nm .bs-m { display: inline; }
-      .xm-rr .gs { grid-area: gs; display: flex; flex-wrap: wrap; gap: 2px 10px; }
-      .xm-g i { display: inline; }
-      .xm-sv { grid-area: sv; }
-      .xm-sv span { width: 40px; flex: none; }
-      .xm-rr.bad-row { grid-template-columns: 1.9em minmax(0, 1fr); grid-template-areas: "rk nm" "rk gs"; }
+      .xm-field { flex: 1 1 100%; }
+      .xm-pan .fb-ph { flex-wrap: wrap; gap: 0 12px; }
+      .xm-pan .fb-key { order: 9; flex: 0 0 100%; }
+      .xm-fig { --lw: 8px; --cw: 104px; --bw: 24px; --hd: 24px; }
+      .xm-ch, .xm-one { grid-template-columns: 36px minmax(0, 1fr) 48px; }
+      .xm-ch .s { font-size: 12px; }
+      .fb-main .xm-ch input[type=number] { width: 44px; }
+      .xm-ge .hd { grid-template-columns: 66px minmax(30px, max-content) 46px minmax(0, 1fr); }
+      .xm-ge .f { display: none; }
+      .xm-opt button { height: 32px; }
+      .xm-flow { justify-content: flex-start; gap: 16px; }
+      .xm-pan .fb-key small { font-size: 12px; }
+      .xm-cmp { padding: 12px; }
+      .xm-rh, .xm-rr { grid-template-columns: 14px minmax(0, 1fr) repeat(4, 28px) 42px 36px; gap: 0 6px; text-align: center; }
+      .xm-rh span:nth-child(2), .xm-rr .nm { text-align: left; }
+      .xm-rr { min-height: 48px; padding: 4px 0; }
+      .xm-rh span:nth-child(3), .xm-rr .bs, .xm-rr .nm small { display: none; }
+      .xm-rr .rk { padding: 0; font-size: 12px; }
+      .xm-rr .nm { display: grid; line-height: 20px; }
+      .xm-rr .bs-m { display: inline; line-height: 16px; }
+      .xm-g { display: grid; justify-items: center; font-size: 12px; line-height: 18px; }
+      .xm-g b { min-width: 0; font-size: 14px; }
+      .xm-g em { margin: 0; }
+      .xm-rr.bad-row { grid-template-columns: 14px minmax(0, 1fr); }
     }
-    .xm-rr .nm .bs-m { display: none; font-family: var(--font-mark); font-size: 12px; color: var(--faint); }
-    /* 手机：四个字并排时格子窄，加减键挪到数字下面 */
-    @media (max-width: 480px) {
-      .xm-stp { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "n n" "d i"; gap: 3px; width: 100%; padding: 0 5px; }
-      .fb-main .xm-ch .xm-stp input[type=number] { grid-area: n; width: 100%; height: 28px; font-size: 16px; }
-      .xm-stp button { width: auto; height: 26px; }
-      .xm-stp button[data-act="dec"] { grid-area: d; }
-      .xm-stp button[data-act="inc"] { grid-area: i; }
-    }
+    @media (max-width: 350px) { .xm-ge .lab small { display: none; } .xm-ge .hd { grid-template-columns: 40px minmax(30px, max-content) 46px minmax(0, 1fr); } }
   </style>
 </head>
 <body data-tool="xingming">
 <main class="fb-main">
-  <header class="fb-head">
-    <div class="fb-seal" aria-hidden="true">名</div>
-    <div>
-      <h1 class="fb-title">姓名学</h1>
-      <p class="fb-sub">五格剖象 · 三才配置 · 康熙笔画 · 候选名比较</p>
-    </div>
-  </header>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">名</div><h1 class="fb-title">姓名学</h1></header>
 
-  <section class="fb-now xm-in" aria-label="姓名">
-    <div class="xm-in-l">
-      <label class="fb-label" for="nameIn">姓名</label>
+  <section class="fb-now xm-in" data-fold aria-label="姓名">
+    <div class="fb-row">
       <div class="xm-field">
-        <input id="nameIn" type="text" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="如 张伟、欧阳娜娜" aria-describedby="splitOut">
-        <button class="xm-clear" id="clearBtn" type="button" aria-label="清空姓名" title="清空" hidden>×</button>
+        <input id="nameIn" type="text" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="姓名，复姓自动认" aria-label="姓名" aria-describedby="splitOut">
+        <button class="xm-clear" id="clearBtn" type="button" aria-label="清空姓名" hidden>×</button>
       </div>
       <p class="xm-split" id="splitOut" aria-live="polite"></p>
+      <div class="xm-quick" id="quickBox"></div>
     </div>
-    <div class="xm-in-r" id="quickBox"></div>
   </section>
 
-  <section class="fb-card bh xm-verdict" id="verdict" aria-live="polite"></section>
-
-  <div class="xm-grid" id="detail" hidden>
-    <div class="xm-col">
-      <section class="fb-card xm-sec" aria-labelledby="hChars">
-        <h3 id="hChars">康熙笔画<small>点 − ＋ 或直接改数；字下可换繁体</small></h3>
-        <div class="xm-chars" id="charsBox"></div>
-        <p class="xm-note" id="charsNote"></p>
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan xm-pan" id="verdict" aria-label="五格" hidden>
+        <div class="fb-ph">
+          <b class="who" id="who"></b>
+          <span class="sub" id="sub"></span>
+          <p class="fb-key" id="keyOut" aria-live="polite"></p>
+          <span class="end"></span>
+          <button class="fb-btn primary" id="copyBtn" type="button">复制</button>
+        </div>
+        <div class="xm-fig" id="fig">
+          <div id="charsBox"></div>
+          <i class="bk b1"></i><i class="bk b2"></i><i class="bk b3"></i><i class="wl"></i><i class="wd"></i><i class="wh"></i>
+          <div id="geBox"></div>
+        </div>
+        <div class="xm-opts" id="optBox"></div>
+        <div class="fb-pf">
+          <button class="fb-btn ghost" id="aiBtn" type="button">问 AI</button>
+          <button class="fb-btn ghost" id="shareBtn" type="button">分享图</button>
+        </div>
       </section>
-      <section class="fb-card xm-sec xm-sc" aria-labelledby="hSc">
-        <h3 id="hSc">三才配置<small>天格 · 人格 · 地格的五行</small></h3>
-        <div id="scBox"></div>
+      <div data-book="down"></div>
+      <details class="fb-card fb-more" data-keep="bh" id="bhMore" hidden><summary>白话</summary><div class="bh" id="bhCard"></div></details>
+      <section class="fb-card xm-cmp" aria-labelledby="hCmp">
+        <h3 id="hCmp">候选名</h3>
+        <textarea id="candIn" rows="1" autocomplete="off" spellcheck="false" aria-labelledby="hCmp" aria-describedby="cmpHint"></textarea>
+        <div class="xm-hint" id="cmpHint"></div>
+        <div id="cmpBox"></div>
       </section>
     </div>
-    <section class="fb-card xm-sec" aria-labelledby="hGe">
-      <h3 id="hGe">五格数理<small>熊崎氏 · 81 数</small></h3>
-      <div id="geBox"></div>
-    </section>
+    <aside class="fb-side" id="side" hidden>
+      <section class="xm-sc"><h3>三才</h3><div id="scBox"></div></section>
+      <section><h3>笔画</h3><p>按《康熙字典》，部首按原字计：氵 4、艹 6、阝左 8；数字一至十按数意。</p></section>
+    </aside>
   </div>
-
-  <div data-book="down"></div>
-
-  <section class="fb-card xm-cmp" aria-labelledby="hCmp">
-    <h3 id="hCmp">候选名比较<small>起名时把几个备选一起排</small></h3>
-    <textarea id="candIn" rows="2" autocomplete="off" spellcheck="false" aria-labelledby="hCmp" aria-describedby="cmpHint"></textarea>
-    <div class="xm-cmp-foot" id="cmpHint"></div>
-    <div id="cmpBox"></div>
-  </section>
-
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
 </main>
 
 <script src="/xingming/data/kangxi.js?v=1"></script>
 <script src="/xingming/data/st.js?v=1"></script>
 <script src="/xingming/xingming.js?v=1"></script>
-<script src="/fabao/fabao.js?v=29"></script>
+<script src="/fabao/fabao.js?v=30"></script>
 <script>
 (function () {
 'use strict';
@@ -303,106 +277,86 @@ function update() {
   compute();
   renderSplit(); renderQuick(); renderVerdict(); renderDetail(); renderCands();
   $('clearBtn').hidden = !$('nameIn').value;
+  F.sum(R ? `${R.name} · ${R.kind}` : P.sur.length && !P.err ? `${P.sur.join('')} · 还没写名` : '姓名');
   if (refocus) { const el = document.querySelector(refocus); if (el) el.focus(); refocus = null; }
 }
 
 /* ================ 输入 ================ */
 function renderSplit() {
   const el = $('splitOut');
-  if (!P.sur.length) { el.innerHTML = P.err ? `<span class="err">${esc(P.err)}</span>` : '简体、繁体都行；复姓自动认，要手分就在姓和名之间加空格。'; return; }
+  if (!P.sur.length) { el.innerHTML = P.err ? `<span class="err">${esc(P.err)}</span>` : ''; return; }
   const sur = P.sur.join(''), giv = P.giv.join('');
-  let h = `姓「<b>${esc(sur)}</b>」` + (giv ? ` · 名「<b>${esc(giv)}</b>」` : '');
-  if (P.err) h += ` <span class="err">${esc(P.err)}</span>`;
-  else if (!giv) h += ' · 还没写名';
-  else h += ` · ${P.sur.length > 1 ? '复姓' : '单姓'}${P.giv.length > 1 ? '双名' : '单名'}`;
+  let h = `<span>姓「<b>${esc(sur)}</b>」${giv ? `名「<b>${esc(giv)}</b>」` : ' 还没写名'}</span>`;
+  if (P.err) h += `<span class="err">${esc(P.err)}</span>`;
   // 一键改拆法：认成复姓的可改按单姓；手分过、而自动拆法不同的可改回自动
   let btn = '';
-  if (!P.err && (P.how === 'fu' || P.how === 'fu4') && P.giv.length === 1) btn = `<button type="button" class="xm-mini" data-split="${esc(P.sur[0] + ' ' + P.sur[1] + giv)}">按单姓「${esc(P.sur[0])}」算</button>`;
+  if (!P.err && (P.how === 'fu' || P.how === 'fu4') && P.giv.length === 1) btn = `<button type="button" class="fb-btn ghost" data-split="${esc(P.sur[0] + ' ' + P.sur[1] + giv)}">按单姓「${esc(P.sur[0])}」算</button>`;
   else if (P.how === 'sep') {
     const auto = XM.split(sur + giv);
-    if (!auto.err && auto.sur.join('') !== sur) btn = `<button type="button" class="xm-mini" data-split="${esc(sur + giv)}">按${auto.sur.length > 1 ? '复姓' : '单姓'}「${esc(auto.sur.join(''))}」算</button>`;
+    if (!auto.err && auto.sur.join('') !== sur) btn = `<button type="button" class="fb-btn ghost" data-split="${esc(sur + giv)}">按${auto.sur.length > 1 ? '复姓' : '单姓'}「${esc(auto.sur.join(''))}」算</button>`;
   }
   el.innerHTML = h + btn;
 }
 function renderQuick() {
   const box = $('quickBox'), cur = $('nameIn').value.trim(), bn = birthName();
-  const me = bn && bn !== cur ? `<button type="button" class="xm-chip me" data-name="${esc(bn)}" title="命部里存的名字">命部 · ${esc(bn)}</button>` : '';
-  const eg = !cur ? EXAMPLES.map(n => `<button type="button" class="xm-chip" data-name="${esc(n)}">${esc(n)}</button>`).join('') : '';
-  box.innerHTML = me || eg ? `<span class="fb-label">${eg ? '试一个' : '换成'}</span><div class="xm-chips">${me}${eg}</div>` +
-    (eg ? '<p class="fb-fine">只写姓也行：下面「候选名比较」会用这个姓，一次排几个备选名。</p>' : '') : '';
+  const me = bn && bn !== cur ? [bn] : [];
+  box.innerHTML = me.concat(cur ? [] : EXAMPLES.filter(n => n !== bn)).map(n =>
+    `<button type="button" class="fb-btn" data-name="${esc(n)}">${esc(n)}</button>`).join('');
   box.hidden = !box.innerHTML;
-  box.parentElement.classList.toggle('solo', box.hidden);
 }
 
 /* ================ 总评 ================ */
 function renderVerdict() {
-  const V = $('verdict');
-  if (!R || !R.ok) {
-    let msg;
-    if (P.err) msg = esc(P.err);
-    else if (!P.sur.length) msg = '写下姓名，五格与三才即出';
-    else if (!P.giv.length) msg = `只写了姓「${esc(P.sur.join(''))}」。<br>写上名字看五格，或在下面一次比较几个候选名`;
-    else msg = `「${esc(R.missing.join('、'))}」查不到康熙笔画，<br>请在下方「康熙笔画」里手填`;
-    V.innerHTML = `<div class="fb-empty">${msg}</div>`;
-    return;
-  }
+  const ok = !!(R && R.ok);
+  $('verdict').hidden = !R;
+  $('bhMore').hidden = $('side').hidden = $('copyBtn').hidden = $('aiBtn').hidden = $('shareBtn').hidden = !ok;
+  if (!R) return;
+  $('who').textContent = R.chars.map(x => x.t).join('');
+  $('sub').innerHTML = `${R.kind}${ok ? ` · 参考分<b>${R.score}</b>` : ''}`;
   const s = R.say;
-  V.innerHTML = `
-    <div class="xm-vhead"><span class="fb-tag">姓名 · 五格</span><span class="who">${esc(R.tname)}</span>
-      <span class="sub">${R.tname !== R.name ? esc(R.name) + ' · ' : ''}${R.kind}</span><span class="pts">参考分<b>${R.score}</b>/ 100</span></div>
-    <p class="fb-key"><span class="jin">${esc(s.head)}</span>：${esc(s.tail)}</p>
-    <div class="xm-lines">${s.lines.map(l => `<p class="r"><i>${esc(l[0])}</i><span>${esc(l[1])}</span></p>`).join('')}</div>
-    <div class="acts"><button class="fb-btn" id="copyBtn" type="button">复制</button><button class="fb-btn primary" id="aiBtn" type="button">问 AI</button><button class="fb-btn" id="shareBtn" type="button" title="把五格三才画成一张图，可存可分享">分享图</button></div>`;
-  $('copyBtn').onclick = () => F.copy(XM.toText(R, C), '已复制');
-  $('aiBtn').onclick = () => F.askAI('姓名学（五格剖象）', XM.toText(R, C), XM.RULES_TEXT);
-  // 分享图：名字为题，总评作金句，五格三才几行随后；二维码只到姓名页，不带名字
-  $('shareBtn').onclick = () => F.share({ title: R.tname !== R.name ? `${R.name}（${R.tname}）` : R.name, meta: `${R.kind} · 参考分 ${R.score} / 100`, url: location.origin + '/xingming/', qrLabel: '扫码也测一个名字' });
+  $('keyOut').innerHTML = ok ? `<span class="jin">${esc(s.head)}</span><small>：${esc(s.tail)}</small>` : '';
+  $('bhCard').innerHTML = ok ? s.lines.map(l => `<p class="r"><i>${esc(l[0])}</i><span>${esc(l[1])}</span></p>`).join('') : '';
 }
+$('copyBtn').onclick = () => F.copy(XM.toText(R, C), '已复制');
+$('aiBtn').onclick = () => F.askAI('姓名学（五格剖象）', XM.toText(R, C), XM.RULES_TEXT);
+// 分享图：名字为题，总评作金句，白话几行随后；二维码只到姓名页，不带名字
+$('shareBtn').onclick = () => F.share({ title: R.tname !== R.name ? `${R.name}（${R.tname}）` : R.name, meta: `${R.kind} · 参考分 ${R.score} / 100`, url: location.origin + '/xingming/', qrLabel: '扫码也测一个名字' });
 
 /* ================ 笔画 · 五格 · 三才 ================ */
-function charHTML(x, i) {
-  const opts = [];
-  if (x.cands.length > 1) x.cands.slice(0, 3).forEach(v => opts.push(`<button type="button" class="${v.t === x.t ? 'on' : ''}" data-i="${i}" data-act="pick" data-v="${esc(v.t)}" aria-pressed="${v.t === x.t}" title="按「${esc(v.t)}」算">${esc(v.t)}<small>${v.n != null ? v.n : '?'}</small></button>`));
-  if (x.alt != null && !x.user) opts.push(`<button type="button" class="alt" data-i="${i}" data-act="alt" title="另一种算法：${x.alt} 画">另说 ${x.alt}</button>`);
-  if (x.user && x.base != null) opts.push(`<button type="button" class="undo" data-i="${i}" data-act="undo" title="还原表中的 ${x.base} 画">还原 ${x.base}</button>`);
-  const src = x.user ? '手改' : x.src === 'num' ? `按数意（康熙 ${x.kxRaw}）` : x.src === 'est' ? '原书未收 · 估' : x.src === 'fix' ? '康熙 · 校' : x.src ? '康熙' : '表中无此字';
-  return `<div class="xm-ch${x.user ? ' is-user' : ''}${x.n ? '' : ' is-miss'}">
-    <span class="pos">${x.sur ? '姓' : '名'}</span>
-    <b class="t">${esc(x.t)}</b>
-    <span class="s">${x.c !== x.t ? esc(x.c) : ''}</span>
-    <span class="xm-stp" role="group" aria-label="${esc(x.t)} 的笔画">
-      <button type="button" data-i="${i}" data-act="dec" aria-label="${esc(x.t)} 减一画">－</button>
-      <input type="number" inputmode="numeric" min="1" max="64" value="${x.n || ''}" placeholder="?" data-i="${i}" aria-label="${esc(x.t)} 的笔画">
-      <button type="button" data-i="${i}" data-act="inc" aria-label="${esc(x.t)} 加一画">＋</button>
-    </span>
-    <span class="src">${src}</span>
-    ${opts.length ? `<span class="opt">${opts.join('')}</span>` : ''}
-  </div>`;
+// 五格图固定四格：单姓前面、单名后面各添一个 1
+function figHTML() {
+  const L = R.chars.map((x, i) => `<div class="xm-ch k${i + (R.compound ? 0 : 1)}"><b class="t">${esc(x.t)}</b><span class="s">${x.c !== x.t ? esc(x.c) : ''}</span><input type="number" inputmode="numeric" min="1" max="64" placeholder="?" data-i="${i}" aria-label="${esc(x.t)} 的笔画"></div>`);
+  const one = k => `<div class="xm-one k${k}"><span>添</span><b>1</b></div>`;
+  return (R.compound ? '' : one(0)) + L.join('') + (R.giv.length > 1 ? '' : one(3));
 }
+// 没有可换、可说的字不出
+function optHTML(x, i) {
+  const b = [], src = x.user ? '手改' : x.src === 'num' ? (x.kxRaw !== x.n ? `按数意（康熙 ${x.kxRaw}）` : '') : x.src === 'est' ? '原书未收，估' : x.src ? '' : '表中无此字';
+  if (x.cands.length > 1) x.cands.slice(0, 3).forEach(v => b.push(`<button type="button" class="tap${v.t === x.t ? ' on' : ''}" data-i="${i}" data-act="pick" data-v="${esc(v.t)}" aria-pressed="${v.t === x.t}">${esc(v.t)}<small>${v.n != null ? v.n : '?'}</small></button>`));
+  if (x.alt != null && !x.user) b.push(`<button type="button" class="tap" data-i="${i}" data-act="alt" title="另一种算法：${x.alt} 画">另说<small>${x.alt}</small></button>`);
+  if (x.user && x.base != null) b.push(`<button type="button" class="tap" data-i="${i}" data-act="undo" title="还原表中的 ${x.base} 画">还原<small>${x.base}</small></button>`);
+  return b.length || src ? `<span class="xm-opt" role="group" aria-label="${esc(x.c)}"><b>${esc(x.c)}</b>${src ? `<span class="src">${src}</span>` : ''}${b.join('')}</span>` : '';
+}
+let figWas = '';
 function renderDetail() {
-  const D = $('detail');
-  if (!R) { D.hidden = true; return; }
-  D.hidden = false;
-  $('charsBox').innerHTML = R.chars.map(charHTML).join('');
-  const notes = [];
-  if (R.chars.some(x => x.c !== x.t)) notes.push('简体已转繁体再数');
-  if (R.chars.some(x => x.src === 'num')) notes.push('数字一至十按数意计');
-  if (R.chars.some(x => x.alt != null)) notes.push('「另说」是另一家的数，点了即改用');
-  if (R.chars.some(x => x.user)) notes.push('手改的笔画记在本机，下次照用');
-  $('charsNote').textContent = notes.length ? notes.join('；') + '。' : '笔画按《康熙字典》，部首按原字计（如氵4、艹6、阝左8）。';
-  if (!R.ok) {
-    $('geBox').innerHTML = '<p class="xm-wait">补齐笔画后即出。</p>';
-    $('scBox').innerHTML = '<p class="xm-wait">补齐笔画后即出。</p>';
-    return;
-  }
+  if (!R) { figWas = ''; return; }
+  const fig = figHTML();
+  if (fig !== figWas) { $('charsBox').innerHTML = fig; figWas = fig; }      // 只改了笔画就不重画，光标留在原处
+  $('charsBox').querySelectorAll('input').forEach(el => {
+    const x = R.chars[+el.dataset.i], v = x.n ? String(x.n) : '';
+    el.setAttribute('value', v); el.value = v;
+    el.parentElement.classList.toggle('is-user', !!x.user);
+    el.parentElement.classList.toggle('is-miss', !x.n);
+  });
+  $('optBox').innerHTML = R.chars.map(optHTML).join('');
+  $('optBox').hidden = !$('optBox').innerHTML;
+  $('fig').classList.toggle('wait', !R.ok);
+  if (!R.ok) { $('geBox').innerHTML = '<p class="xm-wait">补齐笔画后即出。</p>'; $('scBox').innerHTML = ''; return; }
   $('geBox').innerHTML = XM.GE.map(g => {
-    const x = R.ge[g.k], tian = g.k === 'tian';
-    return `<div class="xm-ge${tian ? ' is-tian' : ''}">
-      <span class="lab">${x.name}<small>${x.role}</small></span>
-      <span class="num"><b>${x.n}</b>${x.num !== x.n ? `<small>过 81 减 80 → ${x.num}</small>` : ''}<i class="xm-wx wx-${WXI[x.wx]}">${x.wx}·${x.yy}</i></span>
-      <span class="xm-word t-${tone(x.lv)}${tian ? ' dim' : ''}">${x.lv}</span>
-      <p class="f">${esc(x.formula)} · ${esc(x.d)}</p>
-      <p class="why">${esc(x.text)}</p>
+    const x = R.ge[g.k];
+    return `<div class="xm-ge is-${g.k}">
+      <div class="hd"><span class="lab">${x.name}<small>${x.role}</small></span><span class="num"><b>${x.n}</b></span><i class="xm-wx wx-${WXI[x.wx]}">${x.wx}·${x.yy}</i><span class="xm-word t-${tone(x.lv)}">${x.lv}</span><span class="f">${esc(x.formula)} · ${esc(x.d)}</span></div>
+      <p>${x.num !== x.n ? `<small>过 81 减 80，按 ${x.num} 看：</small>` : ''}<span class="why">${esc(x.text)}</span></p>
     </div>`;
   }).join('');
   const sc = R.sancai, arr = r => r === '生' ? ['sheng', '生 →'] : r === '被生' ? ['sheng', '← 生'] : r === '克' ? ['ke', '克 →'] : r === '被克' ? ['ke', '← 克'] : ['', '比和'];
@@ -412,25 +366,24 @@ function renderDetail() {
       ${node('天', sc.wx[0], R.ge.tian.n)}<span class="xm-arr ${a1[0]}">${a1[1]}</span>${node('人', sc.wx[1], R.ge.ren.n)}<span class="xm-arr ${a2[0]}">${a2[1]}</span>${node('地', sc.wx[2], R.ge.di.n)}
       <span class="xm-word t-${tone(sc.lv)}">${sc.lv}</span>
     </div>
-    <p class="r"><i>成功运</i><span>${esc(sc.up)}。</span></p>
-    <p class="r"><i>基础运</i><span>${esc(sc.down)}。</span></p>
-    <p class="r"><i>合看</i><span>${esc(sc.say)}</span></p>`;
+    <dl class="fb-dl"><div><dt>成功运</dt><dd>${esc(sc.up)}。</dd></div><div><dt>基础运</dt><dd>${esc(sc.down)}。</dd></div><div><dt>合看</dt><dd>${esc(sc.say)}</dd></div></dl>`;
 }
 
 /* ================ 候选名 ================ */
+function growCand() { const t = $('candIn'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }      // 写几行就多高
 function renderCands() {
   const sur = P && !P.err ? P.sur.join('') : '', box = $('cmpBox');
-  $('candIn').placeholder = sur ? `只写名，空格或逗号隔开：${CAND_EG}（姓取上面的「${sur}」）` : `写全名，空格或逗号隔开：张子涵 张梓萱 欧阳一诺`;
+  $('candIn').placeholder = sur ? `只写名，空格隔开：${CAND_EG}` : `写全名，空格隔开：张子涵 张梓萱 欧阳一诺`;
+  growCand();
   const ok = C.filter(c => c.ok);
-  $('cmpHint').innerHTML = !C.length
-    ? `${sur ? `姓取上面的「${esc(sur)}」；两字以内当名，三字以上当全名。` : '上面没写姓时，这里请写全名。'}<button type="button" class="xm-mini" id="egBtn">填几个试试</button>`
-    : `共 ${C.length} 个${ok.length < C.length ? `（${C.length - ok.length} 个排不了）` : ''}${C.extra ? `，另有 ${C.extra} 个超出上限未排` : ''} · 按参考分排，点一行看详解 · 分数是本页的简单加权，只作比较`;
+  $('cmpHint').innerHTML = !C.length ? '<button type="button" class="fb-btn ghost" id="egBtn">试排几个</button>'
+    : `共 ${C.length} 个${ok.length < C.length ? `（${C.length - ok.length} 个排不了）` : ''}${C.extra ? `，另有 ${C.extra} 个超出上限未排` : ''}，按参考分排`;
   const eg = $('egBtn'); if (eg) eg.onclick = () => { $('candIn').value = sur ? CAND_EG : '张子涵 张梓萱 欧阳一诺'; onCand(); };
   if (!C.length) { box.innerHTML = ''; return; }
   const curKey = R && R.ok ? R.tname : '';
   let n = 0;
   box.innerHTML = `<div class="xm-rank">
-    <div class="xm-rh" aria-hidden="true"><span>#</span><span>姓名</span><span>笔画</span><span>人格</span><span>地格</span><span>外格</span><span>总格</span><span>三才</span><span>参考分</span></div>
+    <div class="xm-rh" aria-hidden="true"><span></span><span>姓名</span><span>笔画</span><span>人格</span><span>地格</span><span>外格</span><span>总格</span><span>三才</span><span>参考分</span></div>
     ${C.map(c => {
       if (!c.ok) return `<div class="xm-rr bad-row"><span class="rk">–</span><span class="nm"><b>${esc(c.name || c.raw)}</b><span class="why">${esc(c.err || (c.missing && c.missing.length ? '「' + c.missing.join('、') + '」查不到笔画' : '排不了'))}</span></span></div>`;
       n++;
@@ -441,13 +394,11 @@ function renderCands() {
         <span class="nm"><b>${esc(c.tname)}</b>${c.tname !== c.name ? `<small>${esc(c.name)}</small>` : ''}<span class="bs-m">${strokes}</span></span>
         <span class="bs">${strokes}</span>
         <span class="gs">${g('ren', '人')}${g('di', '地')}${g('wai', '外')}${g('zong', '总')}<span class="xm-g t-${tone(c.sancai.lv)}" title="三才 ${c.sancai.key}"><i>三才</i>${c.sancai.key}<em>${c.sancai.lv}</em></span></span>
-        <span class="xm-sv"><b>${c.score}</b><span><i style="width:${c.score}%"></i></span></span>
+        <span class="xm-sv">${c.score}</span>
       </a>`;
     }).join('')}
   </div>`;
 }
-
-/* ================ 口径 ================ */
 
 /* ================ 绑定 ================ */
 function setName(v, scroll) {
@@ -461,6 +412,7 @@ $('nameIn').addEventListener('input', () => { S.name = $('nameIn').value.trim();
 $('clearBtn').onclick = () => { setName(''); $('nameIn').focus(); };
 function onCand() { S.cands = $('candIn').value; save(); compute(); renderCands(); }
 $('candIn').addEventListener('input', onCand);
+window.addEventListener('resize', growCand);
 $('splitOut').addEventListener('click', e => { const b = e.target.closest('[data-split]'); if (b) { setName(b.dataset.split); $('nameIn').focus(); } });
 $('quickBox').addEventListener('click', e => { const b = e.target.closest('[data-name]'); if (b) setName(b.dataset.name); });
 $('cmpBox').addEventListener('click', e => {
@@ -474,19 +426,16 @@ function setFix(x, n) {
   if (n == null || n === x.base) delete S.fix[x.t]; else S.fix[x.t] = n;
   save(); update();
 }
-$('charsBox').addEventListener('click', e => {
+$('optBox').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b || !R) return;
   const i = +b.dataset.i, x = R.chars[i], act = b.dataset.act; if (!x) return;
   if (act === 'pick') {
     if (b.dataset.v === x.cands[0].t) delete S.pick[x.c]; else S.pick[x.c] = b.dataset.v;
-    refocus = `#charsBox button[data-i="${i}"][data-act="pick"][data-v="${CSS.escape(b.dataset.v)}"]`;
+    refocus = `#optBox button[data-i="${i}"][data-act="pick"][data-v="${CSS.escape(b.dataset.v)}"]`;
     save(); update(); return;
   }
-  refocus = `#charsBox button[data-i="${i}"][data-act="${act === 'alt' || act === 'undo' ? 'inc' : act}"]`;
-  if (act === 'inc') setFix(x, Math.min(64, (x.n || 0) + 1));
-  else if (act === 'dec') setFix(x, Math.max(1, (x.n || 2) - 1));
-  else if (act === 'alt') { F.toast(`「${x.t}」改按 ${x.alt} 画`); setFix(x, x.alt); }
-  else if (act === 'undo') setFix(x, null);
+  refocus = `#charsBox input[data-i="${i}"]`;
+  if (act === 'alt') setFix(x, x.alt); else setFix(x, null);
 });
 $('charsBox').addEventListener('change', e => {
   const inp = e.target.closest('input[data-i]'); if (!inp || !R) return;
@@ -509,6 +458,7 @@ S.bn = bn0;
 $('candIn').value = qc != null ? qc.replace(/[,，]/g, ' ') : S.cands || '';
 S.name = $('nameIn').value.trim(); S.cands = $('candIn').value;
 update();
+if (!R) F.openFold(true);
 })();
 </script>
 </body>

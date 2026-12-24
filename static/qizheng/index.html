@@ -19,85 +19,82 @@
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
 <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/fabao/fabao.css?v=12">
-<link rel="stylesheet" href="/qizheng/wheel.css?v=1">
+<link rel="stylesheet" href="/fabao/fabao.css?v=13">
+<link rel="stylesheet" href="/qizheng/wheel.css?v=2">
 <link rel="stylesheet" href="/qizheng/qz-perspective.css?v=1">
 <style>
-/* 七政四余 · 圆盘与表（外框见 /fabao/fabao.css） */
-.qz-form{display:flex;flex-direction:column;gap:10px;min-width:0}
-.qz-form .fb-row{gap:8px 10px}
-.qz-form input[type=number]{width:6.2em}
-.qz-form input[type=text]{width:9em}
-.qz-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);letter-spacing:.08em;cursor:pointer;white-space:nowrap}
-.qz-chk input{accent-color:var(--zi)}
-.qz-side{display:flex;flex-direction:column;gap:8px;max-width:340px}
-.qz-side .fb-row .fb-btn{flex:1}
-.qz-dst{font-size:12.5px;color:var(--jin);line-height:1.7;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.qz-dst .fb-btn{padding:3px 10px;font-size:12px}
+/* 七政四余 · 一叶盘（外框见 /fabao/fabao.css，圆盘见 wheel.css） */
+/* 生辰卡：比别页多一格纬度，经纬两格各带一个字 */
+.qz-ll{display:inline-flex;align-items:center;padding-left:10px;border-radius:var(--r-sm);background:var(--bg-4);font-family:var(--font-title);font-size:12px;color:var(--faint)}
+.fb-main .qz-ll input[type=number][id]{width:5.6em;padding:4px 4px 4px 8px;background:none}
+.fb-birth #cityIn{width:10em} .fb-birth #libSel{width:7.5em}      /* 有盘库时第二行也不折 */
+.qz-dst{font-size:12px;color:var(--fg-2)}
 
-.qz-key{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:0 0 14px;padding:12px 16px}
-.qz-key .it{display:flex;gap:6px;align-items:baseline;font-size:13px;color:var(--muted);letter-spacing:.06em}
-.qz-key .it b{font-family:var(--font-title);font-weight:600;font-size:16px;color:var(--fg);letter-spacing:.08em}
-.qz-key .it b.jin{color:var(--jin)}
-.qz-key .pil{display:flex;gap:6px;margin-left:auto}
-.qz-key .pil span{font-family:var(--font-title);font-size:14px;color:var(--fg-2);padding:1px 7px;border:1px solid var(--rule-2);border-radius:var(--r-xs)}
+/* 盘 */
+.fb-leaf{grid-template-columns:minmax(0,1fr) 340px}
+.qz-pan .fb-ph{flex-wrap:wrap}
+.qz-say{padding-left:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+.qz-say b{margin:0 12px 0 4px;font-size:16px;font-weight:600;color:var(--fg)}
+.qz-pan .qz-wheel{max-width:clamp(440px,100vh - 360px,640px);margin:12px auto 8px}
+.qz-js{padding:4px 0 12px;font-family:var(--font-body)}
 
-.qz-views{display:flex;width:100%;max-width:300px;margin:0 0 16px}.qz-views button{padding:7px 8px;font-size:14px}
-.qz-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
-.qz-col{display:flex;flex-direction:column;gap:14px;min-width:0}
-.qz-card{padding:16px 18px}
-.qz-card h3{font-family:var(--font-title);font-weight:600;font-size:15px;letter-spacing:.2em;margin-bottom:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-.qz-card h3 small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:.08em}
+/* 旁注 */
+.qz-bz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font-family:var(--font-title)}
+.qz-bz div+div{border-left:1px solid var(--rule)}
+.qz-bz small{font-size:12px;line-height:18px;color:var(--faint)}
+.qz-bz .p{display:block;font-size:28px;font-weight:600;line-height:36px}
+.qz-bz i{display:block;font-style:normal;color:var(--wc)}
 
-.qz-cap{text-align:center;font-size:12px;color:var(--faint);letter-spacing:.08em;margin-top:6px}
+.qz-gong{font-family:var(--font-title)}
+.qz-gong .g{display:grid;grid-template-columns:52px 52px 34px minmax(0,1fr);align-items:baseline;line-height:24px}
+.qz-gong .h{font-weight:600;color:var(--fg)}
+.qz-gong .h small{font-size:12px;font-weight:400;color:var(--zi-2)}
+.qz-gong .z small,.qz-gong .l{font-size:12px;color:var(--muted)}
+.qz-gong .z small{margin-left:4px}
+.qz-gong .s{display:flex;flex-wrap:wrap;gap:0 10px}
+.qz-gong .s b{font-weight:600;color:var(--wc,var(--fg))}
+.qz-gong .s i{font-style:normal;font-size:12px;color:var(--muted)}
 
-table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
-.qz-t th{font-family:var(--font-title);font-weight:400;font-size:12px;color:var(--faint);letter-spacing:.12em;text-align:left;padding:0 6px 6px}
-.qz-t td{padding:5px 6px;border-top:1px dashed var(--rule);color:var(--fg-2);white-space:nowrap}
-.qz-t tr.grp td{border-top:1px solid var(--rule-2)}
-.qz-t tr.hl td{background:rgba(217,174,78,.08)}
-.qz-t .n{font-family:var(--font-title);color:var(--wc,var(--fg));font-weight:600}
-.qz-t .deg{font-family:var(--font-mark);font-size:12px}
-.qz-t .xd{font-family:var(--font-title)}
-.qz-t .tg{font-family:var(--font-title);font-size:12px;padding:0 5px;border-radius:var(--r-xs);border:1px solid var(--rule-2);color:var(--muted);margin-right:3px}
-.qz-t .tg.r{border-color:var(--zhu);color:var(--zhu)}
-.qz-t .tg.y{border-color:var(--jin);color:var(--jin)}
+.qz-t{width:100%;border-spacing:0;font-family:var(--font-title);font-size:14px;line-height:24px;white-space:nowrap}
+.qz-t th{padding:0 6px 0 0;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:var(--faint)}
+.qz-t td{padding:0 6px 0 0;vertical-align:baseline;color:var(--fg-2)}
+.qz-t th:last-child,.qz-t td:last-child{padding-right:0;text-align:right}
+.qz-t .n{font-weight:600;color:var(--wc,var(--fg))}
+.qz-t small,.qz-t .deg{font-size:12px;color:var(--muted)}
+.qz-t tr.grp td{border-top:1px solid var(--rule)}
+.qz-t .tg{margin-right:2px;font-size:12px}
+.qz-t .tg.r{color:var(--zhu)} .qz-t .tg.y{color:var(--lv)}
 
-.qz-gong{display:flex;flex-direction:column;gap:4px}
-.qz-gong .g{display:grid;grid-template-columns:3.2em 3.6em 2.2em minmax(0,1fr);gap:8px;align-items:center;padding:6px 10px;border-radius:var(--r-sm);background:var(--bg-3);border:1px solid transparent;font-size:13px;color:var(--fg-2)}
-.qz-gong .g.ming{border-color:var(--jin)}
-.qz-gong .g.shen{border-color:var(--zi-2)}
-.qz-gong .h{font-family:var(--font-title);font-weight:600;color:var(--fg);letter-spacing:.08em}
-.qz-gong .g.ming .h{color:var(--jin)}
-.qz-gong .z{font-family:var(--font-title);color:var(--fg-2)}
-.qz-gong .z small{color:var(--faint);font-size:12px;margin-left:3px}
-.qz-gong .l{font-family:var(--font-title);font-size:12px;color:var(--muted)}
-.qz-gong .s{display:flex;flex-wrap:wrap;gap:3px 8px}
-.qz-gong .s b{font-family:var(--font-title);font-weight:600;color:var(--wc,var(--fg))}
-.qz-gong .s i{font-style:normal;color:var(--faint);font-size:12px}
+/* 二十八宿：一方一行 */
+.qz-card{padding:12px 16px}
+.qz-card h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-bottom:8px;font-family:var(--font-title);font-weight:600;font-size:16px;letter-spacing:.08em}
+.qz-card h3 small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.qz-xiu{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));font-family:var(--font-title);line-height:20px}
+.qz-xiu>*{padding:4px 0;border-top:1px solid var(--rule)}
+.qz-xiu>:nth-child(-n+8){border-top:0}
+.qz-xiu .xh{align-self:stretch;font-size:12px;line-height:40px;color:var(--faint)}
+.qz-xiu div{text-align:center}
+.qz-xiu b{font-size:16px;font-weight:600;color:var(--fg-2)}
+.qz-xiu i{margin-left:4px;font-style:normal;font-size:12px;color:var(--muted)}
+.qz-xiu small{display:block;font-size:12px;color:var(--faint)}
+.qz-xiu .on b{color:var(--jin)}
+.qz-below{margin-top:16px}
+#jsKey{margin-top:12px;font-size:16px}
+#jsCmp{margin-top:16px}
 
-.qz-xiu{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.qz-xiu div{background:var(--bg-3);border:1px solid transparent;border-radius:var(--r-sm);padding:5px 2px;text-align:center;line-height:1.35}
-.qz-xiu b{display:block;font-family:var(--font-title);font-weight:600;font-size:15px;color:var(--fg)}
-.qz-xiu small{display:block;font-size:12px;color:var(--faint);font-family:var(--font-mark)}
-.qz-xiu i{font-style:normal;display:block;font-size:12px;color:var(--muted);font-family:var(--font-title)}
-.qz-xiu div.on{border-color:var(--jin)} .qz-xiu div.on b{color:var(--jin)}
-.qz-xiu .xh{grid-column:1/-1;background:none;padding:6px 0 0;text-align:left;font-family:var(--font-title);font-size:12px;color:var(--faint);letter-spacing:.2em}
-.qz-xiu .xh:first-child{padding-top:0}
-.qz-set{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.qz-set select{flex:1;min-width:0}
-.qz-set #genderIn{flex:0 0 auto;width:auto}
-#qzPerspMount .qzp-drawer{margin-top:0}
-
-@media (min-width:901px){
-  .qz-wheel-card{position:sticky;top:72px}
-  .qz-wheel-card:has(+ [data-book] > .mb){position:static}
+@media (max-width:1080px){
+  .fb-leaf{grid-template-columns:minmax(0,1fr)}
+  .qz-pan{order:1} .qz-o2{order:2} .qz-o4{order:4} .qz-o5{order:5}
 }
-@media (max-width:900px){
-  .qz-layout{grid-template-columns:1fr;gap:14px}
+@media (max-width:860px){
+  .fb-birth .qz-ll{flex:1 1 6em} .fb-birth #cityIn,.fb-birth #libSel{width:auto}
+  .fb-main .qz-ll input[type=number][id]{width:100%}
+  .qz-pan .qz-wheel{max-width:560px;margin:4px auto}
+  .qz-say{order:5;flex:1 0 auto;padding-left:0}
+  .qz-pan #viewSeg{order:6}
   .qz-card{padding:12px}
-  .qz-key .pil{margin-left:0}
-  .qz-xiu b{font-size:14px}
+  .qz-xiu{grid-template-columns:28px repeat(7,minmax(0,1fr))}
+  .qz-xiu .xh{line-height:20px}
 }
 </style>
 </head>
@@ -106,118 +103,111 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 <main class="fb-main">
   <header class="fb-head">
     <div class="fb-seal" aria-hidden="true">政</div>
-    <div>
-      <h1 class="fb-title">七政四余</h1>
-      <p class="fb-sub">果老星宗 · 十一曜宫度宿度 · 命度身宫 · 校时</p>
-    </div>
+    <h1 class="fb-title">七政四余</h1>
   </header>
 
-  <section class="fb-now" aria-label="起盘">
-    <div class="qz-form">
-      <div class="fb-row">
-        <input type="datetime-local" id="whenIn" min="1885-01-01T00:00" max="2099-12-31T23:59" aria-label="出生时间（出生地钟表时间）">
-        <button class="fb-btn" id="nowBtn" type="button">此刻</button>
-        <input type="text" id="nameIn" placeholder="姓名或备注" maxlength="24" aria-label="姓名或备注">
-      </div>
-      <div class="fb-row">
-        <select id="cityIn" aria-label="出生地"></select>
-        <label class="qz-chk">纬 <input type="number" id="latIn" step="0.01" min="-89.9" max="89.9" inputmode="decimal" aria-label="北纬（南纬为负）"></label>
-        <label class="qz-chk">经 <input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" aria-label="东经（西经为负）"></label>
-        <select id="tzIn" aria-label="出生地时区"></select>
-        <label class="qz-chk" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="dstIn">夏令时</label>
-      </div>
-      <div class="qz-dst" id="dstNote" hidden></div>
+  <!-- 生辰卡：命部六页同一张（标记见八字页）。头一行认人认时，第二行认地，末尾存取；提示按需才出第三行 -->
+  <section class="fb-now fb-birth" data-fold aria-label="生辰">
+    <div class="fb-row">
+      <div class="fb-seg" id="calSeg"></div>
+      <div class="fb-seg" id="genSeg"></div>
+      <select id="genderIn" aria-label="性别" hidden><option value="1">男命</option><option value="0">女命</option></select>
+      <input type="text" id="nameIn" placeholder="姓名" maxlength="24" aria-label="姓名或备注">
+      <span class="when" id="solarRow"><input type="datetime-local" id="whenIn" min="1885-01-01T00:00" max="2099-12-31T23:59" aria-label="出生时间（出生地钟表时间）"></span>
+      <span class="when" id="lunarRow" hidden></span>
+      <button class="fb-btn" id="nowBtn" type="button">此刻</button>
     </div>
-    <div class="fb-now-ctrl qz-side">
-      <div class="fb-row">
-        <button class="fb-btn primary" id="copyBtn" type="button">复制</button>
-        <button class="fb-btn" id="aiBtn" type="button" title="把盘连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
-        <button class="fb-btn" id="linkBtn" type="button">此盘链接</button>
-        <button class="fb-btn" id="shareBtn" type="button" title="把这一盘画成一张图，可存可分享">分享图</button>
-      </div>
-      <div class="qz-set">
-        <select id="genderIn" aria-label="性别">
-          <option value="1">男命</option>
-          <option value="0">女命</option>
-        </select>
-        <select id="ljIn" aria-label="罗睺计都">
-          <option value="qing">罗睺升交 · 计都降交</option>
-          <option value="ming">罗睺降交 · 计都升交</option>
-        </select>
-      </div>
-      <p class="fb-fine">宫按回归黄道（中气分宫），宿按恒星距星。排盘全在本机计算，不上传。</p>
+    <div class="fb-row" id="placeRow">
+      <select id="cityIn" aria-label="出生地"></select>
+      <label class="qz-ll" title="北纬，南纬写负数">纬<input type="number" id="latIn" step="0.01" min="-89.9" max="89.9" inputmode="decimal" aria-label="北纬（南纬为负）"></label>
+      <label class="qz-ll" title="东经，西经写负数">经<input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" aria-label="东经（西经为负）"></label>
+      <select id="tzIn" aria-label="出生地时区"></select>
+      <label class="fb-chip" title="四柱按真太阳时定时辰；星盘按经纬度算，不受影响"><input type="checkbox" id="sunIn"><span>真太阳时</span></label>
+      <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="dstIn"><span>夏令时</span></label>
+      <select id="ljIn" aria-label="罗睺计都" title="罗睺、计都各取月亮升交点还是降交点"><option value="qing">罗升计降</option><option value="ming">罗降计升</option></select>
+      <span class="fb-row end"><button class="fb-btn ghost" id="saveBtn" type="button">存盘</button><select id="libSel" aria-label="盘库" hidden></select></span>
     </div>
+    <p class="fb-row qz-dst" id="dstNote" hidden></p>
   </section>
 
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin:0 0 16px">
-    <div class="fb-seg qz-views" id="viewSeg" role="tablist" aria-label="看什么" style="margin:0">
-      <button type="button" role="tab" data-v="pan" class="on" aria-selected="true">本盘</button>
-      <button type="button" role="tab" data-v="jiaoshi" aria-selected="false">校时</button>
-    </div>
-    <a class="fb-btn" href="/yanli/" title="进入交互式观象演理台：抬头观星、低头演理" style="border-color:rgba(217,174,78,.42);color:var(--jin)">抬头观象 · 演理台 ↗</a>
-  </div>
-
-  <div data-book="up"></div>
-  <section class="fb-card qz-key" id="keyBox" aria-label="命宫身宫"></section>
-  <div id="v-pan">
-
-  <div class="qz-layout">
-    <div class="qz-col">
-      <section class="fb-card qz-card qz-wheel-card" aria-label="七政盘">
-        <h3 id="title">七政盘<small id="subtitle"></small></h3>
-        <div class="qz-wheel" id="wheel"></div>
-        <p class="qz-cap">南上东左 · 外圈二十八宿 · 金线为命度</p>
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <div data-book="up"></div>
+      <section class="fb-card fb-pan qz-pan" aria-label="七政盘">
+        <div class="fb-ph">
+          <span class="fb-step" id="shiStep" data-unit="时辰"></span>
+          <button class="fb-btn ghost" id="nowBtn2" type="button">此刻</button>
+          <p class="qz-say" id="say"></p>
+          <span class="end"></span>
+          <div class="fb-seg" id="viewSeg" role="tablist" aria-label="看什么">
+            <button type="button" role="tab" data-v="pan" class="on" aria-selected="true">本盘</button>
+            <button type="button" role="tab" data-v="jiaoshi" aria-selected="false">校时</button>
+          </div>
+          <button class="fb-btn primary" id="copyBtn" type="button">复制</button>
+        </div>
+        <div data-view="pan">
+          <div class="qz-wheel" id="wheel"></div>
+          <div class="fb-pf">
+            <button class="fb-btn ghost" id="aiBtn" type="button" title="把盘连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
+            <button class="fb-btn ghost" id="shareBtn" type="button">分享图</button>
+            <button class="fb-btn ghost" id="linkBtn" type="button">此盘链接</button>
+            <a class="fb-btn ghost" href="/yanli/" title="抬头观星，低头演理；带着这一盘的生辰过去">演理台</a>
+          </div>
+        </div>
+        <!-- 校时：勾候选时辰或自加几段钟点，看命宫、命度在哪几分换段 -->
+        <div class="qz-js" data-view="jiaoshi" hidden>
+          <div id="jsRange"></div>
+          <p class="fb-key" id="jsKey"></p>
+          <div id="jsBar"></div>
+          <ul class="js-chg" id="jsChg"></ul>
+        </div>
       </section>
       <div data-book="down"></div>
-      <section class="fb-card qz-card" aria-label="十一曜">
-        <h3>十一曜<small>宫度 · 宿度 · 顺逆 · 所落之宫</small></h3>
-        <div style="overflow-x:auto"><table class="qz-t" id="starT"></table></div>
-      </section>
-    </div>
-    <div class="qz-col">
-      <section id="qzPerspMount" aria-label="理法透视"></section>
-      <section class="fb-card qz-card" aria-label="十二宫">
-        <h3>十二宫<small>自命宫逆布 · 宫主 · 所落之曜</small></h3>
-        <div class="qz-gong" id="gongBox"></div>
-      </section>
-      <section class="fb-card qz-card" aria-label="二十八宿">
+      <section class="fb-card qz-card qz-o5" data-view="pan" aria-label="二十八宿">
         <h3>二十八宿<small>宿主 · 今宿宽</small></h3>
         <div class="qz-xiu" id="xiuBox"></div>
       </section>
     </div>
-  </div>
-  </div>
-
-  <!-- 校时 · 两盘参看 -->
-  <div id="v-jiaoshi" hidden>
-    <section class="fb-card qz-card" aria-label="校时">
-      <h3>校时<small>勾候选时辰或自加几段钟点，看命宫、命度在哪几分换段</small></h3>
-      <div id="jsRange"></div>
-      <p class="fb-key" id="jsKey" style="margin-top:10px"></p>
-      <div id="jsBar"></div>
-      <ul class="js-chg" id="jsChg"></ul>
-    </section>
-    <section class="fb-card qz-card" aria-label="两盘参看">
-      <h3>两盘参看<small>亮的是两盘不同处</small></h3>
-      <div class="js-pick">
-        <label class="js-rg">甲 <input type="time" id="jsA" step="60" aria-label="甲盘出生钟点"></label>
-        <label class="js-rg">乙 <input type="time" id="jsB" step="60" aria-label="乙盘出生钟点"></label>
-        <button class="fb-btn" type="button" id="jsUseB">按乙盘起盘</button>
-      </div>
-      <div class="js-two">
-        <div><p class="fb-fine" id="jsCapA"></p><div class="qz-wheel" id="jsWA"></div></div>
-        <div><p class="fb-fine" id="jsCapB"></p><div class="qz-wheel" id="jsWB"></div></div>
-      </div>
-      <div style="overflow-x:auto;margin-top:12px"><table class="js-cmp" id="jsCmp"></table></div>
-    </section>
-    <section class="fb-card qz-card" aria-label="事件对照">
-      <h3>事件对照<small>事发那天十一曜入哪一段盘的命宫与此事之宫</small></h3>
-      <div id="jsEv"></div>
-      <div id="jsHits"></div>
-    </section>
+    <aside class="fb-side">
+      <section class="qz-o2" aria-label="四柱">
+        <h3>四柱<small id="pilBy"></small></h3>
+        <div class="qz-bz" id="pillars"></div>
+      </section>
+      <section class="qz-o2" aria-label="命主身主">
+        <h3>命身<small id="dayNight"></small></h3>
+        <dl class="fb-dl" id="keyBox"></dl>
+      </section>
+      <section class="qz-o4" data-view="pan" aria-label="十二宫">
+        <h3>十二宫<small>自命宫逆布</small></h3>
+        <div class="qz-gong" id="gongBox"></div>
+      </section>
+      <section data-view="pan" aria-label="十一曜">
+        <h3>十一曜</h3>
+        <table class="qz-t" id="starT"></table>
+      </section>
+    </aside>
   </div>
 
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
+  <section class="qz-below" id="qzPerspMount" data-view="pan" aria-label="理法透视"></section>
+
+  <section class="fb-card qz-card qz-below" data-view="jiaoshi" aria-label="两盘参看" hidden>
+    <h3>两盘参看<small>亮的是两盘不同处</small></h3>
+    <div class="js-pick">
+      <label class="js-rg">甲 <input type="time" id="jsA" step="60" aria-label="甲盘出生钟点"></label>
+      <label class="js-rg">乙 <input type="time" id="jsB" step="60" aria-label="乙盘出生钟点"></label>
+      <button class="fb-btn" type="button" id="jsUseB">按乙盘起盘</button>
+    </div>
+    <div class="js-two">
+      <div><p class="fb-fine" id="jsCapA"></p><div class="qz-wheel" id="jsWA"></div></div>
+      <div><p class="fb-fine" id="jsCapB"></p><div class="qz-wheel" id="jsWB"></div></div>
+    </div>
+    <table class="js-cmp" id="jsCmp"></table>
+  </section>
+  <section class="fb-card qz-card qz-below" data-view="jiaoshi" aria-label="事件对照" hidden>
+    <h3>事件对照<small>事发那天十一曜入哪一段盘的命宫与此事之宫</small></h3>
+    <div id="jsEv"></div>
+    <div id="jsHits"></div>
+  </section>
 </main>
 
 <script src="/qimen/jieqi.js?v=1"></script>
@@ -225,13 +215,14 @@ table.qz-t{width:100%;border-collapse:collapse;font-size:13px}
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
 <script src="/qizheng/qizheng.js?v=4"></script>
-<script src="/qizheng/wheel.js?v=1"></script>
+<script src="/qizheng/wheel.js?v=2"></script>
 <script src="/qizheng/qz-engine.js?v=1"></script>
 <script src="/qizheng/qz-lexicon.js?v=1"></script>
 <script src="/qizheng/qz-perspective.js?v=1"></script>
+<script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=29"></script>
+<script src="/fabao/fabao.js?v=30"></script>
 <script>
 (function () {
 'use strict';
@@ -247,19 +238,21 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 无痕模式 */ } }
 };
 const guess = window.QJ_CITIES.guess();
-const view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], luoji: 'qing', male: true }, store.get(LS_VIEW, {}));
+const view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], luoji: 'qing', male: true, sun: false }, store.get(LS_VIEW, {}));
 const saveView = () => store.set(LS_VIEW, view);
-let C = null, P = null, wheelStarPos = {}, perspCtrl = null;
+let C = null, P = null, wheelStarPos = {}, perspCtrl = null, noLat = false, noLon = false;      // 带来的生辰没记经纬度：先按这里的排，提一句，也不写进共享生辰
 
 window.QJ_CITIES.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');
 function syncUI() {
   $('cityIn').value = CITY_LIST.some(c => c[0] === view.city) ? view.city : '';
   $('latIn').value = view.lat; $('lonIn').value = view.lon; $('tzIn').value = String(view.tz); $('ljIn').value = view.luoji;
-  if ($('genderIn')) $('genderIn').value = view.male === false ? '0' : '1';
+  $('genderIn').value = view.male === false ? '0' : '1'; $('sunIn').checked = !!view.sun;
 }
+const NL = window.QJ_NONGLI.mount();      // 公历、农历两格，乾造、坤造两格
 
 /* ================ 起盘 ================ */
+let isNow = false;               // 是不是按「此刻」起的；亲手选的时刻、写了名字的，换到哪一页都带着
 function cast() {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec($('whenIn').value);
   if (!m) { F.toast('日期不对'); return; }
@@ -269,33 +262,38 @@ function cast() {
   const male = view.male !== false;
   C = QZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lat: +view.lat, lon: +view.lon, luoji: view.luoji });
   C.name = $('nameIn').value.trim();
-  P = BZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lon: +view.lon, male });
+  P = BZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lon: view.sun ? +view.lon : null, male });      // 四柱按钟表时间，开了「真太阳时」才按真太阳时
   const dn = $('dstNote');
   // 出生地当年当时钟表实际用的时区（台湾日治 UTC+9、历年日光节约时间、大陆 1986–1991 夏令时……），与所选不合就提一句
   const zc = window.QJ_CITIES.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi });
-  if (zc) {
-    dn.hidden = false;
-    dn.innerHTML = `${esc(zc.text)}<button class="fb-btn" type="button" id="dstBtn">${esc(zc.btn)}</button>`;
-    $('dstBtn').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; saveView(); syncUI(); cast(); F.toast('已' + zc.btn); };
-  } else dn.hidden = true;
+  dn.hidden = !zc && !noLat;
+  dn.innerHTML = (noLat ? `此盘没记出生地${noLon ? '' : '纬度'}，暂按${esc(view.city || '北纬 ' + view.lat + ' ')}排，命宫或有出入，请选一下出生地。` : '') + (zc ? `${esc(zc.text)}<button class="fb-btn" type="button" id="dstBtn">${esc(zc.btn)}</button>` : '');
+  if (zc) $('dstBtn').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; saveView(); syncUI(); cast(); F.toast('已' + zc.btn); };
   render(); writeURL();
-  F.birth.save({ when: $('whenIn').value, name: C.name, male, tz: +view.tz, lon: +view.lon, lat: +view.lat, dst, city: view.city || '' });
+  NL.sync();
+  const when = $('whenIn').value.slice(0, 16);
+  F.birth.save({ when, name: C.name, now: isNow && !C.name, male, tz: +view.tz, lon: noLon ? null : +view.lon, lat: noLat ? null : +view.lat, sun: !!view.sun, dst, city: noLat ? '' : view.city || '' });
+  F.sum([C.name, male ? '乾造' : '坤造', when.replace('T', ' '), zc ? (zc.kind === 'tz' ? '时区待核' : '夏令时待核') : '', P && P.solar ? `真太阳时 ${hm(P.clock)}` : '', noLat ? '暂按' + (view.city || '北纬' + view.lat) : view.city].filter(Boolean).join(' '));
 }
+const hm = f => `${pad(f.h)}:${pad(f.mi)}`;
+// 盘头翻时辰：前后各挪一个时辰
+const shiLab = F.stepper($('shiStep'), n => {
+  if (!C) return;
+  const i = C.input, t = new Date(Date.UTC(i.y, i.mo - 1, i.d, i.h + 2 * n, i.mi)), y = t.getUTCFullYear();
+  if (y < 1885 || y > 2099) { F.toast('只排 1885–2099 年'); return; }
+  isNow = false; $('whenIn').value = t.toISOString().slice(0, 16); cast();
+});
 
-const xd = (i, deg) => `${QZ.XIU[i].n}${QZ.cnNum(Math.floor(deg))}度`;
+const WX = '木火土金水', xd = (i, deg) => `${QZ.XIU[i].n}${QZ.cnNum(Math.floor(deg))}度`;
 window.TONGCAN_SUM = () => C ? `${C.name ? C.name + ' · ' : ''}命宫${Z[C.ming.zhi]} · 命度${xd(C.ming.xiu, C.ming.xdeg)} · 命主${ST[C.mingZhu].n}` : '';   // 「记一笔」带去命簿的一句
 function render() {
-  const inp = C.input, M = C.ming;
-  $('title').innerHTML = `${C.name ? esc(C.name) + ' · ' : ''}七政盘<small>${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''} ${tzLabel(+inp.tz)} · ${Math.abs(inp.lat).toFixed(2)}°${inp.lat >= 0 ? 'N' : 'S'} ${Math.abs(inp.lon).toFixed(2)}°${inp.lon >= 0 ? 'E' : 'W'}</small>`;
-  $('keyBox').innerHTML = `
-    <span class="it">命宫<b class="jin">${Z[M.zhi]}宫${QZ.CI[M.zhi]}</b></span>
-    <span class="it">命度<b class="jin">${xd(M.xiu, M.xdeg)}</b></span>
-    <span class="it">命主<b>${ST[C.mingZhu].n}</b></span>
-    <span class="it">度主<b>${ST[C.duZhu].n}</b></span>
-    <span class="it">身宫<b>${Z[C.shen.zhi]}宫${QZ.CI[C.shen.zhi]}</b></span>
-    <span class="it">身主<b>${ST[C.shenZhu].n}</b></span>
-    <span class="it">${C.day ? '昼生' : '夜生'}</span>
-    ${P ? `<span class="pil" title="四柱（真太阳时）">${P.pillars.map(p => `<span>${p.name}</span>`).join('')}</span>` : ''}`;
+  const M = C.ming, two = (a, x, b, y) => `<div class="two"><dt>${a}</dt><dd><b>${x}</b></dd><dt>${b}</dt><dd><b>${y}</b></dd></div>`;
+  $('say').innerHTML = `命宫<b>${Z[M.zhi]}宫</b>命度<b>${xd(M.xiu, M.xdeg)}</b>`;
+  shiLab(P ? P.pillars[3].name + '时' : hm(C.input));
+  $('pilBy').textContent = !P ? '' : P.solar ? `按真太阳时 ${hm(P.clock)}` : P.input.dst ? `按标准时 ${hm(P.std)}` : '按钟表时间';
+  $('pillars').innerHTML = P ? P.pillars.map((p, i) => `<div><small>${'年月日时'[i]}</small><span class="p"><i data-w="${WX[BZ.GAN_WX[p.gan]]}">${p.name[0]}</i><i data-w="${WX[BZ.ZHI_WX[p.zhi]]}">${p.name[1]}</i></span></div>`).join('') : '';
+  $('dayNight').textContent = C.day ? '昼生' : '夜生';
+  $('keyBox').innerHTML = two('命宫', `${Z[M.zhi]}宫${QZ.CI[M.zhi]}`, '命度', xd(M.xiu, M.xdeg)) + two('命主', ST[C.mingZhu].n, '度主', ST[C.duZhu].n) + two('身宫', `${Z[C.shen.zhi]}宫${QZ.CI[C.shen.zhi]}`, '身主', ST[C.shenZhu].n);
   wheelStarPos = {};
   $('wheel').innerHTML = wheelSVG(C, wheelStarPos);
   renderStars(); renderGong(); renderXiu();
@@ -309,15 +307,15 @@ const wheelSVG = window.QZ_WHEEL.svg;   // 圆盘：/qizheng/wheel.js（合参�
 function renderStars() {
   $('starT').innerHTML = '<tr><th>曜</th><th>宫</th><th>宫度</th><th>宿度</th><th></th><th>落</th></tr>' + C.stars.map((s, k) => {
     const tags = (s.still ? '<span class="tg r">留</span>' : s.retro ? '<span class="tg r">逆</span>' : '') + (s.yuan ? '<span class="tg y">垣</span>' : '');
-    return `<tr data-w="${s.wx}"${k === 7 ? ' class="grp"' : ''}><td><span class="n">${s.n}</span></td><td>${Z[s.zhi]}宫${QZ.CI[s.zhi]}</td><td class="deg">${QZ.dm(s.gdeg)}</td><td><span class="xd">${xd(s.xiu, s.xdeg)}</span> <span class="deg">${QZ.dm(s.xdeg)}</span></td><td>${tags}</td><td>${C.gongs[s.zhi].house}</td></tr>`;
-  }).join('') + `<tr class="grp hl"><td><span class="n">命度</span></td><td>${Z[C.ming.zhi]}宫${QZ.CI[C.ming.zhi]}</td><td class="deg">${QZ.dm(C.ming.gdeg)}</td><td><span class="xd">${xd(C.ming.xiu, C.ming.xdeg)}</span> <span class="deg">${QZ.dm(C.ming.xdeg)}</span></td><td></td><td>命宫</td></tr>`
-    + `<tr><td><span class="n">天顶</span></td><td>${Z[C.mcPt.zhi]}宫${QZ.CI[C.mcPt.zhi]}</td><td class="deg">${QZ.dm(C.mcPt.gdeg)}</td><td><span class="xd">${xd(C.mcPt.xiu, C.mcPt.xdeg)}</span> <span class="deg">${QZ.dm(C.mcPt.xdeg)}</span></td><td></td><td>${C.gongs[C.mcPt.zhi].house}</td></tr>`;
+    return `<tr data-w="${s.wx}"${k === 7 ? ' class="grp"' : ''}><td><span class="n">${s.n}</span></td><td>${Z[s.zhi]}<small>宫${QZ.CI[s.zhi]}</small></td><td class="deg">${QZ.dm(s.gdeg)}</td><td><span class="xd">${xd(s.xiu, s.xdeg)}</span> <span class="deg">${QZ.dm(s.xdeg)}</span></td><td>${tags}</td><td>${C.gongs[s.zhi].house}</td></tr>`;
+  }).join('') + `<tr class="grp"><td><span class="n">命度</span></td><td>${Z[C.ming.zhi]}<small>宫${QZ.CI[C.ming.zhi]}</small></td><td class="deg">${QZ.dm(C.ming.gdeg)}</td><td><span class="xd">${xd(C.ming.xiu, C.ming.xdeg)}</span> <span class="deg">${QZ.dm(C.ming.xdeg)}</span></td><td></td><td>命宫</td></tr>`
+    + `<tr><td><span class="n">天顶</span></td><td>${Z[C.mcPt.zhi]}<small>宫${QZ.CI[C.mcPt.zhi]}</small></td><td class="deg">${QZ.dm(C.mcPt.gdeg)}</td><td><span class="xd">${xd(C.mcPt.xiu, C.mcPt.xdeg)}</span> <span class="deg">${QZ.dm(C.mcPt.xdeg)}</span></td><td></td><td>${C.gongs[C.mcPt.zhi].house}</td></tr>`;
 }
 function renderGong() {
   $('gongBox').innerHTML = C.houses.map(h => {
     const g = C.gongs[h.zhi], ming = h.k === 0, shen = h.zhi === C.shen.zhi;
     const stars = g.stars.map(id => { const s = C.byId[id]; return `<span data-w="${s.wx}"><b>${s.n}</b> <i>${xd(s.xiu, s.xdeg)}${s.retro ? '逆' : ''}</i></span>`; }).join('');
-    return `<div class="g${ming ? ' ming' : ''}${shen ? ' shen' : ''}"><span class="h">${h.n}${shen ? '<small style="color:var(--zi-2);font-weight:400"> 身</small>' : ''}</span><span class="z">${Z[h.zhi]}<small>${QZ.CI[h.zhi]}</small></span><span class="l">${ST[g.lord].s}主</span><span class="s">${stars || '<i>空宫</i>'}</span></div>`;
+    return `<div class="g${ming ? ' ming' : ''}${shen ? ' shen' : ''}"><span class="h">${h.n}${shen ? '<small> 身</small>' : ''}</span><span class="z">${Z[h.zhi]}<small>${QZ.CI[h.zhi]}</small></span><span class="l">${ST[g.lord].s}主</span><span class="s">${stars || '<i>空宫</i>'}</span></div>`;
   }).join('');
 }
 function renderXiu() {
@@ -332,9 +330,10 @@ const head = () => {
 };
 function linkUrl() {
   const u = new URL(location.href); u.search = ''; u.hash = '';
-  u.searchParams.set('d', $('whenIn').value); u.searchParams.set('lat', view.lat); u.searchParams.set('lon', view.lon); u.searchParams.set('tz', view.tz);
+  u.searchParams.set('d', $('whenIn').value); if (!noLat) u.searchParams.set('lat', view.lat); if (!noLon) u.searchParams.set('lon', view.lon); u.searchParams.set('tz', view.tz);
   u.searchParams.set('g', view.male === false ? '0' : '1');
   if ($('dstIn').checked) u.searchParams.set('dst', '1');
+  if (view.sun) u.searchParams.set('sun', '1');
   if (view.luoji === 'ming') u.searchParams.set('lj', 'ming');
   if (C && C.name) u.searchParams.set('n', C.name);
   if (tab === 'jiaoshi') u.searchParams.set('v', 'jiaoshi');
@@ -379,7 +378,7 @@ let tab = 'pan', jsData = null, jsAB = null;
 function setTab(v, quiet) {
   tab = v === 'jiaoshi' ? 'jiaoshi' : 'pan';
   document.querySelectorAll('#viewSeg button').forEach(b => { const on = b.dataset.v === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  $('v-pan').hidden = tab !== 'pan'; $('v-jiaoshi').hidden = tab !== 'jiaoshi';
+  document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view !== tab; });
   if (C && tab === 'jiaoshi') renderJiaoshi();
   if (C && !quiet) writeURL();
 }
@@ -461,20 +460,49 @@ $('jsUseB').onclick = () => {
   if (!jsData) return;
   const m = jsAB.b, i = C.input;
   $('whenIn').value = `${i.y}-${pad(i.mo)}-${pad(i.d)}T${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-  cast(); F.toast('已按 ' + JS.fmt(m) + ' 起盘');
+  isNow = false; cast(); F.toast('已按 ' + JS.fmt(m) + ' 起盘');
 };
 
 /* ================ 表单 ================ */
-$('nowBtn').onclick = () => { const t = new Date(Date.now() + (+view.tz) * 3600e3); $('whenIn').value = `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}T${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`; cast(); };
-$('whenIn').onchange = cast;
+$('nowBtn').onclick = $('nowBtn2').onclick = () => { $('whenIn').value = new Date(Date.now() + (+view.tz) * 3600e3).toISOString().slice(0, 16); $('dstIn').checked = false; isNow = true; cast(); };
+$('whenIn').onchange = () => { isNow = false; cast(); };
+$('sunIn').onchange = () => { view.sun = $('sunIn').checked; saveView(); cast(); };
 $('nameIn').onchange = cast;
-$('cityIn').onchange = () => { const c = CITY_LIST.find(x => x[0] === $('cityIn').value); if (c) { Object.assign(view, { city: c[0], lon: c[1], lat: c[2], tz: c[3] }); saveView(); syncUI(); cast(); } else { view.city = ''; $('latIn').focus(); } };
-$('latIn').onchange = () => { const v = parseFloat($('latIn').value); if (isFinite(v) && Math.abs(v) < 90) { view.lat = v; view.city = ''; saveView(); syncUI(); cast(); } else F.toast('纬度应在 −90 到 90 之间'); };
-$('lonIn').onchange = () => { const v = parseFloat($('lonIn').value); if (isFinite(v) && Math.abs(v) <= 180) { view.lon = v; view.city = ''; saveView(); syncUI(); cast(); } else F.toast('经度应在 −180 到 180 之间'); };
+$('cityIn').onchange = () => { const c = CITY_LIST.find(x => x[0] === $('cityIn').value); if (c) { noLat = noLon = false; Object.assign(view, { city: c[0], lon: c[1], lat: c[2], tz: c[3] }); saveView(); syncUI(); cast(); } else { view.city = ''; $('latIn').focus(); } };
+$('latIn').onchange = () => { const v = parseFloat($('latIn').value); if (isFinite(v) && Math.abs(v) < 90) { view.lat = v; view.city = ''; noLat = false; saveView(); syncUI(); cast(); } else F.toast('纬度应在 −90 到 90 之间'); };
+$('lonIn').onchange = () => { const v = parseFloat($('lonIn').value); if (isFinite(v) && Math.abs(v) <= 180) { view.lon = v; view.city = ''; noLon = false; saveView(); syncUI(); cast(); } else F.toast('经度应在 −180 到 180 之间'); };
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); cast(); };
 $('dstIn').onchange = cast;
 $('ljIn').onchange = () => { view.luoji = $('ljIn').value; saveView(); cast(); };
 $('genderIn').onchange = () => { view.male = $('genderIn').value !== '0'; saveView(); cast(); };
+
+/* ================ 存取：与八字页同一个盘库 ================ */
+const LS_LIB = 'bazi.lib.v1';
+function renderLib() {
+  const lib = store.get(LS_LIB, []);
+  $('libSel').hidden = !lib.length;
+  $('libSel').innerHTML = `<option value="">盘库 ${lib.length}</option>` + lib.map((e, i) => `<option value="${i}">${esc(e.name || '无名')} · ${esc(e.pillars || '')} · ${e.male === false ? '坤' : '乾'}</option>`).join('');
+}
+$('saveBtn').onclick = () => {
+  if (!C || !P) return;
+  const lib = store.get(LS_LIB, []), sig = e => JSON.stringify([e.when, e.male !== false, +e.tz, !!e.dst, !!e.sun, e.city || '', +e.lon]);
+  const s = { cal: 'solar', male: view.male !== false, name: C.name, tz: +view.tz, city: view.city, lon: +view.lon, lat: +view.lat, sun: !!view.sun, zi: store.get('bazi.view.v1', {}).zi || 'next', dst: $('dstIn').checked, when: $('whenIn').value.slice(0, 16), pillars: P.pillars.map(p => p.name).join(' '), saved: Date.now() };
+  const i = lib.findIndex(e => sig(e) === sig(s));
+  if (i >= 0) lib[i] = s; else lib.unshift(s);
+  store.set(LS_LIB, lib.slice(0, 300)); renderLib(); F.toast('已存入盘库（只存在这台设备）');
+};
+$('libSel').onchange = () => {
+  const e = store.get(LS_LIB, [])[$('libSel').value];
+  if (!e) return;
+  let when = e.when;
+  if (e.cal === 'lunar') { const t = window.QJ_LUNAR.toSolar(+e.ly, parseInt(e.lm, 10), +e.ld, /\+$/.test(e.lm)); if (!t) return; when = `${t.y}-${pad(t.m)}-${pad(t.d)}T${e.lt || '12:00'}`; }
+  const c = CITY_LIST.find(x => x[0] === e.city) || CITY_LIST.find(x => Math.abs(x[1] - e.lon) < 0.005 && (e.lat == null || Math.abs(x[2] - e.lat) < 0.005));
+  noLon = false; noLat = e.lat == null && !c;      // 八字页存的自定义经度没有纬度
+  Object.assign(view, { male: e.male !== false, tz: +e.tz, city: c ? c[0] : '', lon: +e.lon, lat: e.lat != null ? +e.lat : c ? c[2] : view.lat, sun: !!e.sun });
+  $('whenIn').value = when; $('nameIn').value = e.name || ''; $('dstIn').checked = !!e.dst;
+  isNow = false; saveView(); syncUI(); cast();
+};
+renderLib();
 
 if (window.QZ_PERSPECTIVE && $('qzPerspMount')) {
   perspCtrl = window.QZ_PERSPECTIVE.mountPerspectivePanel($('qzPerspMount'), {
@@ -500,14 +528,20 @@ else if (F && F.birth && F.birth.load) {
   const sb = F.birth.load();
   if (sb && typeof sb.male === 'boolean') view.male = sb.male;
 }
+// 真太阳时听共享生辰的（八字页那个开关）；网址带着一盘的听网址，没写就是不开
+const last = F.birth.load();
+view.sun = q.get('d') ? q.get('sun') === '1' : !!(last && last.sun);
 syncUI();
 setTab(q.get('v') === 'jiaoshi' ? 'jiaoshi' : 'pan', true);
 if (q.get('d')) {
-  const lat = q.get('lat') != null ? +q.get('lat') : view.lat, lon = q.get('lon') != null ? +q.get('lon') : view.lon;
-  const c = CITY_LIST.find(x => Math.abs(x[2] - lat) < 0.005 && Math.abs(x[1] - lon) < 0.005);
+  noLat = !q.get('lat'); noLon = !q.get('lon');
+  let lat = noLat ? view.lat : +q.get('lat');
+  const lon = noLon ? view.lon : +q.get('lon'), c = CITY_LIST.find(x => Math.abs(x[1] - lon) < 0.005 && (noLat || Math.abs(x[2] - lat) < 0.005));
+  if (noLat && c) { lat = c[2]; noLat = noLon; }      // 只带了经度，认得出是哪座城
   Object.assign(view, { lat, lon, tz: q.get('tz') != null ? +q.get('tz') : view.tz, city: c ? c[0] : '' });
   syncUI();
   $('whenIn').value = q.get('d'); $('nameIn').value = q.get('n') || ''; $('dstIn').checked = q.get('dst') === '1';
+  isNow = !!last && !!last.now && last.when === q.get('d');
   cast();
 } else $('nowBtn').click();
 })();

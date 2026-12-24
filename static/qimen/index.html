@@ -21,464 +21,415 @@
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/fabao/fabao.css?v=12">
+<link rel="stylesheet" href="/fabao/fabao.css?v=13">
 <style>
-/* 奇门手记 · 盘面与表单（外框见 /fabao/fabao.css） */
-:root{ --qi:#E7C77E; }  /* 三奇：淡金，比局数那一处金轻一档 */
+/* 奇门手记 · 盘面与旁注（外框、一叶盘的版面见 /fabao/fabao.css） */
 
-/* ---------- 此刻面板里的局 ---------- */
-.qm-sub{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center}
-.qm-sub .sep{color:var(--faint)}
-.qm-sub b{color:var(--fg);font-weight:400;font-family:var(--font-title)}
-.qm-jie{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:12px;color:var(--faint);letter-spacing:.05em}
-.qm-jie b{color:var(--muted);font-weight:400;font-family:var(--font-title)}
-.qm-jie .qm-sch{color:var(--zi-2)}
-#schoolKou b{font-weight:400;color:var(--fg-2)}
-.qm-set select#schoolSel{flex:1;max-width:16em}
-.override{display:none;gap:8px;align-items:center}
-.override.on{display:flex}
-.override select{flex:1}
+/* ---------- 输入：头一行时刻与所问；定局法、所在地、年命、显示在「改局」那一行 ---------- */
+.qm-now { display: flex; flex-direction: column; gap: 8px; }
+.qm-now #dtInput { width: 14.5em; }
+.qm-now #fQ { flex: 0 1 26em; }
+.qm-now #setBtn { margin-left: auto; }
+.qm-set select { max-width: 9em; }
+.qm-set input[type=number] { width: 5.8em; }
+.qm-set #mingIn { width: 7.2em; }
+.qm-set .show { margin-left: auto; display: flex; gap: 8px; }
 
-/* ---------- 布局：左盘右记 ---------- */
-.qm-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
-.qm-chart-card{padding:14px;position:sticky;top:calc(var(--top-h) + 16px)}
-.qm-key{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:10px;font-size:12px;color:var(--faint);letter-spacing:.05em}
-.qm-key i{font-style:normal;display:inline-block;padding:0 4px;margin-right:4px;border-radius:2px;font-size:12px;line-height:16px}
-.qm-key .u-zf{border-bottom:2px solid var(--zhu);border-radius:0;color:var(--fg-2)}
-.qm-key .u-zs{border-bottom:2px solid var(--qing);border-radius:0;color:var(--fg-2)}
-.qm-key .bx-h{outline:1.5px solid var(--zhu);color:var(--fg-2)}
-.qm-key .bx-d{outline:1.5px dashed var(--jin);color:var(--fg-2)}
-.qm-tgs{display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
-.qm-tg{font-size:12px;color:var(--faint);border:1px solid var(--rule-2);border-radius: var(--r-sm);padding:2px 10px;font-family:var(--font-title);letter-spacing:.08em}
-.qm-tg.on{color:var(--fg-2);border-color:var(--zi-2)}
-.qm-set{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px;font-size:13px;color:var(--muted)}
-.qm-set summary{cursor:pointer;text-align:center;font-family:var(--font-title);font-size:12px;letter-spacing:.15em;color:var(--faint);list-style:none}
-.qm-set summary::-webkit-details-marker{display:none}
-.qm-set summary b{font-weight:400;color:var(--zi-2)}
-.qm-set .set-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.qm-set .set-row > label{font-family:var(--font-title);font-size:12px;letter-spacing:.15em;color:var(--muted);min-width:4.5em}
-.qm-set select,.qm-set input{background:var(--bg-3);border:1px solid var(--rule-2);border-radius:var(--r-sm);padding:5px 8px;font-size:13px;min-width:0}
-.qm-set input[type=number]{width:7.5em}
-.qm-set .out{font-size:12px;color:var(--zi-2);font-family:var(--font-title)}
-.qm-side .fb-seg{display:flex;width:100%}
-/* 白话断语 */
-.qm-verdict{background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:12px;--vc:var(--muted)}
-.qm-verdict.g-上吉,.qm-verdict.g-吉{--vc:var(--lv)}
-.qm-verdict.g-次,.qm-verdict.g-凶{--vc:var(--zhu)}
-.qm-verdict .v-top{display:flex;align-items:center;gap:10px}
-.qm-verdict .v-g{font-family:var(--font-title);font-weight:700;font-size:20px;color:var(--vc);letter-spacing:.1em;min-width:2.4em}
-.qm-verdict .v-t{font-family:var(--font-title);font-size:12px;color:var(--muted);letter-spacing:.2em;white-space:nowrap}
-.qm-verdict .v-bar{flex:1;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden;min-width:40px}
-.qm-verdict .v-bar i{display:block;height:100%;background:var(--vc);border-radius:3px}
-.qm-verdict .v-n{font-family:var(--font-mark);font-size:12px;color:var(--faint);min-width:2em;text-align:right}
-.qm-verdict .v-s{margin-top:6px;font-size:14px;line-height:1.7;color:var(--fg-2)}
-.qm-verdict .v-s .con{color:var(--zhu)}
-.qm-verdict details{margin-top:4px}
-.qm-verdict summary{cursor:pointer;font-size:12px;color:var(--faint);letter-spacing:.15em;list-style:none}
-.qm-verdict summary::-webkit-details-marker{display:none}
-.qm-verdict summary::before{content:"＋ ";color:var(--zi-2)}
-.qm-verdict details[open] summary::before{content:"－ "}
-.qm-verdict ul{list-style:none;margin-top:4px}
-.qm-verdict li button{display:flex;gap:8px;width:100%;text-align:left;padding:5px 0;border-top:1px solid var(--rule);font-size:13px;color:var(--fg-2);line-height:1.6}
-.qm-verdict li button:hover{color:var(--fg)}
-.qm-verdict li .sc{font-family:var(--font-mark);font-size:12px;min-width:3em;text-align:right;margin-left:auto;color:var(--faint)}
-.qm-verdict li .sc.p{color:var(--lv)} .qm-verdict li .sc.n{color:var(--zhu)}
-.qm-side .fb-seg button{padding:8px 0;font-size:14px}
+/* ---------- 盘头 ---------- */
+.qm-ju { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-width: 0; font-family: var(--font-title); }
+.qm-ju #juMain { font-family: var(--font-title); font-weight: 600; font-size: 20px; letter-spacing: .08em; }
+.qm-ju #juMain small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--fg-2); }
+.qm-ju .bad { font-size: 12px; }
+.qm-ju #zhuLine { display: none; }
+.qm-duan { display: inline-flex; align-items: center; margin-left: 12px; font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; }
+.qm-duan b { margin-left: 6px; font-family: var(--font-title); font-size: 20px; font-weight: 600; letter-spacing: .08em; color: var(--jin); }
 
-/* ---------- 盘 ---------- */
-.chart{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:520px;margin:0 auto}
-.palace{
-  background:var(--bg-3);border:1px solid var(--rule-2);border-radius:8px;
-  aspect-ratio:1;position:relative;padding:7px 8px 6px;
-  display:grid;grid-template-rows:auto 1fr auto auto;overflow:hidden;
-  font-family:var(--font-title);
+/* ---------- 九宫：宫与宫只隔一条细线，线接到版框 ---------- */
+.chart {
+  --h: 180px; --l: 58px; --nm: 42px; --n1: 30px;      /* 宫高；神星门这一列的左距、宽，与干的间隔 */
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+  background: var(--rule); border: solid var(--rule); border-width: 1px 0; font-family: var(--font-title);
 }
-.chart.live .palace{cursor:pointer}
-.chart.live .palace:hover{border-color:var(--zi-2)}
-.palace.sel{outline:2px solid var(--zi-2);outline-offset:1px}
-.palace > *{position:relative;z-index:1}
-.palace .pc-top{display:flex;align-items:center;gap:5px;min-height:18px}
-.palace .hid{font-size:.75rem;color:var(--faint);font-weight:400}
-.palace .god{font-size:.75rem;color:var(--zi-2);letter-spacing:.06em}
-.palace .badges{margin-left:auto;display:flex;gap:2px}
-.palace .badges i{font-style:normal;width:16px;height:16px;border-radius:50%;font-size:.75rem;display:flex;align-items:center;justify-content:center;line-height:1}
-.palace .b-ma{background:var(--zhu);color:#fff}
-.palace .b-kong.h{background:rgba(224,122,98,.22);color:var(--zhu);border:1px solid rgba(224,122,98,.7)}
-.palace .b-kong.d{color:var(--muted);border:1px dashed var(--faint)}
-.palace .b-ming{background:var(--zi);color:#fff}
-.palace .pc-star{display:flex;align-items:center;justify-content:center;gap:3px;font-size:1.05rem;line-height:1.2;white-space:nowrap}
-.palace .star{color:var(--fg)}
-.palace .star.zf,.palace .door.zs{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.palace .star.zf{text-decoration-color:var(--zhu)}
-.palace .door.zs{text-decoration-color:var(--qing)}
-.palace .ji{font-size:.78rem}
-.palace .stm{font-weight:600;color:var(--fg);padding:0 1px;border-radius:3px}
-.palace .stm.qi{color:var(--qi)}
-.palace .stm.hs{outline:1.5px solid var(--zhu);outline-offset:0}
-.palace .stm.ds{outline:1.5px dashed var(--jin);outline-offset:0}
-.palace .stm.hs.ds{outline:1.5px solid var(--zhu);box-shadow:0 0 0 3px rgba(217,174,78,.35)}
-.palace .mk{font-size:.75rem;color:var(--zhu);font-weight:400;vertical-align:super;margin:0 1px;letter-spacing:0}
-.palace .pc-door{text-align:center;font-size:1rem;line-height:1.25;letter-spacing:.03em}
-.palace .door{color:var(--qing)}
-.palace .pc-bot{display:flex;justify-content:space-between;align-items:flex-end;min-height:18px;margin-top:2px}
-.palace .dgod{font-size:.75rem;color:var(--faint)}
-.palace .earth .stm{font-size:1.05rem;color:var(--muted)}
-.palace .earth .stm.qi{color:var(--qi)}
-.palace .pnum{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:2.4rem;color:rgba(169,148,224,.07);font-weight:900;line-height:1;pointer-events:none;z-index:0}
-.palace.kong{background:repeating-linear-gradient(135deg,transparent 0 12px,rgba(224,122,98,.07) 12px 13px),var(--bg-3)}
-.palace.dkong:not(.kong){background:repeating-linear-gradient(135deg,transparent 0 12px,rgba(163,157,176,.06) 12px 13px),var(--bg-3)}
-.palace.zhifu{border-color:var(--zhu)}
-.palace.zhishi{border-color:var(--qing);box-shadow:0 0 16px -6px rgba(143,176,216,.55)}
-.palace.yongshen{outline:1.5px dashed var(--zi-2);outline-offset:-5px}
-.palace .ys{position:absolute;left:50%;transform:translateX(-50%);bottom:5px;font-size:.75rem;line-height:1.5;color:var(--zi-2);border:1px solid var(--zi-2);padding:0 4px;border-radius:2px;background:var(--bg-3);z-index:2;white-space:nowrap;letter-spacing:.05em}
-.palace.center{display:flex;flex-direction:column;justify-content:center;align-items:center;background:none;border-style:dashed}
-.palace.center .hid{position:absolute;left:8px;top:7px}
-.palace.center .earthstem .stm{font-size:1.4rem;color:var(--fg)}
-.palace.center .earthstem::before,.palace.center .earthstem::after{content:"";display:block;width:14px;height:1px;background:var(--zi-2);margin:6px auto;opacity:.5}
-.palace.center small{font-size:.75rem;color:var(--faint);letter-spacing:.15em;writing-mode:vertical-rl;position:absolute;right:8px;top:10px}
-.chart.no-hid .hid,.chart.no-dgod .dgod{visibility:hidden}
-/* 转盘动画：转动时让星门神可以越出本宫 */
-.chart.turning .palace{overflow:visible}
-.chart.turning .palace > *{z-index:3}
+.qm-pan .chart { margin: 0 -13px; }
+.palace {
+  position: relative; min-width: 0; height: var(--h); padding: 14px 16px 10px;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 24px 1fr 34px 40px 1fr 18px; align-items: center;
+  background: var(--bg-2); transition: background-color .16s;
+}
+.palace > * { grid-column: 1; position: relative; z-index: 1; }
+.chart.live .palace { cursor: pointer; }
+.chart.live .palace:hover { background: var(--bg-3); }
+.palace:focus-visible { outline-offset: -3px; z-index: 2; }
+.chart .palace.sel { background: linear-gradient(rgba(122, 91, 192, .16), rgba(122, 91, 192, .16)), var(--bg-2); }
+.palace.zhifu::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--zi-2); opacity: .7; pointer-events: none; }
 
-/* 同刻梅花 */
-.qm-mh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;max-width:520px;margin:10px auto 0;padding:9px 12px;
-  background:var(--bg-3);border:1px solid var(--rule);border-radius:var(--r);font-family:var(--font-title);font-size:13px;color:var(--fg-2)}
-.qm-mh .t{font-size:12px;color:var(--faint);letter-spacing:.2em;width:100%;display:flex;justify-content:space-between;align-items:center}
-.qm-mh .t a{font-size:12px;letter-spacing:.08em;color:var(--zi-2);text-decoration:none;border:1px solid var(--rule-2);border-radius: var(--r-xs);padding:1px 10px}
-.qm-mh .t a:hover{border-color:var(--zi-2);color:var(--fg)}
-.qm-mh .g{display:inline-flex;align-items:center;gap:5px}
-.qm-mh .g small{font-size:12px;color:var(--faint)}
-.qm-mh .ar{color:var(--faint)}
-.qm-mh svg{display:block;fill:var(--fg-2)}
-.qm-mh svg .dong{fill:var(--zhu)}
-.qm-mh .dg{font-size:12px;color:var(--zhu)}
+.pc-top { grid-row: 1; display: flex; align-items: center; gap: 8px; padding-left: var(--l); }
+.pc-star { grid-row: 3; justify-self: start; display: flex; align-items: center; padding-left: var(--l); }
+.pc-door { grid-row: 4; justify-self: start; margin-left: var(--l); }
+.earth { grid-row: 4; justify-self: start; margin-left: calc(var(--l) + var(--nm) + var(--n1)); }
+.pc-bot { grid-row: 6; display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 18px; color: var(--faint); }
+.pc-bot .gong { margin-left: auto; }
+
+.god { font-size: 16px; line-height: 24px; color: var(--fg-2); white-space: nowrap; }
+.hid { font-size: 12px; color: var(--faint); }
+.star { width: calc(var(--nm) + var(--n1)); font-size: 20px; line-height: 34px; color: var(--fg); white-space: nowrap; }
+.door { font-size: 20px; line-height: 34px; color: var(--fg); white-space: nowrap; }
+.stm { font-size: 28px; line-height: 30px; font-weight: 500; color: var(--fg); }
+.earth .stm { color: var(--fg-2); }
+.stm.qi { color: var(--zi-2); }
+.sky { order: 2; }
+.ji { order: 3; margin-left: 8px; }
+.ji .stm { font-size: 20px; }
+
+/* 字旁小注：上一格是身份（日干、时干、值使），下一格是毛病（击刑、入墓、门迫） */
+.nt { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: 15px 15px; align-content: center; justify-content: start; align-items: center; column-gap: 3px; }
+.nt > .stm, .nt > .door { grid-area: 1 / 1 / 3 / 2; line-height: 30px; }
+.nt[data-u]::before { content: attr(data-u); grid-area: 1 / 2; font-size: 12px; line-height: 14px; color: var(--zi-2); }
+.nt > .mk { grid-area: 2 / 2; font-size: 12px; line-height: 14px; color: var(--zhu); }
+
+/* 右上角：年命、马星、空亡（实圈时空，虚圈日空） */
+.badges { position: absolute; right: 0; top: 2px; display: flex; gap: 4px; }
+.badges i, .qm-key i { display: inline-grid; place-items: center; width: 20px; height: 20px; font-style: normal; font-size: 12px; line-height: 1; border-radius: 50%; }
+.b-ma { background: var(--fg-2); color: var(--bg); }
+.b-ming { background: var(--zi); color: #fff; }
+.b-kong { color: var(--fg-2); border: 1px solid var(--muted); }
+.b-kong.d { color: var(--faint); border: 1px dashed var(--faint); }
+.ys { padding: 0 5px; border-radius: var(--r-xs); background: var(--rule-2); color: var(--fg); }
+
+.palace.center { place-content: center; justify-items: center; grid-template-rows: auto auto; }
+.palace.center > * { grid-column: auto; }
+.palace.center .hid { position: absolute; left: 16px; top: 16px; }
+.palace.center small { font-size: 12px; color: var(--faint); }
+.palace.center .gong { position: absolute; right: 16px; bottom: 10px; font-size: 12px; line-height: 18px; color: var(--faint); }
+
+.chart.no-hid .hid, .chart.no-dgod .dgod { visibility: hidden; }
+/* 按「此刻」整盘转一次：转动时让星门神越出本宫 */
+.chart.turning .palace > * { z-index: 3; }
 
 /* 五行色：干、星、门、神各按五行 */
-.chart.wuxing [data-w="木"]{color:var(--wx-mu)}
-.chart.wuxing [data-w="火"]{color:var(--wx-huo)}
-.chart.wuxing [data-w="土"]{color:var(--wx-tu)}
-.chart.wuxing [data-w="金"]{color:var(--wx-jin)}
-.chart.wuxing [data-w="水"]{color:var(--wx-shui)}
-.chart.wuxing .earth .stm{opacity:.85}
+.wuxing [data-w="木"] { color: var(--wx-mu); }
+.wuxing [data-w="火"] { color: var(--wx-huo); }
+.wuxing [data-w="土"] { color: var(--wx-tu); }
+.wuxing [data-w="金"] { color: var(--wx-jin); }
+.wuxing [data-w="水"] { color: var(--wx-shui); }
 
-/* ---------- 格局 ---------- */
-.pal-detail h3{font-family:var(--font-title);font-size:16px;font-weight:600;letter-spacing:.12em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pal-detail .tag{font-size:12px;font-weight:400;color:var(--zi-2);border:1px solid var(--rule-2);border-radius: var(--r-xs);padding:0 8px;letter-spacing:.05em}
-.pal-detail dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:10px;font-size:14px;line-height:1.65}
-.pal-detail dt{color:var(--faint);font-family:var(--font-title);font-size:12px;letter-spacing:.15em;padding-top:2px}
-.pal-detail dd{color:var(--fg-2)}
-.ge-h{font-family:var(--font-title);font-size:12px;color:var(--muted);letter-spacing:.25em;margin:18px 0 4px}
-.ge-item{display:block;width:100%;text-align:left;border-top:1px solid var(--rule);padding:9px 2px;line-height:1.6}
-.ge-item:hover{background:rgba(122,91,192,.08)}
-.ge-item b{font-family:var(--font-title);font-weight:600;letter-spacing:.08em;margin-right:8px}
-.ge-item.吉 b{color:var(--lv)}
-.ge-item.凶 b{color:var(--zhu)}
-.ge-item .at{font-size:12px;color:var(--zi-2);border:1px solid var(--rule-2);border-radius: var(--r-xs);padding:0 7px;margin-right:6px;font-family:var(--font-title)}
-.ge-item .tx{font-size:13px;color:var(--fg-2)}
-.ge-none{font-size:13px;color:var(--faint);padding:8px 2px}
-.ys-box .ge-h:first-child{margin-top:4px}
-.ys-item{display:block;width:100%;text-align:left;border-top:1px solid var(--rule);padding:9px 2px;line-height:1.65}
-.ys-item:hover{background:rgba(122,91,192,.08)}
-.ys-item .lb{display:inline-block;min-width:1.6em;text-align:center;font-family:var(--font-title);font-size:12px;color:var(--bg);background:var(--zi-2);border-radius:3px;padding:0 4px;margin-right:6px}
-.ys-item b{font-family:var(--font-title);font-weight:600;letter-spacing:.06em;margin-right:6px}
-.ys-item .at{font-size:12px;color:var(--zi-2);border:1px solid var(--rule-2);border-radius: var(--r-xs);padding:0 7px;margin-right:6px;font-family:var(--font-title)}
-.ys-item .rel{font-size:12px;color:var(--qing);margin-left:4px}
-.ys-item .br{display:block;font-size:13px;color:var(--fg-2)}
-.ys-item .fl{color:var(--zhu);margin-left:6px;font-size:12px}
-.yq{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.7}
-.yq em{font-style:normal;color:var(--zi-2);font-family:var(--font-title)}
-.yq .sp{color:var(--zhu);margin-right:6px}
-.wx-auto{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.7}
-.wx-auto a{color:var(--faint)}
-.wx-auto.err{color:var(--zhu)}
-.ze-item{display:block;width:100%;text-align:left;border-top:1px solid var(--rule);padding:9px 2px;line-height:1.7}
-.ze-item:hover{background:rgba(122,91,192,.08)}
-.ze-item .when{font-family:var(--font-title);font-size:13px;color:var(--fg);letter-spacing:.05em;margin-right:8px}
-.ze-item .when small{color:var(--faint);font-size:12px;margin-left:4px}
-.ze-item .g{display:inline-block;font-size:12px;color:var(--lv);border:1px solid rgba(141,191,151,.45);border-radius: var(--r-xs);padding:0 8px;margin:2px 4px 2px 0;font-family:var(--font-title)}
-.ze-item .g.w{color:var(--faint);border-color:var(--rule-2)}
-.ze-item .g sup{color:var(--zhu);font-size:12px;margin-left:2px}
-.ze-item .bad{display:inline-block;font-size:12px;color:var(--zhu);margin-right:6px;font-family:var(--font-title)}
-.ge-tbl{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
-.ge-tbl th,.ge-tbl td{padding:6px 4px;border-top:1px solid var(--rule);text-align:left}
-.ge-tbl th{font-weight:400;color:var(--faint);font-size:12px;letter-spacing:.15em}
-.ge-tbl td.n{font-family:var(--font-title);text-align:right;color:var(--fg-2)}
-.ge-tbl .bar{display:inline-block;height:6px;border-radius:3px;background:var(--lv);vertical-align:middle;margin-right:6px}
+.qm-key { display: flex; align-items: center; gap: 12px; margin-left: auto; white-space: nowrap; }
+.qm-key span { display: inline-flex; align-items: center; gap: 4px; }
+.qm-key i { width: 16px; height: 16px; }
+.qm-key .k { border: 1px solid var(--zi-2); border-radius: 0; opacity: .7; }
 
-/* ---------- 分区 ---------- */
-.qm-sec{display:none;animation:fbIn .3s}
-.qm-sec.on{display:block}
-.field{margin-top:14px}
-.field label{display:block;font-family:var(--font-title);font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.2em}
-.field input,.field textarea{width:100%}
-textarea{min-height:68px;resize:vertical;line-height:1.7}
-.chips,.wx{display:flex;gap:6px;flex-wrap:wrap}
-.chip,.wx button{border:1px solid var(--rule-2);border-radius: var(--r-sm);padding:6px 14px;font-size:14px;color:var(--muted);background:var(--bg-3);font-family:var(--font-title);letter-spacing:.08em}
-.chip:hover,.wx button:hover{color:var(--fg)}
-.chip.on,.wx button.on{border-color:var(--zi-2);color:var(--fg);background:rgba(122,91,192,.25)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.savebtn{margin-top:18px}
-.hint{font-size:12px;color:var(--faint);margin-top:8px;line-height:1.7}
+/* ---------- 旁注 ---------- */
+.qm-zhu { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; text-align: center; font-family: var(--font-title); }
+.qm-zhu small { display: block; font-size: 12px; line-height: 18px; color: var(--faint); }
+.qm-zhu b { display: block; font-size: 28px; line-height: 36px; font-weight: 500; }
+.qm-when { margin-bottom: 4px; font-size: 14px; color: var(--muted); }
+.fb-side .fb-dl > div { grid-template-columns: 44px minmax(0, 1fr); }
+.fb-side .fb-dl > .two { grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, 1fr); }
+.fb-dl dt.good { color: var(--lv); }
+.fb-dl dt.bad { color: var(--zhu); }
+.ge-item, .ys-item { display: block; width: 100%; text-align: left; }
+.ge-item { margin: 0 -6px; padding: 2px 6px; width: calc(100% + 12px); line-height: 20px; border-radius: var(--r-xs); }
+.ge-item b { margin-right: 6px; font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+.ge-item .at { margin-right: 6px; font-family: var(--font-title); font-size: 12px; color: var(--zi-2); }
+.ge-item .tx { font-size: 12px; color: var(--muted); }
+.ge-item:hover .tx, .ys-item:hover .br { color: var(--fg-2); }
+.ge-item.here { background: rgba(122, 91, 192, .16); }
+.ge-none { font-size: 14px; color: var(--faint); }
+.yq { font-size: 12px; line-height: 20px; color: var(--muted); }
+.yq em { font-style: normal; color: var(--fg-2); font-family: var(--font-title); }
+.yq > div { display: inline; }
+.yq .nb { white-space: nowrap; }
+.yq > div + div::before { content: "；"; }
+.yq .sp { color: var(--zhu); margin-right: 6px; }
 
-/* ---------- 卡片 ---------- */
-.card{background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--r-lg);padding:14px 16px;margin-top:12px}
-.card .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;letter-spacing:.05em}
-.card .pred{margin-top:8px;font-size:15px;line-height:1.75;white-space:pre-wrap;color:var(--fg-2)}
-.card .pansum{margin-top:4px;font-size:12px;color:var(--zi-2);font-family:var(--font-title)}
-.card .chart{margin-top:10px}
-.attr{display:flex;gap:6px;flex-wrap:wrap}
-.attr button{border:1px solid var(--rule-2);border-radius:var(--r-sm);padding:7px 13px;font-size:14px;background:var(--bg-3);font-family:var(--font-title);letter-spacing:.05em;color:var(--zhu)}
-.attr button[data-a="验中"]{color:var(--lv)}
-.attr button.on{background:currentColor}
-.attr button.on{color:var(--bg)!important}
-.attr button[data-a="验中"].on{background:var(--lv);border-color:var(--lv)}
-.attr button:not([data-a="验中"]).on{background:var(--zhu);border-color:var(--zhu)}
-.card .meta .todo{color:var(--faint)}
-.card .fbsum{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule);font-size:14px;line-height:1.75;color:var(--fg-2)}
-.card .fbsum p{margin:2px 0;white-space:pre-wrap}
-.card .fbsum b{font-family:var(--font-title);font-weight:400;font-size:12px;color:var(--muted);letter-spacing:.15em;margin-right:8px}
-.card.editing .view{display:none}
-.card .editor{border-top:1px solid var(--rule);margin-top:12px}
-.card .editor .field:first-child{margin-top:12px}
-.qm-fold{margin-top:16px;border:1px solid var(--rule);border-radius:var(--r);padding:0 12px;background:var(--bg-2)}
-.qm-fold[open]{padding-bottom:12px}
-.qm-fold>summary{cursor:pointer;list-style:none;padding:10px 0;font-family:var(--font-title);font-size:13px;letter-spacing:.15em;color:var(--fg-2);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.qm-fold>summary::-webkit-details-marker{display:none}
-.qm-fold>summary::before{content:"＋";color:var(--zi-2);font-size:12px;letter-spacing:0}
-.qm-fold[open]>summary::before{content:"－"}
-.qm-fold>summary small{font-size:12px;color:var(--faint);letter-spacing:.05em}
-.qm-fold .field:first-child{margin-top:2px}
-#geStats .qm-fold{margin-top:10px}
-.rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.rowbtns .primary{flex:1}
-.empty{text-align:center;color:var(--faint);padding:44px 0;font-family:var(--font-title);font-size:13px;letter-spacing:.25em;line-height:2.2}
+/* 题型：七格两行，再点一下取消 */
+.qm-types { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 2px; border-radius: var(--r-sm); background: var(--bg-3); }
+.qm-types .chip { min-height: 32px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; color: var(--muted); transition: color .16s, background-color .16s; }
+.qm-types .chip:hover { color: var(--fg); }
+.qm-types .chip.on { background: var(--rule-2); color: var(--fg); }
+.ys-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 6px 0; line-height: 20px; }
+.ys-item + .ys-item { border-top: 1px solid var(--rule); }
+.ys-item .lb { font-family: var(--font-title); color: var(--fg); }
+.ys-item .at { margin-left: 6px; font-family: var(--font-title); color: var(--zi-2); }
+.ys-item .rel { margin-left: 6px; font-size: 12px; color: var(--muted); }
+.ys-item .br { display: block; font-size: 12px; color: var(--muted); }
+.ys-item .fl { color: var(--zhu); margin-left: 6px; }
 
-/* ---------- 统计 ---------- */
-.stats{display:flex;gap:8px;margin-top:14px}
-.stat{flex:1;background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--r);padding:10px;text-align:center}
-.stat b{display:block;font-family:var(--font-title);font-size:1.3rem;font-weight:600}
-.stat b small{font-size:.8rem;font-weight:400;color:var(--faint);margin-left:1px}
-.stat span{font-size:12px;color:var(--muted);letter-spacing:.1em}
-.filterrow{margin-top:12px}
+/* ---------- 手记：左边一列小字是栏目，右边直接写 ---------- */
+.field { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; margin-top: 8px; }
+.field > label { font-family: var(--font-title); font-size: 12px; line-height: 36px; color: var(--faint); }
+.field textarea { width: 100%; min-height: 60px; resize: vertical; line-height: 22px; padding: 6px 10px; }
+.field input { width: 100%; }
+.wx, .attr { display: flex; width: fit-content; gap: 2px; padding: 2px; border-radius: var(--r-sm); background: var(--bg-3); }
+.wx + .wx { margin-top: 4px; }
+.wx button, .attr button { min-height: 32px; padding: 0 10px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; color: var(--muted); transition: color .16s, background-color .16s; }
+.wx button:hover, .attr button:hover { color: var(--fg); }
+.wx button.on, .attr button.on { background: var(--rule-2); color: var(--fg); }
+.attr button[data-a="验中"].on { color: var(--lv); }
+.attr button:not([data-a="验中"]).on { color: var(--zhu); }
+.field [data-role="wxauto"] { grid-column: 2; }
+.wx-auto { font-size: 12px; color: var(--muted); line-height: 20px; }
+.wx-auto a { color: var(--faint); }
+.wx-auto.err { color: var(--zhu); }
+.qm-fold { margin-top: 4px; }
+.qm-fold > summary { display: flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; list-style: none; font-family: var(--font-title); color: var(--muted); }
+.qm-fold > summary::-webkit-details-marker { display: none; }
+.qm-fold > summary::before { content: "›"; margin-top: -3px; font-size: 16px; line-height: 1; color: var(--zi-2); transition: transform .16s var(--ease); }
+.qm-fold[open] > summary::before { transform: rotate(90deg); }
+.qm-fold > summary:hover { color: var(--fg); }
+.qm-fold > summary small { font-size: 12px; color: var(--faint); }
+.qm-save { margin: 12px 0 0 44px; }
 
-@media (max-width:860px){
-  .qm-layout{grid-template-columns:1fr;gap:14px}
-  .qm-chart-card{position:static;padding:8px}
-  .chart{gap:4px}
-  .palace{padding:5px 5px 4px}
-  .palace .pc-star{font-size:.95rem;gap:2px}
-  .palace .pc-door{font-size:.9rem}
-  .palace .god{font-size:.6875rem;letter-spacing:0}
-  .palace .hid,.palace .dgod{font-size:.6875rem}
-  .palace .earth .stm{font-size:.95rem}
-  .palace .badges i{width:14px;height:14px;font-size:.6875rem}
-  .palace .pc-top{gap:3px}
+/* ---------- 盘后 ---------- */
+.qm-mh { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; min-height: 46px; padding: 6px 16px; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); text-decoration: none; transition: background-color .16s; }
+.qm-mh:hover { background: var(--bg-3); }
+.qm-mh .t { font-family: var(--font-title); font-size: 16px; letter-spacing: .08em; }
+.qm-mh .g { display: inline-flex; align-items: center; gap: 6px; }
+.qm-mh b { font-weight: 600; color: var(--fg); }
+.qm-mh small { font-size: 12px; color: var(--faint); }
+.qm-mh .dg { font-size: 12px; color: var(--zhu); }
+.qm-mh .to { margin-left: auto; color: var(--zi-2); }
+.qm-mh svg { display: block; fill: var(--fg-2); }
+.qm-mh svg .dong { fill: var(--zhu); }
+
+.bh button.r { width: 100%; text-align: left; }
+.bh button.r:hover > span { color: var(--fg); }
+.bh .r .sc { margin-left: auto; font-family: var(--font-title); font-size: 12px; line-height: 24px; color: var(--faint); }
+.bh .r .con { color: var(--zhu); }
+
+.qm-box { padding: 0 16px 16px; }
+.qm-box .fb-seg button { min-width: 4.5em; }
+.ze-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; width: 100%; padding: 8px 0; border-top: 1px solid var(--rule); text-align: left; font-size: 14px; line-height: 22px; }
+.ze-item:hover .when { color: var(--zi-2); }
+.ze-item .when { min-width: 15em; font-family: var(--font-title); color: var(--fg); transition: color .16s; }
+.ze-item .when small { margin-left: 6px; font-size: 12px; color: var(--faint); }
+.ze-item .g { font-family: var(--font-title); color: var(--lv); }
+.ze-item .g.w { color: var(--faint); }
+.ze-item .g sup { margin-left: 2px; font-size: 12px; color: var(--zhu); }
+.ze-item .bad { font-family: var(--font-title); font-size: 12px; }
+
+.qm-stat { margin-bottom: 8px; font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+.qm-stat b { font-weight: 600; color: var(--fg); }
+.qm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ge-tbl { width: 100%; margin-bottom: 8px; border-collapse: collapse; font-size: 14px; }
+.ge-tbl th, .ge-tbl td { padding: 4px 0; border-top: 1px solid var(--rule); text-align: left; }
+.ge-tbl th { font-weight: 400; font-size: 12px; color: var(--faint); }
+.ge-tbl .n { width: 5em; padding-right: 2em; font-family: var(--font-title); text-align: right; }
+
+.case { padding: 12px 0; border-top: 1px solid var(--rule); }
+.case .meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.case .pred { font-size: 14px; line-height: 24px; white-space: pre-wrap; color: var(--fg); }
+.case .fbsum { margin-top: 4px; font-size: 14px; line-height: 24px; color: var(--fg-2); }
+.case .fbsum p { white-space: pre-wrap; }
+.case .fbsum b { margin-right: 8px; font-family: var(--font-title); font-weight: 400; font-size: 12px; color: var(--muted); }
+.case .todo { color: var(--faint); }
+.case.editing .view { display: none; }
+.case .editor { max-width: 640px; }
+.case .chart { --h: 164px; --l: 36px; margin-top: 12px; border-width: 1px; }
+.rowbtns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.case > .rowbtns { margin-left: -14px; gap: 0; }
+
+@media (min-width: 1081px) {
+  .fb-leaf { grid-template-columns: minmax(0, 1fr) 320px; }
 }
-@media (max-width:380px){
-  .palace .ji{font-size:.6875rem}
-  .palace .pc-star{font-size:.88rem}
+@media (max-width: 1080px) {
+  /* 次序：盘、选中宫、旁注（3）、白话、手记、余下几张 */
+  .fb-leaf-main > .qm-pan { order: 1; }
+  .fb-side > .s-gong { order: 2; padding-top: 0; border-top: 0; }
+  .fb-side > .s-zhu { padding-top: 10px; border-top: 1px solid var(--rule); }
+  .fb-leaf-main > #bhBox { order: 4; }
+  .fb-side > .s-ji { order: 5; padding-top: 0; border-top: 0; }
+  .fb-leaf-main > :is(#mhStrip, #zeBox, #libBox) { order: 6; }
+  .qm-ju #zhuLine { display: inline; font-size: 14px; color: var(--fg-2); }
+  .s-zhu .qm-zhu { display: none; }
+}
+@media (min-width: 861px) and (max-height: 860px) {
+  .qm-pan .chart { --h: 160px; }      /* 矮屏上也让九宫看全 */
+}
+@media (max-width: 860px) {
+  .qm-now #dtInput { flex: 1 1 60%; width: auto; }
+  .qm-now #fQ { flex: 1 1 100%; order: 1; }
+  .qm-set { order: 2; }
+  .qm-set select, .qm-set input[type=number] { flex: 1 1 5.5em; width: auto; max-width: none; }
+  .qm-set .show { margin-left: 0; }
+
+  .qm-pan .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 6px; }
+  .qm-pan .fb-ph > .end { display: none; }
+  .qm-pan #copyPan { margin-left: auto; }
+  .qm-duan { margin-left: 0; font-size: 12px; }
+  .qm-duan b { margin-left: 4px; }
+  .qm-ju { order: 5; flex: 1 1 100%; }
+  .qm-ju #juMain { font-size: 16px; }
+  .qm-ju #juMain small { font-size: 14px; }
+  .qm-ju #zhuLine { margin-left: auto; }
+  .qm-pan .chart { margin: 0 -5px; }
+
+  .qm-types .chip { min-height: 40px; }
+  .field > label { line-height: 44px; }
+  .wx button, .attr button { min-height: 40px; }
+  .ge-item { padding: 6px; }
+  .s-gong { scroll-margin-bottom: calc(var(--nav-h) + 16px); }
+  .qm-box { padding: 0 12px 12px; }
+  .qm-box .fb-seg button { min-width: 0; padding: 0 7px; }
+  .qm-mh { position: relative; gap: 2px 14px; padding: 8px 12px; }
+}
+/* 手机竖屏：宫窄，神、星、门靠左起 */
+@media (max-width: 640px) {
+  .chart { --h: 134px; --l: 0px; --nm: 33px; --n1: 15px; }
+  .palace { padding: 7px 6px 4px 8px; grid-template-rows: 20px 1fr 28px 30px 1fr 16px; }
+  .palace.zhifu::after { inset: 2px; }
+  .pc-top { gap: 4px; }
+  .god { font-size: 14px; line-height: 20px; }
+  .star, .door { font-size: 16px; line-height: 26px; }
+  .stm { font-size: 20px; line-height: 24px; }
+  .nt { grid-template-rows: 12px 12px; column-gap: 1px; }
+  .nt > .stm, .nt > .door { line-height: 24px; }
+  .nt[data-u]::before, .nt > .mk { line-height: 12px; }
+  /* 寄干的小注改写在上下，横里才排得下 */
+  .ji { margin-left: 3px; grid-template-columns: auto; grid-template-rows: 12px 14px 12px; justify-items: center; }
+  .ji > .stm { grid-area: 2 / 1; font-size: 14px; line-height: 14px; }
+  .ji[data-u]::before { grid-area: 1 / 1; }
+  .ji > .mk { grid-area: 3 / 1; }
+  .badges { top: 1px; gap: 1px; flex-wrap: wrap; justify-content: flex-end; max-width: 56px; }
+  .badges i { width: 18px; height: 18px; }
+  .pc-bot { gap: 4px; line-height: 16px; }
+  .ys { padding: 0 3px; }
+  .palace.center .hid { left: 8px; top: 9px; }
+  .palace.center .gong { right: 6px; bottom: 4px; line-height: 16px; }
+  .qm-key { margin: 0 0 6px 14px; gap: 10px; }
+  .case .chart { --h: 134px; --l: 0px; }
+  .qm-mh .t { flex: 1 1 100%; }
+  .qm-mh .to { position: absolute; right: 12px; top: 8px; }
+}
+@media (max-width: 380px) {
+  .chart { --n1: 13px; }
+  .palace { padding-left: 6px; padding-right: 5px; }
+  .badges { gap: 0; }
+  .badges i { width: 16px; height: 16px; }
+  .qm-key { gap: 8px; }
 }
 </style>
 </head>
 <body data-tool="qimen">
 
 <main class="fb-main">
-  <div class="fb-head">
-    <div class="fb-seal">奇</div>
-    <div>
-      <h1 class="fb-title">奇门手记</h1>
-      <div class="fb-sub">起局 · 看格局 · 记反馈 · 复盘归档</div>
-    </div>
-  </div>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">奇</div><h1 class="fb-title">奇门手记</h1></header>
 
-  <!-- 此刻：起局 -->
-  <section class="fb-now">
-    <div class="fb-now-info">
-      <div class="fb-when"><span class="fb-tag" id="juTag">时家转盘</span><span id="juTerm"></span></div>
-      <div class="fb-pillars" id="pillars"></div>
-      <div class="fb-key" id="juMain"></div>
-      <div class="fb-note qm-sub" id="juSub"></div>
-      <div class="qm-jie" id="juJie"></div>
-      <div class="fb-note bad" id="boundaryWarn" hidden>距交气不足一小时，局数可能有出入，建议核对</div>
+  <section class="fb-now qm-now" data-fold aria-label="起局">
+    <div class="fb-row">
+      <input type="datetime-local" id="dtInput" min="1900-01-08T00:00" max="2100-12-31T23:59" aria-label="起局时间">
+      <input type="text" id="fQ" placeholder="所问" aria-label="所问何事" autocomplete="off">
+      <button type="button" class="fb-btn ghost" id="setBtn" aria-expanded="false" aria-controls="setBox">改局</button>
     </div>
-    <div class="fb-now-ctrl">
-      <div class="fb-row">
-        <input type="datetime-local" id="dtInput" class="grow" min="1900-01-08T00:00" max="2100-12-31T23:59" aria-label="起局时间">
-        <button type="button" class="fb-btn" id="nowBtn">此刻</button>
-      </div>
-      <div class="fb-row">
-        <button type="button" class="fb-btn grow" id="prevH" title="快捷键 ←">‹ 前一时辰</button>
-        <button type="button" class="fb-btn grow" id="nextH" title="快捷键 →">后一时辰 ›</button>
-        <button type="button" class="fb-btn grow" id="ovToggle">改局</button>
-      </div>
-      <div class="fb-row">
-        <button type="button" class="fb-btn grow" id="copyPan">复制盘面</button>
-        <button type="button" class="fb-btn grow" id="copyLink">此盘链接</button>
-        <button type="button" class="fb-btn grow" id="askAI" title="把盘面、题型断语和口径打包复制，贴给任意 AI">问 AI</button>
-        <button type="button" class="fb-btn grow" id="shareImg" title="把这一局画成一张图，可存可分享">分享图</button>
-      </div>
-      <div class="override" id="overrideRow">
-        <select id="ovDun" aria-label="阴阳遁"><option value="yang">阳遁</option><option value="yin">阴遁</option></select>
-        <select id="ovJu" aria-label="局数"></select>
-        <button type="button" class="fb-btn ghost" id="ovClear">恢复自动</button>
-      </div>
-      <div class="fb-fine" id="juFine">按节气与符头自动定局（拆补法）· 可排 1900–2100 年</div>
+    <div class="fb-row qm-set" id="setBox" hidden>
+      <div class="fb-seg" id="schoolSeg" role="group" aria-label="定局法"></div>
+      <select id="ovJu" aria-label="局数"></select>
+      <label class="fb-chip"><input type="checkbox" id="solarTg"><span title="按经度与均时差校正钟点，只动日柱、时柱">真太阳时</span></label>
+      <select id="lonCity" aria-label="所在地"></select>
+      <input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" placeholder="东经" title="东经" aria-label="东经">
+      <input type="number" id="latIn" step="0.01" min="-90" max="90" inputmode="decimal" placeholder="北纬" title="北纬" aria-label="北纬">
+      <button type="button" class="fb-btn ghost" id="geoBtn">定位</button>
+      <input type="number" id="mingIn" min="1900" max="2100" inputmode="numeric" placeholder="年命生年" title="年命：公历出生年，立春前生的填上一年" aria-label="年命，公历出生年">
+      <span class="show" id="viewTgs">
+        <label class="fb-chip"><input type="checkbox" data-v="wx"><span>五行色</span></label>
+        <label class="fb-chip"><input type="checkbox" data-v="hid"><span>隐干</span></label>
+        <label class="fb-chip"><input type="checkbox" data-v="dgod"><span>地盘神</span></label>
+      </span>
     </div>
   </section>
 
-  <div class="qm-layout">
-    <div class="fb-card qm-chart-card">
-      <div class="chart live" id="chart"></div>
-      <div class="qm-mh" id="mhStrip" hidden></div>
-      <div class="qm-key">
-        <span><i class="u-zf">星</i>值符</span>
-        <span><i class="u-zs">门</i>值使</span>
-        <span><i class="bx-h">干</i>时干</span>
-        <span><i class="bx-d">干</i>日干</span>
-        <span><i style="background:var(--zi);color:#fff;border-radius:50%">命</i>年命</span>
-        <span><i style="background:var(--zhu);color:#fff;border-radius:50%">马</i>驿马</span>
-        <span><i style="background:rgba(224,122,98,.22);color:var(--zhu);border:1px solid rgba(224,122,98,.7);border-radius:50%">空</i>时空</span>
-        <span><i style="color:var(--muted);border:1px dashed var(--faint);border-radius:50%">空</i>日空</span>
-        <span><i style="color:var(--zhu)">刑墓迫</i>击刑·入墓·门迫</span>
-      </div>
-      <div class="qm-key" style="margin-top:4px">
-        <span>左上灰字＝隐干</span><span>左下＝地盘八神</span><span>点任一宫看详解</span>
-      </div>
-      <div class="qm-tgs" id="viewTgs">
-        <button type="button" class="qm-tg" data-v="wx">五行色</button>
-        <button type="button" class="qm-tg" data-v="hid">隐干</button>
-        <button type="button" class="qm-tg" data-v="dgod">地盘神</button>
-      </div>
-      <details class="qm-set" id="setBox">
-        <summary>盘面设置 · <b id="setSum"></b></summary>
-        <div class="set-row">
-          <label for="schoolSel">流派</label>
-          <select id="schoolSel" aria-label="定局流派">
-            <option value="chaibu">拆补（默认）</option>
-            <option value="zhirun">置闰 · 超神接气</option>
-            <option value="maoshan">茅山 · 交节起元</option>
-          </select>
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan qm-pan" aria-label="奇门盘">
+        <div class="fb-ph">
+          <span class="fb-step" data-unit="时辰" id="step"></span>
+          <button type="button" class="fb-btn ghost" id="nowBtn">此刻</button>
+          <div class="qm-ju" aria-live="polite"><span id="juMain"></span><span class="bad" id="boundaryWarn" title="距交气不足一小时，局数可能有出入" hidden>临交气，核对局数</span><span id="zhuLine"></span></div>
+          <span class="qm-duan" id="duan"></span>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyPan">复制</button>
         </div>
-        <p class="hint" id="schoolHint"></p>
-        <div class="set-row">
-          <label>所在地</label>
-          <select id="lonCity" aria-label="城市"></select>
-          <button type="button" class="fb-btn ghost" id="geoBtn">定位</button>
+        <div class="chart live" id="chart"></div>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" id="askAI">问 AI</button>
+          <button type="button" class="fb-btn ghost" id="shareImg">分享图</button>
+          <button type="button" class="fb-btn ghost" id="copyLink">此盘链接</button>
+          <p class="fb-fine qm-key"><span><i class="k"></i>值符</span><span><i class="b-kong">空</i>时空</span><span><i class="b-kong d">空</i>日空</span><span>神旁隐干</span><span>左下地盘神</span></p>
         </div>
-        <div class="set-row">
-          <label></label>
-          <span>东经</span><input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" aria-label="东经">
-          <span>北纬</span><input type="number" id="latIn" step="0.01" min="-90" max="90" inputmode="decimal" aria-label="北纬">
+      </section>
+
+      <a class="fb-card qm-mh" id="mhStrip" href="/meihua/" title="在梅花页看这一卦" hidden></a>
+
+      <details class="fb-card fb-more" id="bhBox" data-keep="bh">
+        <summary>白话<small id="bhSum"></small></summary>
+        <div class="bh" id="verdict"></div>
+      </details>
+
+      <details class="fb-card fb-more" id="zeBox" data-keep="qmze">
+        <summary>择时<small>往后七日的大吉格</small></summary>
+        <div class="qm-box">
+          <div class="qm-bar"><div class="fb-seg" id="zeFilter" role="group" aria-label="筛选"><button type="button" class="on" data-f="clean" title="不逢五不遇时、伏吟、反吟，且有吉格所在宫不空、不迫、不刑、不墓">无瑕</button><button type="button" data-f="all">全部</button></div></div>
+          <div id="zeList"></div>
         </div>
-        <div class="set-row">
-          <label>真太阳时</label>
-          <button type="button" class="qm-tg" id="solarTg">关</button>
+      </details>
+
+      <details class="fb-card fb-more" id="libBox" data-keep="qmlib">
+        <summary>判例<small id="libSum"></small></summary>
+        <div class="qm-box">
+          <p class="qm-stat" id="statsRow"></p>
+          <div id="geStats"></div>
+          <div class="qm-bar">
+            <div class="fb-seg" id="libFilter" role="group" aria-label="筛选">
+              <button type="button" class="on" data-f="全部">全部</button><button type="button" data-f="未复盘">未复盘</button><button type="button" data-f="验中">验中</button><button type="button" data-f="用神错">用神错</button><button type="button" data-f="象意错">象意错</button><button type="button" data-f="应期错">应期错</button>
+            </div>
+            <button type="button" class="fb-btn ghost" id="exportAll">导出 Markdown</button>
+          </div>
+          <div id="libList"></div>
         </div>
-        <div class="set-row">
-          <label>年命</label>
-          <input type="number" id="mingIn" min="1900" max="2100" inputmode="numeric" placeholder="出生年" aria-label="出生年">
-          <span class="out" id="mingOut"></span>
-        </div>
-        <p class="hint">所在地用于真太阳时和天气题复盘时取实际天气。真太阳时按经度与均时差校正钟点，只影响日柱、时柱（换时辰、换日）；节气、年月柱照真实时刻。年命填公历出生年，立春前出生的填上一年；盘上标「命」的就是年命干所落之宫。</p>
       </details>
     </div>
 
-    <div class="qm-side">
-      <div class="qm-verdict" id="verdict" hidden data-gloss></div>
-      <div class="fb-seg" id="secSeg">
-        <button type="button" data-s="new" class="on">起局</button>
-        <button type="button" data-s="ge">格局</button>
-        <button type="button" data-s="lib">复盘</button>
-      </div>
-
-      <!-- 起局：记下这一局 -->
-      <section id="sec-new" class="qm-sec on">
-        <div class="field"><label>题型</label>
-          <div class="chips" id="typeChips">
-            <button class="chip on" data-t="天气">天气</button>
-            <button class="chip" data-t="求职">求职</button>
-            <button class="chip" data-t="考试">考试·面谈</button>
-            <button class="chip" data-t="求财">求财</button>
-            <button class="chip" data-t="签约">签约</button>
-            <button class="chip" data-t="开业">开业</button>
-            <button class="chip" data-t="婚姻">婚姻</button>
-            <button class="chip" data-t="搬家">搬家</button>
-            <button class="chip" data-t="疾病">疾病</button>
-            <button class="chip" data-t="官司">官司</button>
-            <button class="chip" data-t="出行">出行</button>
-            <button class="chip" data-t="失物">失物</button>
-            <button class="chip" data-t="寻人">寻人</button>
-            <button class="chip" data-t="自由">自由</button>
-          </div>
+    <aside class="fb-side" aria-label="旁注">
+      <section class="s-zhu">
+        <div class="qm-zhu" id="pillars"></div>
+        <p class="qm-when" id="juTerm"></p>
+        <dl class="fb-dl" id="juSub"></dl>
+      </section>
+      <section class="s-gong" id="palDetail"></section>
+      <section class="s-ge"><h3>格局<small id="geSum"></small></h3><div id="geList"></div></section>
+      <section class="s-ys">
+        <h3>用神<small id="ysSum"></small></h3>
+        <div class="qm-types" id="typeChips" role="group" aria-label="题型">
+          <button type="button" class="chip" data-t="天气">天气</button><button type="button" class="chip" data-t="求职">求职</button><button type="button" class="chip" data-t="考试" title="考试、面谈">考试</button><button type="button" class="chip" data-t="求财">求财</button><button type="button" class="chip" data-t="签约">签约</button><button type="button" class="chip" data-t="开业">开业</button><button type="button" class="chip" data-t="婚姻">婚姻</button>
+          <button type="button" class="chip" data-t="搬家">搬家</button><button type="button" class="chip" data-t="疾病">疾病</button><button type="button" class="chip" data-t="官司">官司</button><button type="button" class="chip" data-t="出行">出行</button><button type="button" class="chip" data-t="失物">失物</button><button type="button" class="chip" data-t="寻人">寻人</button><button type="button" class="chip" data-t="自由">自由</button>
         </div>
-        <div id="wxForm">
-          <div class="field"><label>明日天气 · 预断</label>
-            <div class="wx" id="wxPredict">
-              <button data-v="晴">晴</button><button data-v="多云">多云</button><button data-v="阴">阴</button>
-              <button data-v="雨">雨</button><button data-v="雪">雪</button>
-            </div>
-          </div>
-          <div class="field"><label>风</label>
-            <div class="wx" id="wxWind">
-              <button data-v="无风/微风">无风·微风</button><button data-v="有风">有风</button><button data-v="大风">大风</button>
-            </div>
-          </div>
-          <div class="field"><label>盘面依据（用神落宫·旺衰·一句话）</label>
-            <textarea id="wxBasis" placeholder="例：天蓬加壬落坎得地，天英落坎受制——雨方胜"></textarea>
-          </div>
+        <div id="ysBox"></div>
+      </section>
+      <section class="s-ji">
+        <h3>手记</h3>
+        <div id="wxForm" hidden>
+          <div class="field"><label>明日</label><div>
+            <div class="wx" id="wxPredict"><button type="button" data-v="晴">晴</button><button type="button" data-v="多云">多云</button><button type="button" data-v="阴">阴</button><button type="button" data-v="雨">雨</button><button type="button" data-v="雪">雪</button></div>
+            <div class="wx" id="wxWind"><button type="button" data-v="无风/微风">微风</button><button type="button" data-v="有风">有风</button><button type="button" data-v="大风">大风</button></div>
+          </div></div>
+          <div class="field"><label for="wxBasis">依据</label><textarea id="wxBasis" placeholder="天蓬加壬落坎得地，天英落坎受制"></textarea></div>
         </div>
-        <div id="freeForm" hidden>
-          <div class="field"><label>所问何事</label><input id="fQ" placeholder="例：下周三考试结果"></div>
-          <div class="grid2">
-            <div class="field"><label>用神（谁/何宫）</label><input id="fYs" placeholder="留空则按题型自动填"></div>
-            <div class="field"><label>应期</label><input id="fTime" placeholder="例：三日内 / 申日（格局页有候选）"></div>
-          </div>
-          <div class="field"><label>断语（主体·事件·程度）</label><textarea id="fPred" placeholder="可空：事后起局复盘的，只记反馈与复盘也行"></textarea></div>
+        <div id="freeForm">
+          <div class="field"><label for="fPred">断语</label><textarea id="fPred" placeholder="主体、事件、程度"></textarea></div>
+          <div class="field"><label for="fYs">取用</label><input type="text" id="fYs" autocomplete="off"></div>
+          <div class="field"><label for="fTime">应期</label><input type="text" id="fTime" placeholder="三日内，申日" autocomplete="off"></div>
         </div>
         <details class="qm-fold" id="newFbBox">
-          <summary>反馈 · 复盘<small>已有结果就一并记下，也可以之后再补</small></summary>
+          <summary>反馈与复盘</summary>
           <div id="newFb"></div>
         </details>
-        <button class="fb-btn primary block savebtn" id="saveBtn">记 下 此 局</button>
-        <p class="hint">断语、反馈、复盘都能空着，记下后随时到「复盘」里补写、修改，不限时日。天气题过了次日，复盘时会自动取当地实测天气。</p>
+        <button type="button" class="fb-btn qm-save" id="saveBtn">记下此局</button>
       </section>
-
-      <!-- 格局 -->
-      <section id="sec-ge" class="qm-sec">
-        <div class="ys-box" id="ysBox"></div>
-        <div class="card pal-detail" id="palDetail"></div>
-        <div id="geList"></div>
-        <div class="ge-h">择时 · 往后七日的大吉格时辰</div>
-        <div class="chips" id="zeFilter" style="margin-top:6px">
-          <button class="chip on" data-f="clean">只看无瑕</button>
-          <button class="chip" data-f="all">全部列出</button>
-        </div>
-        <div id="zeList"></div>
-        <p class="hint">大吉格指青龙返首、飞鸟跌穴、九遁、三奇升殿、玉女守门。「无瑕」＝本时辰不逢五不遇时、伏吟、反吟，且至少有一个吉格所在宫不空、不迫、不刑、不墓。点一行跳到那一时辰。</p>
-        <p class="hint" id="schoolKou"></p>
-      </section>
-
-      <!-- 复盘：全部判例，随时补反馈、改复盘 -->
-      <section id="sec-lib" class="qm-sec">
-        <div class="stats" id="statsRow"></div>
-        <div id="geStats"></div>
-        <div class="filterrow chips" id="libFilter">
-          <button class="chip on" data-f="全部">全部</button>
-          <button class="chip" data-f="未复盘">未复盘</button>
-          <button class="chip" data-f="验中">验中</button>
-          <button class="chip" data-f="用神错">用神错</button>
-          <button class="chip" data-f="象意错">象意错</button>
-          <button class="chip" data-f="应期错">应期错</button>
-        </div>
-        <div id="libList"></div>
-        <div class="rowbtns"><button class="fb-btn primary" id="exportAll">导出全部判例 (Markdown)</button></div>
-      </section>
-    </div>
+    </aside>
   </div>
 </main>
 
-<script src="/fabao/fabao.js?v=29"></script>
+<script src="/fabao/fabao.js?v=30"></script>
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/qimen/core.js?v=5"></script>
@@ -497,13 +448,12 @@ if(!SCHOOLS[view.school]) view.school='chaibu';
 (()=>{try{const s=new URLSearchParams(location.search).get('school');if(s&&SCHOOLS[s])view.school=s}catch(e){}})();
 let curDate=new Date(); curDate.setSeconds(0,0);
 let override=null;
-let curType='天气';
-let selP=null;
+let curType='';       // 题型，不预选
+let selP=null;       // 点选的宫；没点过就跟着值符走
 let cur=null;     // 当前盘
 // 起盘选项：真太阳时经度、年命、定局流派（判例里也存这一份）
 const chartOpts=()=>({solarLon:view.solar&&isFinite(+view.lon)?+view.lon:undefined, mingYear:+view.ming>=1900&&+view.ming<=2100?+view.ming:undefined, school:view.school});
-// 流派：盘头、复制盘面、问 AI、判例共用
-const SCHOOL_FINE={chaibu:'按节气与符头自动定局（拆补法）',zhirun:'按符头统领节气自动定局（置闰法 · 超神接气）',maoshan:'交节起上元、六十时辰一元（茅山法）'};
+// 流派：复制盘面、问 AI、判例共用
 const SCHOOL_RULE={chaibu:'拆补定局（节气按交节时刻，元按日柱符头）',
   zhirun:'置闰定局（上元符头每十五日统领一气，超神接气；二至前超神满九日——含头计，即符头早于交节日 8 日以上——则于芒种或大雪重排本气三元；交节日按北京时间）',
   maoshan:'茅山定局（不论符头，交节所在时辰起上元，六十时辰一元，下元用到下一节气）'};
@@ -523,9 +473,12 @@ const $=id=>document.getElementById(id);
 const toast=Fabao.toast;
 const fmt=Fabao.fmt;
 const PNUM=QM.PNUM, PN=QM.PALACE_NAME;
+const juName=c=>c.dun+PNUM[c.ju]+'局';
+const typeName=t=>t==='考试'?'考试·面谈':t;
 const SANQI=new Set(['乙','丙','丁']);
 const WEEK='日一二三四五六';
 const ZHI=QM.BRANCHES;
+const ZHI_WX={子:'水',丑:'土',寅:'木',卯:'木',辰:'土',巳:'火',午:'火',未:'土',申:'金',酉:'金',戌:'土',亥:'水'};
 
 /* ================= 农历（浏览器内置 chinese 历） ================= */
 const LUNAR_MONTH=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
@@ -586,25 +539,23 @@ function renderMeihua(c){
   const el=$('mhStrip'), m=meihuaCast(c.clock);
   if(!m){el.hidden=true;return}
   const t=Fabao.toLocalInput(c.clock);
-  el.hidden=false;
-  el.innerHTML=`<div class="t"><span>同刻梅花 · 时间起卦${c.solar?'（真太阳时）':''}</span><a href="/meihua/?t=${encodeURIComponent(t)}" title="在梅花页看这一卦的卦辞、爻辞与体用">到梅花看 ›</a></div>
+  el.hidden=false; el.href='/meihua/?t='+encodeURIComponent(t);
+  el.innerHTML=`<span class="t">同刻梅花</span>${c.solar?'<small>真太阳时</small>':''}
     <span class="g">${guaSVG(m.ben,m.dong)}<b>${hexName(m.ben)||'本卦'}</b><span class="dg">${YAO_N[m.dong-1]}爻动</span></span>
-    <span class="ar">·</span><span class="g">${guaSVG(m.hu,0,18)}<small>互</small>${hexName(m.hu,true)}</span>
-    <span class="ar">→</span><span class="g">${guaSVG(m.bian,0)}<small>变</small><b>${hexName(m.bian)}</b></span>`;
+    <span class="g">${guaSVG(m.hu,0)}<small>互</small>${hexName(m.hu,true)}</span>
+    <span class="g">${guaSVG(m.bian,0)}<small>变</small><b>${hexName(m.bian)}</b></span><span class="to" aria-hidden="true">›</span>`;
   if(!window.HEXAGRAMS) hexagrams().then(()=>{ if(cur===c) renderMeihua(c); }).catch(()=>{});
 }
 const pad=n=>String(n).padStart(2,'0');
 const mdhm=t=>{const d=new Date(t);return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 
 /* ================= chart render ================= */
-function stem(x,c){
-  const cls=['stm']; if(SANQI.has(x)) cls.push('qi'); if(x===c.use.hour) cls.push('hs'); if(x===c.use.day) cls.push('ds');
-  return `<span class="${cls.join(' ')}" data-w="${QM.STEM_WX[x]}">${x}</span>`;
-}
-function skyStem(x,c,p){
-  const m=c.marks[p];
-  const sup=(m.xing.includes(x)?'<sup class="mk">刑</sup>':'')+(m.mu.includes(x)?'<sup class="mk">墓</sup>':'');
-  return stem(x,c)+sup;
+function stem(x){ return `<span class="stm${SANQI.has(x)?' qi':''}" data-w="${QM.STEM_WX[x]}">${x}</span>`; }
+// 一个干连它的小注：右上是日干、时干，右下是击刑、入墓（天盘才有）
+function gan(x,c,cls,p){
+  const u=(x===c.use.day?'日':'')+(x===c.use.hour?'时':''), m=p&&c.marks[p];
+  const b=m?(m.xing.includes(x)?'刑':'')+(m.mu.includes(x)?'墓':''):'';
+  return `<span class="nt ${cls}"${u?` data-u="${u}"`:''}>${stem(x)}${b?`<sup class="mk">${b}</sup>`:''}</span>`;
 }
 // 用神落宫 → { 宫: [标签…] }
 function ysMap(list){
@@ -615,20 +566,18 @@ function ysSummary(c,type){
   return QM.yongshen(c,type).map(y=>`${y.name}(${y.label})落${y.ps.map(p=>PN[p]).join('、')||'—'}`).join('；');
 }
 function chartHTML(c, opts){
-  const ys=ysMap(opts&&opts.yongshen);
+  const ys=ysMap(opts&&opts.yongshen), live=p=>opts&&opts.live?` role="button" tabindex="0" aria-label="${PN[p]}宫"`:'';
   return QM.GRID.map(p=>{
-    if(p===5) return `<div class="palace center" data-p="5"><span class="hid" title="隐干">${c.hidden[5]}</span><small>中五·寄坤二</small><div class="earthstem">${stem(c.earth[5],c)}</div><div class="pnum">五</div></div>`;
-    const s=c.sky[p], m=c.marks[p], god=c.gods[p], door=c.doors[p];
-    const hk=c.kongP.includes(p), dk=c.dayKongP.includes(p);
-    const cls=['palace',hk?'kong':'',dk?'dkong':'',p===c.zfPalace?'zhifu':'',p===c.zhishiPalace?'zhishi':'',ys[p]?'yongshen':'',opts&&opts.sel===p?'sel':''].filter(Boolean).join(' ');
-    const badges=(c.ming&&c.ming.skyP.includes(p)?'<i class="b-ming" title="年命">命</i>':'')+(p===c.horseP?'<i class="b-ma" title="驿马">马</i>':'')+(dk?'<i class="b-kong d" title="日空">空</i>':'')+(hk?'<i class="b-kong h" title="时空">空</i>':'');
-    return `<div class="${cls}" data-p="${p}"${opts&&opts.live?` role="button" tabindex="0" aria-label="${PN[p]}宫"`:''}>
-      <div class="pc-top"><span class="hid" title="隐干">${c.hidden[p]}</span><span class="god" data-w="${QM.GOD_WX[god]}">${god}</span><span class="badges">${badges}</span></div>
-      <div class="pc-star">${s.ji?`<span class="ji">${skyStem(s.ji,c,p)}</span>`:''}<span class="star${p===c.zfPalace?' zf':''}" data-w="${QM.STAR_WX[s.star]}">${s.qin?'禽芮':s.star}</span><span class="sky">${skyStem(s.stems[0],c,p)}</span></div>
-      <div class="pc-door">${m.po?'<sup class="mk">迫</sup>':''}<span class="door${p===c.zhishiPalace?' zs':''}" data-w="${QM.DOOR_WX[door]}">${door}</span></div>
-      <div class="pc-bot"><span class="dgod" title="地盘八神">${QM.GOD_SHORT[c.diGods[p]]}</span><span class="earth">${stem(c.earth[p],c)}</span></div>
-      <div class="pnum">${PNUM[p]}</div>
-      ${ys[p]?`<span class="ys" title="用神">${ys[p].join('·')}</span>`:''}
+    const sel=opts&&opts.sel===p?' sel':'';
+    if(p===5) return `<div class="palace center${sel}" data-p="5"${live(5)}><span class="hid" title="隐干">${c.hidden[5]}</span><div class="earthstem">${gan(c.earth[5],c,'')}</div><small>寄坤二</small><span class="gong">中五</span></div>`;
+    const s=c.sky[p], m=c.marks[p], god=c.gods[p], door=c.doors[p], zs=p===c.zhishiPalace;
+    const badges=(c.ming&&c.ming.skyP.includes(p)?'<i class="b-ming" title="年命">命</i>':'')+(p===c.horseP?'<i class="b-ma" title="驿马">马</i>':'')+(c.dayKongP.includes(p)?'<i class="b-kong d" title="日空">空</i>':'')+(c.kongP.includes(p)?'<i class="b-kong h" title="时空">空</i>':'');
+    return `<div class="palace${p===c.zfPalace?' zhifu':''}${sel}" data-p="${p}"${live(p)}>
+      <div class="pc-top"><span class="god" data-w="${QM.GOD_WX[god]}">${god}</span><span class="hid" title="隐干">${c.hidden[p]}</span><span class="badges">${badges}</span></div>
+      <div class="pc-star">${s.ji?gan(s.ji,c,'ji',p):''}<span class="star" data-w="${QM.STAR_WX[s.star]}">${s.qin?'禽芮':s.star}</span>${gan(s.stems[0],c,'sky',p)}</div>
+      <div class="pc-door nt"${zs?' data-u="使"':''}>${m.po?'<sup class="mk">迫</sup>':''}<span class="door" data-w="${QM.DOOR_WX[door]}">${door}</span></div>
+      ${gan(c.earth[p],c,'earth')}
+      <div class="pc-bot"><span class="dgod" title="地盘八神">${QM.GOD_SHORT[c.diGods[p]]}</span>${ys[p]?`<span class="ys" title="用神">${ys[p].join('·')}</span>`:''}<span class="gong">${PN[p]}</span></div>
     </div>`;
   }).join('');
 }
@@ -642,7 +591,7 @@ function renderChart(dt, ov, el, opts, copts){
   applyView(el);
   return c;
 }
-/* ================= 转盘动画 ================= */
+/* ================= 转盘动画：只在按「此刻」时整盘转一次 ================= */
 // 新盘画好后，把九星（连天盘干）、八神、八门（连隐干）从旧宫沿八宫外圈转到新宫。
 const RING=[1,8,3,4,9,2,7,6];
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -678,72 +627,84 @@ function animateTurn(prev,c){
   Promise.all(turnAnims.map(a=>a.finished.catch(()=>{}))).then(()=>{ if(!turnAnims.some(a=>a.playState==='running')) chart.classList.remove('turning'); });
 }
 
-function renderHeader(){
-  if(!QM.inRange(curDate)){ toast('只能排 1900–2100 年'); curDate=new Date(); curDate.setSeconds(0,0); $('dtInput').value=Fabao.toLocalInput(curDate); }
+/* 翻时辰：盘当下就换，变了的神、星、门各亮一下。从值符宫起，一宫接一宫顺着天盘走一圈，阳遁顺行，阴遁逆行 */
+let glow=[];
+function sweep(prev,c,all){
+  glow.forEach(a=>a.cancel()); glow=[];
+  if(reduceMotion||!Element.prototype.animate) return;
+  const from=Math.max(0,RING.indexOf(c.zfPalace));
+  RING.forEach((_,k)=>{
+    const p=RING[(from+(c.yang?k:8-k))%8], el=$('chart').querySelector(`.palace[data-p="${p}"]`), a=prev.sky[p], b=c.sky[p];
+    [['.god',prev.gods[p]!==c.gods[p]],['.pc-star',a.star!==b.star||a.stems[0]!==b.stems[0]],['.pc-door',prev.doors[p]!==c.doors[p]]].forEach(([q,changed],i)=>{
+      if(changed||all) glow.push(el.querySelector(q).animate([
+        {filter:'brightness(1)',textShadow:'0 0 0 transparent',easing:'cubic-bezier(.2,.8,.3,1)'},
+        {filter:'brightness(1.4)',textShadow:'0 0 12px currentColor',offset:.22,easing:'cubic-bezier(.3,0,.5,1)'},
+        {filter:'brightness(1)',textShadow:'0 0 12px transparent'}],{duration:400,delay:k*30+i*20}));
+    });
+  });
+}
+
+function renderHeader(now){
+  if(!QM.inRange(curDate)){ toast('只能排 1900–2100 年'); curDate=new Date(); curDate.setSeconds(0,0); $('dtInput').value=Fabao.toLocalInput(curDate); Fabao.keepWhen(null); }
   const c0=QM.computeChart(curDate,override,chartOpts());
   const prev=cur;
-  const c=renderChart(curDate,override,$('chart'),{yongshen:QM.yongshen(c0,curType),sel:selP,live:true});
+  const c=renderChart(curDate,override,$('chart'),{yongshen:QM.yongshen(c0,curType),sel:selP||c0.zfPalace,live:true});
   cur=c;
-  if(prev) animateTurn(prev,c);
+  if(prev){ if(now) animateTurn(prev,c); if(!now||!turnAnims.length) sweep(prev,c,now); }
   renderMeihua(c);
-  $('pillars').innerHTML=[['年',c.pillars.year],['月',c.pillars.month],['日',c.pillars.day],['时',c.pillars.hour]]
-    .map(([l,v])=>`<span class="fb-pillar"><small>${l}</small><b>${v}</b></span>`).join('');
-  $('juMain').innerHTML=`<strong>${c.dun} ${c.ju} 局</strong><span class="sep">·</span>${juLabel(c)}`;
-  const lu=lunar(curDate);
-  const so=c.solar, sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(0);
-  $('juTerm').textContent=`${fmt(curDate)} 周${WEEK[curDate.getDay()]}${lu?' · 农历'+lu:''} ${ZHI[c.idx.hour%12]}时`+
-    (so?` · 真太阳时 ${pad(c.clock.getHours())}:${pad(c.clock.getMinutes())}（经度${sg(so.lonFix)} 均时差${sg(so.eot)} 分）`:'');
-  $('juTag').textContent=c.overridden?'手动局':'时家转盘 · '+(c.schoolName||'拆补');
-  $('juSub').innerHTML=`<span>值符 <b>${c.zhifuStar}</b>⇢${PN[c.zfPalace]}</span><span class="sep">·</span>
-    <span>值使 <b>${c.zhishiDoor}</b>⇢${PN[c.zhishiPalace]}</span><span class="sep">·</span>
-    <span>旬首 <b>${c.xunShou}</b></span><span class="sep">·</span>
-    <span>日空 <b>${c.dayKong.join('')}</b> 时空 <b>${c.kong.join('')}</b></span><span class="sep">·</span>
-    <span>马 <b>${c.horseBranch}</b></span>`;
-  $('juJie').innerHTML=`<span><b>${c.term}</b> ${mdhm(c.termStart.t)} 交</span><span>下一气 <b>${c.termNext.n}</b> ${mdhm(c.termNext.t)}</span><span>（本机时区）</span>`+
-    (c.school?`<span class="qm-sch">${schoolNote(c)}${c.school==='zhirun'&&c.juTerm!==c.term?` · 用<b>${c.juTerm}</b>局`:''}</span>`:'');
-  $('juFine').textContent=SCHOOL_FINE[view.school]+' · 可排 1900–2100 年 · 流派在「盘面设置」里换';
-  $('ovToggle').textContent=c.overridden?'手动局 ✎':'改局';
+  const P=[['年',c.pillars.year],['月',c.pillars.month],['日',c.pillars.day],['时',c.pillars.hour]];
+  $('pillars').innerHTML=P.map(([l,v])=>`<div><small>${l}</small><b data-w="${QM.STEM_WX[v[0]]}">${v[0]}</b><b data-w="${ZHI_WX[v[1]]}">${v[1]}</b></div>`).join('');
+  $('pillars').classList.toggle('wuxing',view.wx);
+  $('zhuLine').textContent=P.map(x=>x[1]).join(' ');
+  shiLab(c.pillars.hour+'时');
+  $('juMain').innerHTML=`${juName(c)}<small> · ${juLabel(c)}</small>`;
   $('boundaryWarn').hidden=!c.nearBoundary||c.school==='zhirun';   // 置闰按日换局，交节那一刻不换
+  const lu=lunar(curDate), so=c.solar, sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(0);
+  $('juTerm').textContent=`${fmt(curDate)} 周${WEEK[curDate.getDay()]}${lu?' · 农历'+lu:''}`;
+  const how=c.overridden?'手动局':schoolNote(c)+(c.school==='zhirun'&&c.juTerm!==c.term?` · 用${c.juTerm}局`:'');
+  $('juSub').innerHTML=`<div><dt>节气</dt><dd title="本机时区"><b>${c.term}</b> ${mdhm(c.termStart.t)} <span class="fine">${c.termNext.n} ${mdhm(c.termNext.t)}</span></dd></div>
+    <div><dt>定局</dt><dd>${how}</dd></div>
+    ${so?`<div><dt>真太阳</dt><dd>${pad(c.clock.getHours())}:${pad(c.clock.getMinutes())} <span class="fine">经度 ${sg(so.lonFix)}，均时差 ${sg(so.eot)} 分</span></dd></div>`:''}
+    <div class="two"><dt>值符</dt><dd><b>${c.zhifuStar}</b> ${PN[c.zfPalace]}</dd><dt>值使</dt><dd><b>${c.zhishiDoor}</b> ${PN[c.zhishiPalace]}</dd></div>
+    <div class="two"><dt>旬首</dt><dd><b>${c.xunShou.slice(0,2)}</b> 遁${c.dun6}</dd><dt>马星</dt><dd><b>${c.horseBranch}</b> ${PN[c.horseP]}</dd></div>
+    <div class="two"><dt>时空</dt><dd><b>${c.kong.join('')}</b> ${kongAt(c.kongP)}</dd><dt>日空</dt><dd><b>${c.dayKong.join('')}</b> ${kongAt(c.dayKongP)}</dd></div>
+    ${c.ming?`<div><dt>年命</dt><dd><b>${c.ming.gz}</b> 命干${c.ming.stem} ${c.ming.skyP.map(p=>PN[p]).join('、')||'不现'}</dd></div>`:''}`;
+  $('setBtn').textContent=c.overridden?'手动局':'改局';
+  Fabao.sum(`${fmt(curDate)} · ${c.overridden?'手动局':'时家转盘'+(c.schoolName||'拆补')}${so?' · 真太阳时':''}`);
   renderGe();
   paintSettings();
   return c;
 }
+const kongAt=ps=>[...new Set(ps)].map(p=>PN[p]).join('、');
 
 /* ================= 格局 ================= */
 function renderVerdict(c){
-  const box=$('verdict');
-  if(curType==='天气'){box.hidden=true;return}
-  const v=QM.verdict(c,curType);
+  const wx=curType==='天气'; $('bhBox').hidden=wx; $('duan').textContent='';
+  if(wx) return;
+  const v=QM.verdict(c,curType||'自由');
   const tx=a=>a.slice(0,2).map(x=>x.t).join('；');
-  box.className='qm-verdict g-'+v.grade; box.hidden=false;
-  box.innerHTML=`<div class="v-top"><span class="v-g">${v.grade}</span><span class="v-t">${curType==='考试'?'考试·面谈':curType} · 白话</span><span class="v-bar"><i style="width:${v.pct}%"></i></span><span class="v-n">${v.pct}</span></div>
-    <p class="v-s">${v.pros.length?tx(v.pros)+'。':''}${v.cons.length?`<span class="con">${v.pros.length?'但':''}${tx(v.cons)}。</span>`:''}</p>
-    <details><summary>逐个用神看</summary><ul>${v.lines.map(l=>`<li><button type="button"${l.p?` data-p="${l.p}"`:''}><span>${l.text}</span><span class="sc ${l.v>0?'p':l.v<0?'n':''}">${l.v>0?'+':''}${l.v}</span></button></li>`).join('')}</ul>
-    <p class="hint">按题型取用神，看它与日干宫的生克、落宫的空墓刑迫、所临神将与格局，另扣伏吟、反吟、五不遇时，合成一个分数。只作读盘提纲，断事仍以用神为主。</p></details>`;
-  box.querySelectorAll('li button[data-p]').forEach(b=>b.onclick=()=>selectPalace(+b.dataset.p,true));
+  if(curType) $('duan').innerHTML=`${curType}<b>${v.grade}</b>`;
+  $('bhSum').textContent=curType?`${typeName(curType)} · ${v.grade}`:'';
+  $('verdict').innerHTML=`<div class="r"><i>总断</i><span><b>${v.grade}</b>　${v.pros.length?tx(v.pros)+'。':''}${v.cons.length?`<span class="con">${v.pros.length?'但':''}${tx(v.cons)}。</span>`:''}</span></div>
+    ${v.lines.map(l=>`<button type="button" class="r"${l.p?` data-p="${l.p}"`:''}><i>${l.y.label}</i><span>${l.text.replace(`（${l.y.label}）`,'')}</span><span class="sc">${l.v<0?'−'+-l.v:l.v>0?'+'+l.v:0}</span></button>`).join('')}`;
 }
 function renderGe(){
   const c=cur; if(!c) return;
-  const all=QM.analyze(c);
+  const all=QM.analyze(c), at=selP||c.zfPalace, d=QM.palaceDetail(c,at);
   renderVerdict(c);
   renderYs(c);
-  const det=$('palDetail');
-  if(selP==null){
-    det.innerHTML=`<h3>宫位详解</h3><p class="hint" style="margin-top:6px">点盘中任一宫，看这一宫的星、门、神、天地盘干与格局。</p>`;
-  }else{
-    const d=QM.palaceDetail(c,selP);
-    det.innerHTML=`<h3>${d.title}${(d.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</h3>
-      <dl>${d.rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-      ${selP!==5?`<div class="ge-h">应期候选</div>${yqHTML(QM.yingqi(c,selP,c.sky[selP].stems[0]))}`:''}
-      ${d.ge.length?`<div class="ge-h">本宫格局</div>${d.ge.map(geItem).join('')}`:''}`;
-  }
-  $('schoolKou').innerHTML=`定局流派（盘面设置里换）：${['chaibu','zhirun','maoshan'].map(k=>k===view.school?`<b>${SCHOOL_HINT[k]}</b>`:SCHOOL_HINT[k]).join(' ')} 三家只差「用哪一气、哪一元」，局定之后星门神干的排法、格局、用神与白话断语都同一套口径。`;
-  const ji=all.filter(g=>g.tone==='吉'), xiong=all.filter(g=>g.tone!=='吉');
-  $('geList').innerHTML=`<div class="ge-h">全盘吉格 · ${ji.length}</div>${ji.length?ji.map(geItem).join(''):'<div class="ge-none">无</div>'}
-    <div class="ge-h">全盘凶格 · ${xiong.length}</div>${xiong.length?xiong.map(geItem).join(''):'<div class="ge-none">无</div>'}`;
-  document.querySelectorAll('#sec-ge .ge-item[data-p]').forEach(b=>b.onclick=()=>selectPalace(+b.dataset.p,false));
-  if($('sec-ge').classList.contains('on')) renderZe();
+  const R=Object.fromEntries(d.rows), said=(k,v)=>['九星','八门','八神'].includes(k)?v.replace(/^[^（]+/,'<b>$&</b>'):v;
+  $('palDetail').innerHTML=`<h3>${d.title}<small>${(d.tags||[]).join(' · ')}</small></h3>
+    <dl class="fb-dl">${d.rows.filter(([k])=>k!=='隐干'&&k!=='地盘神').map(([k,v])=>`<div><dt>${k}</dt><dd>${said(k,v)}</dd></div>`).join('')}
+    <div class="two"><dt>隐干</dt><dd>${R.隐干}</dd>${R.地盘神?`<dt>地盘神</dt><dd>${R.地盘神}</dd>`:''}</div>
+    ${at!==5?`<div><dt>应期</dt><dd>${yqHTML(QM.yingqi(c,at,c.sky[at].stems[0]))}</dd></div>`:''}</dl>`;
+  const ji=all.filter(g=>g.tone==='吉'), xiong=all.filter(g=>g.tone!=='吉'), grp=(k,cls,L)=>L.length?`<div><dt class="${cls}">${k}</dt><dd>${L.map(g=>geItem(g,at)).join('')}</dd></div>`:'';
+  $('geSum').textContent=`吉 ${ji.length} · 凶 ${xiong.length}`;
+  $('geList').innerHTML=all.length?`<dl class="fb-dl">${grp('吉','good',ji)}${grp('凶','bad',xiong)}</dl>`:'<p class="ge-none">无</p>';
+  if($('zeBox').open) renderZe();
 }
+// 格局、用神、白话里的一行，点了就选中它所在的宫
+document.querySelector('.fb-leaf').addEventListener('click',e=>{ const b=e.target.closest('button[data-p]'); if(b) selectPalace(+b.dataset.p); });
 
 /* ================= 择时 ================= */
 let zeF='clean', zeKey='';
@@ -759,20 +720,21 @@ function renderZe(){
       <span class="when">${md(x.start)} ${x.hour}时<small>${hm(x.start)}–${hm(x.end)}</small></span>
       ${x.bad.map(b=>`<span class="bad">${b.name}</span>`).join('')}
       ${x.ji.map(g=>`<span class="g${g.warn.length?' w':''}">${g.name}·${PN[g.p]}${g.warn.length?`<sup>${g.warn.join('')}</sup>`:''}</span>`).join('')}
-    </button>`).join(''):'<div class="ge-none">往后七日没有无瑕的大吉格时辰，可点「全部列出」看带瑕疵的。</div>';
+    </button>`).join(''):'<p class="ge-none">七日内没有无瑕的</p>';
   document.querySelectorAll('#zeList .ze-item').forEach(b=>b.onclick=()=>{
-    const d=new Date(+b.dataset.t); d.setSeconds(0,0); $('dtInput').value=Fabao.toLocalInput(d); setDate(d);
+    const d=new Date(+b.dataset.t); d.setSeconds(0,0); goTo(d);
     window.scrollTo({top:0,behavior:'smooth'}); toast('已跳到 '+fmt(d));
   });
 }
-document.querySelectorAll('#zeFilter .chip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#zeFilter .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');zeF=b.dataset.f;renderZe();
+document.querySelectorAll('#zeFilter button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#zeFilter button').forEach(x=>x.classList.toggle('on',x===b)); zeF=b.dataset.f; renderZe();
 });
+$('zeBox').addEventListener('toggle',()=>{ if($('zeBox').open&&cur) renderZe(); });
 /* ================= 用神 · 应期 ================= */
 const md=d=>`${d.getMonth()+1}-${pad(d.getDate())}`;
 function yqHTML(y){
   const sp=y.speed.map(x=>`<span class="sp">${x}</span>`).join('');
-  const rows=y.items.map(i=>`<div>${i.why}：${i.days.map(d=>`<em>${d.b}日</em> ${d.dates.map(md).join('、')}`).join('；')}</div>`).join('');
+  const rows=y.items.map(i=>`<div>${i.why}：${i.days.map(d=>`<em>${d.b}日</em> ${d.dates.map(x=>`<span class="nb">${md(x)}</span>`).join('、')}`).join('；')}</div>`).join('');
   return `<div class="yq">${sp}${rows||'—'}</div>`;
 }
 function palaceBrief(c,p){
@@ -781,42 +743,39 @@ function palaceBrief(c,p){
   return `${c.gods[p]} · ${s.qin?'禽芮':s.star}（${c.ws.star[p]}）· ${c.doors[p]}（${c.ws.door[p]}）· ${s.stems[0]}${s.ji?'/'+s.ji:''}加${c.earth[p]}${fl.length?`<span class="fl">${fl.join(' ')}</span>`:''}`;
 }
 function renderYs(c){
-  const list=QM.yongshen(c,curType);
-  const weather=curType==='天气';
-  $('ysBox').innerHTML=`<div class="ge-h">用神 · ${curType}</div>`+list.map(y=>{
-    if(!y.ps.length) return `<div class="ys-item"><span class="lb">${y.label}</span><b>${y.desc}</b><span class="at">不现</span></div>`;
-    return y.ps.map((p,i)=>`<button type="button" class="ys-item" data-p="${p}"><span class="lb">${y.label}</span><b>${y.desc}</b><span class="at">${PN[p]}</span>${!weather&&y.rel[i]?`<span class="rel">${y.rel[i]}</span>`:''}
+  const list=QM.yongshen(c,curType), weather=curType==='天气';
+  $('ysSum').textContent=typeName(curType);
+  $('fYs').placeholder=ysSummary(c,curType||'自由');
+  $('ysBox').innerHTML=list.map(y=>{
+    if(!y.ps.length) return `<div class="ys-item"><span class="lb">${y.label}</span><span>${y.desc}<span class="at">不现</span></span></div>`;
+    return y.ps.map((p,i)=>`<button type="button" class="ys-item" data-p="${p}"><span class="lb">${y.label}</span><span>${y.desc}<span class="at">${PN[p]}</span>${!weather&&y.rel[i]?`<span class="rel">${y.rel[i]}</span>`:''}
       <span class="br">${palaceBrief(c,p)}</span>
-      ${!weather&&y.k!=='day'?yqHTML(QM.yingqi(c,p,y.stem)):''}</button>`).join('');
-  }).join('')+(weather?'':`<p class="hint">「生日干」「日干克之」等是用神宫与日干宫的五行生克。应期候选按落宫地支、空亡填实或冲空、冲马、冲墓推出，列最近两次的日子；伏吟主迟，反吟、临马主速。</p>`);
-  document.querySelectorAll('#ysBox .ys-item[data-p]').forEach(b=>b.onclick=()=>selectPalace(+b.dataset.p,false));
+      ${!weather&&y.k!=='day'?yqHTML(QM.yingqi(c,p,y.stem)):''}</span></button>`).join('');
+  }).join('');
 }
 
-function geItem(g){
-  return `<button type="button" class="ge-item ${g.tone}"${g.p?` data-p="${g.p}"`:''}><b>${g.name}</b>${g.p?`<span class="at">${PN[g.p]}</span>`:''}<span class="tx">${g.text}</span></button>`;
+function geItem(g,at){
+  return `<button type="button" class="ge-item${g.p&&g.p===at?' here':''}"${g.p?` data-p="${g.p}"`:''}><b>${g.name}</b>${g.p?`<span class="at">${PN[g.p]}</span>`:''}<span class="tx">${g.text}</span></button>`;
 }
 function selectPalace(p, jump){
   selP=p;
-  document.querySelectorAll('#chart .palace').forEach(el=>el.classList.toggle('sel',+el.dataset.p===p));
+  const at=p||cur.zfPalace;
+  document.querySelectorAll('#chart .palace').forEach(el=>el.classList.toggle('sel',+el.dataset.p===at));
   renderGe();
-  if(jump){
-    document.querySelector('#secSeg button[data-s="ge"]').click();
-    if(window.matchMedia('(max-width:860px)').matches) $('palDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
-  }
+  if(jump&&window.matchMedia('(max-width:1080px)').matches) $('palDetail').scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'nearest'});
 }
-$('chart').addEventListener('click',e=>{const el=e.target.closest('.palace');if(el)selectPalace(+el.dataset.p,true)});
-$('chart').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('palace')){e.preventDefault();selectPalace(+e.target.dataset.p,true)}});
+const pickPalace=el=>{ const p=+el.dataset.p; selectPalace(selP===p?null:p,true); };   // 再点一下放开，回到值符宫
+$('chart').addEventListener('click',e=>{const el=e.target.closest('.palace');if(el)pickPalace(el)});
+$('chart').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('palace')){e.preventDefault();pickPalace(e.target)}});
 
-/* ================= 显示开关 ================= */
-function paintTgs(){ document.querySelectorAll('#viewTgs .qm-tg').forEach(b=>b.classList.toggle('on',!!view[b.dataset.v])); }
-document.querySelectorAll('#viewTgs .qm-tg').forEach(b=>b.onclick=()=>{
-  view[b.dataset.v]=!view[b.dataset.v];
-  try{localStorage.setItem(LSV,JSON.stringify(view))}catch(e){}
-  paintTgs(); document.querySelectorAll('.chart').forEach(applyView);
+/* ================= 改局那一行：显示开关 ================= */
+document.querySelectorAll('#viewTgs input').forEach(b=>{
+  b.checked=!!view[b.dataset.v];
+  b.onchange=()=>{ view[b.dataset.v]=b.checked; saveView(); document.querySelectorAll('.chart').forEach(applyView); $('pillars').classList.toggle('wuxing',view.wx); };
 });
-paintTgs();
+$('setBtn').onclick=()=>{ const on=$('setBox').hidden; $('setBox').hidden=!on; $('setBtn').setAttribute('aria-expanded',on); };
 
-/* ================= 盘面设置：真太阳时 · 年命 ================= */
+/* ================= 改局那一行：定局法 · 局数 · 真太阳时 · 所在地 · 年命 ================= */
 // [城市, 东经, 北纬]
 const CITIES=[['东京',139.69,35.68],['大阪',135.50,34.69],['名古屋',136.91,35.18],['札幌',141.35,43.06],['福冈',130.40,33.59],['那霸',127.68,26.21],
   ['北京',116.40,39.90],['上海',121.47,31.23],['广州',113.26,23.13],['深圳',114.06,22.54],['香港',114.17,22.32],['澳门',113.54,22.20],['台北',121.56,25.04],
@@ -825,24 +784,20 @@ const CITIES=[['东京',139.69,35.68],['大阪',135.50,34.69],['名古屋',136.9
 (function(){
   const sel=$('lonCity');
   sel.innerHTML=CITIES.map(([n],i)=>`<option value="${i}">${n}</option>`).join('')+'<option value="">自定义</option>';
+  $('ovJu').innerHTML='<option value="">自动定局</option>'+['阳遁','阴遁'].map((d,i)=>`<optgroup label="${d}">${Object.values(PNUM).map((n,k)=>`<option value="${i?'yin':'yang'}-${k+1}">${d}${n}局</option>`).join('')}</optgroup>`).join('');
+  $('schoolSeg').innerHTML=Object.keys(SCHOOLS).map(k=>`<button type="button" data-k="${k}" title="${SCHOOL_HINT[k]||''}">${SCHOOLS[k]}</button>`).join('');
 })();
 function paintSettings(){
-  $('solarTg').textContent=view.solar?'开':'关'; $('solarTg').classList.toggle('on',!!view.solar);
+  document.querySelectorAll('#schoolSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===view.school));
+  $('ovJu').value=override?`${override.yang?'yang':'yin'}-${override.ju}`:'';
+  $('solarTg').checked=!!view.solar;
   $('lonIn').value=view.lon; $('latIn').value=view.lat;
-  const hi=CITIES.findIndex(([,l,a])=>Math.abs(l-view.lon)<0.005&&Math.abs(a-view.lat)<0.005), hit=CITIES[hi]; $('lonCity').value=hit?String(hi):'';
+  const hi=CITIES.findIndex(([,l,a])=>Math.abs(l-view.lon)<0.005&&Math.abs(a-view.lat)<0.005); $('lonCity').value=hi<0?'':String(hi);
   $('mingIn').value=view.ming||'';
-  const c=cur;
-  $('mingOut').textContent=c&&c.ming?`${c.ming.gz}年 · 命干${c.ming.stem} · 天盘落${c.ming.skyP.map(p=>PN[p]).join('、')||'—'}`:'';
-  $('schoolSel').value=view.school; $('schoolHint').textContent=SCHOOL_HINT[view.school];
-  const sum=[SCHOOLS[view.school], hit?hit[0]:`${(+view.lon).toFixed(2)}°E ${(+view.lat).toFixed(2)}°N`, view.solar?'真太阳时':'钟点时', c&&c.ming?'年命'+c.ming.gz:''].filter(Boolean).join(' · ');
-  $('setSum').textContent=sum;
 }
-[...$('schoolSel').options].forEach(o=>{if(!SCHOOLS[o.value])o.remove()});
-$('schoolSel').onchange=()=>{
-  const v=$('schoolSel').value; if(!SCHOOLS[v]) return;
-  view.school=v; saveView(); renderHeader(); toast('定局流派：'+SCHOOLS[v]);
-};
-$('solarTg').onclick=()=>{view.solar=!view.solar;saveView();renderHeader()};
+$('schoolSeg').onclick=e=>{ const b=e.target.closest('button'); if(b){ view.school=b.dataset.k; saveView(); renderHeader(); } };
+$('ovJu').onchange=()=>{ const [d,n]=$('ovJu').value.split('-'); override=n?{ju:+n,yang:d==='yang'}:null; renderHeader(); };
+$('solarTg').onchange=()=>{view.solar=$('solarTg').checked;saveView();renderHeader()};
 $('lonCity').onchange=()=>{const v=$('lonCity').value;if(v!==''){const [,l,a]=CITIES[+v];view.lon=l;view.lat=a;saveView();renderHeader()}else $('lonIn').focus()};
 $('latIn').onchange=()=>{const v=parseFloat($('latIn').value);if(isFinite(v)&&v>=-90&&v<=90){view.lat=Math.round(v*100)/100;saveView();renderHeader()}else toast('纬度应在 −90 到 90 之间')};
 $('lonIn').onchange=()=>{const v=parseFloat($('lonIn').value);if(isFinite(v)&&v>=-180&&v<=180){view.lon=Math.round(v*100)/100;saveView();renderHeader()}else toast('经度应在 −180 到 180 之间')};
@@ -854,28 +809,19 @@ $('geoBtn').onclick=()=>{
     ()=>toast('没能取得位置，请手动填经纬度'),{timeout:8000,maximumAge:3600e3});
 };
 
-/* ================= 时间 · 改局 ================= */
-(function(){
-  const sel=$('ovJu'); for(let i=1;i<=9;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'局';sel.appendChild(o)}
-  $('ovDun').onchange=$('ovJu').onchange=()=>{override={ju:+$('ovJu').value,yang:$('ovDun').value==='yang'};renderHeader()};
-  $('ovClear').onclick=()=>{override=null;$('overrideRow').classList.remove('on');renderHeader()};
-})();
-$('ovToggle').onclick=()=>{
-  const on=$('overrideRow').classList.toggle('on');
-  if(on&&!override&&cur){$('ovDun').value=cur.yang?'yang':'yin';$('ovJu').value=cur.ju;}
-};
-function setDate(d){
-  if(!QM.inRange(d)){ toast('只能排 1900–2100 年'); $('dtInput').value=Fabao.toLocalInput(curDate); return; }
-  curDate=d; override=null; $('overrideRow').classList.remove('on'); renderHeader();
+/* ================= 时间 ================= */
+function setDate(d, now){
+  if(!QM.inRange(d)){ toast('只能排 1900–2100 年'); $('dtInput').value=Fabao.toLocalInput(curDate); Fabao.keepWhen(curDate); return; }
+  curDate=d; override=null; renderHeader(now);
 }
-curDate=Fabao.bindWhen($('dtInput'),$('nowBtn'),d=>setDate(d));
+curDate=Fabao.bindWhen($('dtInput'),$('nowBtn'),setDate);
+function goTo(d){ $('dtInput').value=Fabao.toLocalInput(d); Fabao.keepWhen(d); setDate(d); }   // 不经输入框改时刻
 function stepShichen(k){
   const d=new Date(curDate.getTime()+k*2*3600e3);
   if(!QM.inRange(d)){toast('只能排 1900–2100 年');return}
-  $('dtInput').value=Fabao.toLocalInput(d); setDate(d);
+  goTo(d);
 }
-$('prevH').onclick=()=>stepShichen(-1);
-$('nextH').onclick=()=>stepShichen(1);
+const shiLab=Fabao.stepper($('step'),stepShichen);
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey) return;
   if(e.key==='ArrowLeft'){e.preventDefault();stepShichen(-1)}
@@ -908,9 +854,9 @@ $('copyPan').onclick=()=>{ if(cur) Fabao.copy(panText(cur),'盘面已复制'); }
 $('askAI').onclick=()=>{
   if(!cur) return;
   let body=panText(cur);
-  if(curType!=='天气'){
+  if(curType&&curType!=='天气'){
     const v=QM.verdict(cur,curType);
-    body+=`\n\n题型：${curType==='考试'?'考试·面谈':curType}（本站白话断语：${v.grade}，${v.score}）\n`+v.lines.map(l=>'· '+l.text).join('\n');
+    body+=`\n\n题型：${typeName(curType)}（本站白话断语：${v.grade}，${v.score}）\n`+v.lines.map(l=>'· '+l.text).join('\n');
   }
   const q=($('fQ')&&$('fQ').value.trim())||'';
   if(q) body='所问：'+q+'\n\n'+body;
@@ -918,20 +864,21 @@ $('askAI').onclick=()=>{
 };
 $('shareImg').onclick=()=>{
   if(!cur) return;
-  const c=cur, typ=curType==='考试'?'考试·面谈':curType, u=new URL(location.href);
+  const c=cur, typ=typeName(curType), u=new URL(location.href);
   u.search=''; u.hash=''; u.searchParams.set('t',Fabao.toLocalInput(curDate));
   if(view.school!=='chaibu') u.searchParams.set('school',view.school);
   if(curType) u.searchParams.set('type',curType);
-  let key=`${c.dun} ${c.ju} 局 · ${juLabel(c)}`, lines=[];
-  if(curType!=='天气'){
+  let key=`${juName(c)} · ${juLabel(c)}`,
+    lines=[['四柱',Object.values(c.pillars).join(' ')],['值符',`${c.zhifuStar}落${PN[c.zfPalace]}`],['值使',`${c.zhishiDoor}落${PN[c.zhishiPalace]}`],['旬首',c.xunShou],['空亡',`日${c.dayKong.join('')} 时${c.kong.join('')}`],['马星',c.horseBranch]];
+  if(curType&&curType!=='天气'){
     const v=QM.verdict(c,curType), tx=a=>a.slice(0,2).map(x=>x.t).join('；');
     key=`${v.grade}：${v.pros.length?tx(v.pros):''}${v.cons.length?(v.pros.length?'；但':'')+tx(v.cons):''}`;
     lines=v.lines.slice(0,5).map(l=>l.text.replace(/<[^>]+>/g,''));
   }
   const q=($('fQ')&&$('fQ').value.trim())||'';
   if(q) lines.unshift(['所问',q]);
-  Fabao.share({ title:`${typ||'奇门'} · ${c.dun} ${c.ju} 局`, key, lines,
-    meta:$('juTerm').textContent.replace(/\s+/g,' ').trim(), url:u.toString() });
+  Fabao.share({ title:typ?`${typ} · ${juName(c)}`:'时家奇门', key, lines,
+    meta:`${$('juTerm').textContent} ${ZHI[c.idx.hour%12]}时${c.solar?` · 真太阳时 ${pad(c.clock.getHours())}:${pad(c.clock.getMinutes())}`:''}`, url:u.toString() });
 };
 $('copyLink').onclick=()=>{
   const u=new URL(location.href); u.search=''; u.hash='';
@@ -948,13 +895,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;'
 const reviewed=e=>!!(e.attr||e.actual||(e.note&&e.note.trim()));
 function fbHTML(type,e){
   e=e||{};
-  const btns=(role,vs)=>`<div class="wx" data-role="${role}">${vs.map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('')}</div>`;
+  const btns=(role,vs)=>`<div class="wx" data-role="${role}">${vs.map(v=>`<button type="button" data-v="${v}">${v==='无风/微风'?'微风':v}</button>`).join('')}</div>`;
   const fb=type==='天气'
-    ? `<div class="field"><label>反馈 · 实际天气</label>${btns('actualwx',WXS)}${btns('actualwind',WINDS)}<div class="wx-auto" data-role="wxauto"></div></div>`
-    : `<div class="field"><label>反馈 · 实际如何</label><textarea data-role="actual" placeholder="发生了什么、何时应的">${esc(e.actual)}</textarea></div>`;
+    ? `<div class="field"><label>反馈</label><div>${btns('actualwx',WXS)}${btns('actualwind',WINDS)}</div><div class="wx-auto" data-role="wxauto"></div></div>`
+    : `<div class="field"><label>反馈</label><textarea data-role="actual" aria-label="反馈" placeholder="何时应、如何应">${esc(e.actual)}</textarea></div>`;
   return fb+`
-    <div class="field"><label>归因 · 可不选</label><div class="attr">${ATTRS.map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('')}</div></div>
-    <div class="field"><label>复盘</label><textarea data-role="note" placeholder="对在哪 / 错在哪 / 学到什么">${esc(e.note)}</textarea></div>`;
+    <div class="field"><label>归因</label><div class="attr">${ATTRS.map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('')}</div></div>
+    <div class="field"><label>复盘</label><textarea data-role="note" aria-label="复盘">${esc(e.note)}</textarea></div>`;
 }
 // 一组按钮单选，再点一下取消
 function toggleGroup(g){
@@ -992,13 +939,12 @@ function renderNewFb(keep){
   fbWire(box,{attr:prev.attr});
 }
 document.querySelectorAll('#typeChips .chip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#typeChips .chip').forEach(x=>x.classList.remove('on'));
   const wasWx=curType==='天气';
-  b.classList.add('on');curType=b.dataset.t;
+  curType=curType===b.dataset.t?'':b.dataset.t;          // 再点一下取消
+  document.querySelectorAll('#typeChips .chip').forEach(x=>x.classList.toggle('on',x.dataset.t===curType));
   $('wxForm').hidden=curType!=='天气'; $('freeForm').hidden=curType==='天气';
   if(wasWx!==(curType==='天气')) renderNewFb(true);   // 天气题的反馈是按钮，其余是文字
   renderHeader();
-  if(curType!=='天气'&&cur) $('fYs').placeholder=ysSummary(cur,curType)||'留空则按题型自动填';
 });
 toggleGroup($('wxPredict')); toggleGroup($('wxWind'));
 const picked=id=>{const b=$(id).querySelector('.on');return b?b.dataset.v:null};
@@ -1007,30 +953,30 @@ $('newFbBox').addEventListener('toggle',()=>{view.fbOpen=$('newFbBox').open;save
 
 $('saveBtn').onclick=()=>{
   const c=QM.computeChart(curDate,override,chartOpts());
-  const fb=fbRead($('newFb'));
+  const fb=fbRead($('newFb')), type=curType||'自由';   // 没选题型的记作「自由」
   let pred='',extra={};
-  if(curType==='天气'){
-    const w=picked('wxPredict'), wind=picked('wxWind'), basis=$('wxBasis').value.trim();
-    pred=(w||wind?`明日：${w||'未断天气'}，${wind||'未断风'}`:'明日：未预断')+(basis?`\n依据：${basis}`:'');
+  if(type==='天气'){
+    const w=picked('wxPredict'), wind=picked('wxWind'), basis=$('wxBasis').value.trim(), q=$('fQ').value.trim();
+    pred=(w||wind?`明日：${w||'未断天气'}，${wind||'未断风'}`:'明日：未预断')+(basis?`\n依据：${basis}`:'')+(q?`\n问：${q}`:'');
     extra={wxPred:w,windPred:wind||'未断风',loc:{lat:+view.lat,lon:+view.lon}};
   }else{
     const q=$('fQ').value.trim(), tm=$('fTime').value.trim(), pd=$('fPred').value.trim();
-    if(!q&&!pd&&!reviewed(fb)){toast('至少写下所问何事，或断语、反馈、复盘之一');return}
-    const ys=$('fYs').value.trim()||ysSummary(c,curType);
+    if(!q&&!pd&&!reviewed(fb)){toast('所问、断语、反馈、复盘，至少写一样');return}
+    const ys=$('fYs').value.trim()||ysSummary(c,type);
     pred=[`问：${q||'（未填）'}`,ys&&`用神：${ys}`,tm&&`应期：${tm}`,pd&&`断语：${pd}`].filter(Boolean).join('\n');
   }
   const now=Date.now();
-  entries.unshift({id:now, t:curDate.getTime(), type:curType, pred, ...extra,
+  entries.unshift({id:now, t:curDate.getTime(), type, pred, ...extra,
     ov:override, opts:chartOpts(), pan:{dun:c.dun,ju:c.ju,yuan:juLabel(c),term:c.term,school:schoolNote(c),zf:c.zhifuStar+'落'+c.zfPalace,zs:c.zhishiDoor+'落'+c.zhishiPalace,
       pillars:c.pillars, kong:c.kong.join(''), dayKong:c.dayKong.join(''),
-      ge:QM.analyze(c).map(g=>g.name+(g.p?'('+PN[g.p]+')':'')), ys:ysSummary(c,curType)},
+      ge:QM.analyze(c).map(g=>g.name+(g.p?'('+PN[g.p]+')':'')), ys:ysSummary(c,type)},
     attr:fb.attr, actual:fb.actual, note:fb.note, ...(reviewed(fb)?{rt:now}:{})});
   save(entries);
   ['wxBasis','fQ','fYs','fTime','fPred'].forEach(i=>$(i).value='');
   document.querySelectorAll('#wxPredict .on,#wxWind .on').forEach(b=>b.classList.remove('on'));
   renderNewFb();
   renderLib();
-  toast(reviewed(fb)?'已记下，反馈与复盘一并存好':'已记下 · 有了结果到「复盘」里补');
+  toast(reviewed(fb)?'已记下，反馈与复盘一并存好':'已记下，在盘后「判例」里');
 };
 
 /* ================= 实际天气（Open-Meteo） ================= */
@@ -1073,22 +1019,20 @@ function autoWeather(e,root){
         const a=root.querySelector('.attr button[data-a="验中"]'); if(a&&!root.querySelector('.attr .on')) a.classList.add('on');
       }
     }
-    const said=`<b>${k.wx||'—'}${k.wind?'，'+k.wind:''}</b>（${wxDetail(w)}）`;
-    box.className='wx-auto';
-    box.innerHTML=(fresh?`已按所在地（${loc.lat}°N ${loc.lon}°E）${ymdOf(target)} 的实测自动选好：${said}，不对可手动改。`
-      :`所在地（${loc.lat}°N ${loc.lon}°E）${ymdOf(target)} 实测：${said}。`)+`<a href="https://open-meteo.com/" target="_blank" rel="noopener">数据：Open-Meteo</a>`;
+    box.className='wx-auto'; box.title=`所在地 ${loc.lat}°N ${loc.lon}°E`;
+    box.innerHTML=`${ymdOf(target)} 实测 <b>${k.wx||'—'}${k.wind?'，'+k.wind:''}</b>（${wxDetail(w)}）${fresh?'，已照此选好':''} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>`;
   };
   if(e.wxAuto){apply(e.wxAuto);return}
-  if(Date.now()<end.getTime()){box.textContent=`${ymdOf(target)} 还没过完，过了这一天再来，会自动取当天实测天气。`;return}
-  box.textContent='正在取实际天气…';
+  if(Date.now()<end.getTime()){box.textContent=`${ymdOf(target)} 过后自动取实测天气`;return}
+  box.textContent='取实测天气…';
   fetchDaily(loc.lat,loc.lon,ymdOf(target)).then(w=>{e.wxAuto=w;save(entries);apply(w)})
-    .catch(()=>{box.className='wx-auto err';box.textContent='没能取到实际天气（网络或接口问题），请手动选。'});
+    .catch(()=>{box.className='wx-auto err';box.textContent='没取到实测天气，手动选'});
 }
 
 /* ================= 复盘 · 判例库 ================= */
 let libF='全部';
-document.querySelectorAll('#libFilter .chip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#libFilter .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');libF=b.dataset.f;renderLib();
+document.querySelectorAll('#libFilter button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#libFilter button').forEach(x=>x.classList.toggle('on',x===b)); libF=b.dataset.f; renderLib();
 });
 function mdOf(e){
   const fb=reviewed(e)
@@ -1110,28 +1054,27 @@ ${fb}
 `;
 }
 function caseCard(e){
-  const card=document.createElement('div'); card.className='card';
+  const card=document.createElement('div'); card.className='case';
   const done=reviewed(e);
   const st=e.attr?`<span style="color:${e.attr==='验中'?'var(--lv)':'var(--zhu)'}">${e.attr}</span>`:`<span class="todo">${done?'已复盘':'未复盘'}</span>`;
   const sum=[e.actual&&`<p><b>反馈</b>${esc(e.actual)}</p>`,e.note&&`<p><b>复盘</b>${esc(e.note)}</p>`].filter(Boolean).join('');
   const sch=e.opts&&e.opts.school&&e.opts.school!=='chaibu'?SCHOOLS[e.opts.school]:'';   // 非拆补的判例标出流派
   card.innerHTML=`
-    <div class="meta"><span>${fmt(new Date(e.t))} · ${e.type}</span>${st}</div>
-    <div class="pansum">${e.pan.dun}${e.pan.ju}局 ${e.pan.term}${sch&&String(e.pan.yuan).length>2?'（'+esc(e.pan.yuan)+'）':''} · 值符${e.pan.zf}宫 · 值使${e.pan.zs}宫${sch?' · '+sch:''}${e.ov?' · 手动局':''}</div>
     <div class="view"><div class="pred">${esc(e.pred)}</div>${sum?`<div class="fbsum">${sum}</div>`:''}</div>
+    <div class="meta"><span>${fmt(new Date(e.t))} · ${e.type} · ${e.pan.dun}${e.pan.ju}局 ${e.pan.term}${sch&&String(e.pan.yuan).length>2?'（'+esc(e.pan.yuan)+'）':''} · 值符${e.pan.zf}宫 · 值使${e.pan.zs}宫${sch?' · '+sch:''}${e.ov?' · 手动局':''}</span>${st}</div>
+    <div class="editor" hidden></div>
     <div class="rowbtns">
-      <button type="button" class="fb-btn${done?'':' primary'}" data-role="edit">${done?'修改':'复盘'}</button>
-      <button type="button" class="fb-btn" data-role="open">回看此盘</button>
-      <button type="button" class="fb-btn" data-role="copy">复制 MD</button>
-    </div>
-    <div class="editor" hidden></div>`;
+      <button type="button" class="fb-btn ghost" data-role="edit">${done?'修改':'复盘'}</button>
+      <button type="button" class="fb-btn ghost" data-role="open">回看此盘</button>
+      <button type="button" class="fb-btn ghost" data-role="copy">复制</button>
+    </div>`;
   const ed=card.querySelector('.editor'), eb=card.querySelector('[data-role="edit"]');
   eb.onclick=()=>{
     if(!ed.hidden){ed.hidden=true;card.classList.remove('editing');eb.textContent=done?'修改':'复盘';return}
     if(!ed.firstElementChild){   // 头一回展开才搭表单；收起再展开，没存的字还在
-      ed.innerHTML=`<div class="field"><label>断语</label><textarea data-role="pred">${esc(e.pred)}</textarea></div>
+      ed.innerHTML=`<div class="field"><label>断语</label><textarea data-role="pred" aria-label="断语">${esc(e.pred)}</textarea></div>
         ${fbHTML(e.type,e)}
-        <div class="rowbtns"><button type="button" class="fb-btn primary" data-role="save">保存</button><button type="button" class="fb-btn" data-role="showpan">看盘</button><button type="button" class="fb-btn ghost" data-role="del">删</button></div>
+        <div class="rowbtns"><button type="button" class="fb-btn" data-role="save">保存</button><button type="button" class="fb-btn ghost" data-role="showpan">看盘</button><button type="button" class="fb-btn ghost" data-role="del">删除</button></div>
         <div class="chart" data-role="pan" style="display:none"></div>`;
       fbWire(ed,e);
       ed.querySelector('[data-role="showpan"]').onclick=ev=>{
@@ -1155,7 +1098,7 @@ function caseCard(e){
   };
   card.querySelector('[data-role="copy"]').onclick=()=>{Fabao.copy(mdOf(e),'已复制，可贴入 07卜部')};
   card.querySelector('[data-role="open"]').onclick=()=>{
-    const d=new Date(e.t); $('dtInput').value=Fabao.toLocalInput(d); curDate=d; override=e.ov||null;
+    const d=new Date(e.t); $('dtInput').value=Fabao.toLocalInput(d); Fabao.keepWhen(d); curDate=d; override=e.ov||null;
     if(e.opts){view.solar=typeof e.opts.solarLon==='number'; if(view.solar) view.lon=e.opts.solarLon; view.ming=e.opts.mingYear?String(e.opts.mingYear):view.ming;}
     view.school=e.opts&&SCHOOLS[e.opts.school]?e.opts.school:'chaibu';   // 没存流派的旧判例都是拆补起的
     renderHeader();
@@ -1166,10 +1109,10 @@ function caseCard(e){
 function renderLib(){
   const rv=entries.filter(reviewed), jd=entries.filter(e=>e.attr);
   const hit=jd.filter(e=>e.attr==='验中').length, cnt=a=>jd.filter(e=>e.attr===a).length;
-  $('statsRow').innerHTML=`
-    <div class="stat"><b>${rv.length}<small>/${entries.length}</small></b><span>已复盘/共记</span></div>
-    <div class="stat"><b>${jd.length?Math.round(hit/jd.length*100)+'%':'—'}</b><span>验中率</span></div>
-    <div class="stat"><b>${cnt('用神错')}/${cnt('象意错')}/${cnt('应期错')}</b><span>用神/象意/应期</span></div>`;
+  const todo=entries.length-rv.length;
+  $('libSum').textContent=entries.length?`${entries.length} 局${todo?` · 未复盘 ${todo}`:''}`:'';
+  $('statsRow').innerHTML=entries.length?`已复盘 <b>${rv.length}</b> / ${entries.length}${jd.length?` · 验中 <b>${Math.round(hit/jd.length*100)}%</b> · 用神错 ${cnt('用神错')} · 象意错 ${cnt('象意错')} · 应期错 ${cnt('应期错')}`:''}`:'';
+  $('exportAll').hidden=!entries.length;
   // 按格局统计验中率：只算已归因的；同一格局在一盘里出现几次只算一次
   const tally={}, withGe=jd.filter(e=>e.pan.ge&&e.pan.ge.length);
   withGe.forEach(e=>{
@@ -1178,12 +1121,12 @@ function renderLib(){
   });
   const top=Object.entries(tally).sort((a,b)=>b[1].n-a[1].n||b[1].hit/b[1].n-a[1].hit/a[1].n).slice(0,12);
   const geOpen=!!($('geStats').querySelector('details')||{}).open;
-  $('geStats').innerHTML=top.length?`<details class="qm-fold"${geOpen?' open':''}><summary>格局 · 验中率<small>${withGe.length} 条有格局、已归因的判例</small></summary>
-    <table class="ge-tbl"><tr><th>格局</th><th style="text-align:right">次数</th><th>验中</th></tr>
-    ${top.map(([nm,t])=>`<tr><td>${nm}</td><td class="n">${t.n}</td><td><span class="bar" style="width:${Math.round(t.hit/t.n*60)}px"></span>${Math.round(t.hit/t.n*100)}%</td></tr>`).join('')}</table></details>`:'';
+  $('geStats').innerHTML=top.length?`<details class="qm-fold"${geOpen?' open':''}><summary>格局验中率<small>${withGe.length} 局</small></summary>
+    <table class="ge-tbl"><tr><th>格局</th><th class="n">次数</th><th>验中</th></tr>
+    ${top.map(([nm,t])=>`<tr><td>${nm}</td><td class="n">${t.n}</td><td>${Math.round(t.hit/t.n*100)}%</td></tr>`).join('')}</table></details>`:'';
   const list=$('libList');
   const rows=entries.filter(e=>libF==='全部'||(libF==='未复盘'?!reviewed(e):e.attr===libF));
-  if(!rows.length){list.innerHTML=entries.length?'<div class="empty">这一类还没有</div>':'<div class="empty">尚无判例<br>起一局，记几句</div>';return}
+  if(!rows.length){list.innerHTML=`<p class="ge-none">${entries.length?'这一类还没有':'尚无判例'}</p>`;return}
   list.innerHTML='';
   rows.forEach(e=>list.appendChild(caseCard(e)));
 }
@@ -1191,14 +1134,6 @@ $('exportAll').onclick=()=>{
   if(!entries.length){toast('还没有可导出的判例');return}
   Fabao.copy(entries.map(mdOf).join('\n---\n\n'),`全部 ${entries.length} 条判例已复制`);
 };
-
-/* ================= tabs ================= */
-document.querySelectorAll('#secSeg button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#secSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  document.querySelectorAll('.qm-sec').forEach(s=>s.classList.remove('on'));
-  $('sec-'+b.dataset.s).classList.add('on');
-  if(b.dataset.s==='lib')renderLib(); if(b.dataset.s==='ge')renderGe();
-});
 
 /* ================= boot ================= */
 renderHeader(); renderNewFb(); renderLib();
