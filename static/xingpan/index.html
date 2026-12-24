@@ -989,6 +989,8 @@ function setTab(v, quiet) {
   tab = v;
   document.querySelectorAll('#viewSeg button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view.split(' ').indexOf(v) < 0; });
+  const bk = document.querySelector('[data-book="down"]'), at = v === 'dupan' ? $('dpOut') : document.querySelector('.xp-pan');
+  if (bk && at.nextElementSibling !== bk) at.after(bk);      // 看读盘时正文在先，命簿跟在后面
   try { sessionStorage.setItem(SS_TAB, v); } catch (e) { /* 无痕模式 */ }
   if (C) renderView();      // 起盘前（初次载入）由 cast() 来画
   if (!quiet && C) writeURL();

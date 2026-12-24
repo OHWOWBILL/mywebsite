@@ -34,6 +34,7 @@
 .hp-hd button{flex-shrink:0;min-height:32px;padding:0 10px;border-radius:var(--r-sm);font-family:var(--font-title);font-size:14px;color:var(--muted);white-space:nowrap;transition:color .16s}
 .hp-hd button:hover{color:var(--fg)} .hp-hd button.on{background:var(--bg-4);color:var(--fg)}
 .hp-hd .add{margin-left:auto;color:var(--zi-2)}
+@media (min-width:861px){.hp-noa .fb-ppl{display:none}}
 .hp-ppl{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none} .hp-ppl::-webkit-scrollbar{display:none}
 .hp-b .fb-birth{padding:12px}
 .hp-b .fb-birth input[type=text]{flex:0 1 9em;width:auto;min-width:0}
@@ -405,6 +406,7 @@ function chips(r) {
   box.innerHTML = list.map(p => `<button type="button" class="${keyOf(p) === k ? 'on' : ''}" data-pid="${esc(p.id)}" title="${esc(p.when.replace('T', ' '))}">${esc(p.name || '未名')}</button>`).join('');
   const on = box.querySelector('.on');
   if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - 40;
+  if (r === 'A') document.body.classList.toggle('hp-noa', list.length > 0);      // 名字已摆在「本人」旁边，上面那排就不重复
 }
 // 手机上的一行摘要
 function sum(r) {
