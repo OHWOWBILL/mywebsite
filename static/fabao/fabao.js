@@ -1,81 +1,64 @@
 // =========================================================
 // 法宝库 · 共用外框
-// 顶栏与法宝切换只在这里写一次；各件法宝都在 <body data-tool="…">
-// 里引入本文件，就会得到同一套导航、提示条与干支小工具。
-// 几件同类的法宝合成「一家」（通书、三式、命部、堪舆、医部）：顶栏只留一个标签，进来后在家族条里切换。
-// 另有几样各件共用的：手机底栏（常用几件＋全部）、术语小词典、印章落笔、摇一摇、
-// 分享图（/fabao/share.js）、本机存档备份与扫码带走（/fabao/backup.js）、离线（/sw.js）。
+// 顶栏、家族条与手机底栏只在这里写一次；各件法宝都在 <body data-tool="…"> 里引入本文件。
+// 顶栏六格：易占、命部、三式、通书、堪舆、医部；一格里的几件在第二行切换，手机上这一行就是顶栏。
+// 各页共用的小件：
+//   Fabao.bindWhen / keepWhen   时间输入与「此刻」，改过的时刻写进网址 ?t=，刷新不丢局
+//   Fabao.stepper               「‹ 时辰 ›」翻动按钮
+//   Fabao.sum / openFold        手机上把输入区（data-fold）收成一行摘要，点开再改
+//   <details class="fb-more" data-keep="名">  次要内容默认收起，开合记在本机
+//   术语小词典、印章落笔、摇一摇、分享图（share.js）、本机存档（backup.js）、离线（/sw.js）
+// 上了锁的（相部、命簿、读盘、以事定时）只在解过禁制或开着阁主模式的设备上露面：
+//   脚本里问 Fabao.unlocked()，页面上给元素加 class="owner-only"。
 // =========================================================
 
 (function () {
   'use strict';
 
+  // 只有手机底栏用图标
   const ICONS = {
     meihua: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5h14M5 9.5h5.5M13.5 9.5H19M5 14h14M5 18.5h5.5M13.5 18.5H19"/></svg>',
-    changsheng: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>',
-    qimen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>',
-    ziwu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6.3 13.2c1.9-2.6 3.8-2.6 5.7 0s3.8 2.6 5.7 0"/><circle cx="12" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
-    yunqi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M8.5 8.2c1.2-1.3 2.4-1.3 3.5 0s2.3 1.3 3.5 0M8.5 15.8c1.2 1.3 2.4 1.3 3.5 0s2.3-1.3 3.5 0"/></svg>',
-    ziwei: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><rect x="8.2" y="8.2" width="7.6" height="7.6"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',
     mingbu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 6.5l1.4 4.1 4.1 1.4-4.1 1.4-1.4 4.1-1.4-4.1-4.1-1.4 4.1-1.4z"/></svg>',
-    bazi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="3.5" height="15" rx="1"/><rect x="8" y="4.5" width="3.5" height="15" rx="1"/><rect x="12.5" y="4.5" width="3.5" height="15" rx="1"/><rect x="17" y="4.5" width="3.5" height="15" rx="1"/><path d="M3.5 12h17"/></svg>',
-    liuyao: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><rect x="9.6" y="9.6" width="4.8" height="4.8"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3"/></svg>',
-    kanyu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 19.5l6-10 3.6 5.6 2.6-3.6 6.2 8z"/><path d="M8.8 9.5l1.3 2.1"/><circle cx="17.5" cy="6" r="1.6"/></svg>',
-    xingpan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.3"/><ellipse cx="12" cy="12" rx="9.6" ry="3.5" transform="rotate(-22 12 12)"/></svg>',
-    xiangbu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 12c2.4-4 5.5-6 9.2-6s6.8 2 9.2 6c-2.4 4-5.5 6-9.2 6s-6.8-2-9.2-6z"/><circle cx="12" cy="12" r="2.6"/></svg>',
-    tongshu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3"/><circle cx="12" cy="14.6" r="1.7" fill="currentColor" stroke="none"/></svg>',
-    huangli: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3M8 13h2M14 13h2M8 16.5h2M14 16.5h2"/></svg>',
-    zeri: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3M9 14.6l2.1 2 3.9-4"/></svg>',
-    liunian: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.5 1.5M16.5 16.5L18 18M6 18l1.5-1.5M16.5 7.5L18 6"/></svg>',
-    jiuxing: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="2.6"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg>',
-    // 合参：左四柱、右一盘
-    hecan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5v14M7 5v14M10.5 5v14"/><circle cx="17.2" cy="12" r="4.3"/><circle cx="17.2" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
-    hepan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/></svg>',
-    // 三式：天圆地方的式盘；六壬天盘在地盘上转；太乙一星行九宫
     sanshi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',
-    liuren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M12 6.2l5.8 5.8-5.8 5.8-5.8-5.8z"/></svg>',
-    taiyi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" stroke-opacity=".45"/><circle cx="16.2" cy="7.8" r="1.9" fill="currentColor" stroke="none"/></svg>',
-    // 金口诀：四位一柱（人元、贵神、将神、地分）；大衍：蓍草一束
-    jinkou: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="2.8" width="9" height="18.4" rx="1.5"/><path d="M7.5 7.4h9M7.5 12h9M7.5 16.6h9"/></svg>',
-    dayan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20.5L10.6 3.5M12 20.5V3.5M16 20.5L13.4 3.5M5 20.5h14"/></svg>',
-    lingqian: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 10.5h11l-1.3 9.5H7.8z"/><path d="M9.5 10.5V4M12 10.5V2.8M14.5 10.5V5"/></svg>',
-    yibu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8v2"/><path d="M10 5.2h4c0 1.6-.7 2.4-1 3 3.4.9 5.2 3.4 5.2 6.4 0 3.5-2.8 5.9-6.2 5.9s-6.2-2.4-6.2-5.9c0-3 1.8-5.5 5.2-6.4-.3-.6-1-1.4-1-3z"/></svg>',
-    tizhi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.6" r="2.4"/><path d="M6.8 20.5v-6a5.2 5.2 0 0 1 10.4 0v6"/><path d="M12 11.5v4"/></svg>',
-    // 命簿：一册线装簿，封上一颗星
-    tongcan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h11a2 2 0 0 1 2 2v15h-11a2 2 0 0 1-2-2z"/><path d="M5.5 18.5a2 2 0 0 1 2-2h11"/><path d="M12 6.8l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></svg>',
-    xingming: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3.5" width="13" height="17" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h3.5"/></svg>',
+    tongshu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3"/><circle cx="12" cy="14.6" r="1.7" fill="currentColor" stroke="none"/></svg>',
     all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3"/></svg>'
   };
-  // men = 归哪一门（五术门庭 data/wushu.toml）；desc = 法宝库大堂（/tools/）上那一行，短到一眼看完即可
+  // 顶栏六格加相部；men = 归哪一门（法宝库大堂牌角的字）
   const TOOLS = [
-    { id: 'tongshu', name: '通书', href: '/huangli/', men: '卜', desc: '黄历、择日、流年' },  // 黄历、择日、流年三件在通书里切换
-    { id: 'meihua', name: '梅花', href: '/meihua/', men: '卜', desc: '此刻起卦，本互变并排' },
-    { id: 'liuyao', name: '六爻纳甲', short: '六爻', href: '/liuyao/', men: '卜', desc: '摇卦装卦，旺衰逐爻标' },
-    { id: 'dayan', name: '大衍筮法', short: '大衍', href: '/dayan/', men: '卜', desc: '四十九策揲蓍，十八变成卦' },
-    { id: 'sanshi', name: '三式', href: '/qimen/', men: '卜', desc: '奇门、六壬、太乙、金口诀' },  // 奇门、六壬、太乙、金口诀四件在三式里切换
-    { id: 'lingqian', name: '灵签', href: '/lingqian/', men: '卜', desc: '掷筊求签，签诗白话' },
-    { id: 'mingbu', name: '命部', href: '/bazi/', men: '命', desc: '八字、紫微、七政、占星、合参、合盘、姓名' },  // 星命同参：八字、紫微、七政、占星、合参、合盘、姓名（八字、占星页内各有一段上锁的读盘）
-    { id: 'changsheng', name: '十二长生', short: '长生', href: '/changsheng/', men: '命', desc: '干支旺衰速查' },
-    { id: 'kanyu', name: '堪舆', href: '/kanyu/', men: '山', desc: '玄空飞星、八宅、九星气学' },     // 玄空八宅、九星气学
-    { id: 'yibu', name: '医部', href: '/ziwu/', men: '医', desc: '子午流注、五运六气、体质辨识' },   // 流注、运气、体质
-    { id: 'xiangbu', name: '相部', href: '/xiangbu/', men: '相', lock: true, desc: '相法读书卡与字相九宫' }  // 口令加密页，未解禁时为锁屏
+    { id: 'yizhan', name: '易占', men: '卜' },
+    { id: 'mingbu', name: '命部', men: '命' },
+    { id: 'sanshi', name: '三式', men: '卜' },
+    { id: 'tongshu', name: '通书', men: '卜' },
+    { id: 'kanyu', name: '堪舆', men: '山' },
+    { id: 'yibu', name: '医部', men: '医' },
+    { id: 'xiangbu', name: '相部', men: '相', href: '/xiangbu/', lock: true }   // 整页加密
   ];
-  // 旧版记下的顶栏标签（奇门、流注、运气原先各占一格）
-  const OLD_TAB = { qimen: 'sanshi', ziwu: 'yibu', yunqi: 'yibu' };
-
-  // —— 一家：顶栏一个标签，进来后在家族条里切换 ——
-  // 命部：八字、紫微、七政、占星、合盘、姓名都公开；读盘不再单独成页，锁在八字、占星两页里（各自的 dupan.json）。
   const FAMILIES = {
-    tongshu: {
-      name: '通书', sub: '选择', hint: '黄历看日子，择日排时辰，流年看一年', lsLast: 'tongshu.last',
+    yizhan: {
+      name: '易占', lsLast: 'yizhan.last',
       items: [
-        { id: 'huangli', name: '黄历', href: '/huangli/' },
-        { id: 'zeri', name: '择日', href: '/zeri/' },
-        { id: 'liunian', name: '流年', href: '/liunian/' }
+        { id: 'meihua', name: '梅花', href: '/meihua/' },
+        { id: 'liuyao', name: '六爻', href: '/liuyao/' },
+        { id: 'dayan', name: '大衍', href: '/dayan/' },
+        { id: 'lingqian', name: '灵签', href: '/lingqian/' }
+      ]
+    },
+    mingbu: {
+      name: '命部', people: true, lsLast: 'mingbu.last',
+      items: [
+        { id: 'bazi', name: '八字', href: '/bazi/' },
+        { id: 'ziwei', name: '紫微', href: '/ziwei/' },
+        { id: 'qizheng', name: '七政', href: '/qizheng/' },
+        { id: 'xingpan', name: '占星', href: '/xingpan/' },
+        { id: 'hecan', name: '合参', href: '/hecan/' },      // 左八字、右七政（可换占星、紫微）
+        { id: 'hepan', name: '合盘', href: '/hepan/' },
+        { id: 'xingming', name: '姓名', href: '/xingming/' },
+        { id: 'changsheng', name: '长生', href: '/changsheng/', solo: true },   // 速查表，与人无关，不出「人」那一行
+        { id: 'tongcan', name: '命簿', href: '/tongcan/', lock: true }   // 整本加密（data/tongcan/）
       ]
     },
     sanshi: {
-      name: '三式', sub: '式占', hint: '奇门看事看时，六壬看人看情，太乙看大势，金口诀一课断一事', lsLast: 'sanshi.last',
+      name: '三式', lsLast: 'sanshi.last',
       items: [
         { id: 'qimen', name: '奇门', href: '/qimen/' },
         { id: 'liuren', name: '六壬', href: '/liuren/' },
@@ -83,28 +66,23 @@
         { id: 'jinkou', name: '金口诀', href: '/jinkou/' }
       ]
     },
-    mingbu: {
-      name: '命部', sub: '星命同参', hint: '同一生辰，几种看法；换一件，人跟着走', people: true, lsLast: 'mingbu.last',
+    tongshu: {
+      name: '通书', lsLast: 'tongshu.last',
       items: [
-        { id: 'bazi', name: '八字', href: '/bazi/' },
-        { id: 'ziwei', name: '紫微', href: '/ziwei/' },
-        { id: 'qizheng', name: '七政', href: '/qizheng/' },
-        { id: 'xingpan', name: '占星', href: '/xingpan/' },
-        { id: 'hecan', name: '合参', href: '/hecan/' },      // 星命合参：左八字、右七政（可换占星、紫微）
-        { id: 'hepan', name: '合盘', href: '/hepan/' },
-        { id: 'xingming', name: '姓名', href: '/xingming/' },
-        { id: 'tongcan', name: '命簿', href: '/tongcan/', lock: true }   // 命簿：众人的前事、纪事、预判，整本加密（data/tongcan/）
+        { id: 'huangli', name: '黄历', href: '/huangli/' },
+        { id: 'zeri', name: '择日', href: '/zeri/' },
+        { id: 'liunian', name: '流年', href: '/liunian/' }
       ]
     },
     kanyu: {
-      name: '堪舆', sub: '方位', hint: '玄空看宅，九星看人走的方位', lsLast: 'kanyu.last',
+      name: '堪舆', lsLast: 'kanyu.last',
       items: [
         { id: 'kanyu', name: '玄空八宅', short: '玄空', href: '/kanyu/' },
         { id: 'jiuxing', name: '九星气学', short: '九星', href: '/jiuxing/' }
       ]
     },
     yibu: {
-      name: '医部', sub: '岐黄', hint: '按时开穴，按年看气，按人看体质', lsLast: 'yibu.last',
+      name: '医部', lsLast: 'yibu.last',
       items: [
         { id: 'ziwu', name: '子午流注', short: '流注', href: '/ziwu/' },
         { id: 'yunqi', name: '五运六气', short: '运气', href: '/yunqi/' },
@@ -112,11 +90,14 @@
       ]
     }
   };
-  const LS_BIRTH = 'mingbu.birth.v1', LS_FROM = 'mingbu.from', LS_PEOPLE = 'mingbu.people.v1', LS_KU_LAST = 'fabao.last', LS_USE = 'fabao.use';
+  const LS_BIRTH = 'mingbu.birth.v1', LS_FROM = 'mingbu.from', LS_PEOPLE = 'mingbu.people.v1', LS_KU_LAST = 'fabao.last', LS_KEEP = 'fabao.keep';
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 无痕模式 */ } };
   const famOf = id => { for (const k in FAMILIES) { const it = FAMILIES[k].items.find(t => t.id === id); if (it) return { key: k, fam: FAMILIES[k], item: it }; } return null; };
   const escH = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // 这台设备解过哪处禁制（'mingbu' 命簿与读盘、'xiangbu' 相部；不写就是任一处），或开着阁主模式
+  const unlocked = k => lsGet('qj-owner') === '1' || (k ? !!lsGet('lock_key_' + k) : !!(lsGet('lock_key_mingbu') || lsGet('lock_key_xiangbu')));
+  document.documentElement.classList.toggle('is-owner', unlocked());
   const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 用到才取的脚本（分享图、存档、二维码、词典）；同一个只取一回
@@ -133,7 +114,7 @@
   }
 
   // —— 共享生辰：命部几件谁起了盘就记下来，换一件时带过去，同一个人几种看法 ——
-  // { when: 出生地钟表时间 'YYYY-MM-DDTHH:MM', male, name, tz, lon, lat, sun（真太阳时）, dst（夏令时）, city }
+  // { when: 出生地钟表时间 'YYYY-MM-DDTHH:MM', male, name, tz, lon, lat, sun（真太阳时）, dst（夏令时）, city, now（按「此刻」起的） }
   function loadBirth() { try { return JSON.parse(lsGet(LS_BIRTH)) || null; } catch (e) { return null; } }
   // 本页正看的这位。两个标签页各看各人时，这一页认自己起的那一盘
   let here = null;
@@ -148,6 +129,7 @@
     const old = pageBirth() || {}, nb = Object.assign({}, old);
     Object.keys(b).forEach(k => { if (b[k] !== undefined && b[k] !== null && b[k] !== '') nb[k] = b[k]; });
     if (b.name === '') delete nb.name;
+    if (b.now == null && nb.when !== old.when) delete nb.now;      // 换了时刻又没说是不是「此刻」起的
     // 换了地方又没给纬度（八字自定义经度、紫微），旧纬度作废
     if (b.lon != null && old.lon != null && Math.abs(b.lon - old.lon) > 0.005 && b.lat == null) delete nb.lat;
     putBirth(nb);
@@ -188,7 +170,7 @@
       if (b.sun && b.lon != null) { q.set('lon', b.lon); q.set('tz', b.tz != null ? b.tz : 8); }
     } else if (id === 'xingpan' || id === 'qizheng' || id === 'hecan') {
       q.set('d', b.when);
-      if (id === 'hecan' && b.sun) q.set('sun', '1');
+      if (id !== 'xingpan' && b.sun) q.set('sun', '1');        // 四柱按不按真太阳时，都听八字页那个开关
       if (id !== 'xingpan') q.set('g', b.male === false ? '0' : '1');
       if (b.lat != null) q.set('lat', b.lat);
       if (b.lon != null) q.set('lon', b.lon);
@@ -203,12 +185,10 @@
     return t.href + (famKey === 'mingbu' ? birthQuery(t.id, pageBirth()) : '');
   }
   function mingbuHref(id) { return famHref('mingbu', id); }
+  const famLast = k => famHref(k, lsGet(FAMILIES[k].lsLast) || FAMILIES[k].items[0].id);
   function refreshMingbuLinks() {
     document.querySelectorAll('[data-fam-item]').forEach(a => { a.href = famHref(a.dataset.fam, a.dataset.famItem); });
-    Object.keys(FAMILIES).forEach(k => {
-      const href = famHref(k, lsGet(FAMILIES[k].lsLast) || FAMILIES[k].items[0].id);
-      document.querySelectorAll('.fb-tab[data-tab="' + k + '"]').forEach(tab => { tab.href = href; });
-    });
+    Object.keys(FAMILIES).forEach(k => document.querySelectorAll('.fb-tab[data-tab="' + k + '"]').forEach(tab => { tab.href = famLast(k); }));
   }
 
   // —— 多人命盘：本机存几个人，命部条上一点就换人 ——
@@ -234,6 +214,7 @@
     if (!b || !b.when) return null;
     const list = loadPeople(), k = personKey(b), i = list.findIndex(p => personKey(p) === k);
     const rec = Object.assign({}, b, { id: i >= 0 ? list[i].id : Date.now().toString(36), name: name || b.name || '未名' });
+    delete rec.now;
     if (i >= 0) list[i] = rec; else list.push(rec);
     savePeople(list);
     return rec;
@@ -263,7 +244,10 @@
     const list = allPeople(), cur = currentPerson(), b = pageBirth(), inBook = {};
     bookPeople.forEach(p => { inBook[personKey(p)] = 1; });
     box.innerHTML = list.map(p => `<span class="pc${cur && cur.id === p.id ? ' on' : ''}"><button type="button" data-pid="${p.id}" title="换成${escH(p.name)}的命盘">${escH(p.name)}</button>${cur && cur.id === p.id && !inBook[personKey(p)] ? `<button type="button" class="x" data-del="${p.id}" title="删掉这个人" aria-label="删掉${escH(p.name)}">×</button>` : ''}</span>`).join('') +
-      (b && b.when && !cur ? `<button type="button" class="add" title="把当前这一盘存成一个人，下次一点就换">＋ 存为…</button>` : list.length ? '' : `<span class="none">起一盘后可存，下次一点就换人</span>`);
+      (b && b.when && !cur ? `<button type="button" class="add" title="把当前这一盘存成一个人，下次一点就换">＋ 存为…</button>` : '');
+    const row = box.parentElement;
+    row.hidden = !box.innerHTML && !row.querySelector('.jot');
+    row.classList.toggle('bare', !list.length && !row.querySelector('.jot'));
     const onc = box.querySelector('.pc.on');
     if (onc && box.scrollWidth > box.clientWidth) box.scrollLeft = onc.offsetLeft - box.offsetLeft - 40;
     box.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => {
@@ -287,10 +271,10 @@
   }
 
   // —— 记一笔：八字、紫微、七政、占星四件，就在盘上开表单；簿没开成时才带着这一盘去命簿页 ——
-  // 只在解过读盘禁制（本机记住了钥匙）或阁主模式的设备上出现；各页可设 window.TONGCAN_SUM = () => '盘的一句'
+  // 只在解过禁制或阁主模式的设备上出现；各页可设 window.TONGCAN_SUM = () => '盘的一句'
   const JOT = { bazi: 1, ziwei: 1, qizheng: 1, xingpan: 1, hecan: 1 };
-  function mountJot(bar, cur) {
-    if (!JOT[cur] || !(lsGet('lock_key_mingbu') || lsGet('qj-owner') === '1')) return;
+  function mountJot(row, cur) {
+    if (!JOT[cur] || !unlocked('mingbu')) return;
     const a = document.createElement('a');
     a.className = 'jot'; a.href = '/tongcan/'; a.textContent = '记一笔';
     a.title = '把这一盘记进命簿';
@@ -303,7 +287,7 @@
       if (sum) q.set('sum', sum.slice(0, 120));
       location.href = '/tongcan/?' + q.toString();
     };
-    bar.appendChild(a);
+    row.appendChild(a);
   }
 
   // —— 命簿 ——
@@ -343,10 +327,12 @@
 
   // —— 当前命盘跟着人走 ——
   const canCarry = () => { const t = famOf(curTool); return !!t && t.key === 'mingbu' && !!birthQuery(curTool, { when: '2000-01-01T00:00' }); };
-  // 命部的盘页若空着手打开（书签、站内链接），先把当前这位的生辰补进网址，页面脚本照网址起盘。没名没姓的（多半是「此刻」）不带
+  // 命部的盘页若空着手打开（书签、底栏、站内链接），先把当前这位的生辰补进网址，页面脚本照网址起盘。
+  // 「当前这位」= 有名字的、存过的，或哪怕没写名字、但在八字等页亲手填过生辰的（存时 now: false）；按「此刻」起的不带
+  const isSomeone = b => !!b && !!b.when && (b.now === false || (!b.now && !!(b.name || allPeople().some(p => personKey(p) === personKey(b)))));
   function carryBirth() {
     const q = new URLSearchParams(location.search), b = loadBirth();
-    if (!canCarry() || q.get('d') || q.get('l') || !b || !b.when || !(b.name || currentPerson())) return;
+    if (!canCarry() || q.get('d') || q.get('l') || !isSomeone(b)) return;
     new URLSearchParams(birthQuery(curTool, b)).forEach((v, k) => q.set(k, v));
     try { history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash); } catch (e) { /* 本地直接开文件 */ }
   }
@@ -356,48 +342,35 @@
     const b = loadBirth(), t = famOf(curTool);
     if (!t || t.key !== 'mingbu' || !b || !b.when) return;
     if (!canCarry()) { here = null; refreshMingbuLinks(); renderPeople(); document.dispatchEvent(new CustomEvent('fabao:birth')); document.dispatchEvent(new CustomEvent('fabao:person')); return; }
-    if (!b.name || lsGet(LS_FROM) === curTool || personKey(b) === personKey(pageBirth())) return;
+    if (!isSomeone(b) || lsGet(LS_FROM) === curTool || personKey(b) === personKey(pageBirth())) return;
     const a = document.activeElement;
-    if (document.querySelector('.fb-modal.on') || (a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.value && a.type !== 'checkbox')) { toast('别的页已换成' + b.name + '，这里写着字，先不换', 3200); return; }
+    if (document.querySelector('.fb-modal.on') || (a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.value && a.type !== 'checkbox')) { toast('别的页已换成' + (b.name || '另一个生辰') + '，这里写着字，先不换', 3200); return; }
     location.href = location.pathname + birthQuery(curTool, b);
   });
 
-  // —— 手机底栏：顶栏的法宝一多，手机上只放常用的四件，末一格「全部」回大堂 ——
-  // 常用按本机用过的次数排（fabao.use），没用过的先放通书、梅花、三式、命部；正在用的那件总在栏上。
-  // 四件按顶栏次序摆，位置不跟着次数乱跳。
-  const DOCK_DEF = ['tongshu', 'meihua', 'sanshi', 'mingbu'];
-  function useCounts() { try { return JSON.parse(lsGet(LS_USE)) || {}; } catch (e) { return {}; } }
-  function bumpUse(tab) { const u = useCounts(); u[tab] = (u[tab] || 0) + 1; lsSet(LS_USE, JSON.stringify(u)); }
-  function dockIds(cur) {
-    const u = useCounts();
-    // 默认四件先垫 2.5 次，用过三回以上的才挤得掉它们
-    const n = t => (u[t.id] || 0) + (DOCK_DEF.indexOf(t.id) >= 0 ? 2.5 - DOCK_DEF.indexOf(t.id) * 0.1 : 0);
-    const top = TOOLS.filter(t => !t.lock).sort((a, b) => n(b) - n(a) || TOOLS.indexOf(a) - TOOLS.indexOf(b)).slice(0, 4).map(t => t.id);
-    if (cur && TOOLS.some(t => t.id === cur) && top.indexOf(cur) < 0) top[3] = cur;
-    return TOOLS.filter(t => top.indexOf(t.id) >= 0).map(t => t.id);
-  }
-  function mountDock(curTab, isKu) {
+  // —— 手机底栏：四格固定，位置永远不变；不在这四格里的都亮「全部」 ——
+  const DOCK = [['meihua', '梅花', '/meihua/'], ['mingbu', '命部'], ['sanshi', '三式'], ['tongshu', '通书']];
+  function mountDock(cur, curTab) {
     const nav = document.createElement('nav');
     nav.className = 'fb-dock';
     nav.setAttribute('aria-label', '常用法宝');
-    nav.innerHTML = dockIds(isKu ? null : curTab).map(id => {
-      const t = TOOLS.find(x => x.id === id), on = id === curTab;
-      return `<a class="fb-tab${on ? ' on' : ''}" href="${t.href}" data-tab="${id}"${on ? ' aria-current="page"' : ''}>${ICONS[id]}<span>${t.short || t.name}</span></a>`;
-    }).join('') + `<a class="fb-tab all${isKu ? ' on' : ''}" href="/tools/"${isKu ? ' aria-current="page"' : ''} title="法宝库大堂：全部法宝">${ICONS.all}<span>全部</span></a>`;
+    const cell = (id, name, href, on) => `<a class="fb-tab${on ? ' on' : ''}" href="${href}" data-tab="${id}"${on ? ' aria-current="page"' : ''}>${ICONS[id]}<span>${name}</span></a>`;
+    const at = DOCK.find(d => d[0] === cur || d[0] === curTab);
+    nav.innerHTML = DOCK.map(d => cell(d[0], d[1], d[2] || famLast(d[0]), d === at)).join('') + cell('all', '全部', '/tools/', !at);
     document.body.appendChild(nav);
   }
 
+  // —— 顶栏与家族条 ——
+  // 题头（.fb-head）不再占地方：印缩进家族条，标题留给读屏与搜索引擎。
+  // 手机上顶栏收起，家族条吸顶，条首的「潜蛟阁」回大堂。
   function mountShell() {
     const cur = curTool = document.body.dataset.tool;
     carryBirth();
-    const F = famOf(cur);
-    const curTab = F ? F.key : cur;
-    const isKu = cur === 'ku';   // 法宝库大堂 /tools/：顶栏照旧，正文由 mountKu 现排
+    const F = famOf(cur), curTab = F ? F.key : cur;
+    const isKu = cur === 'ku';   // 法宝库大堂 /tools/：正文由 mountKu 现排
     const locked = !!document.querySelector('.lock-wrap');
-    // 记下上回用的是哪一件（一家记家名），大堂上给「接着用」；锁屏页不算
-    if (!isKu && TOOLS.some(t => t.id === curTab) && !locked) { lsSet(LS_KU_LAST, curTab); bumpUse(curTab); }
-    // 记下这一家上次用的是哪件；锁屏页（.lock-wrap）不记，免得访客每次点进来都落到锁屏
-    if (F && !F.item.lock) lsSet(F.fam.lsLast, F.item.id);
+    // 记下这一家、这一库上回用的是哪件；锁屏页不算，免得每次点进来都落到锁屏
+    if (F && !F.item.lock && !locked) { lsSet(F.fam.lsLast, cur); lsSet(LS_KU_LAST, cur); }
     const top = document.createElement('header');
     top.className = 'fb-top';
     top.innerHTML = `
@@ -405,45 +378,83 @@
         <span class="mark">ohwowbill</span><span class="ge">潜蛟阁</span><span class="ku">法宝库</span>
       </a>
       <nav class="fb-tabs" aria-label="法宝">
-        ${TOOLS.map(t => `
-          <a class="fb-tab${t.id === curTab ? ' on' : ''}" href="${t.href}" data-tab="${t.id}"${t.id === curTab ? ' aria-current="page"' : ''}>
-            ${ICONS[t.id]}<span class="full">${t.name}</span>
-          </a>`).join('')}
+        ${TOOLS.filter(t => !t.lock || t.id === curTab || unlocked(t.id)).map(t => `<a class="fb-tab${t.id === curTab ? ' on' : ''}" href="${t.href || FAMILIES[t.id].items[0].href}" data-tab="${t.id}"${t.id === curTab ? ' aria-current="page"' : ''}>${t.name}</a>`).join('')}
       </nav>`;
     document.body.insertBefore(top, document.body.firstChild);
-    // 一家的几件：顶栏下加一排切换（命部还带一排「人」）
     if (F) {
-      const bar = famBar = document.createElement('nav');
-      bar.className = 'fb-mingbu fb-fam fam-' + F.key;
-      bar.setAttribute('aria-label', F.fam.name + ' · ' + F.fam.sub);
+      const bar = famBar = document.createElement('div');
+      bar.className = 'fb-bar';
+      const seal = document.querySelector('.fb-head .fb-seal');
       bar.innerHTML = `
-        <span class="lab">${F.fam.name}<small>${F.fam.sub}</small></span>
-        <span class="seg">${F.fam.items.map(t => `
-          <a data-fam="${F.key}" data-fam-item="${t.id}" href="${t.href}" class="${t.id === cur ? 'on' : ''}"${t.id === cur ? ' aria-current="page"' : ''}>
-            ${ICONS[t.id] || ''}<span>${t.name}</span>${t.lock ? '<i title="此宝被阁主下了禁制">禁</i>' : ''}
-          </a>`).join('')}</span>
-        ${F.fam.people ? '<span class="ppl" aria-label="存过的人"></span>' : `<span class="hint">${F.fam.hint}</span>`}`;
+        <nav class="fb-fam" aria-label="${F.fam.name}">
+          <a class="home" href="/tools/" title="回法宝库">潜蛟阁</a>
+          ${seal ? `<span class="fb-seal" aria-hidden="true">${escH(seal.textContent.trim())}</span>` : ''}
+          <span class="seg">${F.fam.items.filter(t => !t.lock || t.id === cur || unlocked('mingbu')).map(t => `<a data-fam="${F.key}" data-fam-item="${t.id}" href="${t.href}"${t.short ? ` title="${t.name}"` : ''}${t.id === cur ? ' class="on" aria-current="page"' : ''}>${t.short || t.name}</a>`).join('')}</span>
+        </nav>
+        ${F.fam.people && !F.item.solo ? '<div class="fb-ppl"><span class="ppl" aria-label="存过的人"></span></div>' : ''}`;
       top.after(bar);
-      mountJot(bar, cur);
-      renderPeople();
+      document.body.classList.add('has-fam');
+      if (bar.querySelector('.fb-ppl')) { mountJot(bar.querySelector('.fb-ppl'), cur); renderPeople(); }
       if (F.key === 'mingbu' && !F.item.lock) mountBook();
+      // 手机上件数多，当前这件滚进视野
+      const on = bar.querySelector('.seg a.on');
+      if (on) requestAnimationFrame(() => { const g = on.parentElement; g.scrollLeft = on.offsetLeft - g.offsetLeft - (g.clientWidth - on.offsetWidth) / 2; });
     }
-    mountDock(curTab, isKu);
+    mountDock(cur, curTab);
     refreshMingbuLinks();
+    mountFold();
+    mountKeep();
     if (!isKu && !locked) mountWen();
     // 访问统计（不设 cookie），说明见 static/tj.js；法宝各页都经这里代引，不必逐页加标签
     const tj = document.createElement('script');
     tj.defer = true; tj.src = '/tj.js?v=1';
     document.head.appendChild(tj);
-    // 法宝一多，顶栏都用两字简称；当前这件滚进视野
-    if (window.matchMedia('(max-width: 1500px)').matches) {
-      top.querySelectorAll('.fb-tab .full').forEach((el, i) => { if (TOOLS[i].short) el.textContent = TOOLS[i].short; });
-    }
-    const on = top.querySelector('.fb-tab.on');
-    if (on) requestAnimationFrame(() => {
-      const nav = on.parentElement;
-      nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }
+
+  // —— 手机上把输入区收成一行 ——
+  // 输入区的容器标 data-fold。盘起好后各页调 Fabao.sum('乾造 1991-05-07 08:50 东京')，手机上就只剩这一行，点了再展开；
+  // 电脑上照常摊开。要先填东西才有盘的页面，开页时调 Fabao.openFold(true)。
+  let foldEl = null, foldBtn = null;
+  function mountFold() {
+    foldEl = document.querySelector('[data-fold]');
+    if (!foldEl) return;
+    foldBtn = document.createElement('button');
+    foldBtn.type = 'button'; foldBtn.className = 'fb-sum';
+    foldBtn.innerHTML = '<span></span>';
+    foldEl.before(foldBtn);
+    document.body.classList.add('has-fold');
+    foldBtn.onclick = () => openFold(!foldEl.classList.contains('open'));
+    openFold(false);
+  }
+  function openFold(on) {
+    if (!foldEl) return;
+    foldEl.classList.toggle('open', !!on);
+    foldBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    document.body.classList.toggle('fold-open', !!on);
+    window.dispatchEvent(new Event('resize'));      // 按元素位置画线的页面（紫微、奇门）跟着重画
+  }
+  function sum(t) { if (foldBtn) foldBtn.firstChild.textContent = t; }
+
+  // —— 次要内容默认收起：<details class="fb-more" data-keep="名"><summary>标题</summary>…</details> ——
+  // 开合记在本机，同名的（如各页的白话）一处打开，处处打开
+  function mountKeep() {
+    let K = {};
+    try { K = JSON.parse(lsGet(LS_KEEP)) || {}; } catch (e) { /* 记坏了就当没记 */ }
+    document.querySelectorAll('details[data-keep]').forEach(d => {
+      const k = d.dataset.keep;
+      if (k in K) d.open = !!K[k];
+      d.addEventListener('toggle', () => { K[k] = d.open ? 1 : 0; lsSet(LS_KEEP, JSON.stringify(K)); });
     });
+  }
+
+  // —— 翻动按钮「‹ 时辰 ›」：盘面标题行放一个空的 <span class="fb-step" data-unit="时辰"></span> ——
+  // 点一下回调 onStep(-1 或 1)；返回的函数用来改中间那几个字（当前的时辰、日子、年份）
+  function stepper(el, onStep) {
+    const u = el.dataset.unit || '时辰';
+    el.innerHTML = `<button type="button" data-d="-1" title="前一${u}" aria-label="前一${u}">‹</button><b></b><button type="button" data-d="1" title="后一${u}" aria-label="后一${u}">›</button>`;
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) onStep(+b.dataset.d); });
+    const lab = el.querySelector('b');
+    return t => { lab.textContent = t; };
   }
 
   // —— 延伸阅读：站里讲到这件法宝的文章 ——
@@ -511,18 +522,29 @@
     } catch (e) { return null; }
   }
 
-  // 「此刻」时间控件：datetime 输入 + 「此刻」按钮，改动时回调 onChange(date, isNow)
+  // 改过的时刻写进网址 ?t=，刷新、分享都回到这一刻；按「此刻」就去掉
+  function keepWhen(d) {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (d) q.set('t', toLocalInput(d)); else q.delete('t');
+      const s = q.toString().replace(/%3A/g, ':');
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+    } catch (e) { /* 本地直接开文件 */ }
+  }
+  // 「此刻」时间控件：datetime 输入 + 「此刻」按钮，改动时回调 onChange(date, isNow)。
+  // 页面自己翻时辰（不经输入框）的，翻完也要调一次 keepWhen(date)
   function bindWhen(input, nowBtn, onChange) {
     const now = () => { const d = new Date(); d.setSeconds(0, 0); return d; };
     const first = linkedTime() || now();
     input.value = toLocalInput(first);
     input.addEventListener('change', () => {
       const d = new Date(input.value);
-      if (!isNaN(d)) onChange(d, false);
+      if (!isNaN(d)) { keepWhen(d); onChange(d, false); }
     });
     nowBtn.addEventListener('click', () => {
       const d = now();
       input.value = toLocalInput(d);
+      keepWhen(null);
       onChange(d, true);
     });
     return first;
@@ -558,7 +580,7 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   // —— 分享图：把这一盘画成 3:4 竖图，可存可分享，图上二维码扫了回到这一盘 ——
   // Fabao.share({ title, key, lines: ['…' | ['标签', '…']], meta, url }) ；不给的从页面上取（印、标题、白话卡）
   function share(opt) {
-    return loadScript('/fabao/share.js?v=1').then(() => window.FabaoShare.open(opt || {}), () => toast('分享图没载入，联网后再试'));
+    return loadScript('/fabao/share.js?v=2').then(() => window.FabaoShare.open(opt || {}), () => toast('分享图没载入，联网后再试'));
   }
   // 二维码（Kazuhiko Arase 的 qrcode-generator，MIT，/fabao/vendor/）：{ n, dark(r, c) }
   function qr(text, ecc) {
@@ -723,8 +745,8 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   // —— 印章落笔：每件法宝的印，本标签页头一回打开时一笔一笔写出来 ——
   // 笔画取自 Make Me a Hanzi（经 hanzi-writer-data，Arphic Public License，见 /fabao/strokes/）
   function writeSeal() {
-    const seal = document.querySelector('.fb-head .fb-seal');
-    if (!seal || reduced() || !window.fetch) return;
+    const seal = document.querySelector('.fb-bar .fb-seal');
+    if (!seal || !seal.offsetWidth || reduced() || !window.fetch) return;
     const ch = (seal.textContent || '').trim();
     if ([...ch].length !== 1) return;
     try { const k = 'fb.seal.' + ch; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) { return; }
@@ -771,10 +793,10 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   // —— 法宝库大堂（/tools/，body data-tool="ku"）——
-  // 不逐件写说明：按五门排成一屏小牌，一件一行字，点了就进；一家的牌子上各件都能直接点；
-  // 上回用过的放最前「接着用」；另有一排「我想问」（名单在 data/wenti.yaml，构建时出成 /fabao/wenti.js 的 window.QJ_WENTI）；
+  // 像辞书的部首目录：一组一行，组名大字，右边各件都能直接点；上回用过的放最前「接着用」；
+  // 下面一排「我想问」（名单在 data/wenti.yaml，构建时出成 /fabao/wenti.js 的 window.QJ_WENTI），
   // 末尾「本机存档」：导出、导入、扫码带到另一台设备（/fabao/backup.js，用到才取）。
-  const MEN = [['山', '堪舆'], ['医', '方脉针灸'], ['命', '推命'], ['卜', '占断'], ['相', '观形']];
+  const KU_ELSE = '<a href="/tianci/">填词</a><a href="/yanzhi/">谚文</a>';
   function storeSummary() {
     let people = 0, recs = 0;
     try {
@@ -795,39 +817,20 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   function mountKu() {
     const box = document.getElementById('fbKu');
     if (!box) return;
-    const href = t => FAMILIES[t.id] ? famHref(t.id, lsGet(FAMILIES[t.id].lsLast) || FAMILIES[t.id].items[0].id) : t.href;
-    const tile = t => {
+    const line = (name, href, men, items) => `<section class="ku-g"><h2>${href ? `<a href="${href}">${name}</a>` : name}${men ? `<i title="${men}门">${men}</i>` : ''}</h2><p>${items}</p></section>`;
+    const group = t => {
       const F = FAMILIES[t.id];
-      if (!F) return `
-      <a class="ku-tile${t.lock ? ' is-lock' : ''}" href="${href(t)}">
-        <span class="ku-ico">${ICONS[t.id]}</span>
-        <span class="ku-t">${t.name}${t.lock ? '<i title="此宝被阁主下了禁制，持诀者可开">禁</i>' : ''}</span>
-        <span class="ku-s">${t.desc || ''}</span>
-      </a>`;
-      // 一家：整块点了进上回用的那件，下面一排各件也能直接点
-      return `
-      <div class="ku-tile is-fam">
-        <span class="ku-ico">${ICONS[t.id]}</span>
-        <span class="ku-t">${t.name}</span>
-        <span class="ku-s ku-sub">${F.items.filter(i => !i.lock).map(i => `<a href="${famHref(t.id, i.id)}" data-fam="${t.id}" data-fam-item="${i.id}">${i.short || i.name}</a>`).join('')}</span>
-        <a class="ku-hit" href="${href(t)}" aria-label="${t.name}：${t.desc || ''}"></a>
-      </div>`;
+      return F ? line(t.name, famLast(t.id), t.men, F.items.filter(i => !i.lock || unlocked('mingbu')).map(i => `<a href="${famHref(t.id, i.id)}" data-fam="${t.id}" data-fam-item="${i.id}">${i.name}</a>`).join(''))
+        : line(t.name, t.href, t.men, `<a href="${t.href}">打开</a>`);
     };
-    const lastId = lsGet(LS_KU_LAST), last = TOOLS.find(t => t.id === (OLD_TAB[lastId] || lastId));
+    const last = famOf(lsGet(LS_KU_LAST));      // 旧版记的是一家的名字，认不出就不显示
     const dh = dayHour(new Date());
     const ask = Array.isArray(window.QJ_WENTI) ? window.QJ_WENTI : [];
     box.innerHTML = `
       <p class="ku-now"><span>此刻</span><b>${dh.day.name}</b>日<b>${dh.hour.name}</b>时${last ? `
-        <a class="ku-again" href="${href(last)}">接着用 · ${last.name} →</a>` : ''}</p>
-      ${ask.length ? `<nav class="ku-ask" aria-label="我想问"><span class="ku-ask-h">我想问</span>${ask.map(a => `<a href="${a.href}" title="${a.a || ''}"${a.home ? '' : ' class="more" hidden'}>${a.q}</a>`).join('')}${ask.some(a => !a.home) ? '<button type="button" class="ku-ask-more">更多 ▾</button>' : ''}</nav>` : ''}
-      <div class="ku-men">${MEN.map(([seal, name]) => {
-        const ts = TOOLS.filter(t => t.men === seal);
-        return ts.length ? `
-        <section class="ku-row" aria-label="${seal}门 · ${name}">
-          <a class="ku-seal" href="/wushu/#men-${encodeURIComponent(seal)}" title="${seal}门 · ${name}：此门文章">${seal}</a>
-          <div class="ku-tiles">${ts.map(tile).join('')}</div>
-        </section>` : '';
-      }).join('')}</div>
+        <a class="ku-again" href="${famHref(last.key, last.item.id)}">接着用<b>${last.item.name}</b></a>` : ''}</p>
+      <div class="ku-list">${TOOLS.filter(t => !t.lock || unlocked(t.id)).map(group).join('')}${line('另藏', '', '', KU_ELSE)}</div>
+      ${ask.length ? `<nav class="ku-ask" aria-label="我想问"><span class="ku-ask-h">我想问</span>${ask.map(a => `<a href="${a.href}" title="${a.a || ''}"${a.home ? '' : ' class="more" hidden'}>${a.q}</a>`).join('')}${ask.some(a => !a.home) ? '<button type="button" class="ku-ask-more">更多</button>' : ''}</nav>` : ''}
       <section class="ku-bk" aria-label="本机存档">
         <span class="ku-bk-h">本机存档</span><span class="ku-bk-s">${storeSummary()}</span>
         <span class="ku-bk-a">
@@ -836,7 +839,7 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
           <button type="button" class="fb-btn ghost" data-bk="in" title="把导出的文件并回来">导入</button>
           <button type="button" class="fb-btn ghost ku-inst" hidden>装到桌面</button>
         </span>
-        <small class="fb-fine">盘与人只存在这台设备的浏览器里，不经任何服务器；换设备、清浏览器之前，先在这里带走或导出。</small>
+        <small class="fb-fine">盘与人只存在这台设备的浏览器里，换设备、清浏览器之前先带走或导出。</small>
       </section>`;
     const more = box.querySelector('.ku-ask-more');
     if (more) more.onclick = () => { box.querySelectorAll('.ku-ask a.more').forEach(a => { a.hidden = false; }); more.remove(); };
@@ -871,7 +874,7 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   }
 
   window.Fabao = {
-    GAN, ZHI, dayHour, toLocalInput, fmt, bindWhen, linkedTime, toast, copy, askAI, FAMILIES, TOOLS,
+    GAN, ZHI, dayHour, toLocalInput, fmt, bindWhen, keepWhen, linkedTime, stepper, sum, openFold, unlocked, toast, copy, askAI, FAMILIES, TOOLS,
     loadScript, share, qr, shake, gloss: () => { gloDirty.add(document.body); glossFlush(); },
     birth: { save: saveBirth, replace: replaceBirth, load: loadBirth, page: pageBirth, query: birthQuery, minusHour, yearOf: birthYearOf },
     book, focus,
