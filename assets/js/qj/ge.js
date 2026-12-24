@@ -617,11 +617,11 @@
       ['men', '#', '蛰庐', null, 'men'],
       ['cang', '/posts/', '汲玄楼（藏经阁）：万法归一，' + han(POSTS) + '篇', ['汲玄楼', ['藏经阁', han(SHELVES.length) + '架' + han(POSTS) + '卷']]],
       ['shi', shi ? '/posts/#sec-文' : '/posts/', '听雷亭：' + (shi ? shi.name : '词章'), ['听雷亭', shi ? shi.name : '词章']],
-      ['ting', '/wushu/', '五术门庭', ['门庭', DOORS.map(function (d) { return d.seal; }).join('')]],
+      ['ting', '/tools/', '五术门庭', ['门庭', DOORS.map(function (d) { return d.seal; }).join('')]],
       ['qian', '#', '签筒：摇一支今日日签', ['签筒', '摇一支日签'], 'qian'],
       ['shanmen', '/', '云从关（山门）：出阁，回文字版。门联：' + LIAN.join('；'), ['云从关', LIAN.concat('出阁 · 回文字版')], 'out'],
-      ['wenlu', '/seek/', '问路石：寻物', ['寻物', '问路']],
-      ['du', '/links/', '渡口：去处，各平台', ['渡口', '去处 · 各平台']]
+      ['wenlu', '/posts/?q=', '问路石：寻物', ['寻物', '问路']],
+      ['du', '/about/#去处', '渡口：去处，各平台', ['渡口', '去处 · 各平台']]
     ];
   }
   function places(P, S, T) {

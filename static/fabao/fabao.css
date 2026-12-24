@@ -148,7 +148,7 @@ html:not(.is-owner) .owner-only { display: none !important; }
 .fb-fam .seg a.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--zi-2); }
 
 /* 命部「人」：存过的几个人，一点就换 */
-.fb-ppl { margin: 0 -12px 0 auto; display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.fb-ppl { flex: 1 1 320px; justify-content: flex-end; margin: 0 -12px 0 auto; display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 .fb-ppl .ppl { display: inline-flex; gap: 4px; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .fb-ppl .ppl::-webkit-scrollbar { display: none; }
 .fb-ppl button, .fb-ppl .jot { flex-shrink: 0; min-height: 32px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--r-sm); font-family: var(--font-title); font-size: 14px; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color .16s, background-color .16s; }
@@ -159,6 +159,8 @@ html:not(.is-owner) .owner-only { display: none !important; }
 .fb-ppl .pc .x { padding: 0 10px 0 0; color: var(--faint); font-size: 16px; }
 .fb-ppl .pc .x:hover { color: var(--zhu); background: none; }
 .fb-ppl .add, .fb-ppl .jot { color: var(--zi-2); }
+/* 人多排不下时，前面的横着滚（滚轮也行），「存为」总在右端 */
+.fb-ppl .add, .fb-ppl .ask { position: sticky; right: 0; background: var(--bg); box-shadow: -12px 0 12px var(--bg); }
 .fb-ppl .ask { display: inline-flex; gap: 4px; flex-shrink: 0; }
 .fb-ppl .ask input { width: 7em; padding: 0 8px; font-size: 14px; background: var(--bg-4); border: 1px solid var(--zi-2); border-radius: var(--r-sm); }
 .fb-ppl .ask button { background: var(--bg-4); color: var(--fg); }
@@ -288,6 +290,7 @@ html:not(.is-owner) .owner-only { display: none !important; }
 .fb-birth { display: flex; flex-direction: column; gap: 8px; }
 .fb-birth .fb-row { gap: 8px; }
 .fb-birth .end { margin-left: auto; }
+.fb-birth .when { display: contents; }      /* 随历法、开关换的几格，照样跟着整行排 */
 .fb-birth input[type=datetime-local] { width: 14.5em; }
 .fb-birth input[type=text] { width: 9em; }
 .fb-birth input[type=number] { width: 6em; }
@@ -339,6 +342,8 @@ html:not(.is-owner) .owner-only { display: none !important; }
 /* 手机底栏：梅花、命部、三式、通书、全部，五格固定（fabao.js mountDock），电脑上不出 */
 .fb-dock { display: none; }
 
+@media (max-width: 1080px) { .fb-birth #cityIn { width: 9em; } }
+
 /* 手机 ----------------------------------------------------- */
 @media (max-width: 860px) {
   .fb-main { padding: 12px 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom)); }
@@ -378,7 +383,8 @@ html:not(.is-owner) .owner-only { display: none !important; }
   .fb-key { font-size: 16px; }
   .fb-btn, .fb-seg button, .fb-chip span { min-height: 40px; }
   .fb-birth input[type=datetime-local] { flex: 1 1 60%; width: auto; }
-  .fb-birth input[type=text], .fb-birth select { flex: 1 1 8em; max-width: none; }
+  .fb-birth input[type=text], .fb-birth input[type=time], .fb-birth select, .fb-birth .qj-cq { flex: 1 1 8em; max-width: none; }
+  .fb-birth .qj-cq input { width: 100%; }
   .fb-birth input[type=number] { flex: 1 1 5em; }
   .fb-birth .end { margin-left: 0; }
   .fb-toast { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }

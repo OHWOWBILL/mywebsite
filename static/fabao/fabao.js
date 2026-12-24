@@ -250,6 +250,7 @@
     row.classList.toggle('bare', !list.length && !row.querySelector('.jot'));
     const onc = box.querySelector('.pc.on');
     if (onc && box.scrollWidth > box.clientWidth) box.scrollLeft = onc.offsetLeft - box.offsetLeft - 40;
+    box.onwheel = e => { if (box.scrollWidth > box.clientWidth && !e.deltaX) { box.scrollLeft += e.deltaY; e.preventDefault(); } };
     box.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => {
       const nb = usePerson(btn.dataset.pid);
       const t = famOf(curTool);

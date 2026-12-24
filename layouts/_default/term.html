@@ -1,0 +1,2 @@
+{{- /* /categories/某类/：转到「万法归一」里收这一类的分区（data/sections.toml） */ -}}
+{{ partial "jump.html" (dict "to" (partial "qj-section.html" (slice .Data.Term)).href "title" .Data.Term) }}
