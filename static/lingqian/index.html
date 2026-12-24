@@ -42,6 +42,7 @@
 .lq-pan[data-view="rite"] .on-lot, .lq-pan[data-view="lot"] .on-rite { display: none; }
 .lq-pan .fb-pf { min-height: 40px; margin-top: 4px; }
 .lq-body { display: grid; min-height: 420px; margin: 0 -13px; border: solid var(--rule); border-width: 1px 0; }
+.lq-pan.bare .lq-body { border-bottom-color: transparent; }      /* 盘脚这会儿没有东西 */
 
 .lq-steps { display: flex; list-style: none; font-size: 14px; color: var(--faint); }
 .lq-steps li { position: relative; line-height: 36px; white-space: nowrap; }
@@ -59,19 +60,20 @@
 .lq-cap { display: flex; justify-content: center; gap: 16px; margin-top: 12px; font-size: 12px; line-height: 20px; color: var(--muted); }
 .lq-cap span { min-width: 104px; text-align: center; }
 .lq-cap b { margin-right: 4px; font-weight: 600; font-size: 14px; color: var(--fg); }
-.lq-streak { display: flex; align-items: center; justify-content: center; gap: 8px; height: 20px; font-size: 12px; color: var(--faint); }
+.lq-streak { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 20px; font-size: 12px; color: var(--faint); }
 .lq-streak i { width: 9px; height: 9px; border: 1px solid var(--muted); border-radius: 50%; transition: background-color .16s, border-color .16s; }
 .lq-streak i.on { background: var(--lv); border-color: var(--lv); }
+.lq-streak span { position: absolute; left: calc(50% + 32px); white-space: nowrap; }
 
-svg .ln { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: round; opacity: .5; }
+.lq-leaf svg .ln { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.lq-leaf svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: round; opacity: .5; }
 .lq-blks { display: flex; gap: 16px; perspective: 700px; }
 .blk { position: relative; width: 104px; height: 40px; transform-style: preserve-3d; }
 .blk .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .blk .face.yin { transform: rotateX(180deg); }
 .blk svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .yang .b { fill: var(--zhi); } .yin .b { fill: var(--qi); }
-.yang .hair { stroke: var(--zhi-ink); }
+.lq-leaf .yang .hair { stroke: var(--zhi-ink); }
 
 .tube { position: relative; width: 112px; height: 210px; margin-top: 52px; }
 .tube-in { position: absolute; inset: 0; transform-origin: 50% 92%; }
@@ -82,20 +84,20 @@ svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: ro
 .lq-lab { position: absolute; left: 39%; top: 49%; width: 22%; height: 38%; display: grid; place-items: center; writing-mode: vertical-rl; background: var(--zhi); color: var(--zhi-ink); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; }
 .lq-out { position: absolute; inset: 0; z-index: 2; visibility: hidden; }
 .lq-tube.out .lq-out { visibility: visible; }
-.lq-stick { position: absolute; left: 42%; top: 21%; width: 16%; height: 61%; display: flex; justify-content: center; background: var(--zhi); color: var(--zhi-ink); }
+.lq-stick { position: absolute; left: 42%; top: 21%; width: 16%; height: 61%; display: flex; justify-content: center; background: var(--zhi); color: var(--zhi-ink); box-shadow: 0 0 0 1px var(--mu-2); }
 .lq-stick::before { content: ""; position: absolute; inset: 0 0 auto; height: 11%; background: var(--qi); }
 .lq-stick span { margin-top: 22px; writing-mode: vertical-rl; text-orientation: upright; font-weight: 600; font-size: 12px; line-height: 1; white-space: nowrap; }
 .hexf, .hex .round { display: none; }
 .hex .hexf { display: block; }
 .hex .lq-out { z-index: 4; clip-path: inset(-60% 0 70.5% 0); }      /* 签从箱顶小孔里出来，孔以下不露 */
-.hex .lq-stick { left: 45%; top: 30%; width: 10%; }
+.hex .lq-stick { left: 43.5%; top: 30%; width: 13%; }
 
 .lq-say { min-height: 28px; margin-top: 12px; text-align: center; font-size: 16px; line-height: 28px; color: var(--fg-2); }
 .lq-say b { margin-right: 8px; font-weight: 600; color: var(--fg); }
 .lq-say .k-sheng, .lq-cf .k-sheng { color: var(--lv); }
 .lq-say .k-yin, .lq-cf .k-yin, .lq-cf .k-xiao { color: var(--zhu); }
 .lq-acts { width: 176px; margin-top: 12px; }
-.lq-acts [aria-disabled="true"], .fb-pf [aria-disabled="true"] { opacity: .5; cursor: default; }
+.lq-acts .fb-btn[aria-disabled="true"], .fb-pf .fb-btn[aria-disabled="true"] { opacity: .6; cursor: default; }
 .fb-pf .mini { font-size: 12px; color: var(--faint); }
 .lq-seed { font-size: 12px; color: var(--faint); }
 
@@ -103,15 +105,15 @@ svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: ro
 .lq-no { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-width: 0; }
 .lq-no h2 { font-weight: 600; font-size: 20px; line-height: 36px; letter-spacing: .08em; color: var(--fg); }
 .lq-no h2:focus { outline: none; }
-.lq-no .gz { font-size: 14px; color: var(--fg-2); }
+.lq-no small { margin-left: 8px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--fg-2); }
 .lq-grade { font-size: 20px; font-weight: 600; color: var(--jin); white-space: nowrap; }
 .lq-grade.bad { color: var(--zhu); }
-.lq-grade small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
-.lq-lot { --col: 72px; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
-.lq-slip { display: flex; flex-direction: row-reverse; justify-content: center; background: linear-gradient(90deg, var(--rule) 1px, transparent 1px) calc(50% + var(--col) / 2) 0 / var(--col) 100%; }
-.lq-slip p { display: flex; align-items: center; justify-content: center; width: var(--col); padding: 24px 0; writing-mode: vertical-rl; text-orientation: upright; }
-.lq-slip .ln { font-size: 28px; line-height: var(--col); font-weight: 500; letter-spacing: .08em; color: var(--fg); }
-.lq-slip .hd { justify-content: flex-start; font-size: 14px; color: var(--muted); }
+.lq-grade small { margin-left: 6px; font-size: 12px; color: var(--muted); }
+.lq-lot { --col: 72px; --zi-h: 36px; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; }
+.lq-slip { display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; background: linear-gradient(90deg, var(--rule) 1px, transparent 1px) calc(50% + var(--col) / 2) 0 / var(--col) 100%; }
+.lq-slip p { width: var(--col); line-height: var(--col); writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; }
+.lq-slip .ln { height: calc(var(--n) * var(--zi-h)); font-size: 28px; font-weight: 500; text-align-last: justify; color: var(--fg); }      /* 每字占一格，七言五言疏密一样 */
+.lq-slip .hd { align-self: flex-start; padding-top: 20px; font-size: 14px; color: var(--muted); }
 .lq-cf { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 0 12px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--fg-2); }
 .lq-cf .lq-blks { gap: 8px; }
 .lq-cf .blk { width: 60px; height: 23px; }
@@ -125,14 +127,14 @@ svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: ro
 /* ---------- 旁注 ---------- */
 .lq-bai { font-size: 16px; line-height: 28px; color: var(--fg); }
 .lq-dian { font-family: var(--font-title); }
-.lq-yu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.lq-yu { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 12px; }
 .lq-yu > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); line-height: 24px; }
 .lq-yu > .w { grid-column: 1 / -1; }
 .lq-yu dt, .lq-bei dt { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
 .lq-bei > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); padding: 2px 0; }
 .lq-bei dt { display: flex; align-items: center; gap: 3px; height: 22px; font-size: 14px; color: var(--fg); }
 .lq-bei svg { width: 31px; height: 12px; overflow: visible; } .lq-bei svg + svg { margin-right: 6px; }
-.lq-bei .hair { display: none; } .lq-bei .ln { stroke-width: 3; }
+.lq-bei .hair { display: none; } .lq-leaf .lq-bei .ln { stroke-width: 3; }
 .lq-src { font-size: 12px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
 
 /* ---------- 求签记录 ---------- */
@@ -140,12 +142,12 @@ svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: ro
 .lq-hist ol { list-style: none; }
 .lq-hist li { display: flex; align-items: center; border-top: 1px solid var(--rule); }
 .lq-hist .none { padding: 10px 0; font-size: 14px; color: var(--faint); }
-.lq-hist .hi { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-height: 40px; padding: 8px 0; text-align: left; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); }
+.lq-hist .hi { flex: 1; min-width: 0; display: grid; grid-template-columns: 76px 60px 88px 44px 28px minmax(0, 1fr); align-items: baseline; gap: 0 8px; min-height: 40px; padding: 8px 0; text-align: left; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); }
 .lq-hist .hi b { font-weight: 600; color: var(--fg); }
 .lq-hist .hi:hover b, .lq-hist .hi.on b { color: var(--zi-2); }
 .lq-hist time { font-size: 12px; color: var(--faint); }
 .lq-hist .ok { font-size: 12px; color: var(--lv); }
-.lq-hist .q { flex: 1 1 8em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.lq-hist .q { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .lq-hist .x { flex: none; width: 40px; height: 40px; font-size: 16px; line-height: 1; color: var(--faint); }
 .lq-hist .x:hover { color: var(--zhu); }
 .lq-hist .fb-btn { margin-left: -14px; }
@@ -176,12 +178,19 @@ svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: ro
   .tube { width: 92px; height: 172px; margin-top: 44px; }
   .lq-say { margin-top: 8px; font-size: 14px; }
   .lq-acts { width: 100%; margin-top: 8px; }
-  .lq-lot { --col: 56px; }
-  .lq-slip p { padding: 16px 0; }
+  .lq-lot { --col: 56px; --zi-h: 32px; }
   .lq-cf { gap: 10px; min-height: 56px; }
   .lq-cf .blk { width: 48px; height: 18.5px; }
   .lq-scale { flex-basis: 100%; margin: 0 0 8px 14px; }
+  /* 记录两行：签与时刻一行，所问一行 */
+  .lq-hist { padding: 0 12px 4px; }
+  .lq-hist .hi { display: flex; flex-wrap: wrap; align-content: center; }
+  .lq-hist time { order: 1; margin-left: auto; }
+  .lq-hist .q { order: 2; flex: 1 1 100%; }
+  .lq-hist .hi > :empty { display: none; }
 }
+@media (max-width: 380px) { .lq-lot { --col: 52px; } .lq-scene { gap: 20px; } }
+@media (max-width: 350px) { .lq-lot { --col: 44px; } .blk { width: 72px; height: 27.6px; } .lq-cap span { min-width: 72px; } }
 </style>
 </head>
 <body data-tool="lingqian">
@@ -213,7 +222,7 @@ svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: ro
             <div class="lq-scene" id="scene" aria-hidden="true">
               <div class="lq-jiao" id="jiaoBox">
                 <div class="lq-blks" id="blks"></div>
-                <div class="lq-cap" id="jiaoCap"></div>
+                <div class="lq-cap" id="jiaoCap"><span>筊杯</span></div>
                 <div class="lq-streak" id="streak"><i></i><i></i><i></i><span id="tossNum"></span></div>
               </div>
               <div class="lq-tube" id="tubeBox">
@@ -246,14 +255,14 @@ svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: ro
                   </svg>
                   <span class="lq-lab" id="tubeLab"></span>
                 </div></div>
-                <div class="lq-cap" id="tubeCap"></div>
+                <div class="lq-cap" id="tubeCap"><span>签筒</span></div>
                 <div class="lq-streak"></div>
               </div>
             </div>
-            <p class="lq-say" id="say" aria-live="polite"></p>
-            <div class="lq-acts"><button type="button" class="fb-btn primary block" id="startBtn"></button></div>
+            <p class="lq-say" id="say" aria-live="polite">默念姓名、住处与所问，一签只问一事</p>
+            <div class="lq-acts"><button type="button" class="fb-btn primary block" id="startBtn">掷筊请示</button></div>
           </div>
-          <div class="lq-lot on-lot" id="result" aria-label="签诗"></div>
+          <div class="lq-lot on-lot" id="result" role="group" aria-label="签诗"></div>
         </div>
         <div class="fb-pf" id="foot"></div>
       </section>
@@ -387,7 +396,7 @@ const Motion = {
     let p;
     try { p = DeviceMotionEvent.requestPermission(); } catch (e) { p = Promise.reject(e); }
     Promise.resolve(p).then(r => {
-      if (r === 'granted') { this.start(); F.toast('好了：摇三下手机，就会摇出一支签'); }
+      if (r === 'granted') { this.start(); F.toast('摇三下手机，就摇出一支签'); }
       else { this.denied = true; F.toast('没有动作感应的权限，点按钮摇也一样'); }
     }, () => { this.denied = true; F.toast('这台设备开不了摇一摇，点按钮摇也一样'); }).then(renderStage);
   }
@@ -411,12 +420,12 @@ function onMotion(e) {
 
 /* ================ 画面 ================ */
 $('setBox').innerHTML = SETS.map(x => `<button type="button" class="lq-set" role="radio" data-set="${x.id}">${esc(x.short)}<small>${x.count}</small></button>`).join('');
-function markSets() {
+function markSets(slide) {
   const box = $('setBox');
   box.querySelectorAll('[data-set]').forEach(b => {
     const on = b.dataset.set === S.set;
     b.setAttribute('aria-checked', on);
-    if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2;   // 手机上一排放不下，选中的滑到中间
+    if (on && box.scrollWidth > box.clientWidth) box.scrollTo({ left: b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: slide === true && !calm() ? 'smooth' : 'auto' });   // 手机上一排放不下，选中的滑到中间
   });
 }
 const KTXT = k => `<b class="k-${k}">${LQ.KIND[k].name}</b>`;
@@ -474,7 +483,7 @@ function renderRite() {
 function renderActs() {
   const st = S.step, b = $('startBtn');
   [b.dataset.act, b.textContent] = st === 'jiao' ? ['toss', '掷筊'] : st === 'tube' ? ['shake', '摇签筒'] : ['start', D().rite === 'none' ? '请签筒' : '掷筊请示'];
-  if (S.busy || (st === 'jiao' && S.auto)) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+  if (S.busy || (st === 'jiao' && (S.auto || S.rite.done()))) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
 }
 function renderFoot() {
   const v = S.view, st = S.step;
@@ -489,6 +498,7 @@ function renderFoot() {
     else if (st === 'tube' && Motion.can && Motion.perm && !Motion.on && !Motion.denied) h = btn('motion', '开启摇一摇', 'ghost');
     if (SEED) h += `<span class="lq-seed">固定种子 ${esc(SEED)}</span>`;
   }
+  $('stage').classList.toggle('bare', !h);
   keepFocus($('foot'), () => { $('foot').innerHTML = h; });
 }
 let sideKey = '';
@@ -505,14 +515,14 @@ function renderSide() {
     const L = LQ.lot(v.s, v.n), dian = L.s || (L.st || []).join('；'), meta = [];
     out.push(sec('白话', '本站解', `<p class="lq-bai">${esc(L.j)}</p>`));
     if (L.it && L.it.length) out.push(sec('断语', '原签所附，各宫庙用字略有出入', `<dl class="lq-yu">${L.it.map(i => `<div${i[1].length > 7 ? ' class="w"' : ''}><dt>${esc(i[0])}</dt><dd>${esc(i[1])}</dd></div>`).join('')}</dl>`));
-    if (dian) out.push(sec('典故', '', `<p class="lq-dian">${esc(dian)}</p>`));
-    if (L.gua) out.push(sec('卦象', '', `<p class="lq-dian">${esc(L.gua)}　${esc(L.el || '')}</p>`));
+    if (dian) out.push(sec('典故', '', `<p class="lq-dian shi">${esc(dian)}</p>`));
+    if (L.gua) out.push(sec('卦象', '', `<p class="lq-dian gua">${esc(L.gua)}　${esc(L.el || '')}</p>`));
     if (x.id === 'sensoji' && LQ.grade(x, L) === '凶') out.push(sec('习俗', '', '<p>浅草寺的凶签约占三成。照寺里的习俗，可把签纸结在签架（おみくじ掛け）上，把凶留在寺中；凶签是提醒，谨慎行事便会转好。</p>'));
     if (v.q) meta.push(['所问', esc(v.q)]);
     if (v.t) meta.push(['求签', esc([fmtT(v.t), howText(v), okText(v)].filter(Boolean).join(' · '))]);
     if (meta.length) out.push(`<section><dl class="fb-dl">${meta.map(m => `<div><dt>${m[0]}</dt><dd>${m[1]}</dd></div>`).join('')}</dl></section>`);
   }
-  out.push(sec('出处', '', `<p class="lq-src">${SRC[x.id]} <a href="data/${esc(x.note)}">许可</a></p>`, 'lq-cite'));
+  out.push(sec('出处', '', `<p class="lq-src">${SRC[x.id]} <a href="data/${esc(x.note)}">出处与许可</a></p>`, 'lq-cite'));
   $('side').innerHTML = out.join('');
 }
 // 网址记着眼前这一签（?set=…&n=…），刷新还在；是记录里的哪一条，记在这一页的 history.state 里
@@ -596,9 +606,11 @@ async function shakeTube() {
   h2.tabIndex = -1; h2.focus({ preventScroll: true });
   scrollToEl($('stage'));
 }
+// 手机上还没签出时摊开输入区；屏幕矮，摊开会把该按的钮挤到底栏下面，就收着
+function askFold() { F.openFold(innerHeight >= 720); }
 function again() {
   if (S.busy) return;
-  clear(); go('ask'); F.openFold(true);
+  clear(); go('ask'); askFold();
   window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
 }
 // 翻开一支签（记录里的）；一套签跟着换过去
@@ -617,13 +629,13 @@ function isFresh(v) { return !!(v && v.t && hist[0] && hist[0].t === v.t && hist
 function renderResult() {
   const box = $('result'), v = S.view, x = LQ.set(v.s), L = LQ.lot(v.s, v.n);
   const g = LQ.grade(x, L), trad = S.script === 't' && L.pt;
-  $('lotNo').innerHTML = `<h2>${LQ.label(x, L.n)}</h2>${L.gz ? `<span class="gz">${esc(L.gz)}</span>` : ''}<span class="lq-grade${LQ.tone(x, L) === 'bad' ? ' bad' : ''}">${esc(g)}${x.scale ? '' : '<small>本站读</small>'}</span>`;
+  $('lotNo').innerHTML = `<h2>${LQ.label(x, L.n)}${L.gz ? `<small>${esc(L.gz)}</small>` : ''}</h2><span class="lq-grade${LQ.tone(x, L) === 'bad' ? ' bad' : ''}">${esc(g)}${x.scale ? '' : '<small>本站读</small>'}</span>`;
   // 刚签出的这一支，可再掷一筊确认；不是圣杯，照习俗放回再摇
   const k = S.cf || (v.c === 1 ? 'sheng' : v.c === 0 ? 'no' : ''), can = isFresh(v) && x.rite !== 'none', back = can && /^(xiao|yin|no)$/.test(k);
   const say = k === 'busy' ? '掷筊中' : k === 'sheng' ? KTXT(k) + '就是这一支' : k === 'no' ? '未得圣杯，不是这一支' : k ? KTXT(k) + '不是这一支' : '';
   const cf = !can ? '' : `<div class="lq-cf">${k ? (S.cf ? '<div class="lq-blks" id="cfBlks"></div>' : '') + `<p>${say}</p>${back ? btn('putback', '放回再摇', 'primary') : ''}` : btn('confirm', '掷筊确认是这一支', 'ghost')}</div>`;
   keepFocus(box, () => {
-    box.innerHTML = `<div class="lq-slip" lang="${trad ? 'zh-Hant' : 'zh-CN'}"><p class="hd">${esc(x.name)}</p>${(trad ? L.pt : L.p).map(l => `<p class="ln">${esc(l)}</p>`).join('')}<p aria-hidden="true"></p></div>${cf}`;
+    box.innerHTML = `<div class="lq-slip" lang="${trad ? 'zh-Hant' : 'zh-CN'}" style="--n:${[...L.p[0]].length}"><p class="hd">${esc(x.name)}</p>${(trad ? L.pt : L.p).map(l => `<p class="ln">${esc(l)}</p>`).join('')}<p aria-hidden="true"></p></div>${cf}`;
   });
   $('copyBtn').classList.toggle('primary', !back);
   if ($('cfBlks')) {
@@ -688,9 +700,10 @@ function renderHist() {
   $('histClear').hidden = !hist.length;
   $('histNum').textContent = (hist.length ? hist.length + ' 条，' : '') + '只存在这台设备';
   if (!hist.length) { ul.innerHTML = '<li class="none">还没有记录</li>'; return; }
+  const year = fmtT(Date.now()).slice(0, 5);
   ul.innerHTML = hist.map((r, i) => {
-    const x = LQ.set(r.s), L = LQ.lot(r.s, r.n);
-    return `<li><button type="button" class="hi${S.view && S.view.t === r.t ? ' on' : ''}" data-i="${i}" data-t="${r.t}"><time datetime="${new Date(r.t).toISOString()}">${fmtT(r.t)}</time><span>${esc(x.short)}</span><b>${LQ.label(x, L.n)}</b><span class="g${LQ.tone(x, L) === 'bad' ? ' bad' : ''}">${esc(LQ.grade(x, L))}</span>${r.c === 1 ? '<span class="ok">圣杯</span>' : ''}<span class="q">${esc(r.q || '')}</span></button><button type="button" class="x" data-del="${i}" title="删去这一条" aria-label="删去这一条记录">×</button></li>`;
+    const x = LQ.set(r.s), L = LQ.lot(r.s, r.n), t = fmtT(r.t);
+    return `<li><button type="button" class="hi${S.view && S.view.t === r.t ? ' on' : ''}" data-i="${i}" data-t="${r.t}"><time datetime="${new Date(r.t).toISOString()}" title="${t}">${t.startsWith(year) ? t.slice(5) : t.slice(0, 10)}</time><span>${esc(x.short)}</span><b>${LQ.label(x, L.n)}</b><span class="g${LQ.tone(x, L) === 'bad' ? ' bad' : ''}">${esc(LQ.grade(x, L))}</span><span class="ok">${r.c === 1 ? '圣杯' : ''}</span><span class="q">${esc(r.q || '')}</span></button><button type="button" class="x" data-del="${i}" title="删去这一条" aria-label="删去这一条记录">×</button></li>`;
   }).join('');
 }
 $('histList').addEventListener('click', e => {
@@ -729,7 +742,7 @@ $('setBox').addEventListener('click', e => {
   if (!b || b.dataset.set === S.set) return;
   if (S.busy) { F.toast('等这一下落定再换'); return; }
   S.set = b.dataset.set; store.set(LS_SET, S.set);
-  clear(); markSets(); go('ask');
+  clear(); markSets(true); go('ask');
 });
 $('setBox').addEventListener('keydown', e => {
   if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
@@ -757,7 +770,8 @@ if (Q.get('set') && LQ.lot(S.set, qn)) {
   S.view = hist.find(r => t && r.t === t && r.s === S.set && r.n === qn) || { s: S.set, n: qn };
   S.step = 'out';
 }
-markSets(); renderHist(); renderStage(); F.openFold(!S.view);
+markSets(); renderHist(); renderStage();
+if (!S.view) askFold();
 RM.addEventListener && RM.addEventListener('change', () => { if (S.step !== 'out') resetStick(); });
 })();
 </script>
