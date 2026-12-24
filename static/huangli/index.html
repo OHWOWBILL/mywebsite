@@ -37,7 +37,8 @@
     .d-ln .d-lunar { margin-right: 14px; color: var(--zi-2); }
     .d-ln .d-gz { color: var(--muted); }
     .d-ln .d-gz b { font-weight: 500; color: var(--fg); }
-    .d-ln .ny { font-size: 14px; white-space: nowrap; }
+    .d-ln .ny { font-size: 14px; }
+    .nw, .d-ln .ny { display: inline-block; white-space: nowrap; }
     .d-ln .ny b { color: var(--fg-2); font-weight: 400; }
     .d-ln .pre { display: block; font-size: 12px; line-height: 20px; }
     .d-ln .tags { float: right; }
@@ -113,6 +114,8 @@
     .hl-ev .chip:hover { color: var(--fg); }
     .hl-ev .chip.on { background: var(--rule-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--zi-2); }
     .wk, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .grid { overflow: hidden; }
+    .c:last-child::before { content: ""; position: absolute; top: -1px; left: 100%; width: 100vw; border-top: 1px solid var(--rule); }      /* 末行不满七天，线仍画到头 */
     .wk { padding: 4px 0; text-align: center; font-family: var(--font-title); font-size: 12px; line-height: 16px; color: var(--faint); }
     .c { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 5px 0 6px 4px; border-top: 1px solid var(--rule); text-align: left; font-family: var(--font-title); font-size: 12px; line-height: 16px; color: var(--muted); }
     .c > span { white-space: nowrap; }
@@ -171,7 +174,11 @@
 
     @media (min-width: 1081px) {
       .fb-leaf { grid-template-columns: minmax(0, 1fr) 400px; }
+      .cal-h { margin-top: 8px; }
       .hl-key { margin-right: 2px; }
+    }
+    @media (min-width: 1081px) and (min-height: 860px) {
+      .fb-leaf-main { position: sticky; top: calc(var(--top-h) + 16px); }
     }
     @media (max-width: 860px) {
       .hl-card .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 4px; }
@@ -255,7 +262,7 @@
         <div class="row">
           <span class="k">干支</span>
           <div class="flds">
-            <input type="text" id="gzY" aria-label="年：公历年数或年柱，可留空" placeholder="26、丙午" autocomplete="off" maxlength="6">
+            <input type="text" id="gzY" aria-label="年：公历年数或年柱，可留空" placeholder="26 或 丙午" autocomplete="off" maxlength="6">
             <select id="gzM" aria-label="月"></select>
             <select id="gzD" aria-label="日柱"></select>
           </div>
@@ -359,8 +366,8 @@
     const notes = r.notes.map(n => `<span class="warn">${n.n}：${n.d}</span>`).join('');
     const H = r.hou, se = H && (window.QJ_JIEQI_SE || {})[H.jie];
     return `
-      <div class="d-ln"><span class="tags">${jq}${fest}</span><span class="d-lunar">农历${r.lunarText}${r.lunar && r.lunar.d === 1 ? '（初一）' : ''}</span>
-        <span class="d-gz"><b>${r.year.name}</b>年 <b>${r.month.name}</b>月 <b>${r.gz.name}</b>日 <i class="dot">·</i> <span class="ny">纳音<b>${r.nayin}</b> · ${r.season}${r.doyo ? '（土用）' : ''}</span>${preText(r) ? `<span class="pre">${preText(r)}</span>` : ''}</span></div>
+      <div class="d-ln"><span class="tags">${jq}${fest}</span><span class="d-lunar">农历${r.lunarText}</span>
+        <span class="d-gz"><span class="nw"><b>${r.year.name}</b>年 <b>${r.month.name}</b>月 <b>${r.gz.name}</b>日</span> <i class="dot">·</i> <span class="ny">纳音<b>${r.nayin}</b> · ${r.season}${r.doyo ? '（土用）' : ''}</span>${preText(r) ? `<span class="pre">${preText(r)}</span>` : ''}</span></div>
       <dl class="yj">
         <div class="yi"><dt>宜</dt><dd>${list(r.yi, 'yi', 12, hits, ' ')}</dd></div>
         <div class="ji"><dt>忌</dt><dd>${list(r.ji, 'ji', 12, hits, ' ')}${notes}</dd></div>
@@ -383,7 +390,7 @@
         ${r.tai ? `<div class="w2"><dt>胎神</dt><dd>${r.tai.day}${r.tai.month ? ` <small>· 本月${r.tai.month}</small>` : ''}</dd></div>` : ''}
         ${r.xiu ? `<div class="w2"><dt>星宿</dt><dd><details><summary><span class="${r.xiu.luck === '吉' ? 'lk' : 'xk'}">${r.xiu.full} · ${r.xiu.luck}</span> <small>${r.xiu.gong}方${r.xiu.shou}</small> ${r.xiu.note}</summary><p>${r.xiu.song}</p></details></dd></div>` : ''}
         ${H && H.cn ? `<div class="w2"><dt>七十二候</dt><dd>${se ? `<i class="se" style="background:${se[1]}" title="${H.jie}色 · ${se[0]}：${se[2]}"></i>` : ''}${H.cnName} · ${H.cn}${H.first ? ' <small>（今日入候）</small>' : ''}${se ? ` <small>· ${se[0]}</small>` : ''}${jp ? `<span class="hou-jp">本朝 ${H.jpName} · ${H.jp} <small>${H.yomi}</small></span>` : ''}</dd></div>` : ''}
-        <div class="w2"><dt>彭祖</dt><dd>${r.pengzu.join('；')}</dd></div>
+        <div class="w2"><dt>彭祖</dt><dd><span class="nw">${r.pengzu.join('；</span><span class="nw">')}</span></dd></div>
         ${skyHTML(r)}
         ${jp ? `<div class="w4 jp"><dt>日本历注</dt><dd><span class="tag ${r.rokuyo === '大安' ? 'g' : r.rokuyo === '仏滅' ? 'b' : ''}" title="${r.rokuyoNote}">${r.rokuyo}</span>
           ${r.sen.map(x => `<span class="tag ${x.good ? 'g' : 'b'}" title="${x.note}">${x.n}</span>`).join('')}
@@ -461,7 +468,7 @@
       const lab = r.jieqi ? `<span class="l q">${r.jieqi.n}</span>` : r.fest.find(f => f.kind === 'cn') ? `<span class="l f">${r.fest.find(f => f.kind === 'cn').n}</span>`
         : `<span class="l">${r.lunar && r.lunar.d === 1 ? r.lunarText.replace(/初一$/, '') : r.lunarText.replace(/^.*月/, '')}</span>`;
       const g = scores ? TS.grade(scores[i].score, jp) : '';
-      html += `<button type="button"${isS ? ' aria-current="date"' : ''} class="c${isT ? ' today' : ''}${isS ? ' sel' : ''}${r.w === 0 || r.w === 6 ? ' wkend' : ''}${sx != null && r.chong.zhi === sx ? ' me' : ''}${g ? ' v-' + g : ''}" data-d="${r.d}"
+      html += `<button type="button"${isT ? ' aria-current="date"' : ''}${isS ? ' aria-pressed="true"' : ''} class="c${isT ? ' today' : ''}${isS ? ' sel' : ''}${r.w === 0 || r.w === 6 ? ' wkend' : ''}${sx != null && r.chong.zhi === sx ? ' me' : ''}${g ? ' v-' + g : ''}" data-d="${r.d}"
         title="${r.key} ${r.gz.name} ${r.jianchu}日 ${r.shen}${r.huang ? '黄道' : '黑道'}${r.xiu ? ' · ' + r.xiu.full : ''}${r.hou && r.hou.first ? ' · ' + r.hou.cnName : ''}${g ? ' · ' + TS.EV_BY[ev].name + g : ''}">
         <span class="n">${r.d}</span>${lab}<span class="gz">${r.gz.name}</span>
         <span class="m"><span class="hd${r.huang ? '' : ' k'}"></span><i class="jc">${r.jianchu}</i>${jp ? `<i class="rk${r.rokuyo === '大安' ? ' da' : r.rokuyo === '仏滅' ? ' bm' : ' plain'}">${r.rokuyo}</i>${cellMarks(r)}` : ''}</span>
