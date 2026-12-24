@@ -21,134 +21,171 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    .zr-wrap { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); gap: 22px; align-items: start; }
-    .zr-in { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--top-h) + 14px); }
-    @media (max-width: 1000px) { .zr-wrap { grid-template-columns: 1fr; } .zr-in { position: static; } }
-    .box { padding: 16px 18px; }
-    .box-h { font-family: var(--font-title); font-size: 15px; letter-spacing: .2em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .box-h small { font-family: var(--font-body); font-size: 12px; color: var(--faint); letter-spacing: .08em; }
-    .box-h .no { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--zi); color: #fff; font-size: 12px; letter-spacing: 0; font-family: var(--font-mark); }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip { border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 6px 13px; font-size: 14px; color: var(--muted); background: var(--bg-3); font-family: var(--font-title); letter-spacing: .06em; }
-    .chip:hover { color: var(--fg); }
-    .chip.on { border-color: var(--zi-2); color: var(--fg); background: rgba(122, 91, 192, .25); }
-    .chip.sm { padding: 4px 11px; font-size: 13px; }
-    .seg2 { display: flex; margin-top: 10px; }
-    .seg2 .fb-seg { width: 100%; } .seg2 .fb-seg button { padding: 7px 0; }
-    .cands { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .cand { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 13.5px; }
-    .cand span { padding: 4px 4px 4px 12px; white-space: nowrap; }
-    .cand button { padding: 4px 10px 4px 4px; color: var(--faint); font-size: 15px; }
-    .cand button:hover { color: var(--zhu); }
-    .addrow { display: flex; gap: 6px; margin-top: 10px; }
-    .addrow textarea { flex: 1; min-height: 42px; height: 42px; resize: vertical; line-height: 1.6; font-size: 14px; }
-    .hint { font-size: 12px; color: var(--faint); margin-top: 6px; line-height: 1.7; }
-    .range { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
-    .range input[type=date] { font-family: var(--font-title); padding: 6px 8px; }
-    .who { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--muted); }
-    .who input[type=number] { width: 6.5em; padding: 4px 8px; }
-    .who select { padding: 4px 8px; }
-    .who.bride { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line, rgba(255,255,255,.12)); flex-wrap: wrap; }
-    .nm-sum { flex-basis: 100%; line-height: 1.8; }
-    .nm-sum b { font-weight: 600; color: var(--gold, #d8b46a); }
-    .tg { border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 2px 11px; font-size: 12.5px; color: var(--faint); font-family: var(--font-title); }
-    .tg.on { color: var(--fg-2); border-color: var(--zi-2); }
+    /* 择日 · 左边条件，右边结果（外框、一叶盘的版面见 /fabao/fabao.css；这一页要先给条件才有结果，左右与别页相反） */
 
-    .res-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    .res-h b { font-family: var(--font-title); font-size: 18px; letter-spacing: .15em; }
-    .res-h .sp { flex: 1; }
-    .res-h .fb-btn { padding: 6px 12px; font-size: 13px; }
-    .rk { padding: 14px 16px; margin-bottom: 10px; border-left: 3px solid var(--rule-2); --gc: var(--muted); }
-    .rk.g-上吉 { --gc: var(--jin); } .rk.g-吉 { --gc: var(--lv); } .rk.g-次 { --gc: #c99a8c; } .rk.g-凶 { --gc: var(--zhu); }
-    .rk { border-left-color: var(--gc); }
-    .rk-top { display: flex; align-items: baseline; gap: 10px; }
-    .rk-top .no { font-family: var(--font-mark); font-weight: 800; font-size: 13px; color: var(--faint); min-width: 1.4em; }
-    .rk-top .when { font-family: var(--font-title); font-size: 17px; letter-spacing: .06em; flex: 1; min-width: 0; }
-    .rk-top .when small { font-size: 12.5px; color: var(--muted); margin-left: 6px; letter-spacing: .1em; }
-    .rk-top .gr { font-family: var(--font-title); font-weight: 900; font-size: 20px; color: var(--gc); letter-spacing: .08em; white-space: nowrap; }
-    .bar { height: 5px; border-radius: 3px; background: var(--bg-3); margin-top: 8px; overflow: hidden; }
-    .bar i { display: block; height: 100%; background: var(--gc); border-radius: 3px; }
-    .lay { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12.5px; color: var(--faint); font-family: var(--font-title); letter-spacing: .08em; }
-    .lay b { font-weight: 600; color: var(--fg-2); }
-    .lay b.g-上吉 { color: var(--jin); } .lay b.g-吉 { color: var(--lv); } .lay b.g-次, .lay b.g-凶 { color: var(--zhu); }
-    .why { margin-top: 8px; font-size: 13.5px; line-height: 1.75; color: var(--fg-2); }
-    .why .p { color: var(--lv); } .why .n { color: var(--zhu); }
-    .rk details { margin-top: 6px; }
-    .rk summary { cursor: pointer; font-size: 12px; color: var(--faint); letter-spacing: .15em; list-style: none; }
-    .rk summary::-webkit-details-marker { display: none; }
-    .rk summary::before { content: "＋ "; color: var(--zi-2); }
-    .rk details[open] summary::before { content: "－ "; }
-    .dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin-top: 6px; font-size: 13px; line-height: 1.6; }
-    .dl dt { font-family: var(--font-title); color: var(--faint); letter-spacing: .12em; }
-    .dl dd { color: var(--fg-2); }
-    .dl .p { color: var(--lv); } .dl .n { color: var(--zhu); }
-    .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .acts a, .acts button { font-size: 12.5px; padding: 4px 11px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); color: var(--muted); text-decoration: none; font-family: var(--font-title); letter-spacing: .08em; }
-    .acts a:hover, .acts button:hover { color: var(--fg); border-color: var(--zi-2); }
-    .more { width: 100%; }
+    /* ---------- 条件：安静，不画框 ---------- */
+    .zr-in h3 { justify-content: space-between; margin-bottom: 8px; line-height: 32px; }
+    .zr-in h3 .fb-seg { letter-spacing: 0; font-weight: 400; } .zr-in h3 .fb-seg button { min-width: 52px; min-height: 28px; }
+    .zr-ev { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .zr-ev .chip { min-height: 32px; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 14px; color: var(--muted); transition: color .16s, background-color .16s; }
+    .zr-ev .chip:hover { color: var(--fg); }
+    .zr-ev .chip.on { background: var(--rule-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--zi-2); }
+    .zr-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; font-family: var(--font-title); color: var(--muted); }
+    .zr-range input { width: 100%; padding: 4px 8px; }
+    #findBox .fb-seg { display: flex; margin-top: 6px; }
+    #findBox .fb-seg button { flex: 1 1 auto; padding: 0 6px; }
+    .zr-add { display: flex; gap: 6px; }
+    .zr-add textarea { flex: 1; height: 36px; padding: 6px 10px; line-height: 22px; resize: none; }
+    .zr-add textarea::placeholder { color: var(--faint); }
+    .cands { display: flex; flex-wrap: wrap; gap: 4px; }
+    .cands:not(:empty) { margin-top: 6px; }
+    .cand { display: inline-flex; align-items: center; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 14px; white-space: nowrap; }
+    .cand span { padding-left: 10px; }
+    .cand button { min-width: 30px; min-height: 32px; color: var(--faint); font-size: 16px; }
+    .cand button:hover { color: var(--zhu); }
+    #candBox .fb-fine { margin-top: 4px; }
+    .zr-who { display: flex; align-items: center; gap: 8px; font-family: var(--font-title); }
+    .zr-who label:first-child { color: var(--muted); }
+    .zr-who input[type=number] { width: 5.6em; margin-left: 8px; padding: 4px 8px; }
+    .zr-who small { font-size: 12px; color: var(--faint); }
+    .zr-who .fb-chip { margin-left: auto; }
+    .zr-who .fb-chip span { min-height: 32px; padding: 0 10px; font-size: 12px; background: none; }
+    .zr-who .fb-chip input:checked + span { background: var(--bg-3); }
+    #brideBox, #nmSum { margin-top: 6px; }
+    #nmSum dd { font-family: var(--font-title); } #nmSum dd span { margin-right: 10px; white-space: nowrap; }
+    #nmSum .fb-fine { margin-top: 2px; }
+
+    /* ---------- 结果：一行一条，细线分开；栏目名只在顶上写一次 ---------- */
+    .zr-card .fb-ph { gap: 4px 10px; }
+    #resT { margin-left: 2px; font-size: 20px; font-weight: 600; color: var(--fg); white-space: nowrap; }
+    #resSub { font-size: 14px; color: var(--muted); }
+    .zr-res { margin: 0 -13px; border: solid var(--rule); border-width: 1px 0; }
+    .zr-th, .rk { display: grid; grid-template-columns: 22px 264px minmax(0, 1fr) 92px; column-gap: 10px; padding: 0 16px; }
+    .zr-th { font-size: 12px; line-height: 28px; color: var(--faint); }
+    .zr-th > :last-child { text-align: right; }
+    .lay { display: grid; grid-template-columns: 40px 78px 40px 40px 40px; gap: 0 14px; }
+    .rk { --gc: var(--muted); align-items: baseline; padding-top: 9px; padding-bottom: 5px; border-top: 1px solid var(--rule); }
+    .rk.g-上吉, .rk.g-吉 { --gc: var(--lv); } .rk.g-次, .rk.g-凶 { --gc: var(--zhu); }
+    .rk.top1 { --gc: var(--jin); }
+    .rk .no { font-size: 14px; color: var(--faint); }
+    .rk .when { display: grid; grid-template-columns: 182px auto; align-items: baseline; font-size: 16px; line-height: 26px; color: var(--fg); white-space: nowrap; }
+    .rk .when small { font-size: 12px; color: var(--muted); }
+    .rk .lay { font-size: 14px; }
+    .rk .lay span { white-space: nowrap; }
+    .rk .lay i { font-style: normal; font-size: 12px; color: var(--faint); }
+    .rk .lay b { font-weight: 400; color: var(--fg-2); }
+    .rk .lay .g-上吉, .rk .lay .g-吉 { color: var(--lv); } .rk .lay .g-次, .rk .lay .g-凶 { color: var(--zhu); }
+    .rk .tot { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+    .rk .gr { font-size: 16px; font-weight: 600; color: var(--gc); }
+    .rk .bar { grid-column: 4; align-self: start; height: 2px; margin-top: 4px; background: var(--bg-4); }
+    .rk .bar i { display: block; height: 100%; background: var(--gc); }
+    .rk .why { grid-column: 2 / 4; font-size: 14px; line-height: 22px; color: var(--fg-2); }
+    .rk .why .n { color: var(--zhu); }
+    .acts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; margin-left: -8px; }
+    .acts > * { display: inline-flex; align-items: center; min-height: 28px; padding: 0 8px; font-family: var(--font-title); font-size: 12px; color: var(--faint); text-decoration: none; transition: color .16s; }
+    .acts > *:hover, .acts [aria-expanded="true"] { color: var(--zi-2); }
+    .rk .dl { grid-column: 2 / -1; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 2px 8px; margin: 4px 0 8px; padding: 8px 12px; background: var(--bg-3); border-radius: var(--r-sm); font-size: 14px; line-height: 22px; }
+    .rk .dl dt { font-size: 12px; color: var(--faint); }
+    .rk .dl dd { color: var(--fg-2); }
+    .rk .dl .p { color: var(--lv); } .rk .dl .n { color: var(--zhu); }
+    .zr-res .more { width: 100%; border-top: 1px solid var(--rule); border-radius: 0; }
+
+    @media (min-width: 861px) {
+      .zr-leaf { grid-template-columns: 320px minmax(0, 1fr); }
+      .zr-leaf > .zr-in, .zr-leaf > .fb-leaf-main { display: grid; }
+      .zr-leaf > .zr-in > section { order: 0; }
+      .zr-in { position: sticky; top: calc(var(--top-h) + 16px); }
+      /* 每条里的栏目名只给读屏 */
+      .rk .lay i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    }
+    @media (min-width: 861px) and (max-width: 1140px) {
+      .zr-leaf { grid-template-columns: 280px minmax(0, 1fr); }
+      .zr-th, .rk { grid-template-columns: 20px 172px minmax(0, 1fr) 84px; }
+      .rk .when { display: block; } .rk .when small { display: block; line-height: 18px; }
+      .lay { gap: 0 8px; }
+    }
     @media (max-width: 860px) {
-      .rk-top .when { font-size: 15.5px; }
-      .addrow { flex-direction: column; }
+      .zr-leaf > .fb-sum { margin-bottom: -4px; }
+      .zr-in h3 .fb-seg button { min-width: 64px; }
+      .zr-ev .chip, .cand button, .zr-who .fb-chip span { min-height: 40px; }
+      .cand button { min-width: 40px; }
+      .zr-add textarea { height: 40px; }
+      .zr-card .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 4px; }
+      .zr-card .fb-ph > .end { display: none; }
+      #resT { margin-left: 4px; } #icsAll { margin-left: auto; padding: 0 10px; }
+      #resSub { order: 5; flex: 1 1 100%; margin: 0 0 2px 4px; font-size: 12px; }
+      .zr-res { margin: 0 -5px; }
+      .zr-th { display: none; }
+      .rk { grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 8px; padding: 10px 12px 2px; }
+      .rk:first-of-type { border-top: 0; }
+      .rk .when { display: block; line-height: 24px; }
+      .rk .when small { display: block; font-size: 12px; line-height: 20px; }
+      .rk .tot { grid-area: 1 / 3; flex-direction: column; align-items: flex-end; gap: 0; line-height: 20px; } .rk .gr { line-height: 24px; }
+      .rk .lay { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 12px; line-height: 20px; }
+      .rk .bar { display: none; }
+      .rk .why { grid-column: 2 / -1; margin-top: 2px; }
+      .acts > * { min-height: 40px; }
     }
   </style>
 </head>
 <body data-tool="zeri">
 <main class="fb-main">
-  <div class="fb-head">
-    <div class="fb-seal">择</div>
-    <div>
-      <h1 class="fb-title">择日</h1>
-      <div class="fb-sub">选好事项，给几个时间或一段日子 · 黄历 × 时辰 × 奇门 排出先后</div>
-    </div>
-  </div>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">择</div><h1 class="fb-title">择日</h1></header>
 
-  <div class="zr-wrap">
-    <div class="zr-in">
-      <section class="fb-card box">
-        <div class="box-h"><span class="no">1</span>什么事</div>
-        <div class="chips" id="evChips"></div>
+  <div class="fb-leaf zr-leaf">
+    <aside class="fb-side zr-in" data-fold aria-label="条件">
+      <section>
+        <h3>什么事</h3>
+        <div class="zr-ev" id="evChips" role="group" aria-label="什么事"></div>
       </section>
 
-      <section class="fb-card box">
-        <div class="box-h"><span class="no">2</span>哪些时间</div>
-        <div class="seg2"><div class="fb-seg" id="modeSeg"><button type="button" data-m="cand">我有几个候选</button><button type="button" data-m="find">帮我在一段日子里找</button></div></div>
+      <section>
+        <h3>什么时候<span class="fb-seg" id="modeSeg" role="group" aria-label="方式"><button type="button" data-m="cand" title="给几个候选时间，排出先后">候选</button><button type="button" data-m="find" title="在一段日子里找">找</button></span></h3>
         <div id="candBox">
-          <div class="cands" id="cands"></div>
-          <div class="addrow">
-            <textarea id="addIn" rows="1" placeholder="贴上时间，如 11/18 20:00（可多行）"></textarea>
-            <button type="button" class="fb-btn primary" id="addBtn">加入</button>
+          <div class="zr-add">
+            <textarea id="addIn" rows="1" aria-label="候选时间" placeholder="11/18 20:00，可贴多行"></textarea>
+            <button type="button" class="fb-btn" id="addBtn">加入</button>
           </div>
-          <p class="hint">「１１月１８日（水）２０：００」「11/16 夕方」「明年 1/5 下午3点」这类写法都认得，一次可贴好几行；下一行只写「18日」就接上一行的月份。只写日子不写钟点的按中午算，夕方、晚上按 17 点、20 点算。时辰两小时一换，19–21 点同属戌时。</p>
+          <div class="cands" id="cands"></div>
+          <p class="fb-fine">夕方、下午3点都认得；不写钟点按中午</p>
         </div>
         <div id="findBox" hidden>
-          <div class="range">从 <input type="date" id="fromIn" aria-label="起"> 到 <input type="date" id="toIn" aria-label="止"></div>
-          <div class="chips" id="winChips"></div>
-          <div class="chips" id="dayChips"></div>
+          <div class="zr-range"><input type="date" id="fromIn" aria-label="起"><span>至</span><input type="date" id="toIn" aria-label="止"></div>
+          <div class="fb-seg" id="winChips" role="group" aria-label="时段"></div>
+          <div class="fb-seg" id="dayChips" role="group" aria-label="平日周末"></div>
         </div>
       </section>
 
-      <section class="fb-card box">
-        <div class="box-h"><span class="no">3</span>是谁<small>计冲本命、奇门年命；不填也能排</small></div>
-        <div class="who" style="margin-top:10px">
-          <label>出生年 <input type="number" id="byIn" min="1900" max="2100" inputmode="numeric" placeholder="如 1993"></label>
+      <section>
+        <h3>谁</h3>
+        <div class="zr-who">
+          <label>出生年<input type="number" id="byIn" min="1900" max="2100" inputmode="numeric" placeholder="1993" title="计冲本命、奇门年命；不填也能排"></label>
           <span id="byOut"></span>
-          <button type="button" class="tg" id="jpTg" title="六曜、一粒万倍日、天赦日、不成就日等">日本历注</button>
+          <label class="fb-chip" title="六曜、一粒万倍日、天赦日、不成就日等"><input type="checkbox" id="jpTg"><span>日本历注</span></label>
         </div>
-        <div class="who bride" id="brideBox" hidden>
-          <label>新娘出生年 <input type="number" id="bdIn" min="1900" max="2100" inputmode="numeric" placeholder="如 1996"></label>
-          <span class="fb-fine">嫁娶以女命为主，另看利月、杀翁姑、夫星天嗣、埋儿时</span>
-          <div class="nm-sum fb-fine" id="nmSum"></div>
+        <div id="brideBox" hidden>
+          <div class="zr-who"><label>新娘出生年<input type="number" id="bdIn" min="1900" max="2100" inputmode="numeric" placeholder="1996"></label><span id="bdOut"></span></div>
+          <div id="nmSum"></div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan zr-card" aria-label="结果">
+        <div class="fb-ph">
+          <b id="resT" aria-live="polite"></b><span id="resSub"></span>
+          <span class="end"></span>
+          <button type="button" class="fb-btn ghost" id="icsAll" title="把下面列出的时辰都存进日历（.ics，手机上点开即可加入）">全部加入日历</button>
+          <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
+        </div>
+        <div class="zr-res" id="res"></div>
+        <div class="fb-pf" id="foot">
+          <button type="button" class="fb-btn ghost" id="aiBtn">问 AI</button>
+          <button type="button" class="fb-btn ghost" id="shareBtn">分享图</button>
         </div>
       </section>
     </div>
-
-    <section>
-      <div class="res-h"><b id="resT">排名</b><span class="fb-fine" id="resSub"></span><span class="sp"></span>
-        <button type="button" class="fb-btn" id="icsAll" title="把下面列出的时辰都存进日历（.ics，手机上点开即可加入）">全部加入</button><button type="button" class="fb-btn" id="copyBtn">复制</button><button type="button" class="fb-btn" id="aiBtn">问 AI</button><button type="button" class="fb-btn" id="shareBtn" title="把排名画成一张图，可存可分享">分享图</button></div>
-      <div id="res"></div>
-    </section>
   </div>
-
 </main>
 
 <script src="/fabao/fabao.js?v=31"></script>
@@ -178,39 +215,61 @@
   // —— 状态 ——
   let ev = q.get('do') || ls('tongshu.ev') || '面试';
   if (!TS.EV_BY[ev]) ev = '面试';
-  let jp = ls('tongshu.jp') == null ? isJpTz : ls('tongshu.jp') === '1';
+  let jp = q.has('jp') ? q.get('jp') === '1' : ls('tongshu.jp') == null ? isJpTz : ls('tongshu.jp') === '1';
   let cands = [];
   try { cands = (JSON.parse(ls('zeri.c')) || []).map(s => new Date(s)).filter(d => !isNaN(d)); } catch (e) {}
   if (q.get('c')) cands = q.get('c').split(',').map(s => new Date(s)).filter(d => !isNaN(d));
   let mode = q.get('m') === 'cand' || q.get('m') === 'find' ? q.get('m') : q.get('d') ? 'find' : q.get('c') || cands.length ? 'cand' : (ls('zeri.mode') || 'find');
   let from = new Date(today), to = new Date(today); to.setDate(to.getDate() + 13);
-  if (q.get('d')) { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(q.get('d')); if (m) { from = new Date(+m[1], m[2] - 1, +m[3]); to = new Date(from); } }
+  const dayOf = s => { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+  let ranged = false;                                // 起止是亲手定的，或网址里带来的
+  if (dayOf(q.get('d'))) { from = dayOf(q.get('d')); to = new Date(from); ranged = true; }
+  if (dayOf(q.get('from'))) { from = dayOf(q.get('from')); to = dayOf(q.get('to')) || new Date(from); if (to < from) to = new Date(from); ranged = true; }
   const WINS = [['全天', [0, 24]], ['9–22 点', [9, 22]], ['上午', [7, 12]], ['下午', [12, 18]], ['晚上', [18, 23]]];
   let win = +(ls('zeri.win') || 1); if (!WINS[win]) win = 1;
   if (q.get('d')) win = 0;
-  const DAYS = [['不挑日子', 'all'], ['只看工作日', 'work'], ['只看周末', 'weekend']];
-  let dsel = ls('zeri.days') || 'all';
+  if (q.get('win') && WINS[+q.get('win')]) win = +q.get('win');
+  const DAYS = [['不挑', 'all'], ['平日', 'work'], ['周末', 'weekend']], isDays = k => DAYS.some(d => d[1] === k);
+  let dsel = isDays(q.get('days')) ? q.get('days') : ls('zeri.days') || 'all';
   const birth = window.Fabao && Fabao.birth.load(), by0 = birth && Fabao.birth.yearOf(birth);
-  let byear = ls('zeri.by') ? +ls('zeri.by') : by0 ? by0.gzYear : null;
+  const yearIn = v => +v >= 1900 && +v <= 2100 ? +v : null;
+  let byHand = q.has('by') || !!ls('zeri.by');       // 在这一页亲手填的才写进网址，从命部生辰带来的不写
+  let byear = q.has('by') ? yearIn(q.get('by')) : ls('zeri.by') ? +ls('zeri.by') : by0 ? by0.gzYear : null;
   const sxOf = y => y ? ((y - 4) % 12 + 12) % 12 : null;
   let bdyear = +(q.get('bride') || ls('zeri.bride') || 0) || null;
   let showN = 10;
 
+  /* 条件都写进网址，刷新、发给别人都不丢：do 事项，m 方式（cand 候选、find 找），c 候选，from 与 to 起止，win 时段，days 平日周末，
+     jp 日本历注，bride 新娘出生年（只在嫁娶时写），by 出生年（只写亲手填的）。开页没动过条件时不写起止，收藏的网址就不会过期 */
+  const cLinked = q.has('c');
+  let touched = false;
+  function keepURL() {
+    const u = new URLSearchParams(location.search), put = (k, v) => v == null || v === '' ? u.delete(k) : u.set(k, v);
+    const when = ranged || (touched && mode === 'find');
+    put('d', null); put('do', ev); put('m', mode);
+    put('c', cands.length && (mode === 'cand' || cLinked) ? cands.map(iso).join(',') : null);
+    put('from', when ? ymd(from) : null); put('to', when ? ymd(to) : null);
+    put('win', win); put('days', dsel); put('jp', jp ? 1 : 0);
+    put('by', byHand ? byear || 0 : null); put('bride', ev === '嫁娶' ? bdyear : null);
+    try { history.replaceState(null, '', location.pathname + '?' + u.toString().replace(/%3A/g, ':').replace(/%2C/g, ',') + location.hash); } catch (e) { /* 本地直接开文件 */ }
+  }
+  const go = () => { touched = true; render(); };
+
   // —— 输入区 ——
-  $('evChips').innerHTML = TS.EVENTS.map(e => `<button type="button" class="chip" data-k="${e.k}">${e.name}</button>`).join('');
-  $('evChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { ev = b.dataset.k; lss('tongshu.ev', ev); render(); });
-  $('modeSeg').querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.m; lss('zeri.mode', mode); showN = 10; render(); });
-  $('winChips').innerHTML = WINS.map((w, i) => `<button type="button" class="chip sm" data-i="${i}">${w[0]}</button>`).join('');
-  $('winChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { win = +b.dataset.i; lss('zeri.win', win); showN = 10; render(); });
-  $('dayChips').innerHTML = DAYS.map(d => `<button type="button" class="chip sm" data-k="${d[1]}">${d[0]}</button>`).join('');
-  $('dayChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { dsel = b.dataset.k; lss('zeri.days', dsel); showN = 10; render(); });
+  $('evChips').innerHTML = TS.EVENTS.map(e => `<button type="button" class="chip" data-k="${e.k}" title="${e.name}">${e.k}</button>`).join('');
+  $('evChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { ev = b.dataset.k; lss('tongshu.ev', ev); go(); });
+  $('modeSeg').querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.m; lss('zeri.mode', mode); showN = 10; go(); });
+  $('winChips').innerHTML = WINS.map((w, i) => `<button type="button" data-i="${i}">${w[0]}</button>`).join('');
+  $('winChips').querySelectorAll('button').forEach(b => b.onclick = () => { win = +b.dataset.i; lss('zeri.win', win); showN = 10; go(); });
+  $('dayChips').innerHTML = DAYS.map(d => `<button type="button" data-k="${d[1]}">${d[0]}</button>`).join('');
+  $('dayChips').querySelectorAll('button').forEach(b => b.onclick = () => { dsel = b.dataset.k; lss('zeri.days', dsel); showN = 10; go(); });
   $('fromIn').value = ymd(from); $('toIn').value = ymd(to);
   const readRange = () => {
     const a = new Date($('fromIn').value + 'T00:00'), b = new Date($('toIn').value + 'T00:00');
     if (isNaN(a) || isNaN(b)) return;
     from = a; to = b < a ? new Date(a) : b;
     if ((to - from) / 864e5 > 62) { to = new Date(from); to.setDate(to.getDate() + 62); $('toIn').value = ymd(to); Fabao.toast('一次最多找两个月'); }
-    showN = 10; render();
+    ranged = true; showN = 10; go();
   };
   $('fromIn').onchange = readRange; $('toIn').onchange = readRange;
   const saveC = () => lss('zeri.c', JSON.stringify(cands.map(iso)));
@@ -218,89 +277,110 @@
     const got = ZR.parse($('addIn').value, new Date());
     if (!got.length) { Fabao.toast('没读出日子，试试「11/18 20:00」这样写'); return; }
     got.forEach(d => { if (!cands.some(x => x.getTime() === d.getTime())) cands.push(d); });
-    cands.sort((a, b) => a - b); saveC(); $('addIn').value = ''; render();
+    cands.sort((a, b) => a - b); saveC(); $('addIn').value = ''; go();
     Fabao.toast(`加入 ${got.length} 个时间`);
   }
   $('addBtn').onclick = addFromText;
   $('addIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addFromText(); } });
   $('addIn').addEventListener('paste', () => setTimeout(() => { if (/\n/.test($('addIn').value)) addFromText(); }, 0));
   $('byIn').value = byear || '';
-  $('byIn').onchange = () => { const v = +$('byIn').value; byear = v >= 1900 && v <= 2100 ? v : null; lss('zeri.by', byear || ''); render(); };
-  const paintJp = () => { $('jpTg').classList.toggle('on', jp); $('jpTg').textContent = '日本历注 · ' + (jp ? '开' : '关'); };
-  $('jpTg').onclick = () => { jp = !jp; lss('tongshu.jp', jp ? '1' : '0'); paintJp(); render(); };
-  paintJp();
+  $('byIn').onchange = () => { byear = yearIn($('byIn').value); byHand = true; lss('zeri.by', byear || ''); go(); };
+  $('jpTg').checked = jp;
+  $('jpTg').onchange = () => { jp = $('jpTg').checked; lss('tongshu.jp', jp ? '1' : '0'); go(); };
 
   // —— 结果 ——
   const opt = () => ({ ev, jp, sx: sxOf(byear), ming: byear, bride: ev === '嫁娶' ? bdyear : null });
   $('bdIn').value = bdyear || '';
-  $('bdIn').onchange = () => { const v = +$('bdIn').value; bdyear = v >= 1900 && v <= 2100 ? v : null; lss('zeri.bride', bdyear || ''); render(); };
+  $('bdIn').onchange = () => { bdyear = yearIn($('bdIn').value); lss('zeri.bride', bdyear || ''); go(); };
   const ZH = '子丑寅卯辰巳午未申酉戌亥';
   function nmSummary() {
-    if (!bdyear) return '填了以后，排名会把这几样算进去。按立春换年；讲法出自竹林书局《尅择讲义·嫁娶碎金赋》。';
-    const B = ZR_NM.of(bdyear), mon = z => ZR_NM.MON[z].replace('月', '');
-    const li = n => B.li[n].map(mon).join('、');
-    return `${B.name}年生（${B.yang ? '阳' : '阴'}女）：大利月 <b>${li('大利')}</b>，小利月 <b>${li('小利')}</b>；翁姑月 ${li('翁姑')}、父母月 ${li('父母')} 可用；妨夫 ${li('妨夫')}、妨妇 ${li('妨妇')} 不取。` +
-      `<br>杀翁 ${ZH[B.weng]}日、杀姑 ${ZH[B.gu]}日（天德月德可解）；真夫星 ${'甲乙丙丁戊己庚辛壬癸'[B.fuxing.gan]}${ZH[B.fuxing.zhi]}、天嗣 ${'甲乙丙丁戊己庚辛壬癸'[B.tiansi.gan]}${ZH[B.tiansi.zhi]} 忌日冲；夫妻宫 ${ZH[B.fuqi]}、男女宫 ${ZH[B.nannv]} 忌日冲；埋儿时 <b>${ZH[B.maier]}时</b>（进房安床忌）。`;
+    if (!bdyear) return '<p class="fb-fine">填了才算女命利月、夫星天嗣</p>';
+    const B = ZR_NM.of(bdyear), GZ = p => '甲乙丙丁戊己庚辛壬癸'[p.gan] + ZH[p.zhi];
+    const li = n => `<span>${n} ${B.li[n].map(z => ZR_NM.MON[z].replace('月', '')).join('、')}</span>`;
+    return `<dl class="fb-dl">
+      <div><dt>利月</dt><dd><b>${li('大利')}${li('小利')}</b></dd></div>
+      <div><dt>可用</dt><dd>${li('翁姑')}${li('父母')}</dd></div>
+      <div><dt>不取</dt><dd>${li('妨夫')}${li('妨妇')}</dd></div>
+      <div><dt>忌日</dt><dd><span>杀翁 ${ZH[B.weng]}</span><span>杀姑 ${ZH[B.gu]}</span><span class="fine">天德月德可解</span></dd></div>
+      <div><dt>忌冲</dt><dd><span>真夫星 ${GZ(B.fuxing)}</span><span>天嗣 ${GZ(B.tiansi)}</span><span>夫妻宫 ${ZH[B.fuqi]}</span><span>男女宫 ${ZH[B.nannv]}</span></dd></div>
+      <div><dt>忌时</dt><dd><span>埋儿 ${ZH[B.maier]}</span><span class="fine">进房安床</span></dd></div>
+    </dl><p class="fb-fine">按立春换年 · 竹林书局《尅择讲义·嫁娶碎金赋》</p>`;
   }
   const short = t => t.replace(/：.*/, '').replace(/（[^）]*）$/, '');
   const pct = s => Math.max(3, Math.min(100, Math.round((s + 12) / 20 * 100)));
   let last = [];
-  function card(e, i) {
+  const sign = v => (v > 0 ? '+' : '') + v;
+  // 栏目名：电脑上写在顶上一行，手机上写在每条里
+  const heads = nm => `<div class="zr-th" aria-hidden="true"><span></span><span>时刻</span><div class="lay"><span>黄历</span><span>时辰</span><span>奇门</span>${jp ? '<span>六曜</span>' : ''}${nm ? '<span>女命</span>' : ''}</div><span>总评</span></div>`;
+  function row(e, i) {
     const d = e.date, E = e.ev, v = e.qm;
     const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const span = e.span ? `${pad(e.span[0])}–${pad(e.span[1] % 24)} 点` : hm;
     const pros = e.pros.slice(0, 3).map(x => short(x.t)), cons = e.cons.slice(0, 2).map(x => short(x.t));
     const li = (arr, cls) => arr.map(x => `<span class="${cls}">${x.t}</span>`).join('；');
-    return `<article class="fb-card rk g-${e.grade}">
-      <div class="rk-top"><span class="no">${i + 1}</span><span class="when">${d.getMonth() + 1}月${d.getDate()}日 周${WEEK[d.getDay()]} ${mode === 'find' ? span : hm}<small>${e.hour.name} · ${e.day.gz.name}日</small></span><span class="gr">${e.grade}</span></div>
-      <div class="bar"><i style="width:${pct(e.total)}%"></i></div>
-      <div class="lay"><span>黄历 <b class="g-${e.dayGrade}">${e.dayGrade}</b></span><span>时辰 <b class="${e.hour.huang ? 'g-吉' : 'g-凶'}">${e.hour.shen}${e.hour.huang ? '黄道' : '黑道'}</b></span><span>奇门 <b class="g-${v ? v.grade : '平'}">${v ? v.grade : '—'}</b></span>${jp && e.day.rokuyo ? `<span>六曜 <b>${e.day.rokuyo}</b></span>` : ''}${e.nm && e.nm.length ? `<span>女命 <b class="${e.nmScore > 0 ? 'g-吉' : e.nmScore < 0 ? 'g-凶' : 'g-平'}">${e.nmScore > 0 ? '+' : ''}${e.nmScore}</b></span>` : ''}</div>
+    return `<article class="rk g-${e.grade}${i === 0 && /吉/.test(e.grade) ? ' top1' : ''}">
+      <span class="no">${i + 1}</span>
+      <div class="when"><span>${d.getMonth() + 1}月${d.getDate()}日 周${WEEK[d.getDay()]} ${mode === 'find' ? span : hm}</span><small>${e.hour.name} · ${e.day.gz.name}日</small></div>
+      <div class="lay"><span><i>黄历</i> <b class="g-${e.dayGrade}">${e.dayGrade}</b></span><span><i>时辰</i> <b class="${e.hour.huang ? 'g-吉' : 'g-凶'}">${e.hour.shen}${e.hour.huang ? '黄道' : '黑道'}</b></span><span><i>奇门</i> <b class="g-${v ? v.grade : '平'}">${v ? v.grade : '—'}</b></span>${jp && e.day.rokuyo ? `<span><i>六曜</i> <b>${e.day.rokuyo}</b></span>` : ''}${e.nm && e.nm.length ? `<span><i>女命</i> <b class="${e.nmScore > 0 ? 'g-吉' : e.nmScore < 0 ? 'g-凶' : 'g-平'}">${sign(e.nmScore)}</b></span>` : ''}</div>
+      <div class="tot"><b class="gr">${e.grade}</b><span class="sc">${sign(e.total)}</span></div>
       <p class="why">${pros.length ? `<span class="p">${pros.join('，')}</span>` : ''}${cons.length ? `${pros.length ? '；' : ''}<span class="n">但${cons.join('，')}</span>` : ''}</p>
-      <details><summary>细看理由</summary><dl class="dl">
+      <div class="bar" aria-hidden="true"><i style="width:${pct(e.total)}%"></i></div>
+      <div class="acts">
+        <button type="button" data-why="${i}" aria-expanded="false" aria-controls="why${i}">细看理由</button>
+        <a href="/huangli/?d=${ymd(d)}&do=${encodeURIComponent(E.k)}">看黄历</a>
+        <a href="/qimen/?t=${iso(d)}${E.qm !== '自由' ? '&type=' + encodeURIComponent(E.qm) : ''}">看奇门盘</a>
+        <button type="button" data-ics="${i}" title="存成 .ics，手机上点开即可加入日历">加入日历</button>
+        ${mode === 'cand' ? `<button type="button" data-rm="${d.getTime()}">移除</button>` : ''}
+      </div>
+      <dl class="dl" id="why${i}" hidden>
         <dt>黄历</dt><dd>${e.day.jianchu}日 · ${e.day.shen} · 冲${e.day.chong.sx}${e.dayPlus.length ? '<br>' + li(e.dayPlus, 'p') : ''}${e.dayMinus.length ? '<br>' + li(e.dayMinus, 'n') : ''}</dd>
         <dt>时辰</dt><dd>${e.hourItems.map(x => `<span class="${x.v > 0 ? 'p' : 'n'}">${x.t}</span>`).join('；')}</dd>
         ${e.nm && e.nm.length ? `<dt>女命</dt><dd>${e.nm.map(x => `<span class="${x.v > 0 ? 'p' : x.v < 0 ? 'n' : ''}">${x.t}</span>`).join('；')}</dd>` : ''}
         <dt>奇门</dt><dd>${v ? `${E.qm === '考试' ? '考试·面谈' : E.qm}题：${v.lines.map(l => l.text).join('；')}${v.items.filter(x => /吟|五不遇/.test(x.t)).length ? '；<span class="n">' + v.items.filter(x => /吟|五不遇/.test(x.t)).map(x => x.t).join('、') + '</span>' : ''}` : '—'}</dd>
-      </dl></details>
-      <div class="acts">
-        <a href="/qimen/?t=${iso(d)}${E.qm !== '自由' ? '&type=' + encodeURIComponent(E.qm) : ''}">看奇门盘</a>
-        <a href="/huangli/?d=${ymd(d)}&do=${encodeURIComponent(E.k)}">看这天黄历</a>
-        <button type="button" data-ics="${i}" title="存成 .ics，手机上点开即可加入日历">加入日历</button>
-        ${mode === 'cand' ? `<button type="button" data-rm="${d.getTime()}">移除</button>` : ''}
-      </div>
+      </dl>
     </article>`;
   }
+  const CN = ['', '十', '二十', '三十', '四十', '五十'], md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const drop = b => { cands = cands.filter(x => x.getTime() !== +b.dataset.rm); saveC(); go(); };
   function render() {
-    $('evChips').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.k === ev));
-    $('modeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    const lit = (id, on) => $(id).querySelectorAll('button').forEach(b => { b.classList.toggle('on', on(b.dataset)); b.setAttribute('aria-pressed', on(b.dataset)); });
+    lit('evChips', s => s.k === ev); lit('modeSeg', s => s.m === mode); lit('winChips', s => +s.i === win); lit('dayChips', s => s.k === dsel);
     $('candBox').hidden = mode !== 'cand'; $('findBox').hidden = mode !== 'find';
-    $('winChips').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', +b.dataset.i === win));
-    $('dayChips').querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.k === dsel));
-    $('cands').innerHTML = cands.map(d => `<span class="cand"><span>${d.getMonth() + 1}/${d.getDate()} 周${WEEK[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}</span><button type="button" data-rm="${d.getTime()}" aria-label="移除">×</button></span>`).join('') || '<span class="hint">还没有候选——在下面贴上几个时间。</span>';
-    $('cands').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { cands = cands.filter(x => x.getTime() !== +b.dataset.rm); saveC(); render(); });
+    $('cands').innerHTML = cands.map(d => `<span class="cand"><span>${d.getMonth() + 1}/${d.getDate()} 周${WEEK[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}</span><button type="button" data-rm="${d.getTime()}" aria-label="移除">×</button></span>`).join('');
+    $('cands').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => drop(b));
     const sx = sxOf(byear);
-    $('byOut').textContent = byear ? `属${TS.SX[sx]} · 计冲与年命` + (by0 && by0.gzYear === byear ? '（取自命部生辰）' : '') : '';
+    $('byOut').innerHTML = byear ? `属${TS.SX[sx]}${!byHand ? ' <small>取自命部</small>' : ''}` : '';
     $('brideBox').hidden = ev !== '嫁娶';
-    if (ev === '嫁娶') $('nmSum').innerHTML = nmSummary();
+    if (ev === '嫁娶') {
+      const B = bdyear && ZR_NM.of(bdyear);
+      $('bdOut').textContent = B ? `${B.name} · ${B.yang ? '阳' : '阴'}女` : '';
+      $('nmSum').innerHTML = nmSummary();
+    }
     const E = TS.EV_BY[ev];
     let list;
     if (mode === 'cand') {
       list = cands.map(d => ZR.evalTime(d, opt())).filter(Boolean).sort((a, b) => b.total - a.total || a.date - b.date);
-      $('resT').textContent = cands.length ? `「${E.name}」${cands.length} 个时间排名` : `「${E.name}」排名`;
+      $('resT').textContent = `${E.k} · ${cands.length ? list.length + ' 个候选' : '候选'}`;
       $('resSub').textContent = '';
+      Fabao.sum(`${E.k} · 候选 ${cands.length} 个`);
     } else {
       list = ZR.search(from, to, WINS[win][1], opt(), dsel);
-      $('resT').textContent = `「${E.name}」最好的时辰`;
-      $('resSub').textContent = `${from.getMonth() + 1}/${from.getDate()}–${to.getMonth() + 1}/${to.getDate()} · ${WINS[win][0]} · 共 ${list.length} 个时辰`;
+      $('resT').textContent = `${E.k} · ${list.length > showN ? '前' + (CN[showN / 10] || showN) : list.length + ' 个时辰'}`;
+      $('resSub').textContent = `${md(from)}–${md(to)} · ${WINS[win][0]}${dsel === 'all' ? '' : ' · ' + DAYS.find(d => d[1] === dsel)[0]} · 共 ${list.length} 个时辰`;
+      Fabao.sum(`${E.k} · ${md(from)}${+from === +to ? '' : ' 至 ' + md(to)} · ${WINS[win][0].replace('–', ' 至 ')}${dsel === 'all' ? '' : ' · ' + DAYS.find(d => d[1] === dsel)[0]}`);
     }
     last = list;
     const shown = mode === 'find' ? list.slice(0, showN) : list;
-    $('res').innerHTML = shown.length ? shown.map(card).join('') + (mode === 'find' && list.length > showN ? `<button type="button" class="fb-btn more" id="moreBtn">再看 ${Math.min(10, list.length - showN)} 个</button>` : '')
-      : `<div class="fb-card fb-empty">${mode === 'cand' ? '先在左边贴上候选时间' : '这段日子里没有合适的时辰（或都已过去）'}</div>`;
-    $('res').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { cands = cands.filter(x => x.getTime() !== +b.dataset.rm); saveC(); render(); });
+    const past = to < today;
+    $('res').innerHTML = shown.length ? heads(shown.some(e => e.nm && e.nm.length)) + shown.map(row).join('') + (mode === 'find' && list.length > showN ? `<button type="button" class="fb-btn ghost more" id="moreBtn">再看 ${Math.min(10, list.length - showN)} 个</button>` : '')
+      : `<div class="fb-empty">${mode === 'cand' ? '先贴上候选时间' : past ? '这段日子已经过去<br><button type="button" class="fb-btn" id="againBtn">从今天起找两周</button>' : '这段日子里没有合适的时辰'}</div>`;
+    $('res').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => drop(b));
     $('res').querySelectorAll('[data-ics]').forEach(b => b.onclick = () => saveICS([shown[+b.dataset.ics]]));
-    $('icsAll').hidden = !shown.length;
+    $('res').querySelectorAll('[data-why]').forEach(b => b.onclick = () => { const box = $('why' + b.dataset.why); box.hidden = !box.hidden; b.setAttribute('aria-expanded', !box.hidden); });
+    ['icsAll', 'copyBtn', 'foot'].forEach(k => { $(k).hidden = !shown.length; });
     const mb = $('moreBtn'); if (mb) mb.onclick = () => { showN += 10; render(); };
+    const ab = $('againBtn'); if (ab) ab.onclick = () => { from = new Date(today); to = new Date(today); to.setDate(to.getDate() + 13); $('fromIn').value = ymd(from); $('toIn').value = ymd(to); go(); };
+    keepURL();
   }
   // 存进日历：每个时辰一条定时事项（UTC 起止）
   function saveICS(list) {
@@ -318,7 +398,7 @@
         const d = e.date;
         return `${i + 1}. ${d.getMonth() + 1}月${d.getDate()}日 周${WEEK[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}（${e.hour.name}，${e.day.gz.name}日）${e.grade}：黄历${e.dayGrade}，${e.hour.shen}${e.hour.huang ? '黄道' : '黑道'}，奇门${e.qm ? e.qm.grade : '—'}。` +
           `好在${e.pros.slice(0, 3).map(x => short(x.t)).join('、') || '—'}；要留意${e.cons.slice(0, 2).map(x => short(x.t)).join('、') || '—'}`;
-      })).concat(['—— 潜蛟阁 · 择日 ohwowbill.com/zeri/']).join('\n');
+      })).join('\n');
   }
   $('copyBtn').onclick = () => last.length ? Fabao.copy(resultText(), '排名已复制') : Fabao.toast('还没有结果');
   // 分享图：事项为题，头一名作金句，前几名随后
@@ -337,6 +417,7 @@
   $('aiBtn').onclick = () => last.length ? Fabao.askAI('择日（通书与奇门）', resultText(),
     '日：《协纪辨方书》每日宜忌（事项对应：面试→赴任、会亲友；签约→立券、交易；开业→开市、挂匾、纳财；搬家→移徙、入宅、安香；动土→动土、修造、破土等）、值神黄道黑道、天德月德等大吉神、二十八宿、冲本命、岁破四离四绝杨公忌、彭祖百忌；时：时辰值神与冲；奇门：时家转盘拆补，按事项取用神（面试看开门值符日干时干，考试面谈看景门丁奇天辅日干），用神与日干宫生克、空墓刑迫、神将格局，伏吟反吟五不遇时扣分。' + (jp ? '另计日本六曜選日。' : '')) : Fabao.toast('还没有结果');
   render();
+  if (mode === 'cand' && !cands.length) Fabao.openFold(true);   // 手机上：还没有候选，先把输入区打开
 })();
 </script>
 </body>
