@@ -26,7 +26,7 @@
 
 /* ---------- 盘：左九宫（南在上），右方位；格与格只隔一条细线，线接到版框 ---------- */
 .ln-card .fb-step b { padding: 0 4px; font-size: 20px; color: var(--jin); }
-.ln-body { display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+.ln-body { display: grid; grid-template-columns: minmax(0, 430px) minmax(346px, 1fr); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
 .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, 134px); gap: 1px; }
 .pal { position: relative; display: grid; grid-template-rows: 20px 1fr 20px; align-items: center; min-width: 0; padding: 10px 12px; background: var(--bg-2); }
 .pal .dir { font-size: 14px; line-height: 20px; color: var(--muted); }
@@ -36,7 +36,7 @@
 .pal .tags i { font-style: normal; }
 .pal .b, .lst .bad { color: var(--zhu); }
 .pal .g, .lst .good { color: var(--lv); }
-.pal .q { color: var(--zi-2); }
+.pal .q, .lst li:first-child > b { color: var(--zi-2); }
 /* 太岁所在描一道内框 */
 .pal.tai::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--zi-2); opacity: .7; pointer-events: none; }
 
@@ -68,6 +68,7 @@
 .ln-h h2 { font-family: var(--font-title); font-size: 16px; font-weight: 600; letter-spacing: .08em; }
 .ln-h small { font-size: 12px; color: var(--muted); }
 .ln-h .end { margin-left: auto; }
+.ln-h .fb-btn { margin-right: -14px; }
 .ln-me { padding: 8px 16px 12px; }
 .ppl { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -12px 0 auto; }
 .ppl button { min-height: 32px; padding: 0 12px; border-radius: var(--r-sm); font-family: var(--font-title); font-size: 14px; color: var(--muted); }
@@ -94,18 +95,18 @@
 .hou-now b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
 .hou-now small { font-size: 12px; }
 .hou-now .jp, .hou-t .j, .fest .jp { color: var(--qing); }
-.hou-t { display: grid; grid-template-columns: 48px repeat(3, minmax(0, 1fr)) 48px repeat(3, minmax(0, 1fr)); gap: 0 8px; font-family: var(--font-title); }
-.hou-t > div { min-width: 0; padding: 6px 0; border-top: 1px solid var(--rule); line-height: 20px; }
+.hou-t { display: grid; grid-template-columns: 48px repeat(3, minmax(0, 1fr)) 48px repeat(3, minmax(0, 1fr)); font-family: var(--font-title); }
+.hou-t > div { min-width: 0; padding: 6px 8px 6px 0; border-top: 1px solid var(--rule); line-height: 20px; }
 .hou-t .q { font-size: 14px; color: var(--fg); }
 .hou-t .q small, .hou-t .d, .hou-t .j { display: block; font-size: 12px; }
 .hou-t .q small, .hou-t .d { color: var(--faint); }
 .hou-t .c { display: block; font-size: 14px; color: var(--fg-2); }
 .hou-t .past .c { color: var(--faint); }
 .hou-t .now .c { color: var(--fg); font-weight: 600; box-shadow: 0 2px 0 var(--zi-2); width: max-content; max-width: 100%; }
-.fest { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.fest a { display: inline-flex; align-items: baseline; gap: 6px; line-height: 32px; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); text-decoration: none; }
+.fest { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.fest a { display: inline-flex; align-items: baseline; gap: 4px; line-height: 28px; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); text-decoration: none; white-space: nowrap; }
 .fest a:hover { color: var(--zi-2); }
-.fest a span { font-size: 12px; color: var(--faint); }
+.fest a span { min-width: 30px; font-size: 12px; color: var(--faint); }
 .fest .k { color: var(--lv); }
 
 @media (max-width: 1080px) {
@@ -114,23 +115,30 @@
   .fb-side > .ln-sx { padding-top: 0; border-top: 0; }
   .fb-side > .ln-nian { padding-top: 10px; border-top: 1px solid var(--rule); }
 }
+/* 并成一列时、以及两栏而主栏偏窄时，宫里的字收一档 */
+@media (max-width: 860px), (min-width: 1081px) and (max-width: 1179px) {
+  .pal { padding: 6px 4px 6px 8px; }
+  .pal .dir { font-size: 12px; }
+  .pal .st { font-size: 20px; line-height: 28px; }
+  .pal .st small { margin-left: 4px; }
+  .pal .tags { gap: 0 4px; font-size: 12px; }
+}
 @media (max-width: 860px) {
   .ln-body { margin: 0 -5px; }
+  .ln-card .fb-ph { gap: 4px 0; }
+  .ln-card .fb-step b { padding: 0; }
+  .ln-fang { padding: 6px 8px; }
   .ppl { flex: 1 1 100%; margin: 0 -12px; }
   .ppl button { min-height: 40px; }
   .links { gap: 0; }
 }
-@media (max-width: 760px) {
+@media (max-width: 700px) {
   .ln-body { grid-template-columns: minmax(0, 1fr); }
   .board { grid-template-rows: repeat(3, 98px); }
-  .pal { grid-template-rows: 18px 1fr auto; padding: 6px 4px 6px 8px; }
-  .pal .dir { font-size: 12px; line-height: 18px; }
-  .pal .st { font-size: 20px; line-height: 28px; }
-  .pal .st small { margin-left: 4px; }
-  .pal .tags { gap: 0 4px; min-height: 16px; font-size: 12px; line-height: 16px; }
+  .pal { grid-template-rows: 18px 1fr auto; }
+  .pal .dir { line-height: 18px; }
+  .pal .tags { min-height: 16px; line-height: 16px; }
   .pal.tai::after { inset: 2px; }
-  .ln-fang { padding: 6px 8px; }
-  .lst li { line-height: 30px; }
   .lst li > b { flex-basis: 36px; }
   .lst span b { margin-right: 4px; }
   .terms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-right: -8px; }
@@ -337,7 +345,7 @@
     // 节气
     const ts = TS.termsOfYear(Y), nowT = Date.now();
     const nextI = ts.findIndex(x => x.t > nowT);
-    $('terms').innerHTML = ts.map((x, i) => { const d = new Date(x.t); return `<div class="${i === nextI ? 'next' : x.t < nowT ? 'past' : ''}"><b>${x.n}</b><span>${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}</span></div>`; }).join('');
+    $('terms').innerHTML = ts.map((x, i) => { const d = new Date(x.t); return `<div class="${nextI > 0 ? (i === nextI ? 'next' : i < nextI ? 'past' : '') : ''}"><b>${x.n}</b><span>${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}</span></div>`; }).join('');
     renderFest();
     renderMe();
   }
@@ -358,17 +366,18 @@
     ].join('\n');
   }
   // 七十二候：自小寒初候起一周（与上面的节气表同一年），入候日按本机时区
-  function houCycle() {
-    const all = TS.houOfYear(Y).concat(TS.houOfYear(Y + 1)), i = all.findIndex(h => h.k === 66);
+  function houCycle(y) {
+    const all = TS.houOfYear(y).concat(TS.houOfYear(y + 1)), i = all.findIndex(h => h.k === 66);
     return i < 0 ? [] : all.slice(i, i + 72);
   }
   function renderHou() {
-    const H = houCycle(), nowT = Date.now(), md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+    const H = houCycle(Y), nowT = Date.now(), md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
     const no = !H.length || !H[0].cn;
     $('houBox').hidden = $('houAll').hidden = no;
     if (no) return;
-    const ci = H.findIndex((h, i) => h.t <= nowT && (!H[i + 1] || H[i + 1].t > nowT));
-    const cur = ci >= 0 && ci < H.length - 1 ? H[ci] : null, nx = cur ? H[ci + 1] : null;
+    const L = Y === curY ? H.concat(houCycle(Y + 1)) : H;      // 过了冬至末候、还没立春，此刻那一候已在下一周里
+    const ci = L.findIndex((h, i) => h.t <= nowT && L[i + 1] && L[i + 1].t > nowT);
+    const cur = ci >= 0 ? L[ci] : null, nx = cur ? L[ci + 1] : null;
     const nm = h => `${h.cnName} · ${h.cn}${jp ? ` <span class="jp">本朝 ${h.jp}</span>` : ''}`;
     $('houNow').innerHTML = cur ? `此刻 <b>${nm(cur)}</b> <small>${md(cur.t)} 起</small><br>下一候 ${md(nx.t)} ${nx.cnName} · ${nx.cn}${jp ? ` <span class="jp">${nx.jp}</span>` : ''}`
       : `${Y} 年自 ${md(H[0].t)} 小寒初候「${H[0].cn}」起，至 ${md(H[71].t)} 冬至三候「${H[71].cn}」，共七十二候。`;
@@ -376,7 +385,7 @@
     for (let q = 0; q < 24; q++) {
       const g = H.slice(q * 3, q * 3 + 3);
       html += `<div class="q">${g[0].jie}<small>${md(g[0].t)}</small></div>` + g.map((h, i) => {
-        const idx = q * 3 + i, st = idx === ci ? 'now' : h.t < nowT && idx < ci ? 'past' : '';
+        const idx = q * 3 + i, st = idx === ci ? 'now' : idx < ci && ci < 72 ? 'past' : '';
         return `<div class="${st}" title="${h.cnName}${jp ? ' / ' + h.jpName + '（' + h.yomi + '）' : ''}"><span class="d">${md(h.t)}</span><span class="c">${h.cn}</span>${jp ? `<span class="j">${h.jp}</span>` : ''}</div>`;
       }).join('');
     }
@@ -418,6 +427,7 @@
     if (cur && cur.when && !list.some(p => Fabao.people.key(p) === Fabao.people.key(cur))) list.unshift(Object.assign({ name: cur.name || '当前命盘' }, cur));
     $('ppl').innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" class="${who && who.b && Fabao.people.key(who.b) === Fabao.people.key(p) ? 'on' : ''}">${p.name || '未名'}</button>`).join('') +
       `<button type="button" data-i="-1" class="${!who ? 'on' : ''}">只填出生年</button>`;
+    $('ppl').hidden = !list.length;
     $('ppl').querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; who = i < 0 ? null : { name: list[i].name, b: list[i] }; render(); });
     const gz = mod(Y - 4, 60), z = gz % 12, C = KY.yearStar(Y);
     let gy = null, name = '';
