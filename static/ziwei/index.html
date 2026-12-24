@@ -29,14 +29,14 @@
     .zw-dst { font-size: 12px; color: var(--fg-2); }
 
     /* —— 盘：外粗内细的版框，十二宫的格线接在内框上 —— */
-    .zw-pan { --lab: 48px; --in: 13px; }
+    .zw-pan { --lab: 62px; --in: 13px; }
     .zw-pan .fb-ph { margin-bottom: 2px; }
     .zw-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; white-space: nowrap; overflow: hidden; }
     .zw-title h2 { font-weight: 600; font-size: 16px; }
     .zw-title small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
     .zw-board {
       position: relative; margin: 0 calc(-1 * var(--in)); display: grid; gap: 1px;
-      grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(clamp(128px, calc((100vh - 312px) / 4), 160px), auto));
+      grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(130px, auto)); min-height: min(660px, calc(100vh - 308px));
       background: var(--rule); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
     }
     .zw-board::before { content: ""; grid-area: 2 / 2 / 4 / 4; background: var(--bg); }      /* 中宫的底；线画在它上面、中宫的字下面 */
@@ -49,24 +49,24 @@
     /* 星曜：主星、辅星一星一竖列，杂曜与流曜横排在下 */
     .zw-stars { flex: 1; line-height: 0; }
     .zw-stars::before { content: ""; float: right; width: 33px; height: 34px; }              /* 让出转宫的小圈 */
-    .zw-s { display: inline-flex; flex-direction: column; align-items: center; margin-right: 4px; vertical-align: top; }
-    .zw-s .n { display: flex; flex-direction: column; line-height: 17px; font-size: 14px; color: var(--fg-2); }
+    .zw-s { display: inline-grid; grid-template-rows: 17px 17px 14px; grid-auto-flow: column; justify-items: center; column-gap: 1px; margin-right: 5px; vertical-align: top; }
+    .zw-s .n { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: column; line-height: 17px; font-size: 14px; color: var(--fg-2); }
     .zw-s.major .n { font-size: 16px; font-weight: 600; color: var(--fg); }
     .zw-s.tough .n { color: color-mix(in oklab, var(--zhu) 42%, var(--fg-2)); }
-    .zw-s .b { font-size: 12px; line-height: 14px; color: var(--faint); }
+    .zw-s .b { grid-area: 3 / 1 / 4 / 2; font-size: 12px; line-height: 14px; color: var(--faint); }
     .zw-s .b.庙, .zw-s .b.旺 { color: var(--fg-2); }
     .zw-s .b.陷, .zw-s .b.不 { color: color-mix(in oklab, var(--zhu) 50%, var(--muted)); }
     .zw-xs { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 4px; }
     .zw-xs:empty { display: none; }
-    .zw-xs .zw-s { margin: 0; }
+    .zw-xs .zw-s { display: block; margin: 0; }
     .zw-xs .n { flex-direction: row; font-size: 12px; line-height: 15px; color: var(--muted); }
     .zw-xs .yun .n { color: var(--qing); }
     .zw-adj-off .zw-s.adj { display: none; }
-    .hua { display: block; width: 16px; margin-top: 2px; border-radius: var(--r-xs); background: var(--hc); color: var(--bg); font-size: 12px; font-style: normal; font-weight: 600; line-height: 16px; text-align: center; }
-    .hua.dx, .hua.ln, .hua.ly { background: none; color: var(--hc); border: 1px solid var(--hc); line-height: 14px; }
+    .hua { display: block; width: 15px; height: 15px; margin-top: 1px; border-radius: var(--r-xs); background: var(--hc); color: var(--bg); font-size: 12px; font-style: normal; font-weight: 600; line-height: 15px; text-align: center; }
+    .hua.dx, .hua.ln, .hua.ly { background: none; color: var(--hc); border: 1px solid var(--hc); line-height: 13px; }
     .hua.ln { border-style: dashed; }
     .hua.ly { border-style: dotted; }
-    .hua.self { width: auto; background: none; color: var(--hc); }
+    .hua.self { width: auto; background: none; color: var(--hc); letter-spacing: -.1em; }
 
     /* 宫底：长生博士、宫名大限、干支 */
     .zw-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 0 4px; font-size: 12px; line-height: 16px; color: var(--faint); }
@@ -127,7 +127,8 @@
     /* 大限、流年、流月：一条一行，格子连着排；亮底的是选着的，顶上一道紫的是眼下 */
     .zw-yrow { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); align-items: center; border-top: 1px solid var(--rule); }
     .zw-yrow:first-child { border-top: 0; }
-    .zw-yrow > small { font-size: 12px; color: var(--faint); }
+    .zw-yun { margin: 0 calc(-1 * var(--in)); }
+    .zw-yrow > small { padding-left: var(--in); font-size: 12px; color: var(--faint); }
     .zw-ybtns { display: grid; grid-template-columns: repeat(var(--d, 12), minmax(0, 1fr)); }
     .zw-ybtns button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 2px 0; border-left: 1px solid var(--rule); font-family: inherit; font-size: 12px; line-height: 16px; color: var(--faint); white-space: nowrap; transition: background-color .16s; }
     .zw-ybtns button:hover { background: var(--bg-3); color: var(--fg-2); }
@@ -173,19 +174,21 @@
       #detail, #flyCard { order: 2; }
     }
     @media (max-width: 860px) {
-      .zw-pan { --lab: 30px; --in: 5px; }
+      .zw-pan { --lab: 36px; --in: 5px; }
       .zw-title { flex: 1; }
       .zw-title small { display: none; }
-      .zw-board { grid-template-rows: repeat(4, minmax(clamp(112px, calc((100svh - 224px) / 4), 170px), auto)); }
+      .zw-board { grid-template-rows: repeat(4, minmax(124px, auto)); min-height: min(720px, calc(100svh - 224px)); }
       .zw-cell { padding: 4px 3px 3px; }
       .zw-stars::before { width: 37px; height: 36px; }
-      .zw-s { margin-right: 2px; }
+      .zw-s { grid-template-rows: 15px 15px 12px; margin-right: 2px; }
+      .zw-s.major { display: inline-flex; flex-direction: column; align-items: center; }
       .zw-s .n { font-size: 12px; line-height: 15px; }
       .zw-s.major .n { font-size: 14px; }
       .zw-s .b { font-size: 10px; line-height: 12px; }
       .zw-xs { gap: 0 3px; margin-top: 2px; }
       .zw-xs .n { font-size: 10px; line-height: 12px; }
-      .hua { width: 13px; margin-top: 1px; font-size: 10px; line-height: 13px; }
+      .hua { width: 13px; height: 13px; font-size: 10px; line-height: 13px; }
+      .major .hua.self { margin-inline: -4px; }
       .hua.dx, .hua.ln, .hua.ly { line-height: 11px; }
       .zw-foot { grid-template-columns: auto 1fr auto; gap: 0 1px; font-size: 10px; line-height: 12px; }
       .zw-foot .pn { font-size: 14px; line-height: 16px; }
@@ -244,7 +247,7 @@
         <select id="cityIn" aria-label="出生地"></select>
         <span class="when" id="lonBox"><input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" aria-label="东经（西经为负）" title="东经，西经写负数"></span>
         <select id="tzIn" aria-label="出生地时区" title="真太阳时与交节换月都按它算"></select>
-        <label class="fb-chip"><input type="checkbox" id="sunIn"><span>真太阳时</span></label>
+        <label class="fb-chip" id="sunBox"><input type="checkbox" id="sunIn"><span>真太阳时</span></label>
       </span>
       <span class="fb-row end"><button class="fb-btn ghost" id="saveBtn" type="button">存盘</button><select id="libSel" aria-label="盘库" hidden></select></span>
     </div>
@@ -296,7 +299,7 @@
 <script src="/ziwei/ziwei.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=29"></script>
+<script src="/fabao/fabao.js?v=30"></script>
 <script>
 (function () {
 'use strict';
@@ -365,7 +368,7 @@ function setCal(v) {
     else if (C) { const q = solarInput(); if (!q || `${q.inp.y}-${q.inp.m}-${q.inp.d}|${q.inp.t}` !== C.info.solar + '|' + C.form.inp.t) $('whenIn').value = midWhen(); }
     setCal(x); cast(true);
   });
-  $('solarRow').hidden = $('sunRow').hidden = v !== 'solar'; $('lunarRow').hidden = v !== 'lunar';
+  $('solarRow').hidden = $('lonBox').hidden = $('sunBox').hidden = v !== 'solar'; $('lunarRow').hidden = v !== 'lunar';
 }
 seg($('genSeg'), '男', v => { form.g = v; cast(); });
 
@@ -422,7 +425,7 @@ function cast(keep) {
   }
   calcYun(); renderAll(); writeURL(); shareBirth();
   const w = r.raw ? toLocalInput(r.raw).replace('T', ' ') : C.info.lunar;
-  Fabao.sum([C.name, form.g === '男' ? '乾造' : '坤造', w, r.sun ? `真太阳时 ${hm(r.clock)}` : '', r.raw ? view.city : ''].filter(Boolean).join(' '));
+  Fabao.sum([C.name, form.g === '男' ? '乾造' : '坤造', w, r.sun ? `真太阳时 ${hm(r.clock)}` : '', view.city].filter(Boolean).join(' '));
 }
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 // 盘头翻时辰：公历挪两个钟头；农历挪一格，过了夜日子跟着走（晚子就是次日的子时）
@@ -484,9 +487,12 @@ function renderYun() {
   $('lnRow').innerHTML = h;
   $('lyRow').innerHTML = CN_M.map((m, i) => `<button type="button" data-m="${i + 1}" class="${yunSel.ly === i + 1 ? 'on' : ''}"><b>${m}月</b></button>`).join('');
 }
-$('dxRow').onclick = e => { const b = e.target.closest('button'); if (!b) return; const br = +b.dataset.br; yunSel = yunSel.dx === br ? { dx: null, ln: null, ly: null } : { dx: br, ln: null, ly: null }; if (yunSel.dx != null) sel = br; afterYun(); };
-$('lnRow').onclick = e => { const b = e.target.closest('button'); if (!b) return; const y = +b.dataset.y; yunSel.ln = yunSel.ln === y ? null : y; yunSel.ly = null; afterYun(); if (Y && Y.yearly) sel = Y.yearly.br; renderAll(); };
-$('lyRow').onclick = e => { const b = e.target.closest('button'); if (!b || !b.dataset.m) return; const m = +b.dataset.m; yunSel.ly = yunSel.ly === m ? null : m; afterYun(); if (Y && Y.monthly) sel = Y.monthly.br; renderAll(); };
+// 叠上运限，盘会长高：把所点的那一行、那一宫按在原处
+function hold(el, f) { const y = el().getBoundingClientRect().top; f(); const d = el().getBoundingClientRect().top - y; if (d) window.scrollBy(0, d); }
+const onRow = (id, f) => { $(id).onclick = e => { const b = e.target.closest('button'); if (b) hold(() => $(id), () => f(b)); }; };
+onRow('dxRow', b => { const br = +b.dataset.br; yunSel = yunSel.dx === br ? { dx: null, ln: null, ly: null } : { dx: br, ln: null, ly: null }; if (yunSel.dx != null) sel = br; afterYun(); });
+onRow('lnRow', b => { const y = +b.dataset.y; yunSel.ln = yunSel.ln === y ? null : y; yunSel.ly = null; afterYun(); if (Y && Y.yearly) sel = Y.yearly.br; renderAll(); });
+onRow('lyRow', b => { const m = +b.dataset.m; yunSel.ly = yunSel.ly === m ? null : m; afterYun(); if (Y && Y.monthly) sel = Y.monthly.br; renderAll(); });
 function afterYun() {
   Fabao.focus(yunSel.ln != null ? { y: yunSel.ln } : {});
   calcYun();
@@ -576,8 +582,7 @@ function renderHead() {
 
 // 每宫朝中宫的锚点
 function anchorOf(br, rectB) {
-  const el = $('board').querySelector(`.zw-cell[data-br="${br}"]`);
-  const r = el.getBoundingClientRect();
+  const r = cellOf(br).getBoundingClientRect();
   const [row, col] = POS[br];
   let x = r.left + r.width / 2, y = r.top + r.height / 2;
   if (row === 1) y = r.bottom; if (row === 4) y = r.top;
@@ -862,16 +867,16 @@ function renderBH() {
   $('bhMore').hidden = false;
 }
 
+const cellOf = br => $('board').querySelector(`.zw-cell[data-br="${br}"]`);
 $('board').addEventListener('click', e => {
-  const dot = e.target.closest('[data-dot]');
-  if (dot) { e.stopPropagation(); setTaiji(+dot.dataset.dot); return; }
   const c = e.target.closest('.zw-cell'); if (!c) return;
-  sel = +c.dataset.br; renderAll();
+  const br = +c.dataset.br;
+  hold(() => cellOf(br), () => { if (e.target.closest('[data-dot]')) setTaiji(br); else { sel = br; renderAll(); } });
 });
 $('board').addEventListener('keydown', e => {
   const c = e.target.closest('.zw-cell'); if (!c || (e.key !== 'Enter' && e.key !== ' ')) return;
   e.preventDefault(); sel = +c.dataset.br; renderAll();
-  const again = $('board').querySelector(`.zw-cell[data-br="${sel}"]`); if (again) again.focus();
+  cellOf(sel).focus();
 });
 // 宫格的大小一变（窗口缩放、输入区开合、字体到位），线按新的位置重画
 let rz = 0;
