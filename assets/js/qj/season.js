@@ -2,16 +2,16 @@
 // 节气换肤 · 时令粒子
 // 「一处金」随四季微变色（head 里先按太阳黄经写好 html[data-season]，
 // 见 extend-head.html；色值在 custom.css「十一 节气」）。
-// 这里只管星空画布上的时令粒子：
+// 这里只管首页大图里的时令粒子：
 //   立春至惊蛰 细雨 · 春分至谷雨 落花 · 夏 萤火 · 秋 落叶 · 冬 飘雪
-// 由 extend-footer.html 的星空循环每帧调用 qjSeason.draw。
-// 网址带 ?jieqi=冬至 可预览。
+// 画布垫在大图之上、字之下，不出这一块；大图滚出视野、切到后台就停。
+// 设了「减少动态效果」的不画。网址带 ?jieqi=冬至 可预览。
 // =========================================================
 
 (function () {
   'use strict';
-  var Q = window.QJ;
-  if (!Q) return;
+  var Q = window.QJ, hero = document.querySelector('.qj-hero');
+  if (!Q || !hero || Q.still) return;
   var f = Q.forcedJieqi(), i = f === null ? Math.floor(Q.sunLon(new Date()) / 15) : f;
   var kind = { spring: (i >= 21 ? 'rain' : 'petal'), summer: 'firefly', autumn: 'leaf', winter: 'snow' }[Q.season(i)];
 
@@ -36,8 +36,8 @@
     for (var k = 0; k < n; k++) parts.push(make(false));
   }
 
-  function draw(ctx, w, h) {
-    fit(w, h);
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
     var t = performance.now() / 1000;
     for (var k = 0; k < parts.length; k++) {
       var p = parts[k];
@@ -76,5 +76,33 @@
     }
   }
 
-  window.qjSeason = { kind: kind, jieqi: Q.JIEQI[i], draw: draw };
+  // ---------- 画布与走表 ----------
+  var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  cv.className = 'qj-hero-cv';
+  cv.setAttribute('aria-hidden', 'true');
+  hero.insertBefore(cv, hero.firstElementChild.nextSibling);   // 紧跟大图，排在字的前面
+  function size() { cv.width = hero.clientWidth; cv.height = hero.clientHeight; fit(cv.width, cv.height); }
+
+  // 粒子是「每帧走一步」，按 60 帧的步子走，高刷屏上不至于快一倍
+  var STEP = 1000 / 60, last = 0, acc = 0, raf = 0, seen = false;
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    acc = Math.min(acc + (now - last), STEP * 2); last = now;
+    if (acc < STEP - 1) return;
+    acc = Math.max(0, acc - STEP);
+    draw();
+  }
+  function run() {
+    cancelAnimationFrame(raf);
+    if (!seen || document.hidden) return;
+    last = performance.now(); acc = 0;
+    raf = requestAnimationFrame(loop);
+  }
+  new IntersectionObserver(function (es) {
+    seen = es[es.length - 1].isIntersecting;
+    if (seen) size();
+    run();
+  }).observe(hero);
+  document.addEventListener('visibilitychange', run);
+  window.addEventListener('resize', function () { if (seen) size(); });
 })();

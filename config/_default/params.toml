@@ -18,7 +18,6 @@ mainSections = ["posts"]
 disableImageOptimization = false
 disableTextInHeader = false
 
-highlightCurrentMenuArea = true
 smartTOC = true
 smartTOCHideUnfocusedChildren = false
 
@@ -27,83 +26,14 @@ fingerprintAlgorithm = "sha512"
 [header]
   layout = "fixed"
 
-[footer]
-  showMenu = false  # 底部那排链接拿掉：顶上导航已有，手机在右上角菜单
-  showCopyright = true
-  showThemeAttribution = false
-  showAppearanceSwitcher = false
-  showScrollToTop = true
-
-[homepage]
-  layout = "profile"
-  showRecent = true
-  showRecentItems = 8
-  showMoreLink = true
-  showMoreLinkDest = "posts"
-  cardView = true
-  cardViewScreenWidth = false
-  layoutBackgroundBlur = false
-
+# 文章页是自写的模板（layouts/posts/single.html），下面几个 show 只管还走主题 single.html 的散页（关于页等），一概不出。
 [article]
-  showDate = true
-  showViews = false
-  showLikes = false
-  showDateOnlyInArticle = false
-  showDateUpdated = false
-  showAuthor = true
-  showHero = false
-  showBreadcrumbs = true
-  showDraftLabel = false
-  # 每篇文章挂一个「编辑」图标，直达 GitHub 网页编辑器。
+  showDate = false
+  showAuthor = false
+  showReadingTime = false
+  showWordCount = false
+  showPagination = false
+  # 每篇文章挂一个「编辑」图标，直达 GitHub 网页编辑器（平时藏着，阁主模式才显示）。
   # 改完在网页上直接 commit，CI 自动部署 —— 不必 clone、不必推拉。
-  showEdit = true
   editURL = "https://github.com/ohwowbill/mywebsite/edit/main/content/"
   editAppendPath = true
-  showHeadingAnchors = true
-  showPagination = true
-  invertPagination = false
-  showReadingTime = true
-  showTableOfContents = true
-  showRelatedContent = true
-  relatedContentLimit = 5
-  showTaxonomies = true
-  showAuthorsBadges = false
-  showWordCount = false
-  sharingLinks = []
-  showZenMode = false
-
-[list]
-  showHero = false
-  showBreadcrumbs = false
-  showSummary = true
-  showViews = false
-  showLikes = false
-  showTableOfContents = false
-  showCards = true
-  orderByWeight = false
-  groupByYear = false
-  cardView = true
-  cardViewScreenWidth = false
-  constrainItemsWidth = false
-
-[sitemap]
-  excludedKinds = []
-
-[taxonomy]
-  showTermCount = true
-  showHero = false
-  showBreadcrumbs = false
-  showViews = false
-  showLikes = false
-  showTableOfContents = false
-  cardView = false
-
-[term]
-  showHero = false
-  showBreadcrumbs = false
-  showViews = false
-  showLikes = false
-  showTableOfContents = false
-  groupByYear = false
-  cardView = true
-  cardViewScreenWidth = false

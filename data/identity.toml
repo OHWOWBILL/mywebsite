@@ -5,7 +5,7 @@
 #   1. rel="me"        — layouts/_default/_markup/render-link.html
 #   2. JSON-LD sameAs  — layouts/partials/person-schema.html
 #
-# profile 里的 url 必须与 content/links/index.md 中的写法完全一致
+# profile 里的 url 必须与 content/about/index.md 中的写法完全一致
 # （逐字符匹配），否则 rel="me" 不会挂上。
 # ===========================================================
 
