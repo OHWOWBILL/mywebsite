@@ -43,16 +43,21 @@
 .yq-wheel .sec.ke.cur { fill: color-mix(in oklab, var(--wc) 34%, var(--bg-2)); }
 .yq-wheel text { font-family: var(--font-title); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .yq-wheel .t-ke { font-size: 14px; font-weight: 600; fill: var(--wc); }
-.yq-wheel .t-step { font-size: 11px; fill: var(--muted); }
+/* 指针从字底下过：当前这几格的字描一圈底色 */
+.yq-wheel text.cur { paint-order: stroke; stroke-width: 4; stroke-linejoin: round; stroke: color-mix(in oklab, var(--wc) 34%, var(--bg-2)); }
+.yq-wheel .t-zhu.cur { stroke: color-mix(in oklab, var(--wc) 9%, var(--bg-2)); }
+.yq-wheel .t-yun.cur { stroke: var(--bg-3); }
+.yq-wheel .t-step { font-size: 11.5px; fill: var(--muted); }
+.yq-wheel .t-step.cur { fill: var(--fg); }
 .yq-wheel .t-zhu { font-size: 12px; fill: var(--fg-2); }
 .yq-wheel .t-yun { font-size: 11.5px; fill: var(--muted); }
 .yq-wheel .t-yun.cur { fill: var(--fg); }
-.yq-wheel .t-term { font-size: 11px; fill: var(--faint); }
+.yq-wheel .t-term { font-size: 11.5px; fill: var(--faint); }
 .yq-wheel .t-pos { font-size: 13px; font-weight: 600; fill: var(--zi-2); letter-spacing: .3em; }
 .yq-wheel .hub { fill: var(--bg-3); stroke: var(--rule-2); }
 .yq-wheel .hub-gz { font-size: 27px; font-weight: 900; fill: var(--fg); }
 .yq-wheel .hub-yun { font-size: 12px; fill: var(--zi-2); }
-.yq-wheel .hub-y { font-size: 11px; fill: var(--muted); }
+.yq-wheel .hub-y { font-size: 11.5px; fill: var(--muted); }
 .yq-wheel .tick { stroke: var(--rule-2); stroke-width: 1; }
 .yq-wheel .hand { transition: transform .9s cubic-bezier(.3, .7, .2, 1); pointer-events: none; }
 .yq-wheel .hand line { stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; }
@@ -83,15 +88,16 @@
 .yq-steps button:hover { background: var(--bg-4); }
 .yq-steps .on { background: var(--bg-3); }
 .yq-steps .on::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--zi-2); pointer-events: none; }
-.yq-steps h3 { font-size: 14px; font-weight: 600; line-height: 22px; color: var(--fg); }
-.yq-steps h3 em { margin-left: 4px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--zi-2); }
+.yq-steps .nm { font-size: 14px; font-weight: 600; line-height: 22px; color: var(--fg); }
+.yq-steps .nm em { margin-left: 4px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--zi-2); }
 .yq-steps .dt { color: var(--faint); }
 .yq-steps .ke { margin-top: 4px; font-size: 16px; font-weight: 600; line-height: 24px; white-space: nowrap; color: var(--wc); }
 .yq-steps .zhu { font-size: 14px; line-height: 22px; white-space: nowrap; color: var(--fg-2); }
-.yq-steps small { font-size: 12px; font-weight: 400; color: var(--faint); }
+.yq-steps .zhu b { font-weight: 400; }
+.yq-steps small { margin-right: 4px; font-size: 12px; font-weight: 400; color: var(--faint); }
 .yq-steps .jl { margin-top: 2px; color: var(--lv); }
 .yq-steps .jl.ni { color: var(--zhu); }
-.yq-steps .jl span { display: block; color: var(--muted); }
+.yq-steps .jl span { display: block; padding: 0 8px; color: var(--muted); text-wrap: balance; }
 .yq-pan .fb-pf p { margin-left: auto; color: var(--faint); }
 
 /* ---------- 六十年 ---------- */
@@ -126,7 +132,7 @@
 .yq-ko p b { margin-right: 8px; font-family: var(--font-title); font-weight: 600; color: var(--fg); }
 .yq-kou > div { padding: 0 16px 16px; font-size: 14px; color: var(--fg-2); }
 .yq-tong .fb-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-.yq-tong .fb-dl > div { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
+.yq-tong .fb-dl > div { grid-template-columns: 56px minmax(0, 1fr); }
 .yq-tong .fb-dl > div:nth-child(n+5) { grid-column: 1 / -1; }
 .yq-tong .fb-dl dt, .yq-tong .fb-dl dd { font-family: var(--font-title); font-size: 12px; color: var(--muted); }
 .yq-tong .fb-dl .on dt { font-weight: 600; color: var(--fg); }
@@ -150,6 +156,7 @@
   .yq-wheel svg { max-width: 312px; }
   .yq-tian > div { padding: 8px; }
   .yq-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .yq-pan .fb-pf p { flex: 1 1 100%; margin: 0 0 8px 14px; }
   .yq-liu > div, .yq-kou > div { padding: 0 8px 12px; }
   .yq-sixty { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .yq-filter .fb-seg button { min-height: 36px; padding: 0 10px; }
@@ -278,11 +285,11 @@
         <path class="sec ke${cur}" data-wx="${QI[st.ke].wx}" d="${arc(R_KE[1], R_KE[0], a0, a1)}"/>
         <path class="sec${cur}" data-wx="${QI[st.zhu].wx}" d="${arc(R_ZHU[1], R_ZHU[0], a0, a1)}"/>
       </g>`;
-      t += `<g transform="rotate(${rot.toFixed(2)})">
-          <text class="t-ke" data-wx="${QI[st.ke].wx}" x="0" y="${sg * (flip ? 121 : 134)}">${QI[st.ke].name}</text>
-          <text class="t-step" x="0" y="${sg * (flip ? 137 : 118)}">${st.name}</text>
+      t += `<g transform="rotate(${rot.toFixed(2)})" data-wx="${QI[st.ke].wx}">
+          <text class="t-ke${cur}" x="0" y="${sg * (flip ? 121 : 134)}">${QI[st.ke].name}</text>
+          <text class="t-step${cur}" x="0" y="${sg * (flip ? 137 : 118)}">${st.name}</text>
         </g>
-        <text class="t-zhu" x="${xz}" y="${yz}">${QI[st.zhu].short}</text>`;
+        <text class="t-zhu${cur}" data-wx="${QI[st.zhu].wx}" x="${xz}" y="${yz}">${QI[st.zhu].short}</text>`;
       const [tx0, ty0] = pol(R_ZHU[1], a0), [tx1, ty1] = pol(R_KE[0] + 5, a0), [lx, ly] = pol(R_KE[0] + 16, a0);
       s += `<line class="tick" x1="${tx0}" y1="${ty0}" x2="${tx1}" y2="${ty1}"/>`;
       t += `<text class="t-term" x="${lx}" y="${ly}">${st.term}</text>`;
