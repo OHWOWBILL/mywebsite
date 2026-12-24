@@ -246,7 +246,8 @@
 
 /* 校时 */
 .xp-js{padding:4px 0 12px;font-family:var(--font-body)}
-#jsKey{margin-top:12px;font-size:16px} #jsCmp{margin-top:16px}
+#jsKey{margin-top:12px;font-size:16px;letter-spacing:0} #jsKey .nw{white-space:nowrap} #jsKey .sep{margin:0 0 0 .3em}
+.xp-flt .jin{color:var(--jin)}
 .xp-flt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 /* 读盘：只在解过禁制的设备上露面 */
@@ -406,6 +407,12 @@
         </div>
       </section>
       <div data-book="down"></div>
+      <section class="fb-card xp-card" data-view="jiaoshi" aria-label="两盘圆图" hidden>
+        <div class="js-two">
+          <div><p class="fb-fine" id="jsCapA"></p><div class="xp-wheel" id="jsWA"></div></div>
+          <div><p class="fb-fine" id="jsCapB"></p><div class="xp-wheel" id="jsWB"></div></div>
+        </div>
+      </section>
 
       <!-- 本命的附表 -->
       <section class="fb-card xp-card" data-view="natal" aria-label="定位星链">
@@ -446,7 +453,7 @@
 
     <aside class="fb-side">
       <!-- 本命 -->
-      <section class="xp-o2 xp-1st" data-view="natal jiaoshi dupan" aria-label="命主">
+      <section class="xp-o2 xp-1st" data-view="natal dupan" aria-label="命主">
         <h3>命主<small id="dayNight"></small></h3>
         <div class="xp-big" id="bigBox"></div>
         <dl class="fb-dl" id="infoBox"></dl>
@@ -460,6 +467,16 @@
         <div class="xp-asps" id="aspTop"></div>
       </section>
       <!-- 行运 -->
+      <!-- 校时：两盘参看，两张圆盘接在版框下面 -->
+      <section class="xp-o2 xp-1st" data-view="jiaoshi" aria-label="两盘参看" hidden>
+        <h3>两盘参看<small>亮的是两盘不同处</small></h3>
+        <div class="js-pick">
+          <label class="js-rg">甲 <input type="time" id="jsA" step="60" aria-label="甲盘出生钟点"></label>
+          <label class="js-rg">乙 <input type="time" id="jsB" step="60" aria-label="乙盘出生钟点"></label>
+          <button class="fb-btn" type="button" id="jsUseB">按乙盘起盘</button>
+        </div>
+        <table class="js-cmp" id="jsCmp"></table>
+      </section>
       <section class="xp-o2 xp-1st" data-view="transit" aria-label="最要紧的三条" hidden>
         <h3><span id="trTopTag">今天最要紧的三条</span><small id="trSub"></small></h3>
         <ol class="xp-top3" id="trTop" data-gloss></ol>
@@ -498,19 +515,6 @@
     </aside>
   </div>
 
-  <section class="fb-card xp-card xp-below" data-view="jiaoshi" aria-label="两盘参看" hidden>
-    <h3>两盘参看<small>亮的是两盘不同处</small></h3>
-    <div class="js-pick">
-      <label class="js-rg">甲 <input type="time" id="jsA" step="60" aria-label="甲盘出生钟点"></label>
-      <label class="js-rg">乙 <input type="time" id="jsB" step="60" aria-label="乙盘出生钟点"></label>
-      <button class="fb-btn" type="button" id="jsUseB">按乙盘起盘</button>
-    </div>
-    <div class="js-two">
-      <div><p class="fb-fine" id="jsCapA"></p><div class="xp-wheel" id="jsWA"></div></div>
-      <div><p class="fb-fine" id="jsCapB"></p><div class="xp-wheel" id="jsWB"></div></div>
-    </div>
-    <table class="js-cmp" id="jsCmp"></table>
-  </section>
   <section class="fb-card xp-card xp-below" data-view="jiaoshi" aria-label="事件对照" hidden>
     <h3>事件对照<small>记下有日期的事，看哪一分出生的盘恰好应上</small></h3>
     <div id="jsEv"></div>
@@ -525,7 +529,7 @@
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/jiaoshi.js?v=2"></script>
+<script src="/fabao/jiaoshi.js?v=3"></script>
 <script src="/fabao/fabao.js?v=30"></script>
 <script>
 (function () {
@@ -626,7 +630,7 @@ function fan(items, gap, axes) {
 // 手机上字放大（样式里的 .sm），画布四边多留些给 ASC、DSC、MC、IC，度数不画（表里有）
 function wheelSVG(X, opt) {
   opt = opt || {};
-  const asc = X.angles.asc, hl = opt.hl == null ? -1 : opt.hl, outer = opt.outer, sm = small();
+  const asc = X.angles.asc, hl = opt.hl == null ? -1 : opt.hl, outer = opt.outer, sm = opt.sm || small();
   const P = (lon, r) => { const a = (180 + lon - asc) * Math.PI / 180; return [CX + r * Math.cos(a), CX - r * Math.sin(a)]; };
   const R1 = 290, R2 = 252, R3 = 226, R4 = 150, RO = 340, RL = (outer ? RO : R1) + (sm ? outer ? 25 : 22 : 19);
   let s = outer ? `<svg class="out${sm ? ' sm' : ''}" viewBox="${sm ? '-90 -80 780 760' : '-78 -70 756 740'}" role="img" aria-label="行运盘">` : `<svg class="${sm ? 'sm' : ''}" viewBox="${sm ? '-34 -24 668 648' : '-26 -18 652 636'}" role="img" aria-label="星盘">`;
@@ -1470,7 +1474,7 @@ function renderJiaoshi() {
   const segOf = m => segs.findIndex(s => m >= s.from && m <= s.to);
   const nAsc = new Set(segs.map(s => s.at.asc)).size;
   $('jsKey').innerHTML = `候选 <strong>${D.mins.length}</strong> 分，` + (nAsc === 1 ? `上升都在<strong>${S[segs[0].at.asc]}</strong>` : `上升落 <strong>${nAsc}</strong> 个星座`) +
-    (segs.length <= 4 ? '：' + segs.map(s => `${S[s.at.asc]}<span class="sep">${JS.fmt(s.from)}–${JS.fmt(s.to)}</span>`).join(' · ') : '');
+    (segs.length <= 4 ? '：' + segs.map(s => `<span class="nw">${S[s.at.asc]}<span class="sep">${JS.fmt(s.from)}–${JS.fmt(s.to)}</span></span>`).join(' · ') : '');
   $('jsBar').innerHTML = JS.barHTML(segs, s => '升' + S[s.at.asc], segOf(jsAB.b));
   $('jsBar').querySelectorAll('.js-seg').forEach(b => { b.onclick = () => { const s = segs[+b.dataset.i]; jsAB.b = s.from + Math.floor((s.to - s.from) / 2); renderJiaoshi(); }; });
   const chg = D.scan.changes.filter(c => D.mins.length <= 180 || /上升|中天|宿命点/.test(c.t));
@@ -1485,7 +1489,7 @@ function renderJsCompare() {
   $('jsA').value = JS.fmt(jsAB.a); $('jsB').value = JS.fmt(jsAB.b);
   const cap = (X, m) => `${JS.fmt(m)} · 升${S[Math.floor(X.angles.asc / 30)]} ${degTxt(X.angles.asc)} · 宿命点${X.extra.vertex ? S[X.extra.vertex.sign] + ' ' + degTxt(X.extra.vertex.lon) : '—'}`;
   $('jsCapA').textContent = '甲 ' + cap(A, jsAB.a); $('jsCapB').textContent = '乙 ' + cap(B, jsAB.b);
-  $('jsWA').innerHTML = wheelSVG(A); $('jsWB').innerHTML = wheelSVG(B);
+  $('jsWA').innerHTML = wheelSVG(A, { sm: true }); $('jsWB').innerHTML = wheelSVG(B, { sm: true });
   const sd = l => { const dd = XP.fmtDeg(mod(l, 360)); return `${S[dd.sign]} ${dd.d}°${pad(dd.m)}′`; };
   const deg = (n, a, b) => { const df = Math.floor(mod(a, 360) / 30) !== Math.floor(mod(b, 360) / 30); return `<tr class="${df ? 'diff' : 'same'}"><th>${n}</th><td${df ? ' class="ch"' : ''}>${sd(a)}</td><td${df ? ' class="ch"' : ''}>${sd(b)}</td></tr>`; };
   const rows = [deg('上升', A.angles.asc, B.angles.asc), deg('中天', A.angles.mc, B.angles.mc)];
@@ -1517,10 +1521,10 @@ function renderJsEvents() {
       `<div class="fb-seg" id="jsFlt" role="group" aria-label="列哪些命中">${[['all', '全部'], ['vx', '宿命点'], ['fp', '快星推运']].map(([v, t]) => `<button type="button" data-f="${v}" class="${jsFilter === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>` + hg.html;
     $('jsFlt').onclick = e => { const b = e.target.closest('button[data-f]'); if (b) { jsFilter = b.dataset.f; draw(JS.list(jsKeyOf())); } };
     $('jsHits').innerHTML = D.hits.map(({ ev, hits, lords }) => {
-      const H = hits.filter(keep);
+      const H = hits.filter(keep), fold = H.length > (small() ? 8 : 30);
       return `<div class="js-ev"><h4>${esc(ev.d)} · ${esc(JS.KIND_N[ev.k] || '其他')}<small>${esc(ev.n || '')}</small></h4>` +
         (lords.length <= 6 ? `<div class="js-segrow"><time>小限年主</time><span>${lords.map(l => `${JS.fmt(l.seg.from)}–${JS.fmt(l.seg.to)} ${XP.SIGNS[l.sign]} · <b>${BODY[l.lord].n}</b>`).join('　')}</span></div>` : '') +
-        (H.length ? (H.length > 30 ? `<details><summary class="fb-fine">共 ${H.length} 条命中，候选钟点越长越多，点开看全部</summary>` : '') + `<ul class="js-hits">${H.map(h => `<li class="${h.cls === 's' ? 'slow' : ''}"><time>${JS.fmt(h.m)}${h.unc != null && h.unc >= 0.5 ? ' ±' + Math.round(h.unc) + '′' : ''}</time><span class="sp ${JS_SP[h.cls][1]}">${JS_SP[h.cls][0]}</span><span>${esc(h.t)}</span></li>`).join('')}</ul>` + (H.length > 30 ? '</details>' : '') : '<p class="fb-fine">候选钟点里没有精确命中。</p>') + '</div>';
+        (H.length ? (fold ? `<details><summary>命中 ${H.length} 条</summary>` : '') + `<ul class="js-hits">${H.map(h => `<li class="${h.cls === 's' ? 'slow' : ''}"><time>${JS.fmt(h.m)}${h.unc != null && h.unc >= 0.5 ? ' ±' + Math.round(h.unc) + '′' : ''}</time><span class="sp ${JS_SP[h.cls][1]}">${JS_SP[h.cls][0]}</span><span>${esc(h.t)}</span></li>`).join('')}</ul>` + (fold ? '</details>' : '') : '<p class="fb-fine">候选钟点里没有精确命中。</p>') + '</div>';
     }).join('');
   };
   draw(JS.mountEvents($('jsEv'), jsKeyOf(), draw));
