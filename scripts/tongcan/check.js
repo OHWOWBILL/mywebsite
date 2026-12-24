@@ -95,6 +95,58 @@ eq(TC.shi({ text: '只有细节' }), '只有细节');
   eq(TC.parseDraft('随手一段话').items.length, 1);
   eq([TC.leiOf('感情'), TC.leiOf('自身状态')], ['qing', '']);
 }
+// 整段贴入：总纲、故事线、理法下再分几行、带日期的补记（人与内容都是编的）
+{
+  const src = `你按行星写的时候很顺，搬进来会散。
+整理后：测试丙（占星原局）
+一、盘面总纲（放「点评」头部）
+
+* 能量分布：内多于外。
+* 三巨头：
+   * 日白羊 3 宫：“跑腿的人”。
+   * 月摩羯 12 宫：“守门的人”。
+* 跨体系对照（八字）：八字属食神格。
+
+二、核心故事线（放网站「原局维度卡片」）
+把笔记聚成两条，每条一张卡片：
+
+* 【快慢拉扯：嘴快 vs 手慢】
+   * 象/断：答应得快，动手得慢（事后又懊恼）。
+   * 理法：
+      * 嘴快：水星白羊 3 宫（抢话）。
+      * 手慢：土星金牛 4 宫；对应八字甲己合。
+* 【守门：独处】
+   * 象/断：爱关门。
+   * 理法：月亮摩羯 12 宫（独处）。
+
+三、现实印证与动态补记（放网站「节点纪事 / 复盘区」）
+讨论区里的几条评论，拆到时间里：
+
+* 2025-05-06｜取象补注：以月为门。
+* 2025/09/20｜现实锚定：所断“门”，应在搬家。
+
+归档的两个建议
+1. 分开处理
+草稿照写。
+这样对得上吗？`, D = TC.parseDraft(src);
+  eq(D.ping.zong, '能量分布：内多于外。\n三巨头：\n· 日白羊 3 宫：“跑腿的人”。\n· 月摩羯 12 宫：“守门的人”。\n跨体系对照（八字）：八字属食神格。');
+  const want = [
+    [null, '快慢拉扯：嘴快 vs 手慢', '答应得快，动手得慢（事后又懊恼）。', '嘴快：水星白羊 3 宫（抢话）。\n手慢：土星金牛 4 宫；对应八字甲己合。'],
+    [null, '守门：独处', '爱关门。', '月亮摩羯 12 宫（独处）。'],
+    ['2025-05-06', '取象补注', '以月为门。', ''], ['2025-09-20', '现实锚定', '所断“门”，应在搬家。', '']];
+  const got = d => d.items.map(x => [x.when && x.when.at, x.lab, x.text, x.li]);
+  eq(got(D), want);
+  eq(got(TC.parseDraft(src.replace(/^ +/gm, ''))), want, '复制时丢了缩进也一样');
+  ok(D.items[2].fact && D.items[3].fact);
+  eq(D.skip.length, 11); eq(TC.missing(src, [D.ping.zong, D.skip.join('')].concat(D.items.map(x => [x.lab, x.text, x.li, x.when && x.when.at].join('')))).replace(/[*.｜：:【】\/象断理法\-\d]/g, ''), '', '没收的都列在略去里');
+  eq(D.items.map(x => TC.tagsIn(x.lab + x.text + x.li)), [['bazi', 'xingpan'], ['xingpan'], [], []]);
+}
+{
+  const M = TC.merge([{ op: 'd', id: 'd', t: 1, pid: 'p', tag: 'xingpan', text: '草稿' }, { op: 'e', id: 'f', t: 1, pid: 'p', kind: 'yj', cid: 'c', tags: ['bazi', 'xingpan'] },
+    { op: 'e', id: 'y2', t: 2, pid: 'p', fid: 'f', kind: 'jie', at: '2026-02-01', text: '乙' }, { op: 'e', id: 'y1', t: 3, pid: 'p', fid: 'f', kind: 'jie', at: '2025-02-01', text: '甲' }]);
+  eq([M.drafts.length, M.entries.length, TC.proofs(M, 'f').map(e => e.text)], [1, 2, ['甲', '乙']]);
+  eq([TC.hasTag(M.feats[0], 'xingpan'), TC.hasTag(M.feats[0], 'ziwei'), TC.hasTag({}, 'ziwei')], [true, false, true]);
+}
 eq(TC.pieces('甲\n\n 乙 \n丙'), ['甲', '乙', '丙']);
 eq(TC.missing('甲乙 丙\n甲', ['丙甲', '甲乙']), '');
 eq(TC.missing('甲乙丙', ['甲', '丙']), '乙');

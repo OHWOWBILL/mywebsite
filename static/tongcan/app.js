@@ -219,7 +219,7 @@ function renderDZ(p) {
 
 /* —— 点评：几份并排，名下一条条原局特征 —— */
 function renderPing(p) {
-  $('list').innerHTML = `<div class="tc-ping">${S.comments.filter(c => c.pid === p.id).map(c => `<article class="fb-card tc-pc">${MB.pingCard(c)}</article>`).join('')}<button type="button" class="fb-card tc-pc add" id="cAdd">＋ 添一份点评</button></div>`;
+  $('list').innerHTML = `<div class="tc-ping">${S.comments.filter(c => c.pid === p.id).map(c => `<article class="fb-card tc-pc">${MB.pingCard(c, view.tag)}</article>`).join('')}<button type="button" class="fb-card tc-pc add" id="cAdd">＋ 添一份点评</button></div>${MB.drafts(p.id, view.tag, view.tag || 'xingpan')}`;
   $('cAdd').onclick = () => pingForm(p, null);
 }
 /* —— 应验：哪家技法在哪个领域准 —— */
@@ -326,7 +326,7 @@ $('pDel').onclick = () => {
   modal('pModal', false);
   const t = Date.now(), id = pEdit.id;
   view.pid = '';
-  write([{ op: 'x', id: id, t: t }].concat(S.entries.filter(e => e.pid === id).map(e => ({ op: 'x', id: e.id, t: t })), S.comments.concat(S.feats).filter(c => c.pid === id).map(c => ({ op: 'x', id: c.id, t: t }))));
+  write([{ op: 'x', id: id, t: t }].concat(S.entries.filter(e => e.pid === id).map(e => ({ op: 'x', id: e.id, t: t })), S.comments.concat(S.feats, S.drafts).filter(c => c.pid === id).map(c => ({ op: 'x', id: c.id, t: t }))));
 };
 $('addE').onclick = () => entryForm(null, {});
 $('addP').onclick = () => personForm(null);
@@ -354,7 +354,7 @@ $('migGo').onclick = async () => {
   renderSet();
 };
 $('dump').onclick = () => {
-  const data = { at: new Date().toISOString(), people: S.people.map(TC.strip), entries: S.entries.map(TC.strip), comments: S.comments.map(TC.strip), feats: S.feats.map(TC.strip) };
+  const data = { at: new Date().toISOString(), people: S.people.map(TC.strip), entries: S.entries.map(TC.strip), comments: S.comments.map(TC.strip), feats: S.feats.map(TC.strip), drafts: S.drafts.map(TC.strip) };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   a.download = '命簿-' + new Date().toISOString().slice(0, 10) + '.json';
