@@ -28,18 +28,21 @@
 /* ---------- 输入：头一行时刻与所问；定局法、所在地、年命、显示在「改局」那一行 ---------- */
 .qm-now { display: flex; flex-direction: column; gap: 8px; }
 .qm-now #dtInput { width: 14.5em; }
+.qm-now #fQ { flex: 0 1 26em; }
+.qm-now #setBtn { margin-left: auto; }
 .qm-set select { max-width: 9em; }
 .qm-set input[type=number] { width: 5.8em; }
+.qm-set #mingIn { width: 7.2em; }
 .qm-set .show { margin-left: auto; display: flex; gap: 8px; }
 
 /* ---------- 盘头 ---------- */
 .qm-ju { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-width: 0; font-family: var(--font-title); }
-.qm-ju #juMain { font-weight: 600; font-size: 20px; letter-spacing: .08em; }
+.qm-ju #juMain { font-family: var(--font-title); font-weight: 600; font-size: 20px; letter-spacing: .08em; }
 .qm-ju #juMain small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--fg-2); }
 .qm-ju .bad { font-size: 12px; }
 .qm-ju #zhuLine { display: none; }
-.qm-duan { font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; }
-.qm-duan b { margin-left: 6px; font-size: 20px; font-weight: 600; letter-spacing: .08em; color: var(--jin); }
+.qm-duan { margin-left: 12px; font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; }
+.qm-duan b { margin-left: 6px; font-family: var(--font-title); font-size: 20px; font-weight: 600; letter-spacing: .08em; color: var(--jin); }
 
 /* ---------- 九宫：宫与宫只隔一条细线，线接到版框 ---------- */
 .chart {
@@ -94,6 +97,7 @@
 .ys { padding: 0 5px; border-radius: var(--r-xs); background: var(--rule-2); color: var(--fg); }
 
 .palace.center { place-content: center; justify-items: center; grid-template-rows: auto auto; }
+.palace.center > * { grid-column: auto; }
 .palace.center .hid { position: absolute; left: 16px; top: 16px; }
 .palace.center small { font-size: 12px; color: var(--faint); }
 .palace.center .gong { position: absolute; right: 16px; bottom: 10px; font-size: 12px; line-height: 18px; color: var(--faint); }
@@ -119,10 +123,12 @@
 .qm-zhu small { display: block; font-size: 12px; line-height: 18px; color: var(--faint); }
 .qm-zhu b { display: block; font-size: 28px; line-height: 36px; font-weight: 500; }
 .qm-when { margin-bottom: 4px; font-size: 14px; color: var(--muted); }
-.qm-gong button, .ge-item, .ys-item { display: block; width: 100%; text-align: left; }
-.ge-h { margin-top: 8px; font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--muted); }
-.ge-h:first-child { margin-top: 0; }
-.ge-item { padding: 2px 0; line-height: 20px; }
+.fb-side .fb-dl > div { grid-template-columns: 44px minmax(0, 1fr); }
+.fb-side .fb-dl > .two { grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, 1fr); }
+.fb-dl dt.good { color: var(--lv); }
+.fb-dl dt.bad { color: var(--zhu); }
+.ge-item, .ys-item { display: block; width: 100%; text-align: left; }
+.ge-item { margin: 0 -6px; padding: 2px 6px; width: calc(100% + 12px); line-height: 20px; border-radius: var(--r-xs); }
 .ge-item b { margin-right: 6px; font-family: var(--font-title); font-weight: 600; color: var(--fg); }
 .ge-item .at { margin-right: 6px; font-family: var(--font-title); font-size: 12px; color: var(--zi-2); }
 .ge-item .tx { font-size: 12px; color: var(--muted); }
@@ -131,6 +137,8 @@
 .ge-none { font-size: 14px; color: var(--faint); }
 .yq { font-size: 12px; line-height: 20px; color: var(--muted); }
 .yq em { font-style: normal; color: var(--fg-2); font-family: var(--font-title); }
+.yq > div { display: inline; }
+.yq > div + div::before { content: "；"; }
 .yq .sp { color: var(--zhu); margin-right: 6px; }
 
 /* 题型：七格两行，再点一下取消 */
@@ -138,7 +146,7 @@
 .qm-types .chip { min-height: 32px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; color: var(--muted); transition: color .16s, background-color .16s; }
 .qm-types .chip:hover { color: var(--fg); }
 .qm-types .chip.on { background: var(--rule-2); color: var(--fg); }
-.ys-item { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 6px 0; line-height: 20px; }
+.ys-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 6px 0; line-height: 20px; }
 .ys-item + .ys-item { border-top: 1px solid var(--rule); }
 .ys-item .lb { font-family: var(--font-title); color: var(--fg); }
 .ys-item .at { margin-left: 6px; font-family: var(--font-title); color: var(--zi-2); }
@@ -147,14 +155,14 @@
 .ys-item .fl { color: var(--zhu); margin-left: 6px; }
 
 /* ---------- 手记：左边一列小字是栏目，右边直接写 ---------- */
-.field { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; margin-top: 8px; }
+.field { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; margin-top: 8px; }
 .field > label { font-family: var(--font-title); font-size: 12px; line-height: 36px; color: var(--faint); }
 .field textarea { width: 100%; min-height: 60px; resize: vertical; line-height: 22px; padding: 6px 10px; }
 .field input { width: 100%; }
-.wx, .attr { display: flex; flex-wrap: wrap; gap: 2px; }
+.wx, .attr { display: flex; width: fit-content; gap: 2px; padding: 2px; border-radius: var(--r-sm); background: var(--bg-3); }
 .wx + .wx { margin-top: 4px; }
-.wx button, .attr button { min-height: 36px; padding: 0 10px; border-radius: var(--r-sm); font-family: var(--font-title); font-size: 14px; color: var(--muted); }
-.wx button:hover, .attr button:hover { color: var(--fg); background: var(--bg-3); }
+.wx button, .attr button { min-height: 32px; padding: 0 10px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; color: var(--muted); transition: color .16s, background-color .16s; }
+.wx button:hover, .attr button:hover { color: var(--fg); }
 .wx button.on, .attr button.on { background: var(--rule-2); color: var(--fg); }
 .attr button[data-a="验中"].on { color: var(--lv); }
 .attr button:not([data-a="验中"]).on { color: var(--zhu); }
@@ -169,12 +177,12 @@
 .qm-fold[open] > summary::before { transform: rotate(90deg); }
 .qm-fold > summary:hover { color: var(--fg); }
 .qm-fold > summary small { font-size: 12px; color: var(--faint); }
-.qm-save { margin: 12px 0 0 40px; }
+.qm-save { margin: 12px 0 0 44px; }
 
 /* ---------- 盘后 ---------- */
 .qm-mh { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; min-height: 46px; padding: 6px 16px; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); text-decoration: none; transition: background-color .16s; }
 .qm-mh:hover { background: var(--bg-3); }
-.qm-mh .t { font-size: 16px; letter-spacing: .08em; }
+.qm-mh .t { font-family: var(--font-title); font-size: 16px; letter-spacing: .08em; }
 .qm-mh .g { display: inline-flex; align-items: center; gap: 6px; }
 .qm-mh b { font-weight: 600; color: var(--fg); }
 .qm-mh small { font-size: 12px; color: var(--faint); }
@@ -250,13 +258,16 @@
   .god { font-size: 14px; line-height: 20px; }
   .star, .door { font-size: 16px; line-height: 26px; }
   .stm { font-size: 20px; line-height: 24px; }
-  .ji { margin-left: 3px; }
-  .ji .stm { font-size: 14px; }
   .nt { grid-template-rows: 12px 12px; column-gap: 1px; }
   .nt > .stm, .nt > .door { line-height: 24px; }
   .nt[data-u]::before, .nt > .mk { line-height: 12px; }
-  .badges { top: 1px; gap: 2px; }
-  .badges i { width: 17px; height: 17px; }
+  /* 寄干的小注改写在上下，横里才排得下 */
+  .ji { margin-left: 3px; grid-template-columns: auto; grid-template-rows: 12px 14px 12px; justify-items: center; }
+  .ji > .stm { grid-area: 2 / 1; font-size: 14px; line-height: 14px; }
+  .ji[data-u]::before { grid-area: 1 / 1; }
+  .ji > .mk { grid-area: 3 / 1; }
+  .badges { top: 1px; gap: 1px; flex-wrap: wrap; justify-content: flex-end; max-width: 56px; }
+  .badges i { width: 18px; height: 18px; }
   .pc-bot { gap: 4px; line-height: 16px; }
   .ys { padding: 0 3px; }
   .palace.center .hid { left: 8px; top: 9px; }
@@ -266,7 +277,9 @@
   .qm-types .chip { min-height: 40px; }
   .field > label { line-height: 40px; }
   .wx button, .attr button { min-height: 40px; }
-  .ge-item { padding: 6px 0; }
+  .ge-item { padding: 6px; }
+  .qm-box { padding: 0 12px 12px; }
+  .qm-box .fb-seg button { min-width: 0; padding: 0 7px; }
   .case .chart { --h: 134px; --l: 0px; }
 }
 </style>
@@ -279,7 +292,7 @@
   <section class="fb-now qm-now" data-fold aria-label="起局">
     <div class="fb-row">
       <input type="datetime-local" id="dtInput" min="1900-01-08T00:00" max="2100-12-31T23:59" aria-label="起局时间">
-      <input type="text" id="fQ" class="grow" placeholder="所问" aria-label="所问何事" autocomplete="off">
+      <input type="text" id="fQ" placeholder="所问" aria-label="所问何事" autocomplete="off">
       <button type="button" class="fb-btn ghost" id="setBtn" aria-expanded="false" aria-controls="setBox">改局</button>
     </div>
     <div class="fb-row qm-set" id="setBox" hidden>
@@ -599,8 +612,8 @@ function sweep(prev,c,all){
     [['.god',prev.gods[p]!==c.gods[p]],['.pc-star',a.star!==b.star||a.stems[0]!==b.stems[0]],['.pc-door',prev.doors[p]!==c.doors[p]]].forEach(([q,changed],i)=>{
       if(changed||all) glow.push(el.querySelector(q).animate([
         {filter:'brightness(1)',textShadow:'0 0 0 transparent',easing:'cubic-bezier(.2,.8,.3,1)'},
-        {filter:'brightness(1.55)',textShadow:'0 0 14px currentColor',offset:.22,easing:'cubic-bezier(.3,0,.5,1)'},
-        {filter:'brightness(1)',textShadow:'0 0 14px transparent'}],{duration:400,delay:k*30+i*20}));
+        {filter:'brightness(1.4)',textShadow:'0 0 12px currentColor',offset:.22,easing:'cubic-bezier(.3,0,.5,1)'},
+        {filter:'brightness(1)',textShadow:'0 0 12px transparent'}],{duration:400,delay:k*30+i*20}));
     });
   });
 }
@@ -647,7 +660,7 @@ function renderVerdict(c){
   if(curType) $('duan').innerHTML=`${curType}<b>${v.grade}</b>`;
   $('bhSum').textContent=curType?`${typeName(curType)} · ${v.grade}`:'';
   $('verdict').innerHTML=`<div class="r"><i>总断</i><span><b>${v.grade}</b>　${v.pros.length?tx(v.pros)+'。':''}${v.cons.length?`<span class="con">${v.pros.length?'但':''}${tx(v.cons)}。</span>`:''}</span></div>
-    ${v.lines.map(l=>`<button type="button" class="r"${l.p?` data-p="${l.p}"`:''}><i>${l.y.label}</i><span>${l.text.replace(`（${l.y.label}）`,'')}</span><span class="sc">${l.v>0?'+':''}${l.v}</span></button>`).join('')}`;
+    ${v.lines.map(l=>`<button type="button" class="r"${l.p?` data-p="${l.p}"`:''}><i>${l.y.label}</i><span>${l.text.replace(`（${l.y.label}）`,'')}</span><span class="sc">${l.v<0?'−'+-l.v:l.v>0?'+'+l.v:0}</span></button>`).join('')}`;
 }
 function renderGe(){
   const c=cur; if(!c) return;
