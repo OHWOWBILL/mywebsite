@@ -41,7 +41,7 @@
 .qm-ju #juMain small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--fg-2); }
 .qm-ju .bad { font-size: 12px; }
 .qm-ju #zhuLine { display: none; }
-.qm-duan { margin-left: 12px; font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; }
+.qm-duan { display: inline-flex; align-items: center; margin-left: 12px; font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; }
 .qm-duan b { margin-left: 6px; font-family: var(--font-title); font-size: 20px; font-weight: 600; letter-spacing: .08em; color: var(--jin); }
 
 /* ---------- 九宫：宫与宫只隔一条细线，线接到版框 ---------- */
@@ -138,6 +138,7 @@
 .yq { font-size: 12px; line-height: 20px; color: var(--muted); }
 .yq em { font-style: normal; color: var(--fg-2); font-family: var(--font-title); }
 .yq > div { display: inline; }
+.yq .nb { white-space: nowrap; }
 .yq > div + div::before { content: "；"; }
 .yq .sp { color: var(--zhu); margin-right: 6px; }
 
@@ -232,10 +233,18 @@
   .fb-leaf { grid-template-columns: minmax(0, 1fr) 320px; }
 }
 @media (max-width: 1080px) {
+  /* 次序：盘、选中宫、旁注（3）、白话、手记、余下几张 */
   .fb-leaf-main > .qm-pan { order: 1; }
-  .fb-side > section { order: 2; }
+  .fb-side > .s-gong { order: 2; padding-top: 0; border-top: 0; }
+  .fb-side > .s-zhu { padding-top: 10px; border-top: 1px solid var(--rule); }
+  .fb-leaf-main > #bhBox { order: 4; }
+  .fb-side > .s-ji { order: 5; padding-top: 0; border-top: 0; }
+  .fb-leaf-main > :is(#mhStrip, #zeBox, #libBox) { order: 6; }
   .qm-ju #zhuLine { display: inline; font-size: 14px; color: var(--fg-2); }
   .s-zhu .qm-zhu { display: none; }
+}
+@media (min-width: 861px) and (max-height: 860px) {
+  .qm-pan .chart { --h: 160px; }      /* 矮屏上也让九宫看全 */
 }
 @media (max-width: 860px) {
   .qm-now #dtInput { flex: 1 1 60%; width: auto; }
@@ -244,14 +253,29 @@
   .qm-set select, .qm-set input[type=number] { flex: 1 1 5.5em; width: auto; max-width: none; }
   .qm-set .show { margin-left: 0; }
 
-  .qm-pan .fb-ph { flex-wrap: wrap; gap: 0 8px; margin-bottom: 6px; }
+  .qm-pan .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 6px; }
+  .qm-pan .fb-ph > .end { display: none; }
+  .qm-pan #copyPan { margin-left: auto; }
+  .qm-duan { margin-left: 0; font-size: 12px; }
+  .qm-duan b { margin-left: 4px; }
   .qm-ju { order: 5; flex: 1 1 100%; }
   .qm-ju #juMain { font-size: 16px; }
   .qm-ju #juMain small { font-size: 14px; }
   .qm-ju #zhuLine { margin-left: auto; }
-
-  .chart { --h: 134px; --l: 0px; --nm: 33px; --n1: 15px; }
   .qm-pan .chart { margin: 0 -5px; }
+
+  .qm-types .chip { min-height: 40px; }
+  .field > label { line-height: 44px; }
+  .wx button, .attr button { min-height: 40px; }
+  .ge-item { padding: 6px; }
+  .s-gong { scroll-margin-bottom: calc(var(--nav-h) + 16px); }
+  .qm-box { padding: 0 12px 12px; }
+  .qm-box .fb-seg button { min-width: 0; padding: 0 7px; }
+  .qm-mh { position: relative; gap: 2px 14px; padding: 8px 12px; }
+}
+/* 手机竖屏：宫窄，神、星、门靠左起 */
+@media (max-width: 640px) {
+  .chart { --h: 134px; --l: 0px; --nm: 33px; --n1: 15px; }
   .palace { padding: 7px 6px 4px 8px; grid-template-rows: 20px 1fr 28px 30px 1fr 16px; }
   .palace.zhifu::after { inset: 2px; }
   .pc-top { gap: 4px; }
@@ -273,14 +297,16 @@
   .palace.center .hid { left: 8px; top: 9px; }
   .palace.center .gong { right: 6px; bottom: 4px; line-height: 16px; }
   .qm-key { margin: 0 0 6px 14px; gap: 10px; }
-
-  .qm-types .chip { min-height: 40px; }
-  .field > label { line-height: 40px; }
-  .wx button, .attr button { min-height: 40px; }
-  .ge-item { padding: 6px; }
-  .qm-box { padding: 0 12px 12px; }
-  .qm-box .fb-seg button { min-width: 0; padding: 0 7px; }
   .case .chart { --h: 134px; --l: 0px; }
+  .qm-mh .t { flex: 1 1 100%; }
+  .qm-mh .to { position: absolute; right: 12px; top: 8px; }
+}
+@media (max-width: 380px) {
+  .chart { --n1: 13px; }
+  .palace { padding-left: 6px; padding-right: 5px; }
+  .badges { gap: 0; }
+  .badges i { width: 16px; height: 16px; }
+  .qm-key { gap: 8px; }
 }
 </style>
 </head>
@@ -403,7 +429,7 @@
   </div>
 </main>
 
-<script src="/fabao/fabao.js?v=29"></script>
+<script src="/fabao/fabao.js?v=30"></script>
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/qimen/core.js?v=5"></script>
@@ -708,7 +734,7 @@ $('zeBox').addEventListener('toggle',()=>{ if($('zeBox').open&&cur) renderZe(); 
 const md=d=>`${d.getMonth()+1}-${pad(d.getDate())}`;
 function yqHTML(y){
   const sp=y.speed.map(x=>`<span class="sp">${x}</span>`).join('');
-  const rows=y.items.map(i=>`<div>${i.why}：${i.days.map(d=>`<em>${d.b}日</em> ${d.dates.map(md).join('、')}`).join('；')}</div>`).join('');
+  const rows=y.items.map(i=>`<div>${i.why}：${i.days.map(d=>`<em>${d.b}日</em> ${d.dates.map(x=>`<span class="nb">${md(x)}</span>`).join('、')}`).join('；')}</div>`).join('');
   return `<div class="yq">${sp}${rows||'—'}</div>`;
 }
 function palaceBrief(c,p){
@@ -843,7 +869,7 @@ $('shareImg').onclick=()=>{
   if(view.school!=='chaibu') u.searchParams.set('school',view.school);
   if(curType) u.searchParams.set('type',curType);
   let key=`${juName(c)} · ${juLabel(c)}`,
-    lines=[['值符',`${c.zhifuStar}落${PN[c.zfPalace]}`],['值使',`${c.zhishiDoor}落${PN[c.zhishiPalace]}`],['旬首',c.xunShou],['空亡',`日${c.dayKong.join('')} 时${c.kong.join('')}`],['马星',c.horseBranch]];
+    lines=[['四柱',Object.values(c.pillars).join(' ')],['值符',`${c.zhifuStar}落${PN[c.zfPalace]}`],['值使',`${c.zhishiDoor}落${PN[c.zhishiPalace]}`],['旬首',c.xunShou],['空亡',`日${c.dayKong.join('')} 时${c.kong.join('')}`],['马星',c.horseBranch]];
   if(curType&&curType!=='天气'){
     const v=QM.verdict(c,curType), tx=a=>a.slice(0,2).map(x=>x.t).join('；');
     key=`${v.grade}：${v.pros.length?tx(v.pros):''}${v.cons.length?(v.pros.length?'；但':'')+tx(v.cons):''}`;
@@ -851,7 +877,7 @@ $('shareImg').onclick=()=>{
   }
   const q=($('fQ')&&$('fQ').value.trim())||'';
   if(q) lines.unshift(['所问',q]);
-  Fabao.share({ title:`${typ||'奇门'} · ${juName(c)}`, key, lines,
+  Fabao.share({ title:typ?`${typ} · ${juName(c)}`:'时家奇门', key, lines,
     meta:`${$('juTerm').textContent} ${ZHI[c.idx.hour%12]}时${c.solar?` · 真太阳时 ${pad(c.clock.getHours())}:${pad(c.clock.getMinutes())}`:''}`, url:u.toString() });
 };
 $('copyLink').onclick=()=>{
