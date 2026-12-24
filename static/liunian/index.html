@@ -21,159 +21,185 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    .yr-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
-    .yr-nav .fb-btn { padding: 6px 14px; }
-    .yr-nav b { font-family: var(--font-title); font-size: 15px; letter-spacing: .2em; color: var(--muted); }
-    .ln-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .ln-grid > .full { grid-column: 1 / -1; }
-    @media (max-width: 960px) { .ln-grid { grid-template-columns: 1fr; } }
-    .card { padding: 18px 20px; }
-    .card-h { font-family: var(--font-title); font-size: 15px; letter-spacing: .2em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .card-h small { font-family: var(--font-body); font-size: 12px; color: var(--faint); letter-spacing: .08em; }
-    .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 26px; align-items: center; padding: 22px 24px; }
-    .hero .big { font-family: var(--font-title); font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: .05em; }
-    .hero .big small { display: block; font-size: 15px; font-weight: 400; letter-spacing: .3em; color: var(--zi-2); margin-top: 10px; text-align: center; }
-    .hero dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; }
-    .hero dt { font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .2em; }
-    .hero dd { font-family: var(--font-title); font-size: 15px; color: var(--fg-2); letter-spacing: .06em; }
-    .hero .key { grid-column: 1 / -1; font-family: var(--font-title); font-size: 16px; line-height: 1.8; letter-spacing: .06em; }
-    .hero .key b { color: var(--jin); font-weight: 600; }
-    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } .hero .big { font-size: 48px; text-align: center; } .hero dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    /* 九宫：南在上 */
-    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; max-width: 460px; }
-    .pal { position: relative; border-radius: var(--r-sm); background: var(--bg-3); padding: 8px 8px 7px; min-height: 92px; border: 1px solid transparent; display: flex; flex-direction: column; gap: 2px; }
-    .pal .dir { font-size: 12px; color: var(--faint); font-family: var(--font-title); letter-spacing: .15em; }
-    .pal .st { font-family: var(--font-title); font-size: 21px; font-weight: 600; line-height: 1.15; }
-    .pal .st small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
-    .pal .tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: auto; }
-    .pal .tags i { font-style: normal; font-size: 12px; padding: 0 5px; border-radius: 3px; font-family: var(--font-title); line-height: 16px; }
-    .pal .tags .b { background: rgba(224, 122, 98, .2); color: var(--zhu); }
-    .pal .tags .g { background: rgba(141, 191, 151, .18); color: var(--lv); }
-    .pal .tags .q { background: rgba(122, 91, 192, .25); color: var(--zi-2); }
-    .pal.bad { border-color: rgba(224, 122, 98, .5); }
-    .pal.mid { background: rgba(122, 91, 192, .14); }
-    .s1 { color: #9DB8E8; } .s2 { color: #C9A578; } .s3 { color: #8DBF97; } .s4 { color: #8DBF97; } .s5 { color: var(--zhu); } .s6 { color: #DCD8E6; } .s7 { color: #DCD8E6; } .s8 { color: #C9A578; } .s9 { color: #E8A2C9; }
-    .lst { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.7; }
-    .lst li { display: grid; grid-template-columns: 4.5em 1fr; gap: 8px; }
-    .lst b { font-family: var(--font-title); letter-spacing: .1em; }
-    .lst .bad { color: var(--zhu); } .lst .good { color: var(--lv); }
-    .boardwrap { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 18px; align-items: start; }
-    @media (max-width: 960px) { .boardwrap { grid-template-columns: 1fr; } }
-    /* 生肖 */
-    .sx { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-    .sx div { text-align: center; padding: 8px 2px 6px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; }
-    .sx b { display: block; font-family: var(--font-title); font-size: 19px; }
-    .sx small { display: block; font-size: 12px; color: var(--faint); font-family: var(--font-title); letter-spacing: .05em; min-height: 1.5em; }
-    .sx .b { border-color: rgba(224, 122, 98, .55); } .sx .b small { color: var(--zhu); }
-    .sx .g { border-color: rgba(141, 191, 151, .5); } .sx .g small { color: var(--lv); }
-    .sx .me { box-shadow: 0 0 0 2px var(--jin); }
-    @media (max-width: 560px) { .sx { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    /* 你 */
-    .ppl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .ppl button { border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 3px 12px; font-family: var(--font-title); font-size: 13px; color: var(--muted); background: var(--bg-3); }
-    .ppl button.on { border-color: var(--jin); color: var(--fg); }
-    .me-line { font-size: 15px; line-height: 1.85; color: var(--fg-2); }
-    .me-line b { font-family: var(--font-title); color: var(--fg); }
-    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .links a { text-decoration: none; }
-    .me-in { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-    .me-in input { width: 7em; padding: 4px 8px; }
-    /* 节气、节日 */
-    .terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; font-size: 13.5px; }
-    .terms div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 2px; border-bottom: 1px solid var(--rule); }
-    .terms b { font-family: var(--font-title); font-weight: 400; color: var(--fg-2); letter-spacing: .1em; }
-    .terms span { color: var(--muted); font-family: var(--font-mark); font-size: 12.5px; }
-    .terms .next { background: rgba(217, 174, 78, .1); }
-    .terms .next b { color: var(--jin); }
-    .terms .past { opacity: .55; }
-    .fest { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
-    .fest a { display: inline-flex; gap: 6px; padding: 3px 10px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg-2); text-decoration: none; border: 1px solid transparent; }
-    .fest a:hover { border-color: var(--zi-2); }
-    .fest a span { color: var(--faint); font-family: var(--font-mark); font-size: 12px; }
-    .fest a.jp { color: var(--qing); } .fest a.k { color: var(--jin); }
-    .seg-sm { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tg.ics { color: var(--fg-2); border-color: var(--zi-2); }
-    /* 七十二候 */
-    .hou-now { font-size: 14px; line-height: 1.8; color: var(--fg-2); }
-    .hou-now b { font-family: var(--font-title); color: var(--fg); letter-spacing: .06em; }
-    .hou-now .jp { color: var(--qing); }
-    .hou-now small { color: var(--faint); font-size: 12px; }
-    .hou details { margin-top: 10px; }
-    .hou summary { cursor: pointer; list-style: none; font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; color: var(--muted); }
-    .hou summary::-webkit-details-marker { display: none; }
-    .hou summary::before { content: "＋ "; color: var(--zi-2); }
-    .hou details[open] summary::before { content: "－ "; }
-    .hou-t { display: grid; grid-template-columns: 3.6em repeat(3, minmax(0, 1fr)); gap: 0 10px; margin-top: 10px; font-size: 13px; }
-    .hou-t > div { padding: 6px 2px; border-bottom: 1px solid var(--rule); line-height: 1.5; min-width: 0; }
-    .hou-t .q { font-family: var(--font-title); color: var(--fg-2); letter-spacing: .1em; }
-    .hou-t .q small { display: block; color: var(--faint); font-family: var(--font-mark); font-size: 12px; letter-spacing: 0; }
-    .hou-t span { display: block; }
-    .hou-t .d { color: var(--faint); font-family: var(--font-mark); font-size: 12px; }
-    .hou-t .c { color: var(--fg-2); font-family: var(--font-title); }
-    .hou-t .j { color: var(--qing); font-size: 12px; }
-    .hou-t .now { background: rgba(217, 174, 78, .1); }
-    .hou-t .now .c { color: var(--jin); }
-    .hou-t .past { opacity: .55; }
-    @media (max-width: 560px) { .hou-t { grid-template-columns: 2.6em repeat(3, minmax(0, 1fr)); gap: 0 6px; font-size: 12.5px; } }
-    .tg { border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 2px 11px; font-size: 12.5px; color: var(--faint); font-family: var(--font-title); }
-    .tg.on { color: var(--fg-2); border-color: var(--zi-2); }
-    .yq { font-size: 14px; line-height: 1.85; color: var(--fg-2); }
-    .yq b { font-family: var(--font-title); color: var(--fg); letter-spacing: .08em; }
+/* 流年 · 九宫、方位、生肖、节令（外框、一叶盘的版面见 /fabao/fabao.css） */
+.s1 { color: var(--wx-shui); } .s2, .s8 { color: var(--wx-tu); } .s3, .s4 { color: var(--wx-mu); } .s5 { color: var(--zhu); } .s6, .s7 { color: var(--wx-jin); } .s9 { color: #E8A2C9; }
+
+/* ---------- 盘：左九宫（南在上），右方位；格与格只隔一条细线，线接到版框 ---------- */
+.ln-card .fb-step b { padding: 0 4px; font-size: 20px; color: var(--jin); }
+.ln-body { display: grid; grid-template-columns: minmax(0, 430px) minmax(346px, 1fr); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, 134px); gap: 1px; }
+.pal { position: relative; display: grid; grid-template-rows: 20px 1fr 20px; align-items: center; min-width: 0; padding: 10px 12px; background: var(--bg-2); }
+.pal .dir { font-size: 14px; line-height: 20px; color: var(--muted); }
+.pal .st { font-size: 28px; line-height: 36px; font-weight: 500; white-space: nowrap; }
+.pal .st small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.pal .tags { display: flex; flex-wrap: wrap; align-self: end; gap: 0 6px; font-size: 14px; line-height: 20px; }
+.pal .tags i { font-style: normal; }
+.pal .b, .lst .bad { color: var(--zhu); }
+.pal .g, .lst .good { color: var(--lv); }
+.pal .q, .lst li:first-child > b { color: var(--zi-2); }
+/* 太岁所在描一道内框 */
+.pal.tai::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--zi-2); opacity: .7; pointer-events: none; }
+
+.ln-fang { display: flex; flex-direction: column; justify-content: space-evenly; min-width: 0; padding: 8px 14px 8px 16px; background: var(--bg-2); }
+.lst { list-style: none; }
+.lst li { display: flex; align-items: baseline; line-height: 30px; white-space: nowrap; }
+.lst b { font-weight: 600; }
+.lst li > b { flex: 0 0 40px; font-size: 14px; }
+.lst span b { display: inline-block; min-width: 42px; margin-right: 8px; font-size: 14px; color: var(--fg); }
+.lst span { font-size: 12px; color: var(--muted); }
+.ln-tong { font-size: 14px; line-height: 24px; color: var(--zhu); }
+.ln-card .fb-pf p { margin-left: auto; }
+
+/* ---------- 旁注 ---------- */
+.fb-side .fb-dl > div { grid-template-columns: 44px minmax(0, 1fr); }
+.fb-side .fb-dl > .two { grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, 1fr); }
+.ln-yq .fb-btn { margin: 4px 0 -4px -14px; }
+/* 两列各六行，同一行的两肖相冲 */
+.sx { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); }
+.sx div { display: flex; align-items: baseline; gap: 12px; line-height: 28px; font-family: var(--font-title); }
+.sx b { font-size: 16px; font-weight: 600; color: var(--fg-2); }
+.sx small { font-size: 14px; color: var(--faint); }
+.sx .b small { color: var(--zhu); }
+.sx .g small { color: var(--lv); }
+.sx .me b { color: var(--fg); box-shadow: 0 2px 0 var(--zi-2); }
+
+/* ---------- 你的这一年、节令：一张卡片里用细线分段 ---------- */
+.ln-h { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; min-height: 40px; }
+.ln-h h2 { font-family: var(--font-title); font-size: 16px; font-weight: 600; letter-spacing: .08em; }
+.ln-h small { font-size: 12px; color: var(--muted); }
+.ln-h .end { margin-left: auto; }
+.ln-h .fb-btn { margin-right: -14px; }
+.ln-me { padding: 8px 16px 12px; }
+.ppl { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -12px 0 auto; }
+.ppl button { min-height: 32px; padding: 0 12px; border-radius: var(--r-sm); font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+.ppl button:hover { color: var(--fg); background: var(--bg-3); }
+.ppl button.on { color: var(--fg); background: var(--bg-4); }
+.me-line { font-size: 16px; line-height: 28px; color: var(--fg-2); text-wrap: pretty; }
+.me-line b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+.links { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 4px 0 -6px -14px; }
+.me-in { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+.me-in input { width: 7em; }
+
+.ln-ling > * { padding: 8px 16px 12px; }
+.ln-ling > * + * { border-top: 1px solid var(--rule); }
+.ln-ling > details { padding: 0; }
+.ln-ling > details > div { padding: 0 16px 14px; }
+.terms { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 12px; margin: 4px 0 0 -8px; }
+.terms div { display: flex; align-items: baseline; gap: 8px; padding: 0 8px; line-height: 32px; white-space: nowrap; }
+.terms b { font-family: var(--font-title); font-size: 14px; font-weight: 400; color: var(--fg); }
+.terms span { font-family: var(--font-title); font-size: 12px; color: var(--muted); }
+.terms .past b, .terms .past span { color: var(--faint); }
+.terms .next { border-radius: var(--r-sm); background: var(--bg-4); }
+.terms .next b { font-weight: 600; }
+.hou-now { font-size: 14px; line-height: 24px; color: var(--muted); }
+.hou-now b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+.hou-now small { font-size: 12px; }
+.hou-now .jp, .hou-t .j, .fest .jp { color: var(--qing); }
+.hou-t { display: grid; grid-template-columns: 48px repeat(3, minmax(0, 1fr)) 48px repeat(3, minmax(0, 1fr)); font-family: var(--font-title); }
+.hou-t > div { min-width: 0; padding: 6px 8px 6px 0; border-top: 1px solid var(--rule); line-height: 20px; }
+.hou-t .q { font-size: 14px; color: var(--fg); }
+.hou-t .q small, .hou-t .d, .hou-t .j { display: block; font-size: 12px; }
+.hou-t .q small, .hou-t .d { color: var(--faint); }
+.hou-t .c { display: block; font-size: 14px; color: var(--fg-2); }
+.hou-t .past .c { color: var(--faint); }
+.hou-t .now .c { color: var(--fg); font-weight: 600; box-shadow: 0 2px 0 var(--zi-2); width: max-content; max-width: 100%; }
+.fest { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.fest a { display: inline-flex; align-items: baseline; gap: 4px; line-height: 28px; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); text-decoration: none; white-space: nowrap; }
+.fest a:hover { color: var(--zi-2); }
+.fest a span { min-width: 30px; font-size: 12px; color: var(--faint); }
+.fest .k { color: var(--lv); }
+
+@media (max-width: 1080px) {
+  /* 次序：盘、你的这一年、生肖、旁注、节令 */
+  .ln-card { order: 1; } .ln-me { order: 2; } .ln-sx { order: 3; } .ln-nian { order: 4; } .ln-yq { order: 5; } .ln-ling { order: 6; }
+  .fb-side > .ln-sx { padding-top: 0; border-top: 0; }
+  .fb-side > .ln-nian { padding-top: 10px; border-top: 1px solid var(--rule); }
+}
+/* 并成一列时、以及两栏而主栏偏窄时，宫里的字收一档 */
+@media (max-width: 860px), (min-width: 1081px) and (max-width: 1179px) {
+  .pal { padding: 6px 4px 6px 8px; }
+  .pal .dir { font-size: 12px; }
+  .pal .st { font-size: 20px; line-height: 28px; }
+  .pal .st small { margin-left: 4px; }
+  .pal .tags { gap: 0 4px; font-size: 12px; }
+}
+@media (max-width: 860px) {
+  .ln-body { margin: 0 -5px; }
+  .ln-card .fb-ph { gap: 4px 0; }
+  .ln-card .fb-step b { padding: 0; }
+  .ln-fang { padding: 6px 8px; }
+  .ppl { flex: 1 1 100%; margin: 0 -12px; }
+  .ppl button { min-height: 40px; }
+  .links { gap: 0; }
+}
+@media (max-width: 700px) {
+  .ln-body { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-template-rows: repeat(3, 98px); }
+  .pal { grid-template-rows: 18px 1fr auto; }
+  .pal .dir { line-height: 18px; }
+  .pal .tags { min-height: 16px; line-height: 16px; }
+  .pal.tai::after { inset: 2px; }
+  .lst li > b { flex-basis: 36px; }
+  .lst span b { margin-right: 4px; }
+  .terms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-right: -8px; }
+  .terms div { gap: 4px; padding: 0 4px 0 8px; }
+  .hou-t { grid-template-columns: 40px repeat(3, minmax(0, 1fr)); }
+}
   </style>
 </head>
 <body data-tool="liunian">
 <main class="fb-main">
-  <div class="fb-head">
-    <div class="fb-seal">年</div>
-    <div>
-      <h1 class="fb-title"><span id="ttl">流年</span></h1>
-      <div class="fb-sub">太岁方位 · 九宫飞星 · 犯太岁生肖 · 运气 · 你的这一年 · 节气、七十二候与节日</div>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">年</div><h1 class="fb-title"><span id="ttl">流年</span></h1></header>
+
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan ln-card" aria-label="这一年">
+        <div class="fb-ph">
+          <span class="fb-step" data-unit="年" id="step"></span>
+          <button type="button" class="fb-btn ghost" id="thisY">今年</button>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
+        </div>
+        <div class="ln-body">
+          <div class="board" id="board" role="group" aria-label="九宫飞星年盘，南在上"></div>
+          <div class="ln-fang">
+            <ul class="lst" id="dirList" aria-label="方位"></ul>
+            <p class="ln-tong" id="tong" hidden>五黄与太岁同宫，此方最忌动土</p>
+          </div>
+        </div>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" id="shareY">分享图</button>
+          <p class="fb-fine">南在上　以立春换年</p>
+        </div>
+      </section>
+
+      <section class="fb-card ln-me" aria-label="你的这一年">
+        <div class="ln-h"><h2>你的这一年</h2><small id="meSub"></small><div class="ppl" id="ppl"></div></div>
+        <div id="me"></div>
+      </section>
+
+      <section class="fb-card ln-ling" aria-label="节令">
+        <div>
+          <div class="ln-h"><h2>二十四节气</h2><small>本机时区</small><span class="end"></span>
+            <label class="fb-chip" title="并列本朝七十二候、雑節与天赦日"><input type="checkbox" id="jpTg"><span>日本历注</span></label>
+            <button type="button" class="fb-btn ghost" id="icsBtn" title="把这一年的节气与节日存成 .ics，点开即可加入日历">加入日历</button></div>
+          <div class="terms" id="terms"></div>
+        </div>
+        <div id="houBox">
+          <div class="ln-h"><h2>七十二候</h2></div>
+          <div class="hou-now" id="houNow"></div>
+        </div>
+        <details class="fb-more" id="houAll" data-keep="ln-hou"><summary>全年七十二候</summary><div><div class="hou-t" id="houT"></div></div></details>
+        <details class="fb-more" id="festAll" data-keep="ln-fest"><summary>节日与吉日<small id="festN"></small></summary><div><div class="fest" id="fest"></div></div></details>
+      </section>
     </div>
-  </div>
 
-  <div class="yr-nav">
-    <button type="button" class="fb-btn" id="prevY" aria-label="上一年">‹</button>
-    <b id="yrT"></b>
-    <button type="button" class="fb-btn" id="nextY" aria-label="下一年">›</button>
-    <button type="button" class="fb-btn ghost" id="thisY">今年</button>
-    <button type="button" class="fb-btn ghost" id="shareY" title="把这一年画成一张图，可存可分享">分享图</button>
+    <aside class="fb-side" aria-label="旁注">
+      <section class="ln-nian" data-gloss><dl class="fb-dl" id="nian"></dl></section>
+      <section class="ln-yq" data-gloss><h3 data-gloss="off">五运六气<small>以大寒交</small></h3><dl class="fb-dl" id="yq"></dl><a class="fb-btn ghost" id="yqA" href="/yunqi/">六步主客与交气日</a></section>
+      <section class="ln-sx"><h3>十二生肖与太岁</h3><div class="sx" id="sx"></div></section>
+    </aside>
   </div>
-
-  <div class="ln-grid">
-    <section class="fb-card hero full" id="hero" data-gloss></section>
-    <section class="fb-card card full">
-      <div class="card-h">方位 · 九宫飞星年盘<small>南在上；以立春换年</small></div>
-      <div class="boardwrap"><div class="board" id="board"></div><ul class="lst" id="dirList"></ul></div>
-    </section>
-    <section class="fb-card card">
-      <div class="card-h">你的这一年<small id="meSub"></small></div>
-      <div class="ppl" id="ppl"></div>
-      <div id="me"></div>
-    </section>
-    <section class="fb-card card">
-      <div class="card-h">十二生肖与太岁<small>值、冲、刑、害、破为犯；三合六合为合</small></div>
-      <div class="sx" id="sx"></div>
-    </section>
-    <section class="fb-card card">
-      <div class="card-h">五运六气<small>以大寒交</small></div>
-      <div class="yq" id="yq"></div>
-    </section>
-    <section class="fb-card card">
-      <div class="card-h">二十四节气<small id="termSub"></small></div>
-      <div class="terms" id="terms"></div>
-    </section>
-    <section class="fb-card card full hou">
-      <div class="card-h">七十二候<small id="houSub"></small></div>
-      <div class="hou-now" id="houNow"></div>
-      <details id="houAll"><summary>全年七十二候与入候日</summary><div class="hou-t" id="houT"></div></details>
-    </section>
-    <section class="fb-card card full">
-      <div class="card-h">节日与吉日<small>点一下看那天的黄历</small></div>
-      <div class="seg-sm"><button type="button" class="tg" id="jpTg">日本历注</button><button type="button" class="tg ics" id="icsBtn" title="把这一年的二十四节气与下列节日存成 .ics（整天事项），手机上点开即可加入日历">节气与节日加入日历</button></div>
-      <div class="fest" id="fest"></div>
-    </section>
-  </div>
-
 </main>
 
 <script src="/fabao/fabao.js?v=31"></script>
@@ -245,6 +271,8 @@
   let who = cur && cur.when ? { name: cur.name || '当前命盘', b: cur } : null;
   let manual = ls('liunian.by') ? +ls('liunian.by') : null;
 
+  const lab = Fabao.stepper($('step'), d => go(Y + d));
+  let one = null;       // 这一年要写到复制文本、分享图里去的几句
   function render() {
     const gz = mod(Y - 4, 60), g = gz % 10, z = gz % 12;
     const C = KY.yearStar(Y);
@@ -256,23 +284,24 @@
     const p5 = [1, 2, 3, 4, 6, 7, 8, 9].find(p => starAt(C, p) === 5) || 5;
     const anP = p5 === 5 ? null : OPP[p5];
     const pOf = n => [1, 2, 3, 4, 5, 6, 7, 8, 9].find(p => starAt(C, p) === n);
-    $('ttl').textContent = `流年 · ${Y} ${GAN[g]}${ZHI[z]}`;
-    document.title = `${Y} ${GAN[g]}${ZHI[z]}年 · 流年 · 潜蛟阁法宝库`;
-    $('yrT').textContent = `${Y} · ${GAN[g]}${ZHI[z]} ${SX[z]}年`;
-    const kao = [];
-    kao.push(`太岁在<b>${PDIR[taiP]}</b>（${ZHI[z]}），岁破在<b>${PDIR[poP]}</b>，三煞在<b>${PDIR[shaP]}方</b>（${SANSHA_Z[shaP]}）`);
-    kao.push(p5 === 5 ? '五黄入中' : `五黄在<b>${PDIR[p5]}</b>${p5 === taiP ? '，与太岁同宫，此方最忌动土' : ''}`);
-    kao.push(`文昌（四绿）在<b>${PDIR[pOf(4)]}</b>`);
-    $('hero').innerHTML = `<div class="big">${GAN[g]}${ZHI[z]}<small>${SX[z]}年 · ${TS.nayin(gz)}</small></div>
-      <dl>
-        <div><dt>立春</dt><dd>${lcD ? `${lcD.getMonth() + 1}月${lcD.getDate()}日 ${pad(lcD.getHours())}:${pad(lcD.getMinutes())}` : '—'}</dd></div>
-        <div><dt>春节</dt><dd>${cny ? `${cny.m}月${cny.d}日` : '—'}${leap ? `<br><small style="color:var(--muted)">农历闰${QJ_LUNAR.MONTH_CN[leap - 1]}月</small>` : ''}</dd></div>
-        <div><dt>九星</dt><dd>${STAR[C]}入中</dd></div>
-        <div><dt>岁运</dt><dd>${yq.yun.name}</dd></div>
-        <div><dt>司天</dt><dd>${QI[yq.sitian].name}</dd></div>
-        <div><dt>在泉</dt><dd>${QI[yq.zaiquan].name}</dd></div>
-        <div class="key">${kao.join('；')}。</div>
-      </dl>`;
+    const name = GAN[g] + ZHI[z], at = p => PDIR[p] + (p === 5 ? '宫' : '');
+    $('ttl').textContent = `流年 · ${Y} ${name}`;
+    document.title = `${Y} ${name}年 · 流年 · 潜蛟阁法宝库`;
+    lab(`${name}年 ${Y}`);
+    one = {
+      Y, z, C, name, sx: SX[z], nayin: TS.nayin(gz), taiP, poP, shaP, p5, p2: pOf(2), p4: pOf(4),
+      lichun: lcD ? `${lcD.getMonth() + 1}月${lcD.getDate()}日 ${pad(lcD.getHours())}:${pad(lcD.getMinutes())}` : '',
+      cny: cny ? `${cny.m}月${cny.d}日` : '', leap: leap ? `闰${QJ_LUNAR.MONTH_CN[leap - 1]}月` : '',
+      yun: yq.yun.name, sitian: QI[yq.sitian].name, zaiquan: QI[yq.zaiquan].name
+    };
+    // 旁注：年、运气
+    const row = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+    $('nian').innerHTML = row('立春', `<b>${one.lichun || '—'}</b>`) + row('春节', `<b>${one.cny || '—'}</b>${leap ? ` <span class="fine">农历${one.leap}</span>` : ''}`) +
+      row('九星', `<b>${STAR[C]}入中</b>`) + row('纳音', `<b>${one.nayin}</b> <span class="fine">${SX[z]}年</span>`);
+    $('yq').innerHTML = row('岁运', `<b>${yq.yun.name}</b> <span class="fine">${yq.yun.yinName}</span><br>${yq.yun.jing}`) +
+      row('司天', `<b>${one.sitian}</b> <span class="fine">主上半年</span>`) + row('在泉', `<b>${one.zaiquan}</b> <span class="fine">主下半年</span>`) +
+      row('运气', `<b>${yq.rel.name}</b> <span class="fine">${yq.rel.note}</span>${yq.tags && yq.tags.length ? `<br>${yq.tags.map(t => t.name || t).join('、')}` : ''}`);
+    $('yqA').href = `/yunqi/?y=${Y}`;
     // 九宫
     $('board').innerHTML = GRID.map(p => {
       const s = starAt(C, p), tags = [];
@@ -288,9 +317,8 @@
       if (s === 8 || s === 6) tags.push(['财', 'g']);
       if (s === 1) tags.push(['桃花', 'g']);
       const qi = KY.qiOf(s, 9);
-      const bad = tags.some(t => t[1] === 'b');
-      return `<div class="pal${p === 5 ? ' mid' : ''}${bad ? ' bad' : ''}" title="${STAR[s]}${STAR_N[s]}：${STAR_DO[s]}">
-        <span class="dir">${PDIR[p]}${p !== 5 ? '' : '宫'}</span>
+      return `<div class="pal${p === taiP ? ' tai' : ''}" title="${STAR[s]}${STAR_N[s]}：${STAR_DO[s]}">
+        <span class="dir">${at(p)}</span>
         <span class="st s${s}">${STAR[s]}<small>${STAR_N[s]} · ${qi}</small></span>
         <span class="tags">${tags.map(t => `<i class="${t[1]}">${t[0]}</i>`).join('')}</span></div>`;
     }).join('');
@@ -306,36 +334,50 @@
     items.push(['喜庆', PDIR[pOf(9)], '九紫：九运当令，利喜事名声', 'good']);
     items.push(['财位', `${PDIR[pOf(8)]}、${PDIR[pOf(6)]}`, '八白正财、六白偏财', 'good']);
     items.push(['桃花', PDIR[pOf(1)], '一白：人缘、贵人', 'good']);
-    $('dirList').innerHTML = items.map(x => `<li><b class="${x[3]}">${x[0]}</b><span><b>${x[1]}</b>　${x[2]}</span></li>`).join('');
+    $('dirList').innerHTML = items.map(x => `<li><b class="${x[3]}">${x[0]}</b><span><b>${x[1]}</b>${x[2]}</span></li>`).join('');
+    $('tong').hidden = p5 !== taiP;
     // 生肖
     const meSx = personSx();
     $('sx').innerHTML = SX.split('').map((s, i) => {
       const r = relOf(i, z);
       return `<div class="${r.bad ? 'b' : r.tags.length ? 'g' : ''}${meSx === i ? ' me' : ''}"><b>${s}</b><small>${r.tags.join('·') || '　'}</small></div>`;
     }).join('');
-    // 运气
-    $('yq').innerHTML = `<b>${yq.yun.name}</b>（${yq.yun.yinName}）：${yq.yun.jing}。<br>
-      司天<b>${QI[yq.sitian].name}</b>主上半年，在泉<b>${QI[yq.zaiquan].name}</b>主下半年；运气关系「${yq.rel.name}」（${yq.rel.note}）${yq.tags && yq.tags.length ? '，' + yq.tags.map(t => t.name || t).join('、') : ''}。
-      <div class="links"><a class="fb-btn" href="/yunqi/?y=${Y}">看六步主客与交气日</a></div>`;
     // 节气
     const ts = TS.termsOfYear(Y), nowT = Date.now();
     const nextI = ts.findIndex(x => x.t > nowT);
-    $('termSub').textContent = '时刻按本机时区';
-    $('terms').innerHTML = ts.map((x, i) => { const d = new Date(x.t); return `<div class="${i === nextI ? 'next' : x.t < nowT ? 'past' : ''}"><b>${x.n}</b><span>${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}</span></div>`; }).join('');
+    $('terms').innerHTML = ts.map((x, i) => { const d = new Date(x.t); return `<div class="${nextI > 0 ? (i === nextI ? 'next' : i < nextI ? 'past' : '') : ''}"><b>${x.n}</b><span>${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}</span></div>`; }).join('');
     renderFest();
     renderMe();
   }
+  // 复制：纯文本，没有的不写
+  function text() {
+    const o = one, at = p => PDIR[p] + (p === 5 ? '宫' : ''), join = a => a.filter(Boolean).join('　');
+    const by = t => SX.split('').filter((s, i) => relOf(i, o.z).tags.indexOf(t) >= 0).join('');
+    const zi = by('自刑');
+    return [
+      `流年 · ${o.Y} ${o.name}年`,
+      join([`太岁 ${PDIR[o.taiP]}（${ZHI[o.z]}）`, `岁破 ${PDIR[o.poP]}`, `三煞 ${PDIR[o.shaP]}方（${SANSHA_Z[o.shaP]}）`, `五黄 ${at(o.p5)}`, `二黑 ${at(o.p2)}`]),
+      '',
+      ...[0, 3, 6].map(i => GRID.slice(i, i + 3).map(p => at(p) + STAR[starAt(o.C, p)]).join('　')),
+      '',
+      join([`值太岁 ${by('值')}${zi ? '（自刑）' : ''}`].concat(['冲', '刑', '害', '破', '三合', '六合'].map(t => by(t) && `${t} ${by(t)}`))),
+      join([`岁运 ${o.yun}`, `司天 ${o.sitian}`, `在泉 ${o.zaiquan}`]),
+      join([o.lichun && `立春 ${o.lichun}`, o.cny && `春节 ${o.cny}`, o.leap && `农历${o.leap}`])
+    ].join('\n');
+  }
   // 七十二候：自小寒初候起一周（与上面的节气表同一年），入候日按本机时区
-  function houCycle() {
-    const all = TS.houOfYear(Y).concat(TS.houOfYear(Y + 1)), i = all.findIndex(h => h.k === 66);
+  function houCycle(y) {
+    const all = TS.houOfYear(y).concat(TS.houOfYear(y + 1)), i = all.findIndex(h => h.k === 66);
     return i < 0 ? [] : all.slice(i, i + 72);
   }
   function renderHou() {
-    const H = houCycle(), nowT = Date.now(), md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-    if (!H.length || !H[0].cn) { $('houNow').textContent = ''; $('houT').innerHTML = ''; return; }
-    const ci = H.findIndex((h, i) => h.t <= nowT && (!H[i + 1] || H[i + 1].t > nowT));
-    const cur = ci >= 0 && ci < H.length - 1 ? H[ci] : null, nx = cur ? H[ci + 1] : null;
-    $('houSub').textContent = '太阳黄经每 5° 一候' + (jp ? '；并列日本略本暦的本朝七十二候' : '');
+    const H = houCycle(Y), nowT = Date.now(), md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+    const no = !H.length || !H[0].cn;
+    $('houBox').hidden = $('houAll').hidden = no;
+    if (no) return;
+    const L = Y === curY ? H.concat(houCycle(Y + 1)) : H;      // 过了冬至末候、还没立春，此刻那一候已在下一周里
+    const ci = L.findIndex((h, i) => h.t <= nowT && L[i + 1] && L[i + 1].t > nowT);
+    const cur = ci >= 0 ? L[ci] : null, nx = cur ? L[ci + 1] : null;
     const nm = h => `${h.cnName} · ${h.cn}${jp ? ` <span class="jp">本朝 ${h.jp}</span>` : ''}`;
     $('houNow').innerHTML = cur ? `此刻 <b>${nm(cur)}</b> <small>${md(cur.t)} 起</small><br>下一候 ${md(nx.t)} ${nx.cnName} · ${nx.cn}${jp ? ` <span class="jp">${nx.jp}</span>` : ''}`
       : `${Y} 年自 ${md(H[0].t)} 小寒初候「${H[0].cn}」起，至 ${md(H[71].t)} 冬至三候「${H[71].cn}」，共七十二候。`;
@@ -343,7 +385,7 @@
     for (let q = 0; q < 24; q++) {
       const g = H.slice(q * 3, q * 3 + 3);
       html += `<div class="q">${g[0].jie}<small>${md(g[0].t)}</small></div>` + g.map((h, i) => {
-        const idx = q * 3 + i, st = idx === ci ? 'now' : h.t < nowT && idx < ci ? 'past' : '';
+        const idx = q * 3 + i, st = idx === ci ? 'now' : idx < ci && ci < 72 ? 'past' : '';
         return `<div class="${st}" title="${h.cnName}${jp ? ' / ' + h.jpName + '（' + h.yomi + '）' : ''}"><span class="d">${md(h.t)}</span><span class="c">${h.cn}</span>${jp ? `<span class="j">${h.jp}</span>` : ''}</div>`;
       }).join('');
     }
@@ -370,9 +412,11 @@
     return out;
   }
   function renderFest() {
-    $('jpTg').classList.toggle('on', jp); $('jpTg').textContent = '日本历注 · ' + (jp ? '开' : '关');
+    $('jpTg').checked = jp;
     renderHou();
-    $('fest').innerHTML = festList().map(x => `<a class="${x.cls}" href="/huangli/?d=${x.r.key}"><span>${x.r.m}/${x.r.d}</span>${x.n}</a>`).join('');
+    const L = festList();
+    $('festN').textContent = L.length + ' 条';
+    $('fest').innerHTML = L.map(x => `<a class="${x.cls}" href="/huangli/?d=${x.r.key}"><span>${x.r.m}/${x.r.d}</span>${x.n}</a>`).join('');
   }
   function personSx() {
     if (who && who.b) { const y = Fabao.birth.yearOf(who.b); return y ? y.sx : null; }
@@ -383,6 +427,7 @@
     if (cur && cur.when && !list.some(p => Fabao.people.key(p) === Fabao.people.key(cur))) list.unshift(Object.assign({ name: cur.name || '当前命盘' }, cur));
     $('ppl').innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" class="${who && who.b && Fabao.people.key(who.b) === Fabao.people.key(p) ? 'on' : ''}">${p.name || '未名'}</button>`).join('') +
       `<button type="button" data-i="-1" class="${!who ? 'on' : ''}">只填出生年</button>`;
+    $('ppl').hidden = !list.length;
     $('ppl').querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; who = i < 0 ? null : { name: list[i].name, b: list[i] }; render(); });
     const gz = mod(Y - 4, 60), z = gz % 12, C = KY.yearStar(Y);
     let gy = null, name = '';
@@ -390,7 +435,7 @@
     else gy = manual;
     if (!gy) {
       $('meSub').textContent = '';
-      $('me').innerHTML = `<div class="me-in">出生年 <input type="number" id="byIn" min="1900" max="2100" placeholder="如 1990" inputmode="numeric"> <span class="fb-fine">立春前出生填上一年；在命部起过盘的会自动带进来</span></div>`;
+      $('me').innerHTML = `<div class="me-in"><label for="byIn">出生年</label><input type="number" id="byIn" min="1900" max="2100" placeholder="1990" inputmode="numeric"><span class="fb-fine">立春前生的填上一年</span></div>`;
       $('byIn').onchange = () => { const v = +$('byIn').value; if (v >= 1900 && v <= 2100) { manual = v; lss('liunian.by', v); render(); } };
       return;
     }
@@ -401,25 +446,25 @@
     $('me').innerHTML = `<div class="me-line">属<b>${SX[sxi]}</b>，${relTxt}。<br>
       九星本命<b>${STAR[bm]}</b>，今年落<b>${PDIR[bp]}</b>${bp === 5 ? '' : '方'}——${PHASE[bp]}。</div>
       ${who && who.b ? `<div class="links">
-        <a class="fb-btn" href="/bazi/${Fabao.birth.query('bazi', who.b)}">看八字大运流年</a>
-        <a class="fb-btn" href="/ziwei/${Fabao.birth.query('ziwei', who.b)}">看紫微流年</a>
-        <a class="fb-btn" href="/xingpan/${Fabao.birth.query('xingpan', who.b)}">看占星法达小限</a>
-        <a class="fb-btn" href="/jiuxing/">看九星吉方</a></div>` : `<div class="me-in" style="margin-top:8px">出生年 <input type="number" id="byIn" min="1900" max="2100" value="${gy}" inputmode="numeric"></div>`}`;
+        <a class="fb-btn ghost" href="/bazi/${Fabao.birth.query('bazi', who.b)}">八字流年</a>
+        <a class="fb-btn ghost" href="/ziwei/${Fabao.birth.query('ziwei', who.b)}">紫微流年</a>
+        <a class="fb-btn ghost" href="/xingpan/${Fabao.birth.query('xingpan', who.b)}">占星流年</a>
+        <a class="fb-btn ghost" href="/jiuxing/">九星吉方</a></div>` : `<div class="me-in"><label for="byIn">出生年</label><input type="number" id="byIn" min="1900" max="2100" value="${gy}" inputmode="numeric"></div>`}`;
     const bi = $('byIn'); if (bi) bi.onchange = () => { const v = +bi.value; if (v >= 1900 && v <= 2100) { manual = v; lss('liunian.by', v); render(); } };
   }
   const go = y => { Y = Math.min(2099, Math.max(1901, y)); const u = new URL(location.href); u.searchParams.set('y', Y); history.replaceState(null, '', u); render(); };
-  $('prevY').onclick = () => go(Y - 1);
-  $('nextY').onclick = () => go(Y + 1);
   $('thisY').onclick = () => go(curY);
-  $('jpTg').onclick = () => { jp = !jp; lss('tongshu.jp', jp ? '1' : '0'); renderFest(); };
+  $('jpTg').onchange = () => { jp = $('jpTg').checked; lss('tongshu.jp', jp ? '1' : '0'); renderFest(); };
   $('icsBtn').onclick = yearICS;
+  $('copyBtn').onclick = () => Fabao.copy(text(), '流年已复制');
   // 分享图：年为题，太岁岁破三煞五黄一句作金句，立春春节九星运气随后
   $('shareY').onclick = () => {
-    const t = el => (el ? el.innerText : '').replace(/\s+/g, ' ').trim();
+    const o = one;
     Fabao.share({
-      tool: '流年', title: t($('yrT')),
-      key: t(document.querySelector('#hero .key')),
-      lines: [...document.querySelectorAll('#hero dl > div:not(.key)')].map(d => [t(d.querySelector('dt')), t(d.querySelector('dd'))]),
+      tool: '流年', title: `${o.Y} · ${o.name} ${o.sx}年`,
+      key: `太岁在${PDIR[o.taiP]}（${ZHI[o.z]}），岁破在${PDIR[o.poP]}，三煞在${PDIR[o.shaP]}方（${SANSHA_Z[o.shaP]}）；` +
+        `${o.p5 === 5 ? '五黄入中' : `五黄在${PDIR[o.p5]}${o.p5 === o.taiP ? '，与太岁同宫，此方最忌动土' : ''}`}；文昌（四绿）在${PDIR[o.p4]}。`,
+      lines: [['立春', o.lichun || '—'], ['春节', (o.cny || '—') + (o.leap ? ` 农历${o.leap}` : '')], ['九星', STAR[o.C] + '入中'], ['岁运', o.yun], ['司天', o.sitian], ['在泉', o.zaiquan]],
       meta: '潜蛟阁通书 · 流年', url: location.origin + '/liunian/', qrLabel: '扫码看你的这一年'
     });
   };
