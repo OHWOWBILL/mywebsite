@@ -1,0 +1,15 @@
+{{- /* /guji/ 书柜。眼下只有一部书，柜子里没什么可挑，就直接转到那部书；
+       data/guji/ 下再添一部，这里自动换回书架（layouts/guji/shelf.html）。 */ -}}
+{{- $books := slice -}}
+{{- range $slug, $_ := hugo.Data.guji }}{{ $books = $books | append $slug }}{{ end -}}
+{{- $one := eq (len $books) 1 -}}
+{{- $page := dict
+  "path" "guji"
+  "kind" "section"
+  "title" "汲玄楼"
+  "layout" (cond $one "jump" "shelf")
+  "outputs" (slice "HTML")
+  "params" (dict "description" "所藏皆术数旧籍，逐字精校，可于楼中展卷")
+-}}
+{{- if $one }}{{ $page = merge $page (dict "build" (dict "list" "never" "render" "always") "params" (dict "jump" (printf "/guji/%s/" (index $books 0)))) }}{{ end -}}
+{{- .AddPage $page -}}

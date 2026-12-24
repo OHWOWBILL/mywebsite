@@ -4,44 +4,27 @@
      取代 Blowfish 的 _default/list.html（仅对 posts 段生效）。
 
      组织轴是**主题**，不是时间：不分年份、不显示日期、不分页。
-     分区定义见 data/sections.toml，文章归入**第一个**命中的分区；
-     一个分区都不命中的落入末尾「散记」。
+     分区定义见 data/sections.toml，哪篇归哪区由 partials/qj-section.html 定。
 
-     单篇文章内部仍保留日期（诚实），只是不作为组织轴。
+     单篇文章的日期写在文末，这里不列。
      =========================================================== */ -}}
 {{- $cfg := hugo.Data.sections -}}
 {{- $all := .Pages -}}
 
 <header class="qj-head">
   <h1 class="qj-h1">{{ .Title }}</h1>
-  {{- with .Params.description }}<p class="qj-lede">{{ . }}</p>{{ end -}}
-  <p class="qj-tally">存文 {{ len $all }} 篇</p>
+  <p class="qj-tally">{{ .Params.description }} {{ len $all }} 篇</p>
 </header>
 
 {{- with .Content }}<div class="qj-intro prose dark:prose-invert">{{ . }}</div>{{ end -}}
 
 {{- partial "qj-pinned.html" (dict "title" "置顶") }}
 
-{{- range $gi, $g := $cfg.group -}}
-  {{- $pages := slice -}}
-  {{- range $p := $all -}}
-    {{- $cats := $p.Params.categories | default slice -}}
-    {{- $hit := false -}}
-    {{- range $c := $g.categories }}{{ if in $cats $c }}{{ $hit = true }}{{ end }}{{ end -}}
-    {{- if $hit -}}
-      {{- /* 已被更靠前的分区认领则跳过，保证一篇只出现一次 */ -}}
-      {{- $earlier := false -}}
-      {{- range $gj, $g2 := $cfg.group -}}
-        {{- if lt $gj $gi -}}
-          {{- range $c2 := $g2.categories }}{{ if in $cats $c2 }}{{ $earlier = true }}{{ end }}{{ end -}}
-        {{- end -}}
-      {{- end -}}
-      {{- if not $earlier }}{{ $pages = $pages | append $p }}{{ end -}}
-    {{- end -}}
-  {{- end -}}
-
-  {{- with $pages -}}
-    {{- $sorted := cond (eq ($g.order | default "desc") "asc") (sort . "Date" "asc") (sort . "Date" "desc") -}}
+{{- $by := dict -}}
+{{- range $all }}{{ $k := (partial "qj-section.html" .Params.categories).seal }}{{ $by = merge $by (dict $k (index $by $k | default slice | append .)) }}{{ end -}}
+{{- range $g := $cfg.group -}}
+  {{- with index $by .seal -}}
+    {{- $sorted := sort . "Date" ($g.order | default "desc") -}}
     <section class="qj-sec" id="sec-{{ $g.seal }}">
       <div class="qj-sec-hd">
         <span class="qj-seal" aria-hidden="true">{{ $g.seal }}</span>
@@ -60,42 +43,10 @@
       </div>
     </section>
   {{- end -}}
-{{- end -}}
-
-{{- /* 散记：一个分区都不命中者 */ -}}
-{{- $rest := slice -}}
-{{- range $p := $all -}}
-  {{- $cats := $p.Params.categories | default slice -}}
-  {{- $any := false -}}
-  {{- range $g := $cfg.group -}}
-    {{- range $c := $g.categories }}{{ if in $cats $c }}{{ $any = true }}{{ end }}{{ end -}}
-  {{- end -}}
-  {{- if not $any }}{{ $rest = $rest | append $p }}{{ end -}}
-{{- end -}}
-
-{{- with $rest -}}
-  {{- $fb := $cfg.fallback -}}
-  <section class="qj-sec" id="sec-{{ $fb.seal }}">
-    <div class="qj-sec-hd">
-      <span class="qj-seal qj-seal-dim" aria-hidden="true">{{ $fb.seal }}</span>
-      <h2 class="qj-sec-name">{{ $fb.name }}</h2>
-      <span class="qj-rule"></span>
-      <span class="qj-num">{{ len . }} 篇</span>
-    </div>
-    {{- with $fb.blurb }}<p class="qj-blurb">{{ . }}</p>{{ end }}
-    <div class="qj-list">
-      {{- range sort . "Date" "desc" }}
-      <a class="qj-item" href="{{ .RelPermalink }}">
-        <span class="qj-item-t">{{ .Title | emojify }}</span>
-        {{- with (.Description | default (.Summary | plainify)) }}<span class="qj-item-s">{{ . | truncate 62 "…" }}</span>{{ end }}
-      </a>
-      {{- end }}
-    </div>
-  </section>
-{{- end -}}
+{{- end }}
 
 <p class="qj-foot">
-  按主题存放，不按年月。欲按字词检索，见 <a href="{{ "seek/" | relURL }}">寻物</a>；读古籍原典，见 <a href="{{ "guji/" | relURL }}">汲玄楼</a>。
+  按主题存放，不按年月。读古籍原典，见<a href="{{ "guji/" | relURL }}">汲玄楼</a>。
   <a class="qj-new" id="qj-new" href="https://github.com/ohwowbill/mywebsite/new/main?filename=content/posts/new-post/index.md" rel="noopener" target="_blank">✎ 写新篇</a>
 </p>
 

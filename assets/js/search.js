@@ -2,10 +2,9 @@
 // 自动填充都不触发 keyup，于是搜中文永远没结果；索引未取回时检索还会报错；
 // 无结果时按回车会提交表单，页面跳成「当前地址?」。以下三处为本站所改。
 // 另改作「问路」：Ctrl/⌘ K 随处唤出；没输字时列出各处去处；结果换成本站版式，
-// 命中的字标紫；分类页不进结果。
+// 命中的字标紫。
 var fuse;
 var showButton = document.getElementById("search-button");
-var showButtonMobile = document.getElementById("search-button-mobile");
 var hideButton = document.getElementById("close-search-button");
 var wrapper = document.getElementById("search-wrapper");
 var modal = document.getElementById("search-modal");
@@ -23,7 +22,6 @@ var pendingTerm = null;
 
 // Listen for events
 showButton ? showButton.addEventListener("click", displaySearch) : null;
-showButtonMobile ? showButtonMobile.addEventListener("click", displaySearch) : null;
 hideButton.addEventListener("click", hideSearch);
 wrapper.addEventListener("click", hideSearch);
 modal.addEventListener("click", function (event) {
@@ -105,13 +103,6 @@ document.addEventListener("keydown", function (event) {
   }
 
   // Enter to get to results
-  // 本站另加：无结果时回车，带着字词去「寻物」页，而不是让表单提交成「当前地址?」
-  if (event.key == "Enter" && searchVisible && !hasResults && !composing && !event.isComposing) {
-    event.preventDefault();
-    var q = input.value.trim();
-    if (q) location.href = "/seek/?q=" + encodeURIComponent(q);
-    return;
-  }
   if (event.key == "Enter") {
     if (searchVisible && hasResults) {
       event.preventDefault();
@@ -142,9 +133,10 @@ input.form.addEventListener("submit", function (event) {
 
 // 问路：没输字时列出的去处
 var PATHS = [
-  ["文", "万法归一", "全部文章", "/posts/"],
-  ["庭", "五术门庭", "山医命卜相，一术一门", "/wushu/"],
   ["术", "法宝库", "自制术数工具", "/tools/"],
+  ["籍", "汲玄楼", "《星平会海》，逐篇精校", "/guji/"],
+  ["文", "万法归一", "全部文章", "/posts/"],
+  ["人", "阁主何人", "所习诸术、求问方式、各处去向", "/about/"],
   ["历", "黄历", "今天宜忌、吉时，挑日子", "/huangli/"],
   ["梅", "梅花", "此刻起一卦", "/meihua/"],
   ["签", "灵签", "掷筊求一支签", "/lingqian/"],
@@ -162,9 +154,6 @@ var PATHS = [
   ["名", "姓名学", "五格三才，候选名比较", "/xingming/"],
   ["质", "体质辨识", "六十问，看九种体质", "/tizhi/"],
   ["填", "填词器", "依词谱逐字校平仄、韵脚", "/tianci/"],
-  ["寻", "寻物", "整页搜索，网址可分享", "/seek/"],
-  ["人", "阁主何人", "所习诸术、求问方式", "/about/"],
-  ["往", "去处", "阁主在各平台", "/links/"],
 ];
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -278,9 +267,7 @@ function executeQuery(term) {
     showPaths();
     return;
   }
-  let results = fuse.search(term).filter(function (r) {
-    return r.item.type !== "categories" && r.item.type !== "tags";
-  });
+  let results = fuse.search(term);
   let resultsHTML = "";
 
   if (results.length > 0) {
@@ -313,7 +300,7 @@ function executeQuery(term) {
   } else {
     resultsHTML =
       '<li class="qj-q-none">未寻得与「' + esc(term) +
-      '」相关的文字，换个字试试，或去<a href="/posts/">万法归一</a>翻翻。按回车可到寻物页细找。</li>';
+      '」相关的文字，换个字试试，或去<a href="/posts/">万法归一</a>翻翻。</li>';
     hasResults = false;
   }
 
@@ -323,3 +310,12 @@ function executeQuery(term) {
     last = output.lastChild.firstElementChild;
   }
 }
+
+// 网址带 ?q=字词 时直接打开问路（旧「寻物」页 /seek/?q=字词 会转到 /posts/?q=字词）
+(function () {
+  var q = new URLSearchParams(location.search).get("q");
+  if (!q || location.pathname !== "/posts/") return;
+  displaySearch();
+  input.value = q;
+  executeQuery(q);
+})();

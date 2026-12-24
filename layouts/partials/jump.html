@@ -1,0 +1,19 @@
+{{- /* 跳转页：旧网址搬去了新网址（GitHub Pages 没有服务器跳转，只能靠页面）。
+       传入 dict "to" 新网址 "title" 旧页的名字。
+       canonical 指新网址，搜索引擎据此把旧址并过去，所以不再写 noindex（两样一起写会把旧址攒的信号也断掉）；
+       旧页不进站点地图和搜索索引。网址后面带的 ?q= 之类一并带走。 */ -}}
+{{- $to := .to -}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{ .title }} · {{ site.Title }}</title>
+<link rel="canonical" href="{{ $to | absURL }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<script>var u=new URL({{ $to }},location.href);if(location.search)u.search=location.search;location.replace(u)</script>
+<meta http-equiv="refresh" content="0; url={{ $to }}">
+<style>html{background:#17131F}a{color:#A994E0}</style>
+</head>
+<body><a href="{{ $to }}">{{ .title }}</a></body>
+</html>

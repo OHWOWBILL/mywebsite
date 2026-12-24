@@ -1,46 +1,8 @@
 {{ define "main" }}
 {{- /* 标签页标题：Hugo 给 404 页的固定标题是英文「404 Page not found」，这里换成与页面一致的中文 */ -}}
 <script>document.title = '此路不通 · {{ site.Title }}';</script>
-<div style="
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 65vh;
-  text-align: center;
-  padding: 3rem 2rem;
-  letter-spacing: 0.1em;
-">
-  <div class="qj-compass-wrap is-small">{{ partial "compass.html" . }}</div>
-
-  <h1 style="
-    font-size: 2.8rem;
-    margin: 0 0 1rem;
-    letter-spacing: 0.3em;
-    font-weight: 900;
-    color: var(--ge-fg);
-  ">此路不通</h1>
-
-  <p style="font-size: 1.15rem; opacity: 0.55; margin: 0 0 0.5rem; letter-spacing: 0.2em;">
-    此卦无解，请另起一卦
-  </p>
-
-  <p style="font-size: 0.8rem; opacity: 0.28; margin: 0 0 3rem; letter-spacing: 0.25em;">
-    404 &nbsp;·&nbsp; 命途未定
-  </p>
-
-  <a href="/"
-    style="
-      border: 1px solid currentColor;
-      padding: 0.65rem 2.2rem;
-      letter-spacing: 0.25em;
-      font-size: 0.9rem;
-      opacity: 0.65;
-      text-decoration: none;
-      transition: opacity 0.3s, text-shadow 0.3s;
-    "
-    onmouseover="this.style.opacity='1'; this.style.color='var(--ge-zi)'"
-    onmouseout="this.style.opacity='0.65'; this.style.color=''"
-  >归去来兮</a>
-</div>
+<header class="qj-404">
+  <h1 class="qj-h1">此路不通</h1>
+  <a href="{{ "" | relURL }}">回首页</a>
+</header>
 {{ end }}

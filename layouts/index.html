@@ -47,7 +47,7 @@
   {{- partial "qj-pinned.html" (dict "title" "置顶" "note" "初来者先读") }}
 
   <nav class="qj-doors" aria-label="门径">
-    <a class="qj-door qj-door-wide" href="{{ "wushu/" | relURL }}">
+    <a class="qj-door qj-door-wide" href="{{ "tools/" | relURL }}">
       <span class="qj-door-z">庭</span>
       <span class="qj-door-t">五术门庭</span>
       <span class="qj-door-s">山、医、命、卜、相，一术一门，文章与法宝各归其门</span>
@@ -63,7 +63,7 @@
       <span class="qj-door-t">法宝库</span>
       <span class="qj-door-s">通书（黄历 · 择日 · 流年）、命部（八字 · 紫微 · 七政 · 占星 · 合盘）、梅花、六爻、奇门、堪舆（玄空 · 九星）、子午流注、五运六气，打开即用</span>
     </a>
-    <a class="qj-door" href="{{ "seek/" | relURL }}">
+    <a class="qj-door" href="{{ "posts/" | relURL }}">
       <span class="qj-door-z">寻</span>
       <span class="qj-door-t">寻物</span>
       <span class="qj-door-s">按字词搜全站文章</span>
@@ -102,18 +102,12 @@
        宫灯 = 各门 tools。图由 assets/js/qj/ge.js 现画；没有脚本时这一块不出现。 */ -}}
 {{- $cfg := hugo.Data.sections -}}
 {{- $count := dict -}}
-{{- range $p := $posts -}}
-  {{- $cats := $p.Params.categories | default slice -}}
-  {{- $k := $cfg.fallback.seal -}}
-  {{- $found := false -}}
-  {{- range $g := $cfg.group -}}
-    {{- if and (not $found) (gt (len (intersect $cats $g.categories)) 0) }}{{ $k = $g.seal }}{{ $found = true }}{{ end -}}
-  {{- end -}}
+{{- range $posts -}}
+  {{- $k := (partial "qj-section.html" .Params.categories).seal -}}
   {{- $count = merge $count (dict $k (add (index $count $k | default 0) 1)) -}}
 {{- end -}}
 {{- $shelves := slice -}}
 {{- range $g := $cfg.group }}{{ with index $count $g.seal }}{{ $shelves = $shelves | append (dict "seal" $g.seal "name" $g.name "count" .) }}{{ end }}{{ end -}}
-{{- with index $count $cfg.fallback.seal }}{{ $shelves = $shelves | append (dict "seal" $cfg.fallback.seal "name" $cfg.fallback.name "count" .) }}{{ end -}}
 {{- $doors := slice -}}
 {{- $wtools := slice -}}
 {{- $locked := slice -}}
@@ -123,7 +117,7 @@
   {{- $doors = $doors | append (dict "seal" .seal "name" .name "shut" (and (eq (len $ps) 0) (eq (len $t) 0))) -}}
   {{- range $t }}{{ $wtools = $wtools | append (dict "seal" .seal "name" .name "href" .href) }}{{ if eq .seal "禁" }}{{ $locked = $locked | append .name }}{{ end }}{{ end -}}
 {{- end -}}
-{{- /* 宫灯 = 五术门庭里挂的法宝，一件一盏；印为「禁」的贴符（法宝库大堂 /tools/ 是静态页，名单与 data/wushu.toml 同） */ -}}
+{{- /* 宫灯 = 五术各门里挂的法宝，一件一盏；印为「禁」的贴符（法宝库大堂 /tools/ 是静态页，名单与 data/wushu.toml 同） */ -}}
 {{- $tools := $wtools -}}
 {{- /* 真 3D 的山（tools/qj3d 打包出来的），入阁后 ge.js 才去拉，文字版不下载 */ -}}
 {{- $shan := resources.Get "js/qj3d.js" | fingerprint "sha512" }}
