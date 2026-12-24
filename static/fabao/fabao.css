@@ -296,6 +296,7 @@ html:not(.is-owner) .owner-only { display: none !important; }
 .fb-birth input[type=number] { width: 6em; }
 .fb-birth input[type=time] { width: 8em; }
 .fb-birth select { max-width: 12em; }
+.fb-birth #libSel { width: 7.5em; }      /* 有盘库时第二行也不折 */
 
 /* 一叶盘：左边是盘，外粗内细的版框；右边旁注不画框，段与段之间一条细线。
    <div class="fb-leaf"><div class="fb-leaf-main"><section class="fb-card fb-pan">盘头 盘 盘脚</section>…</div><aside class="fb-side"><section>…</section>…</aside></div>
@@ -410,6 +411,7 @@ html:not(.is-owner) .owner-only { display: none !important; }
   .fb-birth input[type=datetime-local] { flex: 1 1 60%; width: auto; }
   .fb-birth input[type=text], .fb-birth input[type=time], .fb-birth select, .fb-birth .qj-cq { flex: 1 1 8em; max-width: none; }
   .fb-birth .qj-cq input { width: 100%; }
+  .fb-birth #libSel { width: auto; }
   .fb-birth input[type=number] { flex: 1 1 5em; }
   .fb-birth .end { margin-left: 0; }
   .fb-pan { padding: 4px 8px; }

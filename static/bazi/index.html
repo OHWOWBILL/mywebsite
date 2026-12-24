@@ -19,7 +19,7 @@
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=12">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
     .wx-0 { --wc: var(--wx-mu); } .wx-1 { --wc: var(--wx-huo); } .wx-2 { --wc: var(--wx-tu); } .wx-3 { --wc: var(--wx-jin); } .wx-4 { --wc: var(--wx-shui); }
 
@@ -336,6 +336,8 @@
       #shaBox summary .lab { white-space: nowrap; }
       #shaBox summary .lab::after { margin-left: 1px; font-size: 14px; }
       .bz-sha { padding: 0 0 4px; font-size: 12px; line-height: 18px; }
+      .n7 .bz-sha { row-gap: 5px; line-height: 15px; }      /* 连流月七列，四个字的名目折成两行，免得左右相碰 */
+      .n7 .bz-sha span { max-width: 3.2em; white-space: normal; text-wrap: balance; }
       .bz-ybtns { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); }
       .bz-ybtns button { min-height: 44px; gap: 0 2px; padding: 2px 0; }
       .bz-ybtns s { display: inline-block; width: 3px; overflow: hidden; vertical-align: bottom; }
@@ -459,7 +461,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=29"></script>
+<script src="/fabao/fabao.js?v=30"></script>
 <script>
 (function () {
 'use strict';
@@ -786,7 +788,7 @@ function renderBoard(cols) {
   // 神煞：平时每柱一个数，点开看名目；开合记在本机
   const tone = n => GUI_SHA.test(n) && !XIONG_SHA.test(n) ? 'gui' : XIONG_SHA.test(n) ? 'xiong' : '';
   const box = $('shaBox');
-  box.style.setProperty('--n', cols.length);
+  box.style.setProperty('--n', cols.length); box.classList.toggle('n7', cols.length > 6);
   box.innerHTML = `<summary class="bz-g"><span class="lab">神煞</span>${sha.map((l, i) => `<span class="${cols[i].cls}" title="${l.map(x => x.name).join('、')}">${l.length || '—'}</span>`).join('')}</summary>
     <div class="bz-g"><span class="lab"></span>${sha.map((l, i) => `<div class="bz-sha ${cols[i].cls}">${l.map(x => `<span class="${tone(x.name)}" title="${esc(x.name)}：${esc(x.how)}${x.why ? '（' + esc(x.why) + '）' : ''}">${x.name}</span>`).join('')}</div>`).join('')}</div>`;
 }
