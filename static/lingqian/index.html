@@ -20,307 +20,255 @@
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
-  <style>
-    .tone-top { --tc: var(--jin); } .tone-good { --tc: var(--lv); } .tone-mid { --tc: var(--fg-2); } .tone-bad { --tc: var(--zhu); }
+<style>
+/* 灵签 · 求签的过程与签诗在同一张版框里（外框、一叶盘的版面见 /fabao/fabao.css） */
+.lq-now, .lq-leaf { --ink: var(--fg-2); --zhi: #CFC6B6; --zhi-ink: #2B2230; --qi: #9C4A3A; --mu: #3B2F36; --mu-2: #2C2430; }
 
-    /* —— 求签：签种 + 所问 —— */
-    .lq-now { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); }
-    .lq-ask { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-    .lq-sets { display: flex; flex-wrap: wrap; gap: 6px; }
-    .lq-set {
-      display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 14px;
-      border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--bg-3);
-      font-family: var(--font-title); font-size: 14px; letter-spacing: .12em; color: var(--muted); white-space: nowrap;
-      transition: color .2s, border-color .2s, background .2s;
-    }
-    .lq-set small { font-size: 12px; color: var(--faint); letter-spacing: .04em; }
-    .lq-set:hover { color: var(--fg); border-color: var(--zi-2); }
-    .lq-set[aria-checked="true"] { color: var(--fg); border-color: var(--zi-2); background: rgba(122, 91, 192, .22); }
-    .lq-set[aria-checked="true"] small { color: var(--zi-2); }
-    .lq-setnote { font-size: 13px; line-height: 1.8; color: var(--muted); letter-spacing: .03em; }
-    .lq-setnote b { font-family: var(--font-title); font-weight: 600; color: var(--fg-2); margin-right: 6px; letter-spacing: .1em; }
-    .lq-q .fb-label small { font-size: 12px; letter-spacing: .05em; color: var(--faint); margin-left: 6px; }
-    .lq-q input { width: 100%; font-size: 15px; padding: 9px 12px; }
-    .lq-ctrl { justify-content: center; }
-    .lq-ctrl .fb-btn.block { letter-spacing: .4em; }
-    .lq-seed { color: var(--jin); }
+/* ---------- 输入：哪一套签、所问 ---------- */
+.lq-now { display: flex; align-items: center; gap: 8px 12px; }
+.lq-sets { display: flex; gap: 4px; min-width: 0; }
+.lq-set { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; transition: color .16s, background-color .16s; }
+.lq-set small { font-size: 12px; color: var(--faint); }
+.lq-set:hover { color: var(--fg); }
+.lq-set[aria-checked="true"] { background: var(--rule-2); color: var(--fg); }
+.lq-set[aria-checked="true"] small { color: var(--fg-2); }
+.lq-now #qIn { flex: 1 1 12em; }
 
-    /* —— 求签过程 —— */
-    .lq-stage { padding: 16px 20px 18px; margin-bottom: 22px; scroll-margin-top: calc(var(--top-h) + 14px); overflow: hidden; }
-    .lq-steps { display: flex; justify-content: center; align-items: center; gap: 8px; list-style: none; flex-wrap: nowrap; }
-    .lq-steps li { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-title); font-size: 13px; letter-spacing: .15em; color: var(--faint); white-space: nowrap; }
-    .lq-steps li + li::before { content: ""; width: 22px; height: 1px; background: var(--rule-2); margin-right: 2px; }
-    .lq-steps li b { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--rule-2); font-weight: 400; font-size: 12px; letter-spacing: 0; }
-    .lq-steps li.done { color: var(--muted); }
-    .lq-steps li.done b { border-color: var(--lv); color: var(--lv); }
-    .lq-steps li.on { color: var(--fg); }
-    .lq-steps li.on b { background: var(--zi); border-color: var(--zi); color: #fff; }
+/* ---------- 版框：盘头是步骤，签出后换成签号与吉凶；正文上下两条线接到版框 ---------- */
+.lq-pan { scroll-margin-top: calc(var(--top-h) + 12px); }
+.lq-pan .fb-ph { min-height: 40px; margin-bottom: 6px; }
+.lq-pan[data-view="rite"] .fb-ph, .lq-pan[data-view="rite"] .fb-pf { justify-content: center; }
+.lq-pan[data-view="rite"] .fb-pf { margin-left: 0; }
+.lq-pan[data-view="rite"] .on-lot, .lq-pan[data-view="lot"] .on-rite { display: none; }
+.lq-pan .fb-pf { min-height: 40px; margin-top: 4px; }
+.lq-body { display: grid; min-height: 420px; margin: 0 -13px; border: solid var(--rule); border-width: 1px 0; }
 
-    .lq-scene { display: flex; justify-content: center; align-items: flex-end; gap: 56px; padding: 70px 0 4px; }
-    .lq-jiao, .lq-tube { display: flex; flex-direction: column; align-items: center; transition: opacity .35s, transform .35s, filter .35s; }
-    .lq-scene .dim { opacity: .34; filter: saturate(.55); transform: scale(.88); }
-    .lq-cap { margin-top: 10px; display: flex; gap: 16px; justify-content: center; font-family: var(--font-title); font-size: 12.5px; letter-spacing: .2em; color: var(--muted); min-height: 21px; }
-    .lq-cap span { min-width: 90px; text-align: center; }
-    .lq-cap .yang { color: var(--fg); }
-    .lq-cap .yin { color: var(--zi-2); }
+.lq-steps { display: flex; list-style: none; font-size: 14px; color: var(--faint); }
+.lq-steps li { position: relative; line-height: 36px; white-space: nowrap; }
+.lq-steps li + li { margin-left: 44px; }
+.lq-steps li + li::before { content: ""; position: absolute; right: calc(100% + 12px); top: 50%; width: 20px; height: 1px; background: var(--rule-2); }
+.lq-steps li.done { color: var(--muted); }
+.lq-steps li.on { color: var(--fg); }
+.lq-steps li.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; background: var(--zi-2); }
 
-    /* 筊杯：两面，平面（阳）在前，凸面（阴）在背 */
-    .lq-blks { display: flex; gap: 16px; perspective: 520px; padding-top: 40px; }
-    .blk { width: 90px; height: 36px; position: relative; transform-style: preserve-3d; }
-    .blk .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .blk .face.yin { transform: rotateX(180deg); }
-    .blk svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 7px 6px rgba(0, 0, 0, .5)); }
-    .lq-streak { display: flex; gap: 10px; justify-content: center; margin-top: 10px; min-height: 14px; }
-    .lq-streak i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--rule-2); transition: background .25s, border-color .25s, box-shadow .25s; }
-    .lq-streak i.on { background: var(--lv); border-color: var(--lv); box-shadow: 0 0 10px rgba(141, 191, 151, .55); }
-    .lq-streak[hidden] { display: none; }
+/* ---------- 求签：左筊杯，右签筒。白描勾线，平涂两三个淡色 ---------- */
+.lq-rite { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 16px 20px; }
+.lq-scene { display: flex; justify-content: center; align-items: flex-end; gap: 72px; }
+.lq-jiao, .lq-tube { display: flex; flex-direction: column; align-items: center; transition: opacity .2s; }
+.lq-scene .dim { opacity: .32; }
+.lq-cap { display: flex; justify-content: center; gap: 16px; margin-top: 12px; font-size: 12px; line-height: 20px; color: var(--muted); }
+.lq-cap span { min-width: 104px; text-align: center; }
+.lq-cap b { margin-right: 4px; font-weight: 600; font-size: 14px; color: var(--fg); }
+.lq-streak { display: flex; align-items: center; justify-content: center; gap: 8px; height: 20px; font-size: 12px; color: var(--faint); }
+.lq-streak i { width: 9px; height: 9px; border: 1px solid var(--muted); border-radius: 50%; transition: background-color .16s, border-color .16s; }
+.lq-streak i.on { background: var(--lv); border-color: var(--lv); }
 
-    /* 签筒 */
-    .lq-tube .tube { position: relative; width: 112px; height: 210px; }
-    .lq-tube .tube-in { position: absolute; inset: 0; transform-origin: 50% 92%; }
-    .lq-tube svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
-    .lq-tube .sticks { transform-origin: 50% 100%; }
-    .lq-tube .hexf, .lq-tube.hex .round { display: none; }
-    .lq-tube.hex .hexf { display: block; }
-    .lq-stick {
-      position: absolute; left: 50%; top: 44px; width: 18px; height: 128px; margin-left: -9px; z-index: 2;
-      border-radius: 3px 3px 2px 2px; background: linear-gradient(90deg, #CDB07A, #F0DFB4 45%, #D2B680);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, .45); display: flex; justify-content: center; visibility: hidden;
-    }
-    .lq-stick::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 15px; background: var(--zhu); border-radius: 3px 3px 0 0; }
-    .lq-stick span { margin-top: 20px; writing-mode: vertical-rl; text-orientation: upright; font-family: var(--font-title); font-weight: 600; font-size: 12px; line-height: 1; letter-spacing: .02em; color: #4A3410; }
-    .lq-tube.hex .lq-stick { width: 12px; margin-left: -6px; top: 52px; }
-    .lq-tube.hex .lq-stick span { font-size: 12px; }
-    .lq-tube.out .lq-stick { visibility: visible; }
-    .lq-tube .front { position: absolute; inset: 0; z-index: 3; }
+svg .ln { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+svg .hair { fill: none; stroke: var(--ink); stroke-width: .8; stroke-linecap: round; opacity: .5; }
+.lq-blks { display: flex; gap: 16px; perspective: 700px; }
+.blk { position: relative; width: 104px; height: 40px; transform-style: preserve-3d; }
+.blk .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.blk .face.yin { transform: rotateX(180deg); }
+.blk svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.yang .b { fill: var(--zhi); } .yin .b { fill: var(--qi); }
+.yang .hair { stroke: var(--zhi-ink); }
 
-    .lq-say { margin: 14px auto 0; max-width: 34em; text-align: center; font-family: var(--font-title); font-size: 15px; line-height: 1.85; letter-spacing: .06em; color: var(--fg-2); min-height: 1.85em; }
-    .lq-say b { font-weight: 600; color: var(--fg); }
-    .lq-say .k-sheng { color: var(--lv); } .lq-say .k-xiao { color: var(--jin); } .lq-say .k-yin { color: var(--zhu); }
-    .lq-say small { display: block; font-family: var(--font-body); font-size: 12.5px; color: var(--muted); letter-spacing: .03em; }
-    .lq-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
-    .lq-acts:empty { display: none; }
-    .lq-acts .fb-btn { min-width: 8em; }
-    .lq-acts .primary { min-width: 10em; letter-spacing: .3em; }
-    .lq-acts .fb-btn[aria-disabled="true"] { opacity: .45; cursor: default; }
-    .lq-hint { width: 100%; text-align: center; font-size: 12.5px; color: var(--muted); }
+.tube { position: relative; width: 112px; height: 210px; margin-top: 52px; }
+.tube-in { position: absolute; inset: 0; transform-origin: 50% 92%; }
+.tube svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tube .mu { fill: var(--mu); } .tube .mu2 { fill: var(--mu-2); } .tube .kou { fill: var(--bg); }
+.tube .qian { fill: var(--zhi); stroke: var(--mu-2); stroke-width: .8; } .tube .tou { fill: var(--qi); }
+.tube .front, .lq-lab { z-index: 3; }
+.lq-lab { position: absolute; left: 39%; top: 49%; width: 22%; height: 38%; display: grid; place-items: center; writing-mode: vertical-rl; background: var(--zhi); color: var(--zhi-ink); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.lq-out { position: absolute; inset: 0; z-index: 2; visibility: hidden; }
+.lq-tube.out .lq-out { visibility: visible; }
+.lq-stick { position: absolute; left: 42%; top: 21%; width: 16%; height: 61%; display: flex; justify-content: center; background: var(--zhi); color: var(--zhi-ink); }
+.lq-stick::before { content: ""; position: absolute; inset: 0 0 auto; height: 11%; background: var(--qi); }
+.lq-stick span { margin-top: 22px; writing-mode: vertical-rl; text-orientation: upright; font-weight: 600; font-size: 12px; line-height: 1; white-space: nowrap; }
+.hexf, .hex .round { display: none; }
+.hex .hexf { display: block; }
+.hex .lq-out { z-index: 4; clip-path: inset(-60% 0 70.5% 0); }      /* 签从箱顶小孔里出来，孔以下不露 */
+.hex .lq-stick { left: 45%; top: 30%; width: 10%; }
 
-    /* —— 签出 —— */
-    .lq-result { padding: 20px 22px; margin-bottom: 22px; scroll-margin-top: calc(var(--top-h) + 14px); animation: fbIn .45s ease; }
-    .lq-rgrid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 30px; align-items: start; }
-    .lq-slipwrap { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
-    .lq-slip {
-      position: relative; writing-mode: vertical-rl; text-orientation: upright;
-      background: var(--bg-3); border: 1px solid var(--rule-2); border-radius: 6px; padding: 18px 10px 22px;
-      font-family: var(--font-title); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .7);
-    }
-    .lq-slip::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--rule); border-radius: 3px; pointer-events: none; }
-    .lq-slip p { padding: 0 9px; line-height: 1.5; border-left: 1px solid var(--rule); }
-    .lq-slip p:last-of-type { border-left: none; }
-    .lq-slip .hd { font-size: 13px; color: var(--muted); letter-spacing: .2em; }
-    .lq-slip .hd b { font-weight: 600; color: var(--fg); margin-top: .5em; }
-    .lq-slip .ln { font-size: 23px; font-weight: 600; letter-spacing: .3em; color: var(--fg); }
-    .lq-slip .ft { font-size: 13px; color: var(--zi-2); letter-spacing: .2em; }
-    .lq-stamp {
-      position: absolute; left: -12px; bottom: -14px; padding: 5px 3px; border: 2px solid var(--tc); border-radius: 4px;
-      background: var(--bg-2); color: var(--tc); font-size: 14px; font-weight: 600; letter-spacing: .1em; line-height: 1.15; transform: rotate(-7deg);
-    }
-    .lq-script { font-size: 12px; color: var(--muted); letter-spacing: .1em; padding: 2px 10px; border: 1px solid var(--rule-2); border-radius: var(--r-xs); }
-    .lq-script:hover { color: var(--fg); border-color: var(--zi-2); }
+.lq-say { min-height: 28px; margin-top: 12px; text-align: center; font-size: 16px; line-height: 28px; color: var(--fg-2); }
+.lq-say b { margin-right: 8px; font-weight: 600; color: var(--fg); }
+.lq-say .k-sheng, .lq-cf .k-sheng { color: var(--lv); }
+.lq-say .k-yin, .lq-cf .k-yin, .lq-cf .k-xiao { color: var(--zhu); }
+.lq-acts { width: 176px; margin-top: 12px; }
+.lq-acts [aria-disabled="true"], .fb-pf [aria-disabled="true"] { opacity: .5; cursor: default; }
+.fb-pf .mini { font-size: 12px; color: var(--faint); }
+.lq-seed { font-size: 12px; color: var(--faint); }
 
-    .lq-rinfo { min-width: 0; }
-    .lq-rtitle { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-    .lq-rtitle .nm { font-family: var(--font-title); font-size: 13px; color: var(--muted); letter-spacing: .2em; }
-    .lq-rtitle h2 { font-family: var(--font-title); font-weight: 600; font-size: 24px; letter-spacing: .2em; color: var(--fg); line-height: 1.3; }
-    .lq-rtitle h2 small { font-size: 15px; font-weight: 400; color: var(--fg-2); letter-spacing: .15em; margin-left: 8px; }
-    .lq-grade { display: inline-block; padding: 1px 12px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; letter-spacing: .2em; color: var(--tc); border: 1px solid color-mix(in oklab, var(--tc) 60%, transparent); background: color-mix(in oklab, var(--tc) 13%, transparent); white-space: nowrap; }
-    .lq-grade small { font-size: 12px; letter-spacing: .05em; color: var(--muted); margin-left: 4px; }
-    .lq-ok { font-family: var(--font-title); font-size: 12.5px; color: var(--lv); letter-spacing: .12em; white-space: nowrap; }
-    .lq-ok.no { color: var(--muted); }
-    .lq-scale { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 4px; }
-    .lq-scale span { font-family: var(--font-title); font-size: 12px; line-height: 20px; padding: 0 7px; border-radius: 3px; background: var(--bg-3); color: var(--faint); letter-spacing: .08em; }
-    .lq-scale span.on { color: var(--tc); background: color-mix(in oklab, var(--tc) 14%, transparent); box-shadow: inset 0 0 0 1px var(--tc); }
-    .lq-dl { margin-top: 8px; }
-    .lq-dl > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px dashed var(--rule); }
-    .lq-dl dt { font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .15em; padding-top: 4px; }
-    .lq-dl dd { min-width: 0; font-size: 14px; line-height: 1.85; color: var(--fg-2); }
-    .lq-dl dd.bai { font-size: 15.5px; color: var(--fg); }
-    .lq-dl dd .fine { font-size: 12px; color: var(--faint); }
-    .lq-items { display: flex; flex-wrap: wrap; gap: 4px 6px; list-style: none; }
-    .lq-items li { font-size: 12.5px; line-height: 1.6; padding: 1px 8px; border-radius: 4px; background: var(--bg-3); color: var(--fg-2); }
-    .lq-items li i { font-style: normal; color: var(--faint); margin-right: 5px; font-family: var(--font-title); }
-    .lq-gua { font-family: var(--font-title); letter-spacing: .1em; color: var(--fg); margin-right: 8px; white-space: nowrap; }
-    .lq-racts { margin-top: 14px; }
-    .lq-confirm { margin-top: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--bg-3); display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
-    .lq-confirm .lq-blks { padding-top: 26px; gap: 10px; perspective: 400px; }
-    .lq-confirm .blk { width: 60px; height: 24px; }
-    .lq-confirm p { flex: 1 1 14em; min-width: 0; font-family: var(--font-title); font-size: 14px; line-height: 1.8; color: var(--fg-2); letter-spacing: .04em; }
-    .lq-confirm p b { font-weight: 600; }
-    .lq-src { margin-top: 12px; font-size: 12px; line-height: 1.75; color: var(--faint); }
+/* ---------- 签出：乌丝栏里竖排四句 ---------- */
+.lq-no { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-width: 0; }
+.lq-no h2 { font-weight: 600; font-size: 20px; line-height: 36px; letter-spacing: .08em; color: var(--fg); }
+.lq-no h2:focus { outline: none; }
+.lq-no .gz { font-size: 14px; color: var(--fg-2); }
+.lq-grade { font-size: 20px; font-weight: 600; color: var(--jin); white-space: nowrap; }
+.lq-grade.bad { color: var(--zhu); }
+.lq-grade small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.lq-lot { --col: 72px; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
+.lq-slip { display: flex; flex-direction: row-reverse; justify-content: center; background: linear-gradient(90deg, var(--rule) 1px, transparent 1px) calc(50% + var(--col) / 2) 0 / var(--col) 100%; }
+.lq-slip p { display: flex; align-items: center; justify-content: center; width: var(--col); padding: 24px 0; writing-mode: vertical-rl; text-orientation: upright; }
+.lq-slip .ln { font-size: 28px; line-height: var(--col); font-weight: 500; letter-spacing: .08em; color: var(--fg); }
+.lq-slip .hd { justify-content: flex-start; font-size: 14px; color: var(--muted); }
+.lq-cf { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 0 12px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--fg-2); }
+.lq-cf .lq-blks { gap: 8px; }
+.lq-cf .blk { width: 60px; height: 23px; }
+.lq-cf b { margin-right: 6px; font-weight: 600; }
+.lq-lot.new .ln { animation: lqIn .32s var(--ease) both; }
+.lq-lot.new .ln:nth-of-type(3) { animation-delay: .07s; } .lq-lot.new .ln:nth-of-type(4) { animation-delay: .14s; } .lq-lot.new .ln:nth-of-type(5) { animation-delay: .21s; }
+@keyframes lqIn { from { opacity: 0; } }
+.lq-scale { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 12px; color: var(--faint); white-space: nowrap; }
+.lq-scale .on { color: var(--fg); }
 
-    /* —— 求签记录 —— */
-    .lq-hist { padding: 16px 20px 12px; margin-bottom: 18px; }
-    .lq-hhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .lq-hhead h3, .lq-help h3 { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .2em; }
-    .lq-hhead h3 small { font-weight: 400; font-size: 12px; color: var(--faint); letter-spacing: .08em; margin-left: 8px; }
-    .lq-hhead .fb-btn { padding: 4px 10px; font-size: 13px; }
-    .lq-hlist { list-style: none; margin-top: 6px; }
-    .lq-hlist li { display: flex; align-items: center; border-top: 1px dashed var(--rule); }
-    .lq-hlist li.none { display: block; padding: 12px 2px; color: var(--faint); font-size: 13px; }
-    .lq-hlist .hi { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 9px 4px; text-align: left; font-size: 13px; color: var(--fg-2); }
-    .lq-hlist .hi:hover b { color: var(--zi-2); }
-    .lq-hlist .hi.on { background: rgba(122, 91, 192, .1); }
-    .lq-hlist time { font-size: 12px; color: var(--faint); letter-spacing: .02em; white-space: nowrap; }
-    .lq-hlist .nm { font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .1em; white-space: nowrap; }
-    .lq-hlist b { font-family: var(--font-title); font-weight: 600; color: var(--fg); letter-spacing: .12em; white-space: nowrap; }
-    .lq-hlist .g { font-family: var(--font-title); font-size: 12.5px; color: var(--tc); white-space: nowrap; }
-    .lq-hlist .ok { color: var(--lv); font-size: 12px; white-space: nowrap; }
-    .lq-hlist .q { flex: 1 1 8em; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .lq-hlist .x { padding: 6px 10px; font-size: 17px; line-height: 1; color: var(--faint); }
-    .lq-hlist .x:hover { color: var(--zhu); }
+/* ---------- 旁注 ---------- */
+.lq-bai { font-size: 16px; line-height: 28px; color: var(--fg); }
+.lq-dian { font-family: var(--font-title); }
+.lq-yu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.lq-yu > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); line-height: 24px; }
+.lq-yu > .w { grid-column: 1 / -1; }
+.lq-yu dt, .lq-bei dt { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
+.lq-bei > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); padding: 2px 0; }
+.lq-bei dt { display: flex; align-items: center; gap: 3px; height: 22px; font-size: 14px; color: var(--fg); }
+.lq-bei svg { width: 31px; height: 12px; overflow: visible; } .lq-bei svg + svg { margin-right: 6px; }
+.lq-bei .hair { display: none; } .lq-bei .ln { stroke-width: 3; }
+.lq-src { font-size: 12px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
 
-    /* —— 口径 —— */
-    .lq-help { padding: 16px 20px; }
-    .lq-help h3 + ul { margin-top: 8px; }
-    .lq-help ul { padding: 0; }
-    .lq-help li { list-style: none; padding-left: 14px; position: relative; font-size: 13px; line-height: 1.9; color: var(--fg-2); }
-    .lq-help li::before { content: ""; position: absolute; left: 0; top: .9em; width: 5px; height: 5px; border-radius: 50%; background: var(--zi-2); }
-    .lq-help b { font-family: var(--font-title); color: var(--fg); font-weight: 600; margin-right: 4px; }
-    .lq-help a { word-break: break-all; }
+/* ---------- 求签记录 ---------- */
+.lq-hist { padding: 0 16px 8px; }
+.lq-hist ol { list-style: none; }
+.lq-hist li { display: flex; align-items: center; border-top: 1px solid var(--rule); }
+.lq-hist .none { padding: 10px 0; font-size: 14px; color: var(--faint); }
+.lq-hist .hi { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-height: 40px; padding: 8px 0; text-align: left; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); }
+.lq-hist .hi b { font-weight: 600; color: var(--fg); }
+.lq-hist .hi:hover b, .lq-hist .hi.on b { color: var(--zi-2); }
+.lq-hist time { font-size: 12px; color: var(--faint); }
+.lq-hist .ok { font-size: 12px; color: var(--lv); }
+.lq-hist .q { flex: 1 1 8em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.lq-hist .x { flex: none; width: 40px; height: 40px; font-size: 16px; line-height: 1; color: var(--faint); }
+.lq-hist .x:hover { color: var(--zhu); }
+.lq-hist .fb-btn { margin-left: -14px; }
 
-    @media (max-width: 860px) {
-      .lq-now { grid-template-columns: minmax(0, 1fr); }
-      .lq-set { padding: 5px 12px; font-size: 13.5px; letter-spacing: .08em; }
-      .lq-stage { padding: 14px 12px 16px; margin-bottom: 14px; }
-      .lq-steps { gap: 5px; }
-      .lq-steps li { font-size: 12px; letter-spacing: .06em; gap: 4px; }
-      .lq-steps li + li::before { width: 10px; }
-      .lq-steps li b { width: 20px; height: 20px; font-size: 11px; }
-      .lq-scene { gap: 24px; padding-top: 60px; }
-      .lq-blks { gap: 10px; padding-top: 34px; }
-      .blk { width: 68px; height: 27px; }
-      .lq-cap { gap: 10px; }
-      .lq-cap span { min-width: 68px; }
-      .lq-tube .tube { width: 94px; height: 176px; }
-      .lq-stick { top: 37px; width: 15px; height: 108px; margin-left: -7.5px; }
-      .lq-tube.hex .lq-stick { width: 10px; margin-left: -5px; top: 44px; }
-      .lq-stick span { font-size: 11px; margin-top: 18px; }
-      .lq-say { font-size: 14px; }
-      .lq-acts .fb-btn { min-width: 0; flex: 1 1 auto; }
-      .lq-result { padding: 16px 14px; margin-bottom: 14px; }
-      .lq-rgrid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-      .lq-slip p { padding: 0 7px; }
-      .lq-slip .ln { font-size: 21px; letter-spacing: .26em; }
-      .lq-rtitle h2 { font-size: 21px; }
-      .lq-racts .fb-btn { flex: 1 1 auto; padding: 9px 10px; }
-      .lq-hist, .lq-help { padding: 14px 14px 10px; }
-    }
-  </style>
+@media (max-width: 1080px) {
+  /* 次序：版框、旁注（3）、记录、出处；还没签出时记录在旁注前 */
+  .lq-pan { order: 1; }
+  .fb-side > section:first-child { padding-top: 0; }
+  .lq-rec { order: 4; }
+  .fb-side > .lq-cite { order: 5; }
+  [data-view="rite"] ~ .lq-rec { order: 2; }
+}
+@media (max-width: 860px) {
+  .lq-now { flex-direction: column; align-items: stretch; }
+  .lq-sets { margin-right: -12px; padding-right: 24px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .lq-sets::-webkit-scrollbar { display: none; }
+  .lq-set { min-height: 40px; }
+  .lq-now #qIn { flex: none; }
+  .lq-body { min-height: 330px; margin: 0 -5px; }
+  .lq-steps li + li { margin-left: 36px; }
+  .lq-steps li + li::before { right: calc(100% + 10px); width: 16px; }
+  .lq-rite { padding: 0 12px 12px; }
+  .lq-scene { gap: 32px; }
+  .lq-blks { gap: 10px; }
+  .blk { width: 82px; height: 31.5px; }
+  .lq-cap { gap: 10px; margin-top: 8px; }
+  .lq-cap span { min-width: 82px; }
+  .tube { width: 92px; height: 172px; margin-top: 44px; }
+  .lq-say { margin-top: 8px; font-size: 14px; }
+  .lq-acts { width: 100%; margin-top: 8px; }
+  .lq-lot { --col: 56px; }
+  .lq-slip p { padding: 16px 0; }
+  .lq-cf { gap: 10px; min-height: 56px; }
+  .lq-cf .blk { width: 48px; height: 18.5px; }
+  .lq-scale { flex-basis: 100%; margin: 0 0 8px 14px; }
+}
+</style>
 </head>
 <body data-tool="lingqian">
-<!-- 筊杯的渐层：全页共用 -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="lqFlat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CB5A44"/><stop offset="1" stop-color="#9E352A"/></linearGradient>
-    <radialGradient id="lqRound" cx="50%" cy="28%" r="78%"><stop offset="0" stop-color="#E8846A"/><stop offset=".55" stop-color="#B4402F"/><stop offset="1" stop-color="#6E2018"/></radialGradient>
-    <linearGradient id="lqWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5C3D24"/><stop offset=".42" stop-color="#9C6E40"/><stop offset=".6" stop-color="#A9794A"/><stop offset="1" stop-color="#5A3B22"/></linearGradient>
-    <linearGradient id="lqHexTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B98955"/><stop offset="1" stop-color="#8E6337"/></linearGradient>
-  </defs>
-</svg>
+
 <main class="fb-main">
-  <header class="fb-head">
-    <div class="fb-seal" aria-hidden="true">签</div>
-    <div>
-      <h1 class="fb-title">灵签</h1>
-      <p class="fb-sub">默念所问 · 掷筊请示 · 摇签筒 · 签出解签</p>
-    </div>
-  </header>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">签</div><h1 class="fb-title">灵签</h1></header>
 
-  <section class="fb-now lq-now" aria-label="求签">
-    <div class="lq-ask">
-      <div class="lq-sets" id="setBox" role="radiogroup" aria-label="签种"></div>
-      <p class="lq-setnote" id="setNote"></p>
-      <div class="lq-q">
-        <label class="fb-label" for="qIn">默念所问<small>可不写；写了只存在这台设备</small></label>
-        <input type="text" id="qIn" maxlength="60" autocomplete="off" placeholder="一签只问一事，例：这次换工作顺不顺？">
-      </div>
-    </div>
-    <div class="fb-now-ctrl lq-ctrl">
-      <button type="button" class="fb-btn primary block" id="startBtn">掷筊请示</button>
-      <button type="button" class="fb-btn" id="skipBtn">跳过仪式，直接抽</button>
-      <p class="fb-fine" id="ctrlNote"></p>
-    </div>
+  <section class="fb-now lq-now" data-fold aria-label="签种与所问">
+    <div class="lq-sets" id="setBox" role="radiogroup" aria-label="签种"></div>
+    <input type="text" id="qIn" maxlength="60" autocomplete="off" placeholder="所问" aria-label="所问">
   </section>
 
-  <section class="fb-card lq-stage" id="stage" aria-label="求签过程">
-    <ol class="lq-steps" id="steps">
-      <li data-step="ask"><b>一</b>默念</li>
-      <li data-step="jiao"><b>二</b>掷筊</li>
-      <li data-step="tube"><b>三</b>摇签</li>
-      <li data-step="out"><b>四</b>签出</li>
-    </ol>
-    <div class="lq-scene" id="scene" aria-hidden="true">
-      <div class="lq-jiao" id="jiaoBox">
-        <div class="lq-blks" id="blks"></div>
-        <div class="lq-cap" id="jiaoCap"></div>
-        <div class="lq-streak" id="streak"><i></i><i></i><i></i></div>
-      </div>
-      <div class="lq-tube" id="tubeBox">
-        <div class="tube"><div class="tube-in" id="tubeIn">
-          <svg class="back round" viewBox="0 0 112 210">
-            <ellipse cx="56" cy="64" rx="44" ry="11" fill="#1B1410"/>
-            <g class="sticks" id="sticks">
-              <g transform="rotate(-9 56 64)"><rect x="25" y="14" width="7" height="60" rx="2" fill="#D9C08A"/><rect x="25" y="14" width="7" height="8" rx="2" fill="#C8584A"/></g>
-              <g transform="rotate(-4 56 64)"><rect x="35" y="4" width="7" height="70" rx="2" fill="#E6D2A2"/><rect x="35" y="4" width="7" height="8" rx="2" fill="#C8584A"/></g>
-              <g transform="rotate(3 56 64)"><rect x="46" y="10" width="7" height="64" rx="2" fill="#D4B87F"/><rect x="46" y="10" width="7" height="8" rx="2" fill="#C8584A"/></g>
-              <g transform="rotate(-1 56 64)"><rect x="57" y="0" width="7" height="74" rx="2" fill="#EAD8AA"/><rect x="57" y="0" width="7" height="8" rx="2" fill="#C8584A"/></g>
-              <g transform="rotate(6 56 64)"><rect x="67" y="8" width="7" height="66" rx="2" fill="#DCC48F"/><rect x="67" y="8" width="7" height="8" rx="2" fill="#C8584A"/></g>
-              <g transform="rotate(11 56 64)"><rect x="77" y="16" width="7" height="58" rx="2" fill="#D0B27A"/><rect x="77" y="16" width="7" height="8" rx="2" fill="#C8584A"/></g>
-            </g>
-          </svg>
-          <div class="lq-stick" id="stick"><span id="stickNo">一</span></div>
-          <svg class="front round" viewBox="0 0 112 210">
-            <path d="M12 64 A44 11 0 0 0 100 64 L96 194 A40 10 0 0 1 16 194 Z" fill="url(#lqWood)"/>
-            <path d="M13.5 90 A43 10 0 0 0 98.5 90" fill="none" stroke="#3E2816" stroke-width="3"/>
-            <path d="M15.5 176 A41 10 0 0 0 96.5 176" fill="none" stroke="#3E2816" stroke-width="3"/>
-            <ellipse cx="56" cy="64" rx="44" ry="11" fill="none" stroke="rgba(255,236,210,.22)" stroke-width="1.2"/>
-            <text id="tubeLab1" x="56" y="122" text-anchor="middle" font-size="17" font-weight="600" fill="#E8C979" font-family="Noto Serif SC, serif">灵</text>
-            <text id="tubeLab2" x="56" y="146" text-anchor="middle" font-size="17" font-weight="600" fill="#E8C979" font-family="Noto Serif SC, serif">签</text>
-          </svg>
-          <svg class="front hexf" viewBox="0 0 112 210">
-            <polygon points="14,62 34,74 34,196 14,184" fill="#5C3D24"/>
-            <polygon points="78,74 98,62 98,184 78,196" fill="#62422A"/>
-            <polygon points="34,74 78,74 78,196 34,196" fill="url(#lqWood)"/>
-            <polygon points="14,62 34,50 78,50 98,62 78,74 34,74" fill="url(#lqHexTop)"/>
-            <ellipse cx="56" cy="62" rx="6" ry="3" fill="#1B1410"/>
-            <rect x="40" y="96" width="32" height="74" rx="2" fill="#F0E4C8"/>
-            <text x="56" y="124" text-anchor="middle" font-size="15" font-weight="600" fill="#9E352A" font-family="Noto Serif SC, serif">御</text>
-            <text x="56" y="146" text-anchor="middle" font-size="15" font-weight="600" fill="#9E352A" font-family="Noto Serif SC, serif">籤</text>
-            <text x="56" y="163" text-anchor="middle" font-size="7.5" fill="#6E4A2A" font-family="Noto Serif SC, serif">浅草寺</text>
-          </svg>
-        </div></div>
-        <div class="lq-cap" id="tubeCap"><span>签筒</span></div>
-      </div>
+  <div class="fb-leaf lq-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan lq-pan" id="stage" data-view="rite" aria-label="求签">
+        <div class="fb-ph">
+          <ol class="lq-steps on-rite" id="steps">
+            <li data-step="ask">默念</li>
+            <li data-step="jiao">掷筊</li>
+            <li data-step="tube">摇签</li>
+            <li data-step="out">签出</li>
+          </ol>
+          <div class="lq-no on-lot" id="lotNo"></div>
+          <span class="end on-lot"></span>
+          <button type="button" class="fb-btn primary on-lot" id="copyBtn">复制</button>
+        </div>
+        <div class="lq-body">
+          <div class="lq-rite on-rite">
+            <div class="lq-scene" id="scene" aria-hidden="true">
+              <div class="lq-jiao" id="jiaoBox">
+                <div class="lq-blks" id="blks"></div>
+                <div class="lq-cap" id="jiaoCap"></div>
+                <div class="lq-streak" id="streak"><i></i><i></i><i></i><span id="tossNum"></span></div>
+              </div>
+              <div class="lq-tube" id="tubeBox">
+                <div class="tube"><div class="tube-in" id="tubeIn">
+                  <svg class="back round" viewBox="0 0 112 210">
+                    <ellipse class="kou" cx="56" cy="64" rx="42" ry="9"/><path class="ln" d="M14 64A42 9 0 0 1 98 64"/>
+                    <g id="sticks">
+                      <g transform="rotate(-10 56 72)"><rect class="qian" x="25" y="18" width="7" height="56"/><rect class="tou" x="25" y="18" width="7" height="8"/></g>
+                      <g transform="rotate(-5 56 72)"><rect class="qian" x="35" y="7" width="7" height="68"/><rect class="tou" x="35" y="7" width="7" height="8"/></g>
+                      <g transform="rotate(8 56 72)"><rect class="qian" x="70" y="12" width="7" height="62"/><rect class="tou" x="70" y="12" width="7" height="8"/></g>
+                      <g transform="rotate(12 56 72)"><rect class="qian" x="79" y="21" width="7" height="52"/><rect class="tou" x="79" y="21" width="7" height="8"/></g>
+                      <g transform="rotate(2 56 72)"><rect class="qian" x="46" y="14" width="7" height="61"/><rect class="tou" x="46" y="14" width="7" height="8"/></g>
+                      <g transform="rotate(-1 56 72)"><rect class="qian" x="59" y="2" width="7" height="73"/><rect class="tou" x="59" y="2" width="7" height="8"/></g>
+                    </g>
+                  </svg>
+                  <div class="lq-out"><div class="lq-stick" id="stick"><span id="stickNo">一</span></div></div>
+                  <svg class="front round" viewBox="0 0 112 210">
+                    <path class="mu" d="M14 64A42 9 0 0 0 98 64L95 196A39 8 0 0 1 17 196Z"/>
+                    <path class="mu2" d="M14.4 82A42 9 0 0 0 97.6 82L97.4 92A41 9 0 0 1 14.6 92ZM16.6 178A39 8 0 0 0 95.4 178L95.2 188A39 8 0 0 1 16.8 188Z"/>
+                    <path class="hair" d="M24 100L26 184M32 103L33 188M80 103L79 188M88 100L86 184M92 98L90 181"/>
+                    <path class="ln" d="M14.4 82A42 9 0 0 0 97.6 82M14.6 92A41 9 0 0 0 97.4 92M16.6 178A39 8 0 0 0 95.4 178M16.8 188A39 8 0 0 0 95.2 188"/>
+                    <path class="ln" d="M14 64A42 9 0 0 0 98 64L95 196A39 8 0 0 1 17 196Z"/>
+                  </svg>
+                  <svg class="front hexf" viewBox="0 0 112 210">
+                    <path class="mu2" d="M16 62L36 74V200L16 188ZM96 62L76 74V200L96 188Z"/>
+                    <path class="mu" d="M36 74H76V200H36ZM16 62L36 50H76L96 62L76 74H36Z"/>
+                    <path class="hair" d="M21 71V184M27 75V188M91 71V184M85 75V188"/>
+                    <path class="ln" d="M16 62L36 50H76L96 62L76 74H36ZM16 62V188L36 200H76L96 188V62M36 74V200M76 74V200M16 74L36 86H76L96 74M16 176L36 188H76L96 176"/>
+                    <ellipse class="kou ln" cx="56" cy="62" rx="9" ry="3.6"/>
+                  </svg>
+                  <span class="lq-lab" id="tubeLab"></span>
+                </div></div>
+                <div class="lq-cap" id="tubeCap"></div>
+                <div class="lq-streak"></div>
+              </div>
+            </div>
+            <p class="lq-say" id="say" aria-live="polite"></p>
+            <div class="lq-acts"><button type="button" class="fb-btn primary block" id="startBtn"></button></div>
+          </div>
+          <div class="lq-lot on-lot" id="result" aria-label="签诗"></div>
+        </div>
+        <div class="fb-pf" id="foot"></div>
+      </section>
+
+      <details class="fb-card fb-more lq-rec" data-keep="lqhist">
+        <summary>求签记录<small id="histNum"></small></summary>
+        <div class="lq-hist">
+          <ol id="histList"></ol>
+          <button type="button" class="fb-btn ghost" id="histClear" hidden>清空</button>
+        </div>
+      </details>
     </div>
-    <p class="lq-say" id="say" aria-live="polite"></p>
-    <div class="lq-acts" id="acts"></div>
-  </section>
 
-  <section class="fb-card lq-result" id="result" aria-label="签出" hidden></section>
-
-  <section class="fb-card lq-hist" aria-label="求签记录">
-    <div class="lq-hhead">
-      <h3>求签记录<small>最新在前 · 只存在这台设备</small></h3>
-      <button type="button" class="fb-btn ghost" id="histClear" hidden>清空</button>
-    </div>
-    <ol class="lq-hlist" id="histList"></ol>
-  </section>
-
-  <section class="fb-card lq-help" aria-label="签诗出处">
-    <h3>签诗出处</h3>
-    <ul id="srcList"></ul>
-  </section>
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
+    <aside class="fb-side" id="side" aria-label="旁注"></aside>
+  </div>
 </main>
 
 <script src="/fabao/fabao.js?v=31"></script>
@@ -358,17 +306,20 @@ const S = {
   set: (LQ.set(Q.get('set')) && Q.get('set')) || (LQ.set(store.get(LS_SET, '')) ? store.get(LS_SET, '') : 'guanyin'),
   step: 'ask',          // ask 默念 · jiao 掷筊 · tube 摇签 · out 签出
   mode: null,           // rite 三圣杯 · skip 跳过 · temple 浅草寺不掷筊
-  rite: null, last: null, busy: false, auto: false, drawn: null,
-  view: null,           // 结果卡上的这一签 { s, n, t, q, r, k, c }，有 t 的是记录里的
+  rite: null, last: null, busy: false, auto: false,
+  view: null,           // 版框里翻开的这一签 { s, n, t, q, r, k, c }，有 t 的是记录里的
   script: store.get(LS_SCRIPT, 's') === 't' ? 't' : 's',
-  cf: null              // 签出后掷筊确认：null | 'busy' | 'sheng' | 'xiao' | 'yin'
+  cf: null, cfToss: null    // 签出后掷筊确认：null | 'busy' | 'sheng' | 'xiao' | 'yin'，与那一掷
 };
 const D = () => LQ.set(S.set);
 const saveHist = () => store.set(LS_HIST, hist);
 
 /* ================ 筊杯 ================ */
-const BLK = 'M4 36 C 8 -4, 92 -4, 96 36 C 80 32, 20 32, 4 36 Z';   // 半月形：上缘圆鼓，下缘近平
-const blkHTML = () => `<div class="blk"><div class="face yang"><svg viewBox="0 0 100 40"><path d="${BLK}" fill="url(#lqFlat)"/><path d="M13 31.5 C 18 5, 82 5, 87 31.5 C 72 29, 28 29, 13 31.5 Z" fill="none" stroke="rgba(255,228,208,.34)" stroke-width="1.3"/><path d="M28 19 C 42 15, 58 15, 72 19 M34 25 C 45 22, 55 22, 66 25" fill="none" stroke="rgba(80,20,12,.3)" stroke-width="1"/></svg></div><div class="face yin"><svg viewBox="0 0 100 40"><path d="${BLK}" fill="url(#lqRound)"/><ellipse cx="50" cy="12" rx="27" ry="5" fill="rgba(255,238,224,.26)"/></svg></div></div>`;
+// 弯月形，两头尖：平面（阳）是素木，凸面（阴）是朱漆，随形刻三道弧
+const BLK = 'M4 41C9 15 33 3 60 3S111 15 116 41C99 36 80 34 60 34S21 36 4 41Z';
+const FACES = ['M17 32C27 17 42 11 60 11S93 17 103 32M28 31C36 22 47 18 60 18S84 22 92 31M41 30C47 26 53 25 60 25S73 26 79 30', 'M13 34C21 17 39 9 60 9S99 17 107 34C92 30 77 29 60 29S28 30 13 34Z'];
+const face = f => `<svg class="${f ? 'yang' : 'yin'}" viewBox="0 0 120 46" aria-hidden="true"><path class="b" d="${BLK}"/><path class="hair" d="${FACES[f]}"/><path class="ln" d="${BLK}"/></svg>`;
+const blkHTML = () => `<div class="blk"><div class="face yang">${face(1)}</div><div class="face yin">${face(0)}</div></div>`;
 function makeBlocks(box) { box.innerHTML = blkHTML() + blkHTML(); return [...box.querySelectorAll('.blk')]; }
 // 落定：face 1 = 阳（平面朝上，rotateX 0），0 = 阴（凸面朝上，rotateX 180）；只转外观，结果早已定
 function place(el, face) { el._rx = face ? 0 : 180; el._rz = el._rz || 0; el.style.transform = `rotateX(${el._rx}deg) rotateZ(${el._rz}deg)`; }
@@ -376,15 +327,15 @@ function flip(el, face, dur, delay) {
   const from = el._rx || 0, end = face ? 0 : 180;
   const spins = 2 + Math.floor(Math.random() * 2);
   const to = from + spins * 360 + (((end - from) % 360) + 360) % 360;
-  const z0 = el._rz || 0, z = Math.round(Math.random() * 36 - 18);
+  const z0 = el._rz || 0, z = Math.round(Math.random() * 24 - 12);
   el._rx = to % 360; el._rz = z;
   if (calm() || !el.animate) { place(el, face); return Promise.resolve(); }
-  const lift = -(52 + Math.random() * 22);
+  const lift = -(44 + Math.random() * 14);
   const a = el.animate([
     { transform: `translateY(0) rotateX(${from}deg) rotateZ(${z0}deg)` },
     { transform: `translateY(${lift}px) rotateX(${from + (to - from) * .55}deg) rotateZ(${(z0 + z) / 2}deg)`, offset: .45 },
     { transform: `translateY(0) rotateX(${to}deg) rotateZ(${z}deg)`, offset: .8 },
-    { transform: `translateY(-7px) rotateX(${to}deg) rotateZ(${z}deg)`, offset: .9 },
+    { transform: `translateY(-4px) rotateX(${to}deg) rotateZ(${z}deg)`, offset: .9 },
     { transform: `translateY(0) rotateX(${to}deg) rotateZ(${z}deg)` }
   ], { duration: dur, delay: delay || 0, easing: 'cubic-bezier(.3,.62,.4,1)', fill: 'forwards' });
   return new Promise(res => { a.onfinish = a.oncancel = () => { place(el, face); a.cancel(); res(); }; });
@@ -417,11 +368,11 @@ function stickOut(L) {
   const st = $('stick'), hex = D().rite === 'none';
   $('stickNo').textContent = LQ.cn(L.n);
   $('tubeBox').classList.add('out');
-  const h = st.offsetHeight || 128, up = Math.round(h * (hex ? .55 : .67));   // 手机上签短一些，升得也少一些
+  const h = st.offsetHeight || 128, up = Math.round(h * (hex ? .76 : .67));   // 手机上签短一些，升得也少一些
   const end = hex ? `translateY(${-up}px) rotate(0deg)` : `translateY(${-up}px) rotate(7deg)`;
   if (calm() || !st.animate) { st.style.transform = end; return Promise.resolve(); }
-  const a = st.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(${-Math.round(up * 1.16)}px) rotate(${hex ? 0 : 4}deg)`, offset: .7 }, { transform: end }],
-    { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  const a = st.animate([{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(${-Math.round(up * 1.08)}px) rotate(${hex ? 0 : 4}deg)`, offset: .7 }, { transform: end }],
+    { duration: 480, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   return new Promise(res => { a.onfinish = () => { st.style.transform = end; a.cancel(); res(); }; a.oncancel = res; });
 }
 
@@ -459,24 +410,35 @@ function onMotion(e) {
 }
 
 /* ================ 画面 ================ */
-function renderSets() {
-  $('setBox').innerHTML = SETS.map(x => `<button type="button" class="lq-set" role="radio" data-set="${x.id}" aria-checked="${x.id === S.set}" title="${esc(x.name + '：' + x.origin)}">${esc(x.short)}<small>${x.alias ? esc(x.alias) + ' · ' : ''}${x.count}</small></button>`).join('');
-  const d = D();
-  $('setNote').innerHTML = `<b>${esc(d.name)}</b>${esc(d.origin)}`;
-  const temple = d.rite === 'none';
-  $('startBtn').textContent = temple ? '摇签筒' : '掷筊请示';
-  $('skipBtn').hidden = temple;
-  $('ctrlNote').innerHTML = (temple
-    ? '浅草寺的习俗：心中默念所问，直接摇签筒（おみくじ箱），得签号再取签纸；凶签可结在寺里的签架上留下。'
-    : '先在心里报上姓名、住处与所问之事，再掷筊请示：连得三次圣杯才去抽签。') +
-    (SEED ? `<br><span class="lq-seed">固定种子 ?seed=${esc(SEED)}：同一种子抽出同一串结果。</span>` : '');
-  $('tubeBox').classList.toggle('hex', temple);
-  $('tubeCap').innerHTML = `<span>${temple ? 'おみくじ箱' : '签筒'}</span>`;
+$('setBox').innerHTML = SETS.map(x => `<button type="button" class="lq-set" role="radio" data-set="${x.id}">${esc(x.short)}<small>${x.count}</small></button>`).join('');
+function markSets() {
+  const box = $('setBox');
+  box.querySelectorAll('[data-set]').forEach(b => {
+    const on = b.dataset.set === S.set;
+    b.setAttribute('aria-checked', on);
+    if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2;   // 手机上一排放不下，选中的滑到中间
+  });
 }
 const KTXT = k => `<b class="k-${k}">${LQ.KIND[k].name}</b>`;
+const off = c => c ? ' aria-disabled="true"' : '';
+const btn = (act, text, cls, dead) => `<button type="button" class="fb-btn${cls ? ' ' + cls : ''}" data-act="${act}"${off(dead)}>${text}</button>`;
+// 按钮重画前记下焦点在哪一个，画完放回去
+function keepFocus(box, draw) {
+  const a = document.activeElement, act = a && box.contains(a) && a.dataset ? a.dataset.act : null;
+  draw();
+  if (act) { const nb = box.querySelector(`[data-act="${act}"]`); if (nb) nb.focus({ preventScroll: true }); }
+}
+// 版框里只有一样：没签出是求签的过程，签出后是签诗
 function renderStage() {
-  const d = D(), temple = d.rite === 'none', st = S.step;
-  // 步骤条
+  $('stage').dataset.view = S.view ? 'lot' : 'rite';
+  if (S.view) renderResult(); else renderRite();
+  renderFoot(); renderSide(); renderSum();
+  document.querySelectorAll('#histList .hi').forEach(b => b.classList.toggle('on', !!S.view && +b.dataset.t === S.view.t));
+}
+function renderSum() { F.sum([(S.view ? LQ.set(S.view.s) : D()).name, S.view ? S.view.q : $('qIn').value.trim()].filter(Boolean).join(' · ')); }
+function renderRite() {
+  const d = D(), temple = d.rite === 'none', st = S.step, r = S.rite, k = S.last && S.last.kind;
+  // 步骤
   const order = temple ? ['ask', 'tube', 'out'] : ['ask', 'jiao', 'tube', 'out'];
   const at = order.indexOf(st);
   $('steps').querySelectorAll('li').forEach(li => {
@@ -486,96 +448,119 @@ function renderStage() {
     if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     li.classList.toggle('done', i >= 0 && i < at);
   });
-  temple ? $('steps').querySelectorAll('li:not([hidden]) b').forEach((b, i) => { b.textContent = '一二三'[i]; })
-         : $('steps').querySelectorAll('li b').forEach((b, i) => { b.textContent = '一二三四'[i]; });
-  // 场景：当前这一样亮，另一样淡
+  // 器物：当前这一样亮，另一样淡
   $('jiaoBox').hidden = temple;
-  $('jiaoBox').classList.toggle('dim', st === 'tube' || st === 'out');
+  $('jiaoBox').classList.toggle('dim', st === 'tube');
   $('tubeBox').classList.toggle('dim', st === 'jiao');
-  const streak = S.rite ? S.rite.streak : 0;
+  $('tubeBox').classList.toggle('hex', temple);
+  $('tubeLab').textContent = d.short;
+  $('tubeCap').innerHTML = `<span>${temple ? 'おみくじ箱' : '签筒'}</span>`;
   $('streak').style.visibility = st === 'jiao' ? '' : 'hidden';
-  $('streak').querySelectorAll('i').forEach((i, n) => i.classList.toggle('on', n < streak));
-  $('jiaoCap').innerHTML = S.last && st === 'jiao'
-    ? [S.last.a, S.last.b].map(f => `<span class="${f ? 'yang' : 'yin'}">${LQ.FACE[f]}${f ? ' · 平面' : ' · 凸面'}</span>`).join('')
-    : '<span>筊杯一对</span>';
-  // 说明
-  let say = '';
-  if (st === 'ask') say = temple
-    ? '捧起おみくじ箱，心中默念所问，再点「摇签筒」。'
-    : '心中默念：自己的姓名、住处，与所问之事（一签只问一事）。<small>想好了就点「掷筊请示」；不掷筊也可以「跳过仪式，直接抽」。</small>';
-  else if (st === 'jiao') {
-    const r = S.rite, k = S.last && S.last.kind;
-    if (!k) say = '双手合起筊杯，在胸前再默念一遍所问，然后掷下。<small>须连得三次圣杯（一阴一阳）才去抽签。</small>';
-    else if (k === 'sheng') say = r.done() ? `${KTXT(k)}：连得三次圣杯，神明应允。<small>请摇签筒。</small>` : `${KTXT(k)}：一阴一阳，神明应允。已连得 <b>${r.streak}</b> 次，还要 ${r.need - r.streak} 次。`;
-    else say = `${KTXT(k)}：${LQ.KIND[k].look}，${LQ.KIND[k].mean}。<small>连数归零，从头再掷。${r.tosses >= 12 && !S.auto ? '已掷 ' + r.tosses + ' 次：可以稍歇，把所问想得更具体些，或直接摇签。' : ''}</small>`;
-  } else if (st === 'tube') {
-    say = temple ? '摇几下おみくじ箱，倒过来，从小孔里摇出一支签。' : S.mode === 'skip' ? '不掷筊，直接摇签。' : '签筒前低后高，轻轻摇晃，直到一支签跳出来。';
-    if (Motion.on) say += '<small>摇三下手机也行。</small>';
-  } else if (st === 'out' && S.drawn) {
-    const L = LQ.lot(S.drawn.s, S.drawn.n), x = LQ.set(S.drawn.s);
-    if (L) say = `签出：<b>${esc(x.short)} · ${LQ.label(x, L.n)}</b>（${esc(LQ.grade(x, L))}）<small>签诗与白话解在下方。</small>`;
-  }
+  $('streak').querySelectorAll('i').forEach((i, n) => i.classList.toggle('on', n < (r ? r.streak : 0)));
+  $('tossNum').textContent = r && r.tosses ? `已掷 ${r.tosses} 次` : '';
+  $('jiaoCap').innerHTML = k && st === 'jiao'
+    ? [S.last.a, S.last.b].map(f => `<span><b>${LQ.FACE[f]}</b>${f ? '平面' : '凸面'}</span>`).join('')
+    : '<span>筊杯</span>';
+  // 一句话
+  let say = temple ? '默念所问，一签只问一事' : '默念姓名、住处与所问，一签只问一事';
+  if (st === 'jiao') say = !k ? '连得三次圣杯，方可抽签'
+    : k !== 'sheng' ? KTXT(k) + LQ.KIND[k].mean
+    : KTXT(k) + LQ.KIND[k].mean + (r.done() ? '，请摇签筒' : `，还要 ${r.need - r.streak} 次`);
+  else if (st === 'tube') say = (temple ? '摇箱，从小孔里倒出一支' : S.mode === 'skip' ? '不掷筊，直接摇签' : '筒口前低后高，轻摇至一支签跳出') + (Motion.on ? '；摇三下手机也行' : '');
   $('say').innerHTML = say;
   renderActs();
 }
-// 按钮重画前记下焦点在哪一个，画完放回去（键盘连按「掷 筊」不掉焦点）
-function keepFocus(box, draw) {
-  const a = document.activeElement, act = a && box.contains(a) && a.dataset ? a.dataset.act : null;
-  draw();
-  if (act) { const nb = box.querySelector(`[data-act="${act}"]`); if (nb) nb.focus({ preventScroll: true }); }
-}
-const off = c => c ? ' aria-disabled="true"' : '';
+// 当下该做的那一步，始终是同一个钮
 function renderActs() {
-  const st = S.step, b = S.busy;
+  const st = S.step, b = $('startBtn');
+  [b.dataset.act, b.textContent] = st === 'jiao' ? ['toss', '掷筊'] : st === 'tube' ? ['shake', '摇签筒'] : ['start', D().rite === 'none' ? '请签筒' : '掷筊请示'];
+  if (S.busy || (st === 'jiao' && S.auto)) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+}
+function renderFoot() {
+  const v = S.view, st = S.step;
   let h = '';
-  if (st === 'jiao') {
-    h = `<button type="button" class="fb-btn primary" data-act="toss"${off(b || S.auto)}>掷 筊</button>` +
-        `<button type="button" class="fb-btn" data-act="auto">${S.auto ? '停' : '连掷到三圣杯'}</button>` +
-        `<button type="button" class="fb-btn ghost" data-act="jump"${off(b)}>跳过，直接摇签</button>`;
-  } else if (st === 'tube') {
-    h = `<button type="button" class="fb-btn primary" data-act="shake"${off(b)}>摇签筒</button>`;
-    if (Motion.can && Motion.perm && !Motion.on && !Motion.denied) h += `<button type="button" class="fb-btn" data-act="motion">开启摇一摇</button>`;
-  } else if (st === 'out') {
-    h = `<button type="button" class="fb-btn ghost" data-act="again">再求一签</button>`;
+  if (v) {
+    const x = LQ.set(v.s), L = LQ.lot(v.s, v.n), g = LQ.grade(x, L);
+    h = btn('ai', '问 AI', 'ghost') + btn('share', '分享图', 'ghost') + (L.pt ? btn('script', S.script === 't' ? '看简体' : '看繁体', 'ghost') : '') + btn('again', '再求一签', 'ghost') +
+      `<span class="lq-scale" aria-label="${x.scale ? '本套等级' : '倾向'}">${LQ.scaleOf(x).map(s => `<span${s === g ? ' class="on"' : ''}>${esc(s)}</span>`).join('')}</span>`;
+  } else {
+    if (st === 'ask') h = D().rite === 'none' ? '' : btn('skip', '跳过仪式，直接抽', 'ghost mini').replace('<button', '<button id="skipBtn"');
+    else if (st === 'jiao') h = btn('auto', S.auto ? '停' : '连掷到三圣杯', 'ghost') + btn('jump', '跳过，直接摇签', 'ghost mini', S.busy);
+    else if (st === 'tube' && Motion.can && Motion.perm && !Motion.on && !Motion.denied) h = btn('motion', '开启摇一摇', 'ghost');
+    if (SEED) h += `<span class="lq-seed">固定种子 ${esc(SEED)}</span>`;
   }
-  keepFocus($('acts'), () => { $('acts').innerHTML = h; });
+  keepFocus($('foot'), () => { $('foot').innerHTML = h; });
+}
+let sideKey = '';
+function renderSide() {
+  const v = S.view, x = v ? LQ.set(v.s) : D(), key = [x.id, v && v.n, v && v.t, v && v.c].join();
+  if (key === sideKey) return;
+  sideKey = key;
+  const sec = (h, note, body, cls) => `<section${cls ? ` class="${cls}"` : ''}><h3>${h}${note ? `<small>${note}</small>` : ''}</h3>${body}</section>`;
+  const out = [];
+  if (!v) {
+    out.push(sec(esc(x.name), `${x.count} ${x.unit}`, `<p>${esc(x.origin)}</p>`));
+    if (x.rite !== 'none') out.push(sec('筊杯', '', `<dl class="lq-bei">${[['sheng', 1, 0], ['xiao', 1, 1], ['yin', 0, 0]].map(([k, a, b]) => `<div><dt>${face(a)}${face(b)}${LQ.KIND[k].name}</dt><dd>${LQ.KIND[k].mean}</dd></div>`).join('')}</dl>`));
+  } else {
+    const L = LQ.lot(v.s, v.n), dian = L.s || (L.st || []).join('；'), meta = [];
+    out.push(sec('白话', '本站解', `<p class="lq-bai">${esc(L.j)}</p>`));
+    if (L.it && L.it.length) out.push(sec('断语', '原签所附，各宫庙用字略有出入', `<dl class="lq-yu">${L.it.map(i => `<div${i[1].length > 7 ? ' class="w"' : ''}><dt>${esc(i[0])}</dt><dd>${esc(i[1])}</dd></div>`).join('')}</dl>`));
+    if (dian) out.push(sec('典故', '', `<p class="lq-dian">${esc(dian)}</p>`));
+    if (L.gua) out.push(sec('卦象', '', `<p class="lq-dian">${esc(L.gua)}　${esc(L.el || '')}</p>`));
+    if (x.id === 'sensoji' && LQ.grade(x, L) === '凶') out.push(sec('习俗', '', '<p>浅草寺的凶签约占三成。照寺里的习俗，可把签纸结在签架（おみくじ掛け）上，把凶留在寺中；凶签是提醒，谨慎行事便会转好。</p>'));
+    if (v.q) meta.push(['所问', esc(v.q)]);
+    if (v.t) meta.push(['求签', esc([fmtT(v.t), howText(v), okText(v)].filter(Boolean).join(' · '))]);
+    if (meta.length) out.push(`<section><dl class="fb-dl">${meta.map(m => `<div><dt>${m[0]}</dt><dd>${m[1]}</dd></div>`).join('')}</dl></section>`);
+  }
+  out.push(sec('出处', '', `<p class="lq-src">${SRC[x.id]} <a href="data/${esc(x.note)}">许可</a></p>`, 'lq-cite'));
+  $('side').innerHTML = out.join('');
+}
+// 网址记着眼前这一签（?set=…&n=…），刷新还在；是记录里的哪一条，记在这一页的 history.state 里
+function keepUrl() {
+  const u = new URL(location.href), v = S.view;
+  u.searchParams.delete('n');
+  if (v) { u.searchParams.set('set', v.s); u.searchParams.set('n', v.n); }
+  else if (u.searchParams.has('set')) u.searchParams.set('set', S.set);
+  history.replaceState(v && v.t ? { t: v.t } : null, '', u);
 }
 function go(step) {
   S.step = step;
   if (step === 'tube' && Motion.can && !Motion.perm) Motion.start();   // 安卓：不用问
-  renderStage();
+  keepUrl(); renderStage();
 }
 function scrollToEl(el) {
-  const r = el.getBoundingClientRect(), top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 56;
+  const r = el.getBoundingClientRect(), top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 48;
   if (r.top < top || r.top > innerHeight * .55) el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
 }
 
 /* ================ 求签 ================ */
+// 放下眼前的这一局：不管是求到一半，还是已经签出
+function clear() { S.auto = false; S.mode = null; S.rite = null; S.last = null; S.cf = null; S.cfToss = null; S.view = null; resetStick(); }
 function start() {
   if (S.busy) return;
-  S.auto = false; S.last = null; S.cf = null;
-  resetStick();
-  if (D().rite === 'none') { S.mode = 'temple'; S.rite = null; go('tube'); }
+  clear();
+  if (D().rite === 'none') { S.mode = 'temple'; go('tube'); }
   else { S.mode = 'rite'; S.rite = new LQ.Rite(3); go('jiao'); }
   scrollToEl($('stage'));
 }
 function skip() {
   if (S.busy) return;
-  S.auto = false; S.mode = D().rite === 'none' ? 'temple' : 'skip'; S.rite = null; S.last = null; S.cf = null;
-  resetStick(); go('tube'); scrollToEl($('stage'));
+  clear();
+  S.mode = D().rite === 'none' ? 'temple' : 'skip';
+  go('tube'); scrollToEl($('stage'));
   shakeTube();
 }
 async function tossOnce(fast) {
   if (S.busy || S.step !== 'jiao' || !S.rite || S.rite.done()) return false;
-  S.busy = true; renderActs();
-  const r = LQ.toss(rnd), dur = fast ? 560 : 900;
-  await Promise.all([flip(stageBlk[0], r.a, dur, 0), flip(stageBlk[1], r.b, dur, 70)]);
+  S.busy = true; renderActs(); renderFoot();
+  const r = LQ.toss(rnd), dur = fast ? 460 : 720;
+  await Promise.all([flip(stageBlk[0], r.a, dur, 0), flip(stageBlk[1], r.b, dur, 60)]);
   buzz(14);
   const done = S.rite.push(r.kind);
   S.last = r; S.busy = false;
   if (done) { S.auto = false; buzz([20, 60, 20, 60, 30]); }
   renderStage();
-  if (done) { await wait(1000); if (S.step === 'jiao' && S.rite && S.rite.done()) go('tube'); }
+  if (done) { await wait(900); if (S.step === 'jiao' && S.rite && S.rite.done()) go('tube'); }
   return done;
 }
 async function autoToss() {
@@ -584,7 +569,7 @@ async function autoToss() {
   while (S.auto && S.step === 'jiao' && S.rite && !S.rite.done()) {
     if (S.busy) { await wait(120); continue; }
     await tossOnce(true);
-    if (S.auto) await wait(260);
+    if (S.auto) await wait(220);
   }
   S.auto = false;
   if (S.step === 'jiao') renderStage();
@@ -592,9 +577,9 @@ async function autoToss() {
 function jump() { if (S.busy) return; S.auto = false; S.mode = 'skip'; go('tube'); }
 async function shakeTube() {
   if (S.busy || S.step !== 'tube') return;
-  S.busy = true; renderActs();
+  S.busy = true; renderActs(); renderFoot();
   resetStick(); buzz(20);
-  await shakeAnim(S.mode === 'skip' && !S.rite ? 800 : 1300);
+  await shakeAnim(S.mode === 'skip' && !S.rite ? 650 : 1040);
   const d = D(), L = LQ.draw(d.id, rnd);    // 签在这一刻才定
   await stickOut(L);
   buzz([30, 40, 90]);
@@ -602,20 +587,26 @@ async function shakeTube() {
   if (S.mode === 'rite' && S.rite) rec.k = S.rite.tosses;
   const q = $('qIn').value.trim(); if (q) rec.q = q;
   hist = LQ.histAdd(hist, rec); saveHist();
-  S.busy = false; S.cf = null;
-  S.view = rec; S.drawn = rec;
-  go('out');
-  renderResult(); renderHist();
-  const h2 = $('result').querySelector('h2');
-  if (h2) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
-  await wait(350);
-  scrollToEl($('result'));
+  await wait(520);                          // 签停一停，看清签号再翻到签诗
+  S.busy = false; S.cf = null; S.cfToss = null;
+  S.view = rec;
+  $('result').classList.add('new');
+  F.openFold(false); renderHist(); go('out');
+  const h2 = $('lotNo').querySelector('h2');
+  h2.tabIndex = -1; h2.focus({ preventScroll: true });
+  scrollToEl($('stage'));
 }
 function again() {
   if (S.busy) return;
-  S.auto = false; S.mode = null; S.rite = null; S.last = null; S.cf = null;
-  resetStick(); go('ask');
-  scrollToEl(document.querySelector('.lq-now'));
+  clear(); go('ask'); F.openFold(true);
+  window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+}
+// 翻开一支签（记录里的）；一套签跟着换过去
+function open(r) {
+  clear();
+  S.set = r.s; S.view = r;
+  $('result').classList.remove('new');
+  F.openFold(false); markSets(); go('out'); scrollToEl($('stage'));
 }
 
 /* ================ 签出 ================ */
@@ -624,87 +615,46 @@ function howText(v) { return v.r ? HOW[v.r] + (v.r === 'rite' && v.k ? `（掷�
 function okText(v) { return v.c === 1 ? '签出后掷筊确认：圣杯' : v.c === 0 ? '签出后掷筊未得圣杯' : ''; }
 function isFresh(v) { return !!(v && v.t && hist[0] && hist[0].t === v.t && hist[0].s === v.s && hist[0].n === v.n); }
 function renderResult() {
-  const box = $('result'), v = S.view;
-  const x = v && LQ.set(v.s), L = v && LQ.lot(v.s, v.n);
-  if (!L) { box.hidden = true; box.innerHTML = ''; return; }
-  box.hidden = false;
-  const tone = LQ.tone(x, L), g = LQ.grade(x, L), trad = S.script === 't' && L.pt;
-  const lines = trad ? L.pt : L.p;
-  const foot = L.s || (L.gz ? L.gz : '');
-  const slip = `<div class="lq-slip tone-${tone}" lang="${trad ? 'zh-Hant' : 'zh-CN'}">
-      <p class="hd">${esc(x.short)}<b>${LQ.label(x, L.n)}</b></p>
-      ${lines.map(l => `<p class="ln">${esc(l)}</p>`).join('')}
-      ${foot ? `<p class="ft">${esc(foot)}</p>` : ''}
-      <span class="lq-stamp">${esc(g)}</span>
-    </div>`;
-  const scale = LQ.scaleOf(x).map(s => `<span class="${s === g ? 'on' : ''}">${esc(s)}</span>`).join('');
-  const rows = [];
-  if (L.s) rows.push(['典故', esc(L.s)]);
-  if (L.st && L.st.length) rows.push(['典故', esc(L.st.join('；'))]);
-  rows.push(['白话', esc(L.j), 'bai']);
-  if (L.it && L.it.length) rows.push(['断语', `<ul class="lq-items">${L.it.map(i => `<li><i>${esc(i[0])}</i>${esc(i[1])}</li>`).join('')}</ul><span class="fine">原签所附，各宫庙用字略有出入</span>`]);
-  if (L.gua) rows.push(['卦象', `<span class="lq-gua">${esc(L.gua)}</span>${esc(L.el || '')}`]);
-  if (x.id === 'sensoji' && g === '凶') rows.push(['习俗', '浅草寺的凶签约占三成。照寺里的习俗，可把签纸结在签架（おみくじ掛け）上，把凶留在寺中；凶签是提醒，谨慎行事便会转好。']);
-  if (v.q) rows.push(['所问', esc(v.q)]);
-  if (v.t) rows.push(['求签', esc([fmtT(v.t), howText(v), okText(v)].filter(Boolean).join(' · '))]);
-  const fresh = isFresh(v), canCf = fresh && x.rite !== 'none';
-  let cf = '';
-  if (canCf && S.cf) {
-    const k = S.cf;
-    const say = k === 'busy' ? '掷筊中……'
-      : k === 'sheng' ? `<b class="good">圣杯</b>：神明确认，就是这一支。`
-      : `<b class="${k === 'xiao' ? 'warn' : 'bad'}">${LQ.KIND[k].name}</b>：不是这一支。依台湾习俗，把签放回签筒，再摇一次。`;
-    cf = `<div class="lq-confirm"><div class="lq-blks" id="cfBlks"></div><p>${say}</p>${k === 'xiao' || k === 'yin' ? '<button type="button" class="fb-btn primary" data-act="putback">放回再摇</button>' : ''}</div>`;
-  }
-  const okTag = v.c === 1 ? '<span class="lq-ok">✓ 掷筊确认</span>' : v.c === 0 ? '<span class="lq-ok no">未获圣杯</span>' : '';
-  keepFocus(box, () => { box.innerHTML = `<div class="lq-rgrid">
-    <div class="lq-slipwrap">${slip}${L.pt ? `<button type="button" class="lq-script" data-act="script">${trad ? '看简体' : '看繁体'}</button>` : ''}</div>
-    <div class="lq-rinfo tone-${tone}">
-      <div class="lq-rtitle"><span class="nm">${esc(x.name)}</span><h2>${LQ.label(x, L.n)}${L.gz ? `<small>${esc(L.gz)}</small>` : ''}</h2>
-        <span class="lq-grade">${esc(g)}${x.scale ? '' : '<small>本站读</small>'}</span>${okTag}</div>
-      ${x.scale ? `<div class="lq-scale" aria-label="本套等级">${scale}</div>` : `<div class="lq-scale" aria-label="倾向">${scale}<span>原签不标等级，此为本站据诗意所标</span></div>`}
-      <dl class="lq-dl">${rows.map(r => `<div><dt>${r[0]}</dt><dd${r[2] ? ` class="${r[2]}"` : ''}>${r[1]}</dd></div>`).join('')}</dl>
-      ${cf}
-      <div class="fb-row lq-racts">
-        ${canCf && !S.cf && v.c == null ? '<button type="button" class="fb-btn primary" data-act="confirm">掷筊确认是这一支</button>' : ''}
-        <button type="button" class="fb-btn" data-act="copy">复制</button>
-        <button type="button" class="fb-btn" data-act="ai" title="把签文连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
-        <button type="button" class="fb-btn" data-act="share" title="把这支签画成一张图，可存可分享">分享图</button>
-        <button type="button" class="fb-btn ghost" data-act="again">再求一签</button>
-      </div>
-      <p class="lq-src">${esc(x.credit)}</p>
-    </div>
-  </div>`; });
-  if (cf) {
-    const bl = makeBlocks($('cfBlks'));
-    const r = S.cfToss;
-    if (r && S.cf !== 'busy') { place(bl[0], r.a); place(bl[1], r.b); } else { place(bl[0], 1); place(bl[1], 0); }
+  const box = $('result'), v = S.view, x = LQ.set(v.s), L = LQ.lot(v.s, v.n);
+  const g = LQ.grade(x, L), trad = S.script === 't' && L.pt;
+  $('lotNo').innerHTML = `<h2>${LQ.label(x, L.n)}</h2>${L.gz ? `<span class="gz">${esc(L.gz)}</span>` : ''}<span class="lq-grade${LQ.tone(x, L) === 'bad' ? ' bad' : ''}">${esc(g)}${x.scale ? '' : '<small>本站读</small>'}</span>`;
+  // 刚签出的这一支，可再掷一筊确认；不是圣杯，照习俗放回再摇
+  const k = S.cf || (v.c === 1 ? 'sheng' : v.c === 0 ? 'no' : ''), can = isFresh(v) && x.rite !== 'none', back = can && /^(xiao|yin|no)$/.test(k);
+  const say = k === 'busy' ? '掷筊中' : k === 'sheng' ? KTXT(k) + '就是这一支' : k === 'no' ? '未得圣杯，不是这一支' : k ? KTXT(k) + '不是这一支' : '';
+  const cf = !can ? '' : `<div class="lq-cf">${k ? (S.cf ? '<div class="lq-blks" id="cfBlks"></div>' : '') + `<p>${say}</p>${back ? btn('putback', '放回再摇', 'primary') : ''}` : btn('confirm', '掷筊确认是这一支', 'ghost')}</div>`;
+  keepFocus(box, () => {
+    box.innerHTML = `<div class="lq-slip" lang="${trad ? 'zh-Hant' : 'zh-CN'}"><p class="hd">${esc(x.name)}</p>${(trad ? L.pt : L.p).map(l => `<p class="ln">${esc(l)}</p>`).join('')}<p aria-hidden="true"></p></div>${cf}`;
+  });
+  $('copyBtn').classList.toggle('primary', !back);
+  if ($('cfBlks')) {
+    const bl = makeBlocks($('cfBlks')), r = S.cfToss;
+    place(bl[0], r ? r.a : 1); place(bl[1], r ? r.b : 0);
     S.cfBlk = bl;
   }
-  document.querySelectorAll('#histList .hi').forEach(b => b.classList.toggle('on', +b.dataset.t === v.t));
 }
 async function confirmToss() {
   const v = S.view;
   if (!isFresh(v) || S.cf) return;
+  $('result').classList.remove('new');
   S.cf = 'busy'; S.cfToss = null; renderResult();
   const r = LQ.toss(rnd);
-  await Promise.all([flip(S.cfBlk[0], r.a, 850, 0), flip(S.cfBlk[1], r.b, 850, 70)]);
+  await Promise.all([flip(S.cfBlk[0], r.a, 720, 0), flip(S.cfBlk[1], r.b, 720, 60)]);
   buzz(r.kind === 'sheng' ? [20, 50, 40] : 30);
-  S.cfToss = r; S.cf = r.kind;
   v.c = r.kind === 'sheng' ? 1 : 0;
   if (hist[0] && hist[0].t === v.t) { hist[0].c = v.c; saveHist(); }
-  renderResult(); renderHist();
-  const nb = $('result').querySelector('[data-act="putback"]') || $('result').querySelector('[data-act="copy"]');
-  if (nb && $('result').contains(document.activeElement) === false && document.activeElement === document.body) nb.focus({ preventScroll: true });
+  renderHist();
+  if (S.view !== v) return;                 // 还没落定就走开了
+  S.cfToss = r; S.cf = r.kind;
+  renderStage();
+  const nb = $('result').querySelector('[data-act="putback"]') || $('copyBtn');
+  if (document.activeElement === document.body) nb.focus({ preventScroll: true });
 }
 function putBack() {
-  const v = S.view;
+  const v = S.view, mode = S.mode || (v && v.r) || 'skip', rite = S.rite;
   if (!isFresh(v)) return;
   hist = LQ.histRemove(hist, 0); saveHist();
-  S.view = null; S.cf = null; S.cfToss = null;
-  renderResult(); renderHist();
-  if (!S.mode) S.mode = 'skip';
-  resetStick(); go('tube');
+  clear(); S.mode = mode; S.rite = rite;
+  renderHist(); go('tube');
   F.toast('签已放回签筒，再摇一次');
   scrollToEl($('stage'));
 }
@@ -712,7 +662,7 @@ function viewText(v) {
   const x = LQ.set(v.s), L = LQ.lot(v.s, v.n);
   return LQ.text(x, L, { q: v.q, when: v.t ? fmtT(v.t) : '', how: howText(v), ok: okText(v) });
 }
-function copyIt() { if (S.view) F.copy(viewText(S.view) + '\n—— 潜蛟阁 · 法宝库 · 灵签', '签文已复制'); }
+function copyIt() { if (S.view) F.copy(viewText(S.view), '签文已复制'); }
 // 分享图：签种与签号为题，等级与典故作金句，四句签诗、白话随后；所问不上图；二维码打开这一支签
 function shareIt() {
   if (!S.view || !F.share) return;
@@ -736,68 +686,61 @@ function askIt() {
 function renderHist() {
   const ul = $('histList');
   $('histClear').hidden = !hist.length;
-  if (!hist.length) { ul.innerHTML = '<li class="none">还没有求过签。求得的签会记在这里，只存在这台设备。</li>'; return; }
+  $('histNum').textContent = (hist.length ? hist.length + ' 条，' : '') + '只存在这台设备';
+  if (!hist.length) { ul.innerHTML = '<li class="none">还没有记录</li>'; return; }
   ul.innerHTML = hist.map((r, i) => {
-    const x = LQ.set(r.s), L = LQ.lot(r.s, r.n), d = new Date(r.t);
-    return `<li class="tone-${LQ.tone(x, L)}"><button type="button" class="hi${S.view && S.view.t === r.t ? ' on' : ''}" data-i="${i}" data-t="${r.t}">
-      <time datetime="${new Date(r.t).toISOString()}">${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}</time>
-      <span class="nm">${esc(x.short)}</span><b>${LQ.label(x, L.n)}</b><span class="g">${esc(LQ.grade(x, L))}</span>${r.c === 1 ? '<span class="ok">✓</span>' : ''}
-      <span class="q">${esc(r.q || '')}</span></button><button type="button" class="x" data-del="${i}" title="删去这一条" aria-label="删去这一条记录">×</button></li>`;
+    const x = LQ.set(r.s), L = LQ.lot(r.s, r.n);
+    return `<li><button type="button" class="hi${S.view && S.view.t === r.t ? ' on' : ''}" data-i="${i}" data-t="${r.t}"><time datetime="${new Date(r.t).toISOString()}">${fmtT(r.t)}</time><span>${esc(x.short)}</span><b>${LQ.label(x, L.n)}</b><span class="g${LQ.tone(x, L) === 'bad' ? ' bad' : ''}">${esc(LQ.grade(x, L))}</span>${r.c === 1 ? '<span class="ok">圣杯</span>' : ''}<span class="q">${esc(r.q || '')}</span></button><button type="button" class="x" data-del="${i}" title="删去这一条" aria-label="删去这一条记录">×</button></li>`;
   }).join('');
 }
 $('histList').addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
   if (del) {
     const i = +del.dataset.del, r = hist[i];
-    if (!r) return;
+    if (!r || S.busy) return;
     hist = LQ.histRemove(hist, i); saveHist();
-    if (S.view && S.view.t === r.t) { S.view = null; S.cf = null; renderResult(); if (S.step === 'out') go('ask'); }
+    if (S.view && S.view.t === r.t) { clear(); go('ask'); } else if (S.view) renderResult();
     renderHist(); F.toast('已删去这一条');
     return;
   }
   const b = e.target.closest('.hi');
-  if (!b || S.busy) return;
-  const r = hist[+b.dataset.i];
-  if (!r) return;
-  S.view = r; S.cf = null; S.cfToss = null;
-  renderResult(); scrollToEl($('result'));
+  if (b && !S.busy && hist[+b.dataset.i]) open(hist[+b.dataset.i]);
 });
 $('histClear').addEventListener('click', () => {
-  if (!hist.length || !confirm('清空全部求签记录？（只删这台设备上的）')) return;
+  if (S.busy || !hist.length || !confirm('清空全部求签记录？（只删这台设备上的）')) return;
   hist = []; saveHist();
-  if (S.view && S.view.t) { S.view = null; S.cf = null; renderResult(); if (S.step === 'out') go('ask'); }
+  if (S.view && S.view.t) { clear(); go('ask'); }
   renderHist(); F.toast('求签记录已清空');
 });
 
 /* ================ 绑定 ================ */
 const ACT = {
-  toss: () => tossOnce(false), auto: autoToss, jump, shake: shakeTube, motion: () => Motion.ask(), again,
-  confirm: confirmToss, putback: putBack, copy: copyIt, ai: askIt, share: shareIt,
-  script: () => { S.script = S.script === 't' ? 's' : 't'; store.set(LS_SCRIPT, S.script); renderResult(); }
+  start, skip, toss: () => tossOnce(false), auto: autoToss, jump, shake: shakeTube, motion: () => Motion.ask(), again,
+  confirm: confirmToss, putback: putBack, ai: askIt, share: shareIt,
+  script: () => { S.script = S.script === 't' ? 's' : 't'; store.set(LS_SCRIPT, S.script); $('result').classList.remove('new'); renderStage(); }
 };
-[$('acts'), $('result')].forEach(box => box.addEventListener('click', e => {
+$('stage').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]');
   if (b && b.getAttribute('aria-disabled') !== 'true' && ACT[b.dataset.act]) ACT[b.dataset.act]();
-}));
+});
+$('copyBtn').addEventListener('click', copyIt);
 $('setBox').addEventListener('click', e => {
   const b = e.target.closest('[data-set]');
   if (!b || b.dataset.set === S.set) return;
   if (S.busy) { F.toast('等这一下落定再换'); return; }
   S.set = b.dataset.set; store.set(LS_SET, S.set);
-  S.auto = false; S.mode = null; S.rite = null; S.last = null;
-  resetStick();
-  renderSets(); go('ask');
+  clear(); markSets(); go('ask');
 });
 $('setBox').addEventListener('keydown', e => {
   if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
   const ids = SETS.map(x => x.id), i = ids.indexOf(S.set), n = ids[(i + (/Right|Down/.test(e.key) ? 1 : ids.length - 1)) % ids.length];
   e.preventDefault();
   const b = $('setBox').querySelector(`[data-set="${n}"]`);
-  if (b) { b.click(); const nb = $('setBox').querySelector(`[data-set="${n}"]`); if (nb) nb.focus(); }
+  if (b) { b.click(); b.focus(); }
 });
-$('startBtn').addEventListener('click', start);
-$('skipBtn').addEventListener('click', skip);
-$('qIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); start(); } });
+$('qIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); start(); } });
+$('qIn').addEventListener('input', renderSum);
+window.addEventListener('resize', markSets);      // 手机上展开输入区时也会来一次
 
 const SRC = {
   guanyin: '据三份公开转录互校：<a href="https://github.com/mediapig/qiantong">mediapig/qiantong</a>（源自 yanxinyu777-beep/guanyin-lingqian-100）、<a href="https://github.com/snjor-kii/guanyinqiuqian">snjor-kii/guanyinqiuqian</a>、<a href="https://github.com/iowi/guanyin">iowi/guanyin</a>；各本无开放许可，只取古本签诗、等级与典故名。',
@@ -806,13 +749,15 @@ const SRC = {
   wongtaisin: '<a href="https://github.com/Paul-sinbud2004/Bazi-cli">Paul-sinbud2004/Bazi-cli</a>（MIT），以 <a href="https://github.com/wickes1/wong-tai-sin">wickes1/wong-tai-sin</a>（MIT）校字。',
   sensoji: '据三份公开转录互校：<a href="https://github.com/Tamshen/senso-ji-stick-data">Tamshen/senso-ji-stick-data</a>、<a href="https://github.com/yujianke100/asakusa">yujianke100/asakusa</a>、<a href="https://github.com/Raidenneox/nonebot_plugin_CyberSensoji">Raidenneox/nonebot_plugin_CyberSensoji</a>；只取古本签诗与等级，不取签纸上的现代解说。'
 };
-$('srcList').innerHTML = SETS.map(x => `<li><b>${esc(x.name)}</b>${SRC[x.id] || ''} <a href="data/${esc(x.note)}">出处与许可</a></li>`).join('') +
-  '<li><b>白话解</b>五套的白话解与六十甲子的「倾向」都是本站据诗意所写。浅草寺、观音两套只录签诗本身，不录各转录本的解签。</li>';
 
-// 网址带 ?set=…&n=… 时直接翻到那一签（不记入求签记录）
+// 网址带 ?set=…&n=… 时直接翻到那一签（不另记入求签记录）；是刚才求得的，连同所问、掷筊一起回来
 const qn = parseInt(Q.get('n'), 10);
-if (Q.get('set') && LQ.lot(S.set, qn)) S.view = { s: S.set, n: qn };
-renderSets(); renderStage(); renderHist(); renderResult();
+if (Q.get('set') && LQ.lot(S.set, qn)) {
+  const t = history.state && history.state.t;
+  S.view = hist.find(r => t && r.t === t && r.s === S.set && r.n === qn) || { s: S.set, n: qn };
+  S.step = 'out';
+}
+markSets(); renderHist(); renderStage(); F.openFold(!S.view);
 RM.addEventListener && RM.addEventListener('change', () => { if (S.step !== 'out') resetStick(); });
 })();
 </script>
