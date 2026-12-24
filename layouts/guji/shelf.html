@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{- /* ===========================================================
      汲玄楼 · /guji/ 古籍书柜
-     一部书一函。书目即 content/guji/ 下的子目录，正文在 data/guji/<书>.json。
+     一部书一函；只有一部时 /guji/ 直接到那部书（content/_content.gotmpl），不出这一页。书目即 content/guji/ 下的子目录，正文在 data/guji/<书>.json。
      「续读」由 assets/js/qj/guji.js 从本机的读书记录里取。
      =========================================================== */ -}}
 {{- $books := .Sections -}}
@@ -29,7 +29,6 @@
     </span>
   </a>
   {{- end }}
-  <div class="gj-han gj-han-empty" aria-hidden="true"><span class="gj-han-spine"><span class="gj-han-qian">虚位</span></span><span class="gj-han-body"><span class="gj-han-s">此格待书。</span></span></div>
 </div>
 
 <p class="qj-foot">
