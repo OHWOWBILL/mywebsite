@@ -36,8 +36,8 @@
 /* 一叶两盘：左八字、右星盘，中缝一条线 */
 .hc-pan{--lab:44px;position:relative}
 .hc-pan .fb-ph{margin-bottom:4px}
-.hc-title{display:flex;align-items:baseline;gap:12px;min-width:0;padding-left:8px;overflow:hidden;white-space:nowrap}
-.hc-title b{font-size:16px;font-weight:600}
+.hc-title{display:flex;align-items:baseline;gap:12px;min-width:0;max-width:calc(100% - 480px);padding-left:8px;overflow:hidden;white-space:nowrap}
+.hc-title b{overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:600}
 .hc-title small{font-size:12px;color:var(--muted)}
 .hc-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .hc-l{padding-right:16px;border-right:1px solid var(--rule)}
@@ -45,6 +45,8 @@
 #sideSeg{position:absolute;top:8px;right:80px}
 .hc-key{display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:4px;font-size:12px;line-height:24px;color:var(--muted);white-space:nowrap}
 .hc-key b{margin-left:4px;font-size:14px;font-weight:600;color:var(--fg)}
+
+@media (max-width:1080px){.hc-title small{display:none}}      /* 窄了先留人名，时刻生辰卡里有 */
 
 /* 四柱表：同八字页 */
 .hc-bz{width:100%;table-layout:fixed;border-spacing:0}
@@ -126,7 +128,8 @@
 .xp-wheel .asp{stroke-width:1;opacity:.6} .xp-wheel .asp.hard{stroke:var(--zhu)} .xp-wheel .asp.soft{stroke:var(--lv)}
 .xp-wheel .inner{fill:var(--bg);stroke:var(--rule-2)}
 @container (max-width:460px){
-  .qz-wheel .hc-m{font-size:18px} .hc-pan .qz-wheel .c3{display:none}      /* 命主度主盘下有，中宫只留命度，不与大限小限相撞 */
+  .qz-wheel .hc-m{font-size:18px} .qz-wheel .hc-m.shi{writing-mode:vertical-rl}      /* 两柱同支时竖着写，不碰宫名 */
+  .hc-pan .qz-wheel .c2{font-size:27px} .hc-pan .qz-wheel .c3{display:none}      /* 命主度主盘下有，中宫只留命度，不与大限小限相撞 */
   .xp-wheel .pd{display:none}
   .xp-wheel .sz,.xp-wheel .hn,.xp-wheel .ax{font-size:19px}
   .xp-wheel .sg{font-size:32px} .xp-wheel .pg{font-size:32px}
@@ -225,6 +228,7 @@
   #shaBox summary .lab{white-space:nowrap}
   #shaBox summary .lab::after{margin-left:1px;font-size:14px}
   .hc-g .sha{padding-bottom:4px;line-height:18px}
+  .n7 .sha{row-gap:5px;padding:2px 0 6px;line-height:15px} .n7 .sha span{max-width:3.2em;white-space:normal;text-wrap:balance}      /* 连流月七列，四个字的名目折成两行，免得左右相碰 */
   .hc-yb{grid-template-columns:repeat(var(--m,5),minmax(0,1fr))}
   .hc-yb button{min-height:44px} .hc-yb s{display:inline;text-decoration:none}
   .hc-yb .m2{border-top:1px solid var(--rule)}
@@ -473,7 +477,7 @@ function renderBazi() {
     row('空亡', (c, i) => `<span class="${i !== 2 && dk.indexOf(c.zhi) >= 0 ? 'hit' : ''}">${c.kong.map(z => ZHI[z]).join('')}</span>`) +
     row('纳音', c => c.nayin) + '</tbody>';
   const box = $('shaBox');
-  box.style.setProperty('--n', cols.length);
+  box.style.setProperty('--n', cols.length); box.classList.toggle('n7', cols.length > 6);
   box.innerHTML = `<summary class="hc-g"><span class="lab">神煞</span>${sha.map((l, i) => `<span class="${cols[i].cls}" title="${l.map(x => x.name).join('、')}">${l.length || '—'}</span>`).join('')}</summary>` +
     `<div class="hc-g"><span class="lab"></span>${sha.map((l, i) => `<div class="sha ${cols[i].cls}">${l.map(x => `<span title="${esc(x.how)}">${x.name}</span>`).join('')}</div>`).join('')}</div>`;
   const th = A.tiaohou;
