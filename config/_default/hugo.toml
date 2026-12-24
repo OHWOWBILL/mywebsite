@@ -11,13 +11,11 @@ buildDrafts = false
 buildFuture = false
 enableEmoji = true
 
-[pagination]
-  pagerSize = 10
-
 [imaging]
   anchor = 'Center'
 
 # 文章只用 categories，不打 tags；「tags」若开着会生成一个空的 /tags/ 页。
+# 分类页自己不出内容，转到「万法归一」里对应的分区（layouts/_default/term.html）。
 [taxonomies]
   category = "categories"
 
@@ -32,25 +30,6 @@ enableEmoji = true
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]
-
-# 相关文章：同系列的排最前，其次同类目，再其次年月相近。
-# includeNewer 要开：默认只推「比本篇旧」的，早年的文章就永远推不到后来的同类。
-[related]
-  threshold = 0
-  toLower = false
-  includeNewer = true
-
-  [[related.indices]]
-    name = "series"
-    weight = 150
-
-  [[related.indices]]
-    name = "categories"
-    weight = 100
-
-  [[related.indices]]
-    name = "date"
-    weight = 10
 
 # 文章配图放在 static/img/（网址 /img/x.jpg 不变）。把这个目录同时挂进 assets，
 # 图片渲染钩子（layouts/_default/_markup/render-image.html）才能拿到原图去出小尺寸 webp。

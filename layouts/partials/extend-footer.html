@@ -1,123 +1,17 @@
-{{- /* 本站脚本合成一包：农历月表、历法小库、日课、日签、文章页四件、时令粒子、控制台彩蛋、五术门庭的灯。
-       各件自己判断当前页用不用得上，用不上就不动手。
-       首页入阁全景（ge.js）占了一半多的分量，又只有首页用，单独一份只在首页挂。 */ -}}
-{{- $qj := slice "lunar" "li" "rike" "qian" "article" "season" "egg" "wushu" -}}
+{{- /* 本站脚本合成一包。首页：农历月表、历法小库、日课、日签、时令粒子、控制台彩蛋；
+       入阁全景（ge.js）占了一半多的分量，单独一份，也只在首页挂。
+       别的页只有彩蛋，和它的「入室签」要用的历法小库。各件自己判断当前页用不用得上。 */ -}}
+{{- $qj := cond .IsHome (slice "lunar" "li" "rike" "qian" "season" "egg") (slice "li" "egg") -}}
 {{- $parts := slice -}}
 {{- range $qj }}{{ $parts = $parts | append (resources.Get (printf "js/qj/%s.js" .)) }}{{ end -}}
-{{- $bundle := $parts | resources.Concat "js/qj.js" | minify | fingerprint "sha512" -}}
+{{- $bundle := $parts | resources.Concat (cond .IsHome "js/qj-home.js" "js/qj.js") | minify | fingerprint "sha512" -}}
 <script src="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}"></script>
 {{- if .IsHome }}
 {{- $ge := resources.Get "js/qj/ge.js" | minify | fingerprint "sha512" }}
 <script src="{{ $ge.RelPermalink }}" integrity="{{ $ge.Data.Integrity }}"></script>
-{{- end }}
-<script>
-(function () {
-  // ===== 星空（时令粒子画在同一张画布上） =====
-  var canvas = document.createElement('canvas');
-  canvas.id = 'qianjiao-stars';
-  canvas.setAttribute('aria-hidden', 'true');   // 纯装饰，读屏器略过
-  canvas.style.cssText = [
-    'position:fixed',
-    'top:0', 'left:0',
-    'width:100vw', 'height:100vh',
-    'pointer-events:none',
-    'z-index:9999',
-    'opacity:1',
-    'mix-blend-mode:screen'
-  ].join(';');
-  document.body.appendChild(canvas);
-
-  var ctx = canvas.getContext('2d');
-  var W, H, stars = [];
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var running = false;
-
-  function resize() {
-    W = canvas.width  = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-
-  function mkStar() {
-    return {
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: Math.random() * 1.3 + 0.25,
-      vy: -(Math.random() * 0.18 + 0.04),
-      phase: Math.random() * Math.PI * 2,
-      freq: Math.random() * 0.012 + 0.004
-    };
-  }
-
-  function initStars() {
-    stars = [];
-    var n = Math.min(Math.floor(W * H / 5500), 220);
-    for (var i = 0; i < n; i++) stars.push(mkStar());
-  }
-
-  // 点按页面空白处：音律开着时敲一声（点在链接、按钮上不响）。
-  // 原先还有鼠标拖尾与点按落星的碎屑，按 unslop 拿掉——装饰性的动效不留，星空与时令照旧。
-  document.addEventListener('pointerdown', function (e) {
-    if (still.matches || e.button > 0) return;
-    if (e.target.closest && e.target.closest('a,button,input,textarea,select,label')) return;
-    if (window.qjYin) window.qjYin.tap();
-  });
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    var t = Date.now() * 0.001;
-
-    // 星星
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      s.y += s.vy;
-      if (s.y < -3) { s.y = H + 3; s.x = Math.random() * W; }
-      var a = 0.45 + 0.5 * Math.sin(t * s.freq * 60 + s.phase);
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, 6.283);
-      ctx.fillStyle = 'rgba(237,235,242,' + (a * 0.22) + ')';  // 画布本身不透明，星光在这里压到两成
-      ctx.fill();
-    }
-
-    // 时令粒子（assets/js/qj/season.js）
-    if (window.qjSeason) window.qjSeason.draw(ctx, W, H);
-  }
-
-  // 星与时令粒子都是「每帧走一步」。按 60 帧的步子走：高刷屏（90/120Hz）上不至于快一倍、也不多画一倍；
-  // 60Hz 的屏上每帧照画，和原先一样。
-  var STEP = 1000 / 60, last = 0, acc = 0, raf = 0;
-  function loop(now) {
-    if (!running) return;
-    raf = requestAnimationFrame(loop);
-    acc = Math.min(acc + (now - last), STEP * 2); last = now;
-    if (acc < STEP - 1) return;
-    acc = Math.max(0, acc - STEP);
-    draw();
-  }
-
-  // 减少动态效果：只画一帧静止的星空；切到后台标签时停表省电
-  function start() {
-    if (running || still.matches || document.hidden) return;
-    running = true;
-    last = performance.now(); acc = 0;
-    raf = requestAnimationFrame(loop);
-  }
-  // 停表要把排着的那一帧也撤掉：不然切走再切回来，旧的一帧和新的一帧各起一圈，星星越跑越快
-  function stop() { running = false; cancelAnimationFrame(raf); }
-
-  resize(); initStars(); draw();
-  start();
-  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
-  if (still.addEventListener) still.addEventListener('change', function () {
-    if (still.matches) { stop(); draw(); } else start();
-  });
-  window.addEventListener('resize', function () { resize(); initStars(); if (!running) draw(); });
-})();
-</script>
-{{- /* 蛟标记模板：文章页脚本（assets/js/qj/article.js）克隆它做文末标记 */ -}}
-<template id="qj-mark-tpl">{{ partial "qj-mark.html" . }}</template>
-{{ partial "qj-yin.html" . }}
+{{- else }}
 {{- /* 入阁的人进了内页，左下角留一枚「回阁」，一点回全景 */}}
-<script>try{if(sessionStorage.getItem('qj-ge')==='1'&&location.pathname!=='/'){var a=document.createElement('a');a.className='qj-ge-back';a.href='/?ge=1';a.textContent='回阁';a.title='回潜蛟阁全景';document.body.appendChild(a)}}catch(e){}</script>
-{{ partial "qj-compass-live.html" . }}
+<script>try{if(sessionStorage.getItem('qj-ge')==='1'){var a=document.createElement('a');a.className='qj-ge-back';a.href='/?ge=1';a.textContent='回阁';a.title='回潜蛟阁全景';document.body.appendChild(a)}}catch(e){}</script>
+{{- end }}
 {{- /* 访问统计（不设 cookie），说明见 static/tj.js */}}
 <script defer src="/tj.js?v=1"></script>

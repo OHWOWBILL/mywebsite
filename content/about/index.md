@@ -24,13 +24,13 @@ showEdit: false
 
 ### 所习诸术
 
-- **山**：堪舆风水，此门尚封。
-- **医**：中医经典，条文必背，医案逐条拆解。见[必背（一）——原病式](/posts/bi-bei-yi-yuan-bing-shi/)、[寓意草（一）](/posts/yu-yi-cao-yi/)。
-- **命**：八字、紫微、星盘诸法互证。见[命理师大赛2024题目解析（二）](/posts/ming-li-shi-da-sai-2024-ti-mu-jie-xi-er/)。
-- **卜**：以梅花易数为主。见[靈狐掌中樹](/posts/ling-hu-zhang-zhong-shu/)，并自制[梅花易数排盘工具](/meihua/)一套，随意取用。
+- **山**：堪舆风水。自制[堪舆](/kanyu/)、[九星气学](/jiuxing/)二盘。
+- **医**：中医经典，条文必背，医案逐条拆解。见[必背（一）——原病式](/posts/bi-bei-yi-yuan-bing-shi/)、[寓意草（一）](/posts/yu-yi-cao-yi/)；自制[子午流注](/ziwu/)、[五运六气](/yunqi/)、[体质辨识](/tizhi/)。
+- **命**：八字、紫微、星盘诸法互证。见[命理师大赛2024题目解析（二）](/posts/ming-li-shi-da-sai-2024-ti-mu-jie-xi-er/)；自制[八字](/bazi/)、[紫微](/ziwei/)、[七政](/qizheng/)、[占星](/xingpan/)诸盘。
+- **卜**：以梅花易数为主。见[靈狐掌中樹](/posts/ling-hu-zhang-zhong-shu/)；自制[梅花](/meihua/)、[六爻](/liuyao/)、[奇门](/qimen/)、[六壬](/liuren/)、[太乙](/taiyi/)诸盘。
 - **相**：面相、手相，暂未成文，问之可也。
 
-五术各有一门，文章与法宝分门存放，见[五术门庭](/wushu/)。
+诸盘皆在[法宝库](/tools/)，随意取用。
 
 ### 诸国言语
 
@@ -53,4 +53,14 @@ showEdit: false
 
 来信请先言明所问何事；需排盘者，附上出生年月日时与出生地。缘至自有回音。
 
-其余去处，见[去处](/links/)。
+### 去处
+
+潜蛟子散于各处，不聚于一地。
+
+- [方格子](https://vocus.cc/user/641709fffd89780001ddf405)：散文、随笔、不成体系的碎念，比博客更轻盈
+- [YouTube](https://www.youtube.com/@ohwowbill)、[B站](https://space.bilibili.com/401941756)：视频
+- [小红书](https://xhslink.cn/m/2ntNFVgKnH9)：日常
+
+---
+
+本站内容与工具仅供学习参考。

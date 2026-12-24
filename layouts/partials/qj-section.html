@@ -1,0 +1,7 @@
+{{- /* 一组类目归哪个分区：data/sections.toml 里第一个命中的；都不命中的归最后一个。
+       传入类目的列表，返回 dict "seal" "name" "href"（「万法归一」里那一区的网址）。 */ -}}
+{{- $cats := . | default slice -}}
+{{- $groups := hugo.Data.sections.group -}}
+{{- $g := index $groups (sub (len $groups) 1) -}}
+{{- range $groups }}{{ if intersect $cats .categories }}{{ $g = . }}{{ break }}{{ end }}{{ end -}}
+{{- return dict "seal" $g.seal "name" $g.name "href" (printf "%s#sec-%s" ("posts/" | relURL) ($g.seal | urls.PathEscape)) -}}
