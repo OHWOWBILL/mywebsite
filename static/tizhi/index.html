@@ -21,291 +21,231 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    /* 判定程度：否 → 倾向是 / 基本是 → 是，一种紫由暗到亮（深底上已核过：单色相、亮度单调、最暗一级对卡片底 2.4:1） */
-    :root { --lv0: #5E527A; --lv1: #8467C9; --lv2: #B7A3EE; }
-    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .tz-link { color: var(--zi-2); font-size: inherit; padding: 0 2px; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
-    .tz-link:hover { color: var(--fg); }
-    .fb-btn:disabled { opacity: .35; cursor: default; border-color: var(--rule-2); color: var(--fg-2); }
-    /* 手机上一题一点：不要系统的蓝色点按高亮，悬停样式只给有鼠标的设备（触屏上会粘住） */
-    .fb-main button { -webkit-tap-highlight-color: transparent; }
+/* 体质辨识 · 作答、九型转化分、各型调养（外框、一叶盘的版面见 /fabao/fabao.css） */
+/* 判定程度：否 → 倾向是 / 基本是 → 是，一种紫由暗到亮（深底上已核过：单色相、亮度单调、最暗一级对卡片底 2.4:1） */
+:root { --lv0: #5E527A; --lv1: #8467C9; --lv2: #B7A3EE; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 手机上一题一点：不要系统的蓝色点按高亮，悬停样式只给有鼠标的设备（触屏上会粘住） */
+.fb-main button { -webkit-tap-highlight-color: transparent; }
 
-    /* —— 起始 —— */
-    .tz-intro { max-width: 760px; margin: 0 auto; padding: 24px 26px 20px; display: grid; gap: 16px; }
-    .tz-intro h2 { font-family: var(--font-title); font-weight: 600; font-size: 20px; letter-spacing: .18em; }
-    .tz-intro p { font-size: 14.5px; line-height: 1.9; color: var(--fg-2); }
-    .tz-intro p b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
-    .tz-intro .fb-fine { font-size: 12.5px; color: var(--muted); }
-    .tz-sex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .tz-sex button {
-      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 8px 13px;
-      border-radius: var(--r); border: 1px solid var(--rule-2); background: var(--bg-3);
-      font-family: var(--font-title); font-weight: 600; font-size: 22px; letter-spacing: .3em; color: var(--fg);
-      transition: border-color .2s, background .2s;
-    }
-    .tz-sex button small { font-weight: 400; font-size: 12px; letter-spacing: .12em; color: var(--muted); }
-    .tz-sex button:active { background: rgba(122, 91, 192, .22); }
-    .tz-sex button.was { border-color: var(--zi-2); }
-    .tz-modeq { gap: 10px; }
-    .tz-modeq .fb-label { display: inline; margin: 0; }
+/* ---------- 开始、逐题：盘头进度，盘身一题，盘脚前后 ---------- */
+.tz-in { display: grid; gap: 16px; margin: 0 -13px; padding: 40px 16px 44px; border: solid var(--rule); border-width: 1px 0; }
+.tz-in > * { width: 100%; max-width: 760px; margin: 0 auto; }
+.tz-in h2 { font-size: 28px; font-weight: 600; letter-spacing: .08em; line-height: 40px; }
+.tz-intro h2, .tz-intro p { text-align: center; }
+.tz-intro p { font-size: 14px; line-height: 22px; color: var(--muted); }
+.tz-intro .tz-in { padding-bottom: 56px; border-bottom: 0; }
+.tz-sex { display: grid; grid-template-columns: repeat(2, minmax(0, 180px)); justify-content: center; gap: 12px; padding-top: 12px; }
+.tz-sex button { min-height: 72px; border-radius: var(--r-sm); background: var(--bg-4); font-family: var(--font-title); font-size: 28px; font-weight: 500; color: var(--fg); transition: background-color .16s; }
+.tz-sex button.was { box-shadow: inset 0 -2px 0 var(--zi-2); }
 
-    /* —— 逐题 —— */
-    .tz-quiz { max-width: 760px; margin: 0 auto; }
-    .tz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .tz-count { font-family: var(--font-mark); font-size: 12.5px; color: var(--muted); white-space: nowrap; letter-spacing: .02em; }
-    .tz-count b { font-size: 19px; font-weight: 800; color: var(--fg); margin-right: 2px; }
-    .tz-prog { flex: 1; min-width: 40px; height: 4px; border-radius: 2px; background: var(--bg-3); overflow: hidden; }
-    .tz-prog i { display: block; height: 100%; border-radius: 2px; background: var(--zi-2); transition: width .3s; }
-    .tz-sw { padding: 6px 10px; font-size: 13px; letter-spacing: .1em; }
-    /* 换题时只让题干淡入；选项按钮不动、不淡，手指一直点在同一处 */
-    .tz-q { padding: 24px 26px 18px; }
-    .tz-qt { animation: tzQ .2s ease; }
-    @keyframes tzQ { from { opacity: .2; } to { opacity: 1; } }
-    .tz-hint { font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .15em; margin-bottom: 8px; }
-    .tz-qt { font-family: var(--font-title); font-weight: 600; font-size: 23px; line-height: 1.6; letter-spacing: .05em; color: var(--fg); min-height: 3.2em; }
-    .tz-qt .p, .tz-li .p { font-weight: 400; font-size: .74em; color: var(--muted); letter-spacing: .02em; }
-    .tz-qt:focus { outline: none; }
-    .tz-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
-    .tz-opt {
-      position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 4px 12px; min-width: 0;
-      border-radius: var(--r); border: 1px solid var(--rule-2); background: var(--bg-3); color: var(--fg);
-      transition: border-color .15s, background .15s, color .15s;
-    }
-    .tz-opt b { font-family: var(--font-title); font-weight: 600; font-size: 17px; letter-spacing: .14em; }
-    .tz-opt small { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
-    .tz-opt .lv { width: 34px; height: 3px; border-radius: 2px; background: var(--rule-2); margin-top: 4px; overflow: hidden; }
-    .tz-opt .lv::after { content: ""; display: block; height: 100%; width: calc(var(--n) * 20%); background: var(--zi-2); border-radius: 2px; }
-    .tz-opt kbd { position: absolute; top: 5px; right: 7px; font-family: var(--font-mark); font-size: 12px; color: var(--faint); }
-    .tz-opt:active { background: color-mix(in oklab, var(--zi) 35%, var(--bg-3)); }
-    .tz-opt.on { background: var(--zi); border-color: var(--zi); color: #fff; }
-    .tz-opt.on small, .tz-opt.on kbd { color: rgba(255, 255, 255, .78); }
-    .tz-opt.on .lv { background: rgba(255, 255, 255, .3); }
-    .tz-opt.on .lv::after { background: #fff; }
-    .tz-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-    .tz-nav .fb-btn { padding: 8px 14px; }
-    .tz-meta { margin-left: auto; font-size: 12.5px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
-    @media (hover: none) { .tz-opt kbd { display: none; } }
+.tz-count { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.tz-count b { font-size: 20px; font-weight: 600; color: var(--fg); }
+.tz-prog { flex: 1; min-width: 40px; height: 4px; margin: 0 8px; border-radius: var(--r-xs); background: var(--bg-4); overflow: hidden; }
+.tz-prog i { display: block; height: 100%; background: var(--zi-2); transition: width .3s; }
+.tz-hint { font-size: 12px; line-height: 20px; color: var(--faint); }
+/* 换题时只让题干淡入；选项按钮不动、不淡，手指一直点在同一处 */
+.tz-in .tz-qt { min-height: 88px; font-size: 28px; line-height: 44px; letter-spacing: 0; margin-top: -12px; animation: tzQ .2s ease; }
+@keyframes tzQ { from { opacity: .2; } to { opacity: 1; } }
+.tz-qt .p { font-size: 20px; } .tz-li .p { font-size: 12px; }
+.tz-qt .p, .tz-li .p { font-weight: 400; color: var(--muted); }
+.tz-qt:focus { outline: none; }
+.tz-opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.tz-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 88px; border-radius: var(--r-sm); background: var(--bg-4); font-family: var(--font-title); color: var(--fg); transition: background-color .16s; }
+.tz-opt b { font-size: 20px; font-weight: 600; line-height: 28px; }
+.tz-opt small { font-size: 12px; color: var(--muted); }
+.tz-opt .lv { width: 36px; height: 3px; margin-top: 6px; background: var(--rule-2); }
+.tz-opt .lv::after { content: ""; display: block; width: calc(var(--n) * 20%); height: 100%; background: var(--zi-2); }
+.tz-opt.on, .tz-li .seg button.on { background: var(--zi); color: #fff; }
+.tz-opt.on small { color: rgba(255, 255, 255, .8); }
+.tz-opt.on .lv { background: rgba(255, 255, 255, .3); }
+.tz-opt.on .lv::after { background: #fff; }
+.tz-opt:active, .tz-li .seg button:active, .tz-sex button:active { background: color-mix(in oklab, var(--zi) 45%, var(--bg-4)); }
+.tz-meta { display: flex; align-items: center; margin-left: auto; font-size: 14px; color: var(--faint); }
+.tz-meta .fb-btn { padding: 0 10px; }
 
-    /* —— 一页答完 —— */
-    .tz-all { max-width: 860px; margin: 0 auto; }
-    .tz-sticky {
-      position: sticky; top: calc(var(--top-h) + 8px); z-index: 5;
-      display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 10px;
-      background: rgba(30, 24, 40, .95); border: 1px solid var(--rule); border-radius: var(--r);
-      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    }
-    .tz-sticky .fb-btn { padding: 6px 12px; font-size: 13px; letter-spacing: .1em; }
-    .tz-allhint { margin: 0 2px 10px; }
-    .tz-list { list-style: none; display: grid; gap: 8px; }
-    .tz-li { padding: 11px 14px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--rule); scroll-margin: 130px 0 96px; transition: border-color .3s; }
-    .tz-li > p { display: flex; gap: 10px; font-size: 15px; line-height: 1.7; color: var(--fg); }
-    .tz-li > p .no { flex: 0 0 auto; min-width: 1.6em; font-family: var(--font-mark); font-size: 12px; line-height: 25px; color: var(--faint); }
-    .tz-li.done > p { color: var(--fg-2); }
-    .tz-li.miss { border-color: var(--zhu); }
-    .tz-li .seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
-    .tz-li .seg button { padding: 7px 0; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule); font-family: var(--font-title); font-size: 13.5px; letter-spacing: .08em; color: var(--muted); }
-    .tz-li .seg button:active { background: color-mix(in oklab, var(--zi) 35%, var(--bg-3)); }
-    .tz-li .seg button.on { background: var(--zi); border-color: var(--zi); color: #fff; }
-    @media (hover: hover) {
-      .tz-sex button:hover { border-color: var(--zi-2); background: rgba(122, 91, 192, .14); }
-      .tz-opt:hover { border-color: var(--zi-2); }
-      .tz-li .seg button:hover { color: var(--fg); border-color: var(--zi-2); }
-      .tz-li .seg button.on:hover { color: #fff; }
-      .tz-row:hover { background: var(--bg-3); }
-      .tz-row:hover .trk::before { background: var(--bg); }
-    }
-    .tz-allgo { margin-top: 14px; }
+/* 一页答完：盘头吸在顶上，一题一行 */
+.tz-sticky { position: sticky; top: var(--top-h); z-index: 5; margin: 0 -13px; padding: 4px 13px; background: var(--bg-2); border-bottom: 1px solid var(--rule); }
+.tz-allhint { display: flex; align-items: center; min-height: 44px; }
+.tz-list { list-style: none; margin: 0 -13px; }
+.tz-li { display: grid; grid-template-columns: minmax(0, 1fr) 384px; align-items: center; gap: 4px 16px; padding: 6px 16px; border-top: 1px solid var(--rule); scroll-margin: 130px 0 96px; }
+.tz-li > p { display: flex; gap: 8px; font-size: 16px; line-height: 24px; color: var(--fg); }
+.tz-li .no { flex: 0 0 24px; font-size: 12px; color: var(--faint); }
+.tz-li.done > p { color: var(--muted); }
+.tz-li.miss { box-shadow: inset 2px 0 0 var(--zhu); }
+.tz-li .seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.tz-li .seg button { min-height: 44px; border-radius: var(--r-xs); background: var(--bg-3); font-family: var(--font-title); font-size: 14px; color: var(--fg-2); transition: background-color .16s; }
+@media (hover: hover) {
+  .tz-sex button:hover, .tz-opt:not(.on):hover, .tz-li .seg button:not(.on):hover { background: var(--rule-2); }
+  .tz-row:hover { background: var(--bg-4); }
+}
 
-    /* —— 结果：顶上一句 —— */
-    .tz-head .fb-key { font-size: 23px; }
-    .tz-head .fb-note { font-size: 13.5px; line-height: 1.8; color: var(--fg-2); }
-    .tz-gist { font-size: 14.5px; line-height: 1.85; color: var(--fg-2); }
-    .tz-ctrl { min-width: 250px; }
-    .tz-ctrl .fb-row .grow { flex: 1; }
+/* ---------- 结果：左九型转化分，右怎么说 ---------- */
+.tz-pan .fb-key { letter-spacing: 0; font-size: 20px; font-weight: 600; line-height: 36px; }
+.tz-date { margin-left: 8px; font-size: 14px; color: var(--muted); }
+.tz-body { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+.tz-body > * { padding: 12px 14px; background: var(--bg-2); }
+.tz-say { display: grid; align-content: start; gap: 8px; text-wrap: pretty; }
+.tz-say .fb-note { font-size: 16px; line-height: 26px; color: var(--fg); }
+.tz-gist { font-size: 14px; line-height: 24px; color: var(--fg-2); }
 
-    .tz-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-    .tz-card { padding: 18px 20px; min-width: 0; }
-    .tz-card h2, .tz-h { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .25em; margin-bottom: 12px; display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
-    .tz-card h2 small, .tz-h small { font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: .08em; }
-    .tz-h { margin: 26px 2px 12px; }
+.tz-axis, .tz-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 112px; align-items: center; column-gap: 10px; }
+.tz-axis { height: 18px; }
+.tz-axis .trk { position: relative; height: 100%; }
+.tz-axis .trk > span { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; line-height: 18px; color: var(--faint); }
+.tz-axis .trk > span:first-child { transform: none; }
+.tz-axis .trk > span:last-child { transform: translateX(-100%); }
+.tz-row { width: calc(100% + 12px); min-height: 32px; margin: 0 -6px; padding: 0 6px; border-radius: var(--r-xs); font-family: var(--font-title); text-align: left; transition: background-color .16s; }
+.tz-row .nm { font-size: 16px; white-space: nowrap; color: var(--fg-2); }
+.tz-row.me .nm { font-weight: 600; color: var(--fg); }
+.tz-row .trk { position: relative; height: 24px; }
+.tz-row .trk::before { content: ""; position: absolute; inset: 6px 0; background: var(--bg-3); }
+.tz-row .bar { position: absolute; left: 0; top: 6px; height: 12px; background: var(--lv0); }
+.tz-row[data-lv="1"] .bar { background: var(--lv1); }
+.tz-row[data-lv="2"] .bar { background: var(--lv2); }
+.tz-row .th { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--muted); opacity: .6; }
+.tz-row .prev { position: absolute; top: 3px; width: 2px; height: 18px; margin-left: -1px; background: var(--fg); box-shadow: 0 0 0 2px var(--bg-2); }
+.tz-row .val { display: grid; grid-template-columns: 24px 42px 34px; gap: 0 6px; align-items: baseline; white-space: nowrap; }
+.tz-row .val b { font-size: 16px; font-weight: 600; text-align: right; color: var(--fg); }
+.tz-row .val small, .tz-row .val em { font-size: 12px; font-style: normal; color: var(--fg-2); }
+.tz-row .val em { color: var(--muted); }
+.tz-row[data-lv="0"] .val small { color: var(--faint); }
+.tz-split { margin: 6px 0 2px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: 12px; line-height: 18px; color: var(--faint); }
+.tz-legend { display: flex; flex-wrap: wrap; gap: 0 12px; margin-left: auto; font-size: 12px; line-height: 20px; color: var(--faint); }
+.tz-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tz-legend i { display: inline-block; width: 12px; height: 8px; }
+.tz-legend i.dash { width: 0; height: 12px; border-left: 1px dashed var(--muted); }
+.tz-legend i.tick { width: 2px; height: 12px; background: var(--fg); }
 
-    /* —— 九型条形图 —— */
-    .tz-axis, .tz-row { display: grid; grid-template-columns: 3em minmax(0, 1fr) 7.6em; align-items: center; column-gap: 10px; }
-    .tz-axis { height: 16px; margin-bottom: 2px; }
-    .tz-axis .trk { position: relative; height: 100%; }
-    .tz-axis .trk > span { position: absolute; top: 0; transform: translateX(-50%); font-family: var(--font-mark); font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
-    .tz-axis .trk > span:first-child { transform: none; }
-    .tz-axis .trk > span:last-child { transform: translateX(-100%); }
-    .tz-row { width: 100%; padding: 4px 0; border-radius: var(--r-sm); text-align: left; transition: background .15s; }
-    .tz-row:focus-visible { background: var(--bg-3); }
-    .tz-row .nm { font-family: var(--font-title); font-size: 14px; letter-spacing: .12em; color: var(--fg-2); white-space: nowrap; padding-left: 4px; }
-    .tz-row.me .nm { color: var(--fg); font-weight: 600; }
-    .tz-row .trk { position: relative; height: 22px; }
-    .tz-row .trk::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 14px; border-radius: 0 4px 4px 0; background: var(--bg-3); }
-    .tz-row:focus-visible .trk::before { background: var(--bg); }
-    .tz-row .bar { position: absolute; left: 0; top: 4px; height: 14px; border-radius: 0 4px 4px 0; background: var(--lv0); }
-    .tz-row[data-lv="1"] .bar { background: var(--lv1); }
-    .tz-row[data-lv="2"] .bar { background: var(--lv2); }
-    .tz-row .th { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--muted); opacity: .75; }
-    .tz-row .prev { position: absolute; top: 1px; height: 20px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--fg); box-shadow: 0 0 0 2px var(--bg-2); }
-    .tz-row .val { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-    .tz-row .val b { font-family: var(--font-mark); font-weight: 800; font-size: 14px; color: var(--fg); min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
-    .tz-row .val small { font-family: var(--font-title); font-size: 12px; color: var(--fg-2); letter-spacing: .04em; }
-    .tz-row[data-lv="0"] .val small { color: var(--faint); }
-    .tz-row .val em { font-style: normal; font-family: var(--font-mark); font-size: 12px; color: var(--muted); }
-    .tz-split { margin: 6px 0 4px; padding: 6px 4px 0; border-top: 1px solid var(--rule); font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .25em; }
-    .tz-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
-    .tz-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .tz-legend i { display: inline-block; width: 14px; height: 8px; border-radius: 0 2px 2px 0; }
-    .tz-legend i.dash { width: 0; height: 12px; border-left: 1px dashed var(--muted); border-radius: 0; }
-    .tz-legend i.tick { width: 2px; height: 12px; background: var(--fg); border-radius: 1px; }
+/* ---------- 各型：你的几型摊开，其余收起；一张卡片里用细线分段 ---------- */
+.tz-cards > * + * { border-top: 1px solid var(--rule); }
+.tz-cards > .tz-warn { padding: 12px 16px; font-size: 14px; line-height: 24px; color: var(--fg-2); text-wrap: pretty; }
+.tz-type { min-width: 0; scroll-margin-top: 60px; }
+article.tz-type { padding: 14px 16px 18px; }
+.tz-type h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-family: var(--font-title); font-size: 20px; font-weight: 600; letter-spacing: .08em; line-height: 32px; color: var(--fg); }
+.tz-type h3 small, .tz-type h4 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.tz-type header .gist { font-size: 16px; line-height: 26px; color: var(--fg-2); }
+.tz-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-top: 12px; }
+.tz-type h4 { margin-bottom: 2px; font-family: var(--font-title); font-size: 14px; font-weight: 600; line-height: 24px; color: var(--fg); }
+.tz-rows .r { display: flex; gap: 8px; padding: 2px 0; font-size: 14px; line-height: 24px; color: var(--fg-2); }
+.tz-rows .r > i { flex: 0 0 28px; font-style: normal; font-family: var(--font-title); font-size: 12px; color: var(--faint); white-space: nowrap; }
+.tz-rows .r > span { min-width: 0; }
+.tz-rows .r b, .tz-xue b, .tz-now b { margin-right: 4px; font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+.tz-rows .r small { font-size: 12px; color: var(--faint); }
+.tz-xue > div { padding: 2px 0; font-size: 14px; line-height: 24px; color: var(--fg-2); }
+.tz-xue em { display: block; font-style: normal; font-size: 12px; line-height: 20px; color: var(--muted); }
+.tz-xnote { margin-top: 4px; font-size: 12px; line-height: 20px; color: var(--faint); }
+.tz-jie { font-size: 14px; line-height: 24px; color: var(--fg-2); }
+.tz-now { margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--zi-2); font-size: 14px; line-height: 24px; color: var(--fg-2); }
+.tz-role { padding: 0 6px; border-radius: var(--r-xs); background: var(--bg-4); font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 20px; color: var(--zi-2); }
+details.tz-type > summary { padding: 0 16px; }
+details.tz-type > summary h3 { flex: 0 0 auto; flex-wrap: nowrap; font-size: 16px; white-space: nowrap; }
+details.tz-type > summary .gist { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-body); font-size: 12px; letter-spacing: 0; color: var(--faint); }
+details.tz-type[open] > summary .gist { white-space: normal; }
+details.tz-type > .tz-duo { margin-top: 0; padding: 0 16px 16px; }
 
-    /* —— 历次 —— */
-    .tz-trend { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; margin: -3px -3px 6px; width: calc(100% + 6px); }
-    .tz-trend th { font-weight: 400; }
-    .tz-trend thead th button { width: 100%; padding: 2px 0; border-radius: 4px; font-family: var(--font-mark); font-size: 12px; color: var(--muted); letter-spacing: 0; }
-    .tz-trend thead th button:hover { color: var(--fg); background: var(--bg-3); }
-    .tz-trend thead th.cur button { color: var(--fg); font-weight: 800; }
-    .tz-trend thead th button small { display: block; font-size: 12px; font-weight: 500; color: var(--faint); line-height: 1.3; }
-    .tz-trend th[scope=row] { width: 2.8em; text-align: left; font-family: var(--font-title); font-size: 12.5px; color: var(--fg-2); letter-spacing: .06em; white-space: nowrap; }
-    .tz-trend thead th:first-child { width: 2.8em; }
-    .tz-trend td { padding: 3px 0; border-radius: 4px; text-align: center; font-family: var(--font-mark); font-size: 12px; color: var(--muted); background: var(--bg-3); font-variant-numeric: tabular-nums; }
-    .tz-trend td.l1 { background: color-mix(in oklab, var(--lv1) 42%, var(--bg-3)); color: var(--fg); }
-    .tz-trend td.l2 { background: color-mix(in oklab, var(--lv2) 46%, var(--bg-3)); color: var(--fg); }
-    .tz-trend td.cur { box-shadow: inset 0 0 0 1px rgba(237, 235, 242, .3); }
-    .tz-hlist { list-style: none; display: grid; gap: 4px; margin-top: 8px; }
-    .tz-hlist li { display: flex; align-items: stretch; border-radius: var(--r-sm); background: var(--bg-3); }
-    .tz-hlist li.on { box-shadow: inset 0 0 0 1px var(--zi-2); }
-    .tz-hlist .go { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; padding: 7px 4px 7px 10px; text-align: left; }
-    .tz-hlist .d { font-family: var(--font-mark); font-size: 12px; color: var(--muted); white-space: nowrap; }
-    .tz-hlist .h { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-title); font-size: 13.5px; color: var(--fg-2); }
-    .tz-hlist .go:hover .h { color: var(--fg); }
-    .tz-hlist .x { padding: 0 12px; color: var(--faint); font-size: 16px; }
-    .tz-hlist .x:hover { color: var(--zhu); }
-    .tz-hfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-    .tz-hfoot .fb-btn { padding: 4px 8px; font-size: 12.5px; letter-spacing: .1em; }
+/* ---------- 历次 ---------- */
+.tz-trend { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 1px; font-family: var(--font-title); font-size: 12px; line-height: 20px; }
+.tz-trend th { font-weight: 400; }
+.tz-trend thead th:first-child { width: 36px; }
+.tz-trend thead button { width: 100%; font-family: inherit; font-size: 12px; line-height: 20px; color: var(--muted); }
+.tz-trend thead button small { display: block; font-size: 12px; line-height: 16px; color: var(--faint); }
+.tz-trend thead button:hover, .tz-trend thead .cur button { color: var(--fg); }
+.tz-trend tbody th { text-align: left; color: var(--fg-2); }
+.tz-trend td { padding: 1px 0; text-align: center; color: var(--muted); background: var(--bg-2); }
+.tz-trend td.l1 { background: color-mix(in oklab, var(--lv1) 42%, var(--bg-3)); color: var(--fg); }
+.tz-trend td.l2 { background: color-mix(in oklab, var(--lv2) 46%, var(--bg-3)); color: var(--fg); }
+.tz-trend .cur { box-shadow: inset 1px 0 0 var(--zi-2), inset -1px 0 0 var(--zi-2); }
+.tz-hlist { list-style: none; margin: 8px 0 0 -8px; font-family: var(--font-title); }
+.tz-hlist li { display: flex; align-items: stretch; border-radius: var(--r-xs); }
+.tz-hlist li.on { background: var(--bg-3); }
+.tz-hlist .go { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; padding: 6px 0 6px 8px; font-family: inherit; text-align: left; line-height: 24px; }
+.tz-hlist .d { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tz-hlist .h { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--fg-2); }
+.tz-hlist .go:hover .h, .tz-hlist .on .h { color: var(--fg); }
+.tz-hlist .x { width: 32px; font-size: 16px; color: var(--faint); }
+.tz-hlist .x:hover { color: var(--zhu); }
+.tz-hfoot { display: flex; align-items: center; justify-content: space-between; margin-right: -14px; }
 
-    /* —— 各型卡片 —— */
-    .tz-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 18px; align-items: start; }
-    .tz-type { padding: 18px 20px; min-width: 0; scroll-margin-top: 72px; }
-    .tz-type h3 { font-family: var(--font-title); font-weight: 600; font-size: 19px; letter-spacing: .15em; color: var(--fg); display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
-    .tz-type h3 small { font-weight: 400; font-size: 12.5px; color: var(--muted); letter-spacing: .05em; }
-    .tz-type .gist { display: block; margin-top: 6px; font-size: 14.5px; line-height: 1.85; color: var(--fg); }
-    .tz-type h4 { font-family: var(--font-title); font-weight: 600; font-size: 13px; letter-spacing: .3em; color: var(--muted); margin: 14px 0 6px; padding-top: 10px; border-top: 1px dashed var(--rule-2); }
-    .tz-rows .r { display: flex; gap: 8px; padding: 3px 0; font-size: 14px; line-height: 1.8; color: var(--fg-2); }
-    .tz-rows .r > i { flex: 0 0 2.6em; font-style: normal; font-family: var(--font-title); font-size: 12px; line-height: 25px; color: var(--faint); letter-spacing: .12em; white-space: nowrap; }
-    .tz-rows .r > span { min-width: 0; }
-    .tz-rows .r b { font-family: var(--font-title); font-weight: 600; color: var(--fg); margin-right: 4px; }
-    .tz-rows .r small { font-size: 12px; color: var(--faint); }
-    .tz-xue { display: grid; gap: 6px; }
-    .tz-xue > div { padding: 8px 12px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13.5px; line-height: 1.75; color: var(--fg-2); }
-    .tz-xue b { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .1em; color: var(--fg); margin-right: 8px; }
-    .tz-xue em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); }
-    .tz-xnote { margin-top: 6px; font-size: 12px; line-height: 1.7; color: var(--faint); }
-    .tz-jie { font-size: 14px; line-height: 1.8; color: var(--fg-2); }
-    .tz-now { margin-top: 6px; padding: 7px 12px; border-left: 2px solid var(--zi-2); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: rgba(122, 91, 192, .1); font-size: 13.5px; line-height: 1.8; color: var(--fg-2); }
-    .tz-now b { font-family: var(--font-title); font-weight: 600; color: var(--fg); margin-right: 4px; }
-    .tz-type.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 30px; }
-    .tz-type.wide > header { grid-column: 1 / -1; }
-    .tz-type.wide > section:nth-of-type(-n+2) > h4 { margin-top: 14px; }
-    details.tz-type { padding: 0; }
-    details.tz-type > summary { position: relative; list-style: none; cursor: pointer; padding: 15px 64px 14px 20px; }
-    details.tz-type > summary::-webkit-details-marker { display: none; }
-    details.tz-type > summary::after { content: "展开"; position: absolute; right: 18px; top: 18px; font-family: var(--font-title); font-size: 12px; color: var(--zi-2); letter-spacing: .15em; }
-    details.tz-type[open] > summary::after { content: "收起"; }
-    details.tz-type > summary h3 { font-size: 17px; }
-    details.tz-type > summary .gist { font-size: 13.5px; color: var(--fg-2); margin-top: 4px; }
-    details.tz-type > .body { padding: 0 20px 18px; }
-    .tz-role { font-family: var(--font-title); font-weight: 400; font-size: 12px; letter-spacing: .15em; padding: 1px 9px; border-radius: var(--r-xs); background: rgba(122, 91, 192, .22); color: var(--zi-2); white-space: nowrap; }
-    .tz-warn { padding: 10px 14px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--zhu) 10%, var(--bg-3)); color: var(--fg-2); font-size: 13px; line-height: 1.8; }
-    .tz-cards > .tz-warn { grid-column: 1 / -1; }
-
-    /* —— 口径 —— */
-    .tz-help { margin-top: 26px; padding: 16px 20px; }
-    .tz-help .rel { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.9; }
-
-    @media (max-width: 860px) {
-      .tz-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-      .tz-card, .tz-type { padding: 16px; }
-      .tz-cards { gap: 14px; }
-      .tz-type.wide { display: block; }
-      details.tz-type { padding: 0; }
-      details.tz-type > summary { padding: 14px 60px 13px 16px; }
-      details.tz-type > summary::after { right: 16px; top: 16px; }
-      details.tz-type > .body { padding: 0 16px 16px; }
-      .tz-head .fb-key { font-size: 20px; }
-      .tz-sticky { top: 56px; }
-      .tz-help { padding: 16px; margin-top: 20px; }
-      .tz-h { margin-top: 22px; }
-    }
-    @media (max-width: 600px) {
-      .tz-intro { padding: 18px 16px 16px; gap: 14px; }
-      .tz-q { padding: 18px 16px 14px; }
-      .tz-qt { font-size: 20px; min-height: 3.2em; }   /* 375 宽下最长的题干两行 */
-      .tz-opts { grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 14px; }
-      .tz-opt { flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; padding: 12px 16px; }
-      .tz-opt b { font-size: 17px; min-width: 3.2em; }
-      .tz-opt .lv { order: 3; margin: 0 0 0 auto; }
-      .tz-meta { margin-left: 0; width: 100%; }
-      .tz-sticky { flex-wrap: wrap; row-gap: 8px; }
-      .tz-sticky .tz-prog { flex-basis: 30%; }
-      .tz-li { padding: 10px 12px 11px; }
-      .tz-li > p { font-size: 14.5px; gap: 8px; }
-      .tz-li .seg button { font-size: 13px; letter-spacing: .02em; padding: 8px 0; }
-      .tz-axis, .tz-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nm val" "trk trk"; row-gap: 2px; }
-      .tz-axis { grid-template-areas: "trk trk"; height: 14px; }
-      .tz-axis .nm { display: none; }
-      .tz-axis .trk, .tz-row .trk { grid-area: trk; }
-      .tz-row .nm { grid-area: nm; }
-      .tz-row .val { grid-area: val; padding-right: 4px; }
-      .tz-row .trk { height: 18px; }
-      .tz-row .trk::before, .tz-row .bar { top: 3px; height: 12px; }
-      .tz-row .prev { height: 16px; }
-      .tz-row { padding: 3px 0 4px; }
-    }
+@media (max-width: 1080px) {
+  /* 次序：盘、你的几型、历次、其余几种 */
+  .tz-pan { order: 1; } .tz-mine { order: 2; } .tz-li-c { order: 3; } .tz-rest { order: 4; }
+}
+@media (max-width: 860px) {
+  .tz-in, .tz-body, .tz-list, .tz-sticky { margin: 0 -5px; }
+  .tz-sticky { padding: 4px 5px; }
+  .tz-in { padding: 20px 8px 20px; }
+  .tz-in .tz-qt { min-height: 68px; margin-top: -8px; font-size: 20px; line-height: 34px; }
+  .tz-qt .p { font-size: 14px; }
+  .tz-in h2 { font-size: 20px; }
+  .tz-pan .fb-ph { flex-wrap: wrap; gap: 0 4px; }
+  .tz-pan .fb-key { flex: 1; margin-left: 8px; }
+  .tz-pan .fb-ph .end { display: none; }
+  .tz-date { order: 3; line-height: 40px; }
+  .tz-pan .fb-ph [data-go="latest"] { order: 4; }
+  .tz-body { grid-template-columns: minmax(0, 1fr); }
+  .tz-body > * { padding: 8px; }
+  .tz-say { order: -1; gap: 2px; }
+  .tz-legend { margin: 0 0 8px 14px; }
+  .tz-trend, .tz-hlist { font-size: 14px; }
+  .tz-hlist .go { padding: 8px 0 8px 8px; }
+  .tz-hlist .x { width: 44px; }
+}
+@media (max-width: 760px) {
+  .tz-axis, .tz-row { grid-template-columns: 36px minmax(0, 1fr) 98px; column-gap: 8px; }
+  .tz-row .val { grid-template-columns: 24px 38px 28px; gap: 0 4px; }
+  .tz-duo { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  article.tz-type { padding: 10px 12px 14px; }
+  .tz-cards > .tz-warn { padding: 10px 12px; }
+  details.tz-type > summary { flex-wrap: wrap; gap: 0 8px; padding: 8px 12px; }
+  details.tz-type > summary .gist { flex: 1 1 100%; margin: 0; padding-left: 16px; line-height: 20px; white-space: normal; }
+  details.tz-type > .tz-duo { padding: 0 12px 14px; }
+  .tz-opts { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tz-opt { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 54px; padding: 0 16px; }
+  .tz-opt b { min-width: 3em; font-size: 16px; text-align: left; }
+  .tz-opt .lv { order: 3; margin: 0 0 0 auto; }
+  .tz-intro .tz-in { padding: 32px 8px 36px; }
+  .tz-meta { flex: 1 1 100%; margin: 0 0 0 14px; }
+  .tz-allhint .tz-meta { flex: 0 1 auto; margin-left: auto; }
+  .tz-allhint .tz-meta .fb-btn { padding: 0 6px; }
+  .tz-li { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+}
   </style>
 </head>
 <body data-tool="tizhi">
 <main class="fb-main">
-  <header class="fb-head">
-    <div class="fb-seal" aria-hidden="true">质</div>
-    <div>
-      <h1 class="fb-title">体质辨识</h1>
-      <p class="fb-sub">六十问 · 九种体质 · 转化分判定 · 调养与保健穴</p>
-    </div>
-  </header>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">质</div><h1 class="fb-title">体质辨识</h1></header>
 
   <noscript><p class="fb-empty">体质辨识要开脚本才能用。</p></noscript>
 
-  <section class="fb-card tz-intro" id="introBox" aria-label="开始" hidden></section>
-  <section class="tz-quiz" id="oneBox" aria-label="逐题作答" hidden></section>
-  <section class="tz-all" id="allBox" aria-label="一页答完" hidden></section>
+  <section class="fb-card fb-pan tz-intro" id="introBox" aria-label="开始" hidden></section>
+  <section class="fb-card fb-pan tz-quiz" id="oneBox" aria-label="逐题作答" hidden></section>
+  <section class="fb-card fb-pan tz-all" id="allBox" aria-label="一页答完" hidden></section>
 
-  <div id="resultBox" hidden>
-    <section class="fb-now tz-head" id="resHead" aria-label="结果" aria-live="polite" data-gloss></section>
-    <div class="tz-grid">
-      <section class="fb-card tz-card" aria-labelledby="chartTitle">
-        <h2 id="chartTitle">九型转化分 <small>点一行，看那一型</small></h2>
-        <div id="chartBox"></div>
+  <div class="fb-leaf" id="resultBox" hidden>
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan tz-pan" id="resPan" aria-label="结果">
+        <div class="fb-ph" id="resHead" aria-live="polite"></div>
+        <div class="tz-body">
+          <div id="chartBox" role="group" aria-label="九型转化分"></div>
+          <div class="tz-say" id="resSay" data-gloss></div>
+        </div>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" data-go="ai">问 AI</button>
+          <button type="button" class="fb-btn ghost" data-go="share">分享图</button>
+          <button type="button" class="fb-btn ghost" data-go="again" id="againBtn">再测一次</button>
+          <div class="tz-legend" id="chartLg"></div>
+        </div>
       </section>
-      <section class="fb-card tz-card" id="histCard" aria-labelledby="histTitle">
-        <h2 id="histTitle">历次 <small>每次测完自动记下</small></h2>
-        <div id="histBox"></div>
-      </section>
+      <section class="fb-card tz-cards tz-mine" id="cardsBox" aria-label="你的体质"></section>
+      <section class="fb-card tz-cards tz-rest" id="restBox" aria-label="其余几种"></section>
     </div>
-    <h2 class="tz-h" id="mineTitle">你的体质 <small>特征照录标准；调养是一般养生常识</small></h2>
-    <div class="tz-cards" id="cardsBox"></div>
-    <section id="restWrap" aria-labelledby="restTitle">
-      <h2 class="tz-h" id="restTitle">其余几种 <small>点开看特征与调养</small></h2>
-      <div class="tz-cards" id="restBox"></div>
-    </section>
+    <aside class="fb-side" aria-label="旁注">
+      <section class="tz-li-c" id="histCard"><h3>历次</h3><div id="histBox"></div></section>
+    </aside>
   </div>
 
-  <section class="fb-card tz-help" aria-label="提示">
-    <div class="tz-warn">仅供自我了解与学习参考，不是医疗诊断，不替代医嘱。身体不适、症状持续或加重，请及时就医。</div>
-    <p class="rel">相关：<a href="/ziwu/">子午流注 · 按时开穴</a> · <a href="/yunqi/">五运六气 · 一年气候</a> · <a href="/wushu/#men-%E5%8C%BB">五术门庭 · 医门</a></p>
-  </section>
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
+  <p class="fb-foot">不是医疗建议，身体不适请就医</p>
 </main>
 
 <script src="/yunqi/yunqi.js?v=1"></script>
@@ -366,19 +306,19 @@ function home() {
 function renderIntro() {
   const last = H[H.length - 1], was = store.get(LS_X, '');
   $('introBox').innerHTML = `
-    <h2>六十问，看九种体质</h2>
-    <p>按<b>最近一年</b>的体验和感觉作答。每题从「没有」到「总是」点一下，自动跳到下一题；中途离开，进度留在这台设备上，回来接着答。</p>
-    <div>
-      <span class="fb-label">先选性别（只决定湿热质的一题问哪一句）</span>
-      <div class="tz-sex">${['f', 'm'].map(x => `<button type="button" data-x="${x}" class="${was === x ? 'was' : ''}">${SEX[x]}<small>点了就开始</small></button>`).join('')}</div>
-    </div>
-    <div class="fb-row tz-modeq"><span class="fb-label">作答方式</span>
+    <div class="fb-ph">
       <div class="fb-seg" role="group" aria-label="作答方式">
         <button type="button" data-m="one" class="${mode === 'one' ? 'on' : ''}" aria-pressed="${mode === 'one'}">逐题</button>
         <button type="button" data-m="all" class="${mode === 'all' ? 'on' : ''}" aria-pressed="${mode === 'all'}">一页答完</button>
       </div>
+      <span class="end"></span>
+      ${last ? `<button type="button" class="fb-btn ghost" data-go="last" title="${esc(last.t.slice(0, 10))} ${esc(Z.lines(vOf(last)).key)}">上次结果</button>` : ''}
     </div>
-    <p class="fb-fine">共 60 题，约 5～8 分钟；结果只存在本机浏览器里。${last ? `上次 ${esc(last.t.slice(0, 10))}：${esc(Z.lines(vOf(last)).key)} · <button type="button" class="tz-link" data-go="last">看结果</button>` : ''}</p>`;
+    <div class="tz-in">
+      <h2>六十问，看九种体质</h2>
+      <p>按最近一年的体验作答，中途离开进度留在这台设备上</p>
+      <div class="tz-sex" role="group" aria-label="性别，点了就开始" title="湿热质有一题男女问法不同">${['f', 'm'].map(x => `<button type="button" data-x="${x}" class="${was === x ? 'was' : ''}">${SEX[x]}</button>`).join('')}</div>
+    </div>`;
 }
 $('introBox').addEventListener('click', e => {
   const x = e.target.closest('[data-x]'), m = e.target.closest('[data-m]'), g = e.target.closest('[data-go]');
@@ -401,31 +341,31 @@ function renderQuiz(top) {
 }
 
 // 作答时的小字：性别（可改）、重来、有存档时可先看上次结果（进度不丢）
-const metaHTML = () => `${SEX[cur.x]} · <button type="button" class="tz-link" data-go="sex">改性别</button> · <button type="button" class="tz-link" data-go="restart">重来</button>` +
-  (H.length ? ` · <button type="button" class="tz-link" data-go="peek">上次结果</button>` : '');
+const metaHTML = () => `<span class="tz-meta">${SEX[cur.x]}<button type="button" class="fb-btn ghost" data-go="sex">改性别</button><button type="button" class="fb-btn ghost" data-go="restart">重来</button>` +
+  (H.length ? '<button type="button" class="fb-btn ghost" data-go="peek">上次结果</button>' : '') + '</span>';
 
 // —— 逐题 ——
 function renderOne(focus) {
   const L = qsOf(), i = cur.i = Math.max(0, Math.min(cur.i, L.length - 1)), q = L[i], a = cur.ans[q.id], n = nDone();
   const next = n === L.length ? '<button type="button" class="fb-btn primary" data-go="finish">看结果</button>'
-    : a && i < L.length - 1 ? '<button type="button" class="fb-btn" data-go="next">下一题 ›</button>' : '';
+    : a && i < L.length - 1 ? '<button type="button" class="fb-btn ghost" data-go="next">下一题 ›</button>' : '';
   $('oneBox').innerHTML = `
-    <div class="tz-top">
-      <span class="tz-count"><b>${i + 1}</b>/ ${L.length}</span>
+    <div class="fb-ph">
+      <span class="tz-count"><b>${i + 1}</b> / ${L.length}</span>
       <div class="tz-prog" role="progressbar" aria-label="已答题数" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${n}"><i style="width:${(n / L.length * 100).toFixed(1)}%"></i></div>
-      <button type="button" class="fb-btn ghost tz-sw" data-go="all">一页答完</button>
+      <button type="button" class="fb-btn ghost" data-go="all">一页答完</button>
     </div>
-    <section class="fb-card tz-q">
-      <p class="tz-hint">按最近一年的感受 · 已答 ${n} 题</p>
+    <div class="tz-in">
+      <p class="tz-hint">按最近一年的感受</p>
       <h2 class="tz-qt" id="qText" tabindex="-1">${qHTML(q.t)}</h2>
       <div class="tz-opts" role="group" aria-labelledby="qText">${Z.OPTS.map(o => `
-        <button type="button" class="tz-opt${a === o.v ? ' on' : ''}" data-v="${o.v}" aria-pressed="${a === o.v}" style="--n:${o.v}"><b>${o.n}</b><small>${o.h}</small><span class="lv" aria-hidden="true"></span><kbd aria-hidden="true">${o.v}</kbd></button>`).join('')}
+        <button type="button" class="tz-opt${a === o.v ? ' on' : ''}" data-v="${o.v}" aria-pressed="${a === o.v}" style="--n:${o.v}"><b>${o.n}</b><small>${o.h}</small><span class="lv" aria-hidden="true"></span></button>`).join('')}
       </div>
-      <div class="tz-nav">
-        <button type="button" class="fb-btn" data-go="prev"${i === 0 ? ' disabled' : ''}>‹ 上一题</button>${next}
-        <span class="tz-meta">${metaHTML()}</span>
-      </div>
-    </section>`;
+    </div>
+    <div class="fb-pf">
+      <button type="button" class="fb-btn ghost" data-go="prev"${i === 0 ? ' disabled' : ''}>‹ 上一题</button>${next}
+      ${metaHTML()}
+    </div>`;
   if (focus) { const h = $('qText'); if (h) h.focus({ preventScroll: true }); }
 }
 function answer(v) {
@@ -467,20 +407,19 @@ function liHTML(q, i) {
 function renderAll() {
   const L = qsOf();
   $('allBox').innerHTML = `
-    <div class="tz-sticky">
+    <div class="fb-ph tz-sticky">
       <span class="tz-count" id="allCount"></span>
       <div class="tz-prog" role="progressbar" aria-label="已答题数" aria-valuemin="0" aria-valuemax="${L.length}" id="allProg"><i></i></div>
-      <button type="button" class="fb-btn ghost tz-sw" data-go="one">逐题</button>
+      <button type="button" class="fb-btn ghost" data-go="one">逐题</button>
       <button type="button" class="fb-btn primary" data-go="finish">看结果</button>
     </div>
-    <p class="tz-hint tz-allhint">按最近一年的感受作答 · ${metaHTML()}</p>
-    <ol class="tz-list">${L.map(liHTML).join('')}</ol>
-    <button type="button" class="fb-btn primary block tz-allgo" data-go="finish">看结果</button>`;
+    <div class="tz-allhint"><span class="tz-hint">按最近一年的感受</span>${metaHTML()}</div>
+    <ol class="tz-list">${L.map(liHTML).join('')}</ol>`;
   syncAll();
 }
 function syncAll() {
   const L = qsOf(), n = nDone();
-  $('allCount').innerHTML = `<b>${n}</b>/ ${L.length}`;
+  $('allCount').innerHTML = `<b>${n}</b> / ${L.length}`;
   $('allProg').setAttribute('aria-valuenow', n);
   $('allProg').firstElementChild.style.width = (n / L.length * 100).toFixed(1) + '%';
 }
@@ -575,22 +514,16 @@ function renderHead(e, v, prev, pv) {
   const L = Z.lines(v, { wrap: s => `<strong>${s}</strong>` }), latest = at === H.length - 1;
   const main = v.main.length ? Z.TYPE[v.main[0]] : null;
   $('resHead').innerHTML = `
-    <div class="fb-now-info">
-      <div class="fb-when"><span class="fb-tag">${latest ? '结果' : '旧结果'}</span><span>${esc(e.t)}${SEX[e.x] ? ' · ' + SEX[e.x] : ''}</span>${latest ? '' : '<button type="button" class="tz-link" data-go="latest">回到最新</button>'}</div>
-      <div class="fb-key">${L.key}</div>
-      <div class="fb-note">${esc(L.sub)}</div>
-      ${main ? `<p class="tz-gist">${esc(main.gist)}</p>` : ''}
-      ${pv ? `<p class="fb-fine">与上一次（${esc(prev.t)}）比：${esc(changeText(v, pv))}</p>` : ''}
-    </div>
-    <div class="fb-now-ctrl tz-ctrl">
-      <div class="fb-row">
-        <button type="button" class="fb-btn primary grow" data-go="copy">复制结果</button>
-        <button type="button" class="fb-btn grow" data-go="ai">问 AI</button>
-        <button type="button" class="fb-btn grow" data-go="share" title="把结果画成一张图，可存可分享">分享图</button>
-      </div>
-      <button type="button" class="fb-btn" data-go="again">${cur ? `接着答（已答 ${nDone()} 题）` : '再测一次'}</button>
-      <p class="fb-fine">自评问卷，只说体质倾向，不是诊断；调养建议不替代医嘱。</p>
-    </div>`;
+    <div class="fb-key">${L.key}</div>
+    <span class="tz-date">${esc(e.t)}${SEX[e.x] ? ' · ' + SEX[e.x] : ''}</span>
+    ${latest ? '' : '<button type="button" class="fb-btn ghost" data-go="latest">回到最新</button>'}
+    <span class="end"></span>
+    <button type="button" class="fb-btn primary" data-go="copy">复制</button>`;
+  $('resSay').innerHTML = `
+    <p class="fb-note">${esc(L.sub)}</p>
+    ${main ? `<p class="tz-gist">${esc(main.gist)}</p>` : ''}
+    ${pv ? `<p class="fb-fine">与上一次（${esc(prev.t)}）比：${esc(changeText(v, pv))}</p>` : ''}`;
+  $('againBtn').textContent = cur ? `接着答（已答 ${nDone()} 题）` : '再测一次';
 }
 function renderChart(v, pv) {
   const row = k => {
@@ -607,11 +540,9 @@ function renderChart(v, pv) {
     <div class="tz-axis" aria-hidden="true"><span class="nm"></span><span class="trk">${[0, 30, 40, 60, 100].map(x => `<span style="left:${x}%">${x}</span>`).join('')}</span></div>
     ${row('pinghe')}
     <div class="tz-split">偏颇体质</div>
-    ${Z.PIAN.map(row).join('')}
-    <div class="tz-legend">
-      <span><i style="background:var(--lv2)"></i>是</span><span><i style="background:var(--lv1)"></i>倾向是 · 基本是</span><span><i style="background:var(--lv0)"></i>否</span>
-      <span><i class="dash"></i>判定线（偏颇 30、40；平和 60）</span>${pv && Z.ORDER.some(k => R(v.scores[k]) !== R(pv.scores[k])) ? '<span><i class="tick"></i>上一次（有变化的才标）</span>' : ''}
-    </div>`;
+    ${Z.PIAN.map(row).join('')}`;
+  $('chartLg').innerHTML = `<span><i style="background:var(--lv2)"></i>是</span><span><i style="background:var(--lv1)"></i>倾向是、基本是</span><span><i style="background:var(--lv0)"></i>否</span>
+    <span><i class="dash"></i>判定线</span>${pv && Z.ORDER.some(k => R(v.scores[k]) !== R(pv.scores[k])) ? '<span><i class="tick"></i>上一次</span>' : ''}`;
 }
 $('chartBox').addEventListener('click', e => {
   const b = e.target.closest('.tz-row');
@@ -630,14 +561,14 @@ function nowLine(k) {
 function cardBody(k) {
   const t = Z.TYPE[k], s = t.std, c = t.care;
   return `
-    <section><h4>特征</h4><div class="tz-rows">
+    <section><h4>特征 <small>照录标准</small></h4><div class="tz-rows">
       <div class="r"><i>常见</i><span>${s.biaoxian}</span></div>
       <div class="r"><i>形体</i><span>${s.xingti}</span></div>
       <div class="r"><i>心理</i><span>${s.xinli}</span></div>
       <div class="r"><i>易患</i><span>${s.fabing}${k === 'pinghe' ? '' : '<small>（标准所列的倾向，不是必然）</small>'}</span></div>
       <div class="r"><i>适应</i><span>${s.shiying}</span></div>
     </div></section>
-    <section><h4>调养</h4><div class="tz-rows">
+    <section><h4>调养 <small>一般养生常识</small></h4><div class="tz-rows">
       <div class="r"><i>饮食</i><span><b>宜</b>${c.yi}<br>${c.shao.indexOf('少吃') === 0 ? `<b>少吃</b>${c.shao.slice(2)}` : c.shao}</span></div>
       <div class="r"><i>起居</i><span>${c.qiju}</span></div>
       <div class="r"><i>运动</i><span>${c.yundong}</span></div>
@@ -652,10 +583,10 @@ function cardHead(k, v, role) {
   const t = Z.TYPE[k];
   return `<h3>${t.name}<small>${t.code} 型 · ${R(v.scores[k])} 分 · ${v.levels[k]}</small>${role ? `<span class="tz-role">${role}</span>` : ''}</h3><span class="gist">${t.gist}</span>`;
 }
-function card(k, v, role, open, wide) {
+function card(k, v, role, open) {
   return open
-    ? `<article class="fb-card tz-type${wide ? ' wide' : ''}" id="t-${k}"><header>${cardHead(k, v, role)}</header>${cardBody(k)}</article>`
-    : `<details class="fb-card tz-type" id="t-${k}"><summary>${cardHead(k, v, role)}</summary><div class="body">${cardBody(k)}</div></details>`;
+    ? `<article class="tz-type" id="t-${k}"><header>${cardHead(k, v, role)}</header><div class="tz-duo">${cardBody(k)}</div></article>`
+    : `<details class="fb-more tz-type" id="t-${k}"><summary>${cardHead(k, v, role)}</summary><div class="tz-duo">${cardBody(k)}</div></details>`;
 }
 function renderCards(v) {
   const mine = v.kind === 'none' ? ['pinghe'] : v.main.concat(v.jian);
@@ -668,11 +599,10 @@ function renderCards(v) {
   const found = mine.concat(tend);
   if (found.indexOf('yangxu') >= 0 && (found.indexOf('yinxu') >= 0 || found.indexOf('shire') >= 0))
     notes.push(`阳虚与${found.indexOf('yinxu') >= 0 ? '阴虚' : '湿热'}同时出现：一个宜温、一个宜清，饮食别只顾一头，进补、艾灸之前最好请中医面诊。`);
-  const wide = mine.length === 1 && !tend.length;
   $('cardsBox').innerHTML = (notes.length ? `<p class="tz-warn">${notes.join('<br>')}</p>` : '') +
-    mine.map(k => card(k, v, role(k), true, wide)).join('') + tend.map(k => card(k, v, '倾向', false)).join('');
+    mine.map(k => card(k, v, role(k), true)).join('') + tend.map(k => card(k, v, '倾向', false)).join('');
   $('restBox').innerHTML = rest.map(k => card(k, v, '', false)).join('');
-  $('restWrap').hidden = !rest.length;
+  $('restBox').hidden = !rest.length;
 }
 
 // —— 历次 ——
@@ -693,11 +623,11 @@ function renderHist() {
   const list = H.map((e, i) => [e, i]).reverse().map(([e, i]) => `
     <li class="${i === at ? 'on' : ''}"><button type="button" class="go" data-at="${i}"${i === at ? ' aria-current="true"' : ''}><span class="d">${esc(e.t)}</span><span class="h">${esc(Z.lines(vOf(e)).key)}</span></button><button type="button" class="x" data-del="${i}" title="删掉这一次" aria-label="删掉 ${esc(e.t)} 这一次">×</button></li>`).join('');
   $('histBox').innerHTML = grid + `<ul class="tz-hlist">${list}</ul>
-    <div class="tz-hfoot"><span class="fb-fine">只存在本机浏览器，最多留 ${MAX_H} 次</span><button type="button" class="fb-btn ghost" data-go="clear">全部清空</button></div>`;
+    <div class="tz-hfoot"><span class="fb-fine">只存在这台设备，最多留 ${MAX_H} 次</span><button type="button" class="fb-btn ghost" data-go="clear">全部清空</button></div>`;
 }
 $('histBox').addEventListener('click', e => {
   const a = e.target.closest('[data-at]'), d = e.target.closest('[data-del]'), g = e.target.closest('[data-go]');
-  if (a) { showResult(+a.dataset.at); $('resHead').scrollIntoView({ block: 'start', behavior }); }
+  if (a) { showResult(+a.dataset.at); $('resPan').scrollIntoView({ block: 'nearest', behavior }); }
   else if (d) {
     const i = +d.dataset.del, e0 = H[i];
     if (!e0 || !confirm(`删掉 ${e0.t} 这一次的结果？`)) return;
@@ -715,15 +645,15 @@ function resultText() {
   const e = H[at], prev = at > 0 ? H[at - 1] : null;
   return Z.summary({ v: vOf(e), ans: Z.unpack(e.a), sex: e.x, date: e.t, prev: prev && { date: prev.t, v: vOf(prev) } });
 }
-$('resHead').addEventListener('click', e => {
+$('resPan').addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (!g || !H[at]) return;
   if (g.dataset.go === 'copy') F.copy(resultText(), '结果已复制');
   else if (g.dataset.go === 'ai') F.askAI('中医体质辨识', resultText(), Z.RULES_TEXT);
   else if (g.dataset.go === 'share') {
-    // 分享图：结论作金句（页上那一句），九种体质按分数排下来；不写性别与日期
+    // 分享图：结论作金句，九种体质按分数排下来；不写性别与日期
     const v = vOf(H[at]), ks = Object.keys(v.scores).sort((a, b) => v.scores[b] - v.scores[a]);
-    F.share({ title: '我的体质', meta: '中华中医药学会《中医体质分类与判定》六十问 · 自评，不替代医嘱',
+    F.share({ title: '我的体质', key: Z.lines(v).key, meta: '中华中医药学会《中医体质分类与判定》六十问 · 自评，不替代医嘱',
       lines: ks.slice(0, 7).map(k => [Z.TYPE[k].short, `${R(v.scores[k])} 分 · ${v.levels[k]}`]),
       url: location.origin + '/tizhi/', qrLabel: '扫码也测一测' });
   }
