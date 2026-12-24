@@ -23,230 +23,202 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/fabao/fabao.css?v=13">
 <style>
-/* 太乙神数 · 式盘与表单（外框见 /fabao/fabao.css） */
-:root{ --zhu-c:var(--qing); --ke-c:#D493AB; }   /* 主方青、客方绯；朱只用于凶格，金只留给此刻那一行 */
+/* 太乙神数 · 式盘与旁注（外框、一叶盘的版面见 /fabao/fabao.css） */
+:root { --zhu-c: var(--qing); --ke-c: #D493AB; }   /* 主方青、客方绯；朱只写凶格，金只给局名 */
+[data-w="0"] { --wc: var(--wx-mu); } [data-w="1"] { --wc: var(--wx-huo); } [data-w="2"] { --wc: var(--wx-tu); } [data-w="3"] { --wc: var(--wx-jin); } [data-w="4"] { --wc: var(--wx-shui); }
+.x { color: var(--zhu); } .ok { color: var(--lv); }
+.s-主 { color: var(--zhu-c); } .s-客 { color: var(--ke-c); } .s-俱不利 { color: var(--zhu); } .s-相持 { color: var(--fg); }
 
-/* ---------- 此刻面板 ---------- */
-.ty-sub{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline}
-.ty-sub .sep{color:var(--faint)}
-.ty-lic{margin-top:18px}
-.ty-sub b{color:var(--fg);font-weight:400;font-family:var(--font-title)}
-.ty-qi{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12px;color:var(--faint);letter-spacing:.05em}
-.ty-qi b{color:var(--muted);font-weight:400;font-family:var(--font-title)}
-.ty-ctrl{min-width:300px}
-.ty-ctrl .fb-row .grow{flex:1}
-.ty-ctrl .fb-seg{display:flex;width:100%}
-.ty-ctrl .fb-seg button{padding:7px 0;font-size:14px}
+/* ---------- 输入：四计、时刻；手机上四计留在外面，时刻收成一行摘要 ---------- */
+.ty-now { display: flex; gap: 8px; }
+.ty-now #dtIn { width: 14.5em; }
+
+/* ---------- 盘头 ---------- */
+.ty-ju { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px; min-width: 0; font-family: var(--font-title); }
+.ty-ju #juName { font-size: 20px; font-weight: 600; letter-spacing: 0; color: var(--jin); }
+.ty-ju small { font-size: 14px; color: var(--fg-2); }
+.ty-ju .bad { font-size: 12px; }
+.ty-ju .bad i { font-style: normal; }
+.ty-ju #zhuLine { display: none; }
+
+/* ---------- 式盘：外圈十六神、内九宫，南在上；格与格只隔一条细线，线接到版框 ---------- */
+.ty-pan { --h: 108px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(var(--h), auto); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+.ty-c { position: relative; display: grid; grid-template-rows: 20px 1fr; min-width: 0; padding: 10px 12px 8px; background: var(--bg-2); cursor: pointer; transition: background-color .16s; }
+.ty-c.pal { background: var(--bg-3); }
+@media (hover: hover) { .ty-c:not(.mid, .sel):hover { background: var(--bg-4); } }
+.ty-c:focus-visible { outline-offset: -3px; z-index: 2; }
+.ty-c.sel { background: linear-gradient(rgba(122, 91, 192, .2), rgba(122, 91, 192, .2)), var(--bg-2); }
+/* 内九宫的界：比格线深一层 */
+.ty-nei { grid-area: 2 / 2 / 5 / 5; z-index: 1; margin: -1px; border: 1px solid var(--rule-2); pointer-events: none; }
+/* 太乙所在宫：描一道内框 */
+.ty-c.ty::after { content: ""; position: absolute; inset: 5px; border: 1px solid var(--zi-2); opacity: .7; pointer-events: none; }
+.ty-c .nm { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 16px; line-height: 20px; color: var(--fg-2); white-space: nowrap; }
+.ty-c .nm small { font-size: 14px; color: var(--faint); }
+.ty-c.gong .nm small { color: var(--fg-2); }
+.ty-c .door { font-size: 14px; color: var(--muted); }
+.ty-c .door.ji { color: var(--lv); }
+.ty-c .num { position: absolute; right: 12px; bottom: 8px; font-size: 12px; line-height: 18px; color: var(--faint); }
+/* 落在这一格的：名居中，格局小字挂在右边 */
+.ty-tags { display: grid; align-content: center; }
+.ty-tags:empty { display: none; }
+.ty-t { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; column-gap: 4px; font-style: normal; font-size: 16px; line-height: 20px; color: var(--fg-2); white-space: nowrap; }
+.ty-t b { grid-column: 2; font-weight: 500; }
+.ty-t sup { font-size: 12px; line-height: 1; vertical-align: baseline; color: var(--zhu); }
+.ty-t.fu { font-size: 14px; color: var(--muted); }
+.ty-t.mu, .ty-t.da { font-size: 20px; line-height: 24px; }
+.ty-t.taiyi { font-size: 28px; line-height: 32px; color: var(--fg); }
+.ty-t.zhu { color: var(--zhu-c); }
+.ty-t.ke { color: var(--ke-c); }
+/* 中宫写三算 */
+.ty-c.mid { grid-template-rows: none; place-content: center; justify-items: center; row-gap: 1px; padding: 4px 8px; background: var(--bg-3); cursor: default; }
+.ty-mid { display: grid; grid-template-columns: repeat(3, minmax(28px, auto)); column-gap: 12px; text-align: center; }
+.ty-mid small { display: block; font-size: 12px; line-height: 18px; color: var(--faint); }
+.ty-mid b { display: block; font-size: 28px; line-height: 34px; font-weight: 500; }
+.ty-c.mid .side { font-size: 14px; line-height: 20px; }
+.ty-c.mid .ty-t.da { display: none; }   /* 大将入中五，参将必同在：只留「主将 杜」一句，翻动时盘高不跳 */
+
+.ty-key { display: flex; align-items: center; gap: 12px; margin-left: auto; white-space: nowrap; }
+.ty-key span { display: inline-flex; align-items: center; gap: 4px; }
+.ty-key .k { width: 16px; height: 16px; border: 1px solid var(--zi-2); opacity: .7; }
+
+/* ---------- 旁注 ---------- */
+.ty-zhu { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; text-align: center; font-family: var(--font-title); }
+.ty-zhu small { display: block; font-size: 12px; line-height: 18px; color: var(--faint); }
+.ty-zhu b { display: block; font-size: 28px; line-height: 36px; font-weight: 500; color: var(--wc); }
+.ty-when { margin-bottom: 4px; font-size: 14px; color: var(--muted); }
+.fb-side .fb-dl > div { grid-template-columns: 44px minmax(0, 1fr); }
+.fb-side .fb-dl > .two { grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, 1fr); }
+.fb-side .ty-suan > div { grid-template-columns: 44px 36px minmax(0, 1fr); align-items: baseline; }
+.ty-suan > div + div { margin-top: 4px; }
+.ty-suan .n { font-size: 20px; line-height: 22px; }
+.fb-side .ty-suan .s-主 { color: var(--zhu-c); } .fb-side .ty-suan .s-客 { color: var(--ke-c); }
+#qiLine .fine { display: inline-block; }
+#yaoBox .fine i { font-style: normal; white-space: nowrap; }
+.ty-suan .gen { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.ty-suan .gen > span { white-space: nowrap; }
+.ty-ge .k { font-size: 14px; color: var(--zhu); }
+.ty-ge .k.n { color: var(--muted); }
+.ty-ge b.ok, .ty-ge b.x { margin-right: 4px; }
+.ty-ge b.ok { color: var(--lv); } .ty-ge b.x { color: var(--zhu); }
+.ty-ge p { text-wrap: pretty; }
 
 /* ---------- 白话 ---------- */
-.ty-bh{margin-bottom:18px}
-.ty-bh .bh-h .fb-tag{background:rgba(141,191,151,.16);color:var(--lv)}
-.ty-bh .r > i{flex-basis:3em}
-.ty-bh .side{font-family:var(--font-title);font-weight:600;letter-spacing:.08em}
-.ty-bh .side.s-主{color:var(--zhu-c)} .ty-bh .side.s-客{color:var(--ke-c)} .ty-bh .side.s-俱不利{color:var(--zhu)} .ty-bh .side.s-相持{color:var(--fg)}
-.ty-chips{display:inline-flex;flex-wrap:wrap;gap:4px 6px;vertical-align:1px}
-.ty-chips span{font-family:var(--font-title);font-size:12px;letter-spacing:.06em;padding:0 8px;line-height:20px;border-radius: var(--r-xs);border:1px solid var(--rule-2);color:var(--fg-2);white-space:nowrap}
-.ty-chips span.x{border-color:rgba(224,122,98,.55);color:var(--zhu)}
-.ty-chips span.g{border-color:rgba(141,191,151,.55);color:var(--lv)}
+.bh .side { font-family: var(--font-title); font-weight: 600; }
+.ty-chips span { white-space: nowrap; }
+.ty-chips span + span::before { content: "、"; }
 
-/* ---------- 布局：左盘右表 ---------- */
-.ty-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
-.ty-pan-card{padding:14px;position:sticky;top:calc(var(--top-h) + 16px)}
-.ty-side{display:flex;flex-direction:column;gap:14px;min-width:0}
-.ty-h{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:10px}
-.ty-h h2{font-family:var(--font-title);font-weight:600;font-size:16px;letter-spacing:.2em}
-.ty-h small{font-size:12px;color:var(--faint);letter-spacing:.06em}
-
-/* ---------- 式盘：外圈十六神、内九宫，南在上 ---------- */
-.ty-pan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:560px;margin:0 auto}
-.ty-c{position:relative;min-width:0;min-height:86px;padding:5px 6px;border-radius:8px;font-family:var(--font-title);
-  display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.ty-c:focus-visible{outline:2px solid var(--zi-2);outline-offset:1px}
-/* 外圈十六神 */
-.ty-c.ring{background:var(--bg-2);border:1px solid var(--rule)}
-.ty-c.ring.gong{background:color-mix(in oklab,var(--bg-3) 55%,var(--bg-2))}
-.ty-c.ring .nm{display:flex;justify-content:space-between;align-items:baseline;gap:2px;font-size:13px;letter-spacing:.06em;color:var(--fg-2);white-space:nowrap}
-.ty-c.ring .nm small{font-size:12px;color:var(--faint);letter-spacing:0}
-/* 内九宫 */
-.ty-c.pal{background:var(--bg-3);border:1px solid var(--rule-2);min-height:96px}
-.ty-c.pal .hd{display:flex;justify-content:space-between;align-items:baseline;gap:2px;font-size:13px;letter-spacing:.06em;color:var(--fg-2);white-space:nowrap}
-.ty-c.pal .hd .door{font-size:12px;color:var(--faint);letter-spacing:0}
-.ty-c.pal .hd .door.ji{color:var(--lv)}
-.ty-c.pal .num{position:absolute;right:6px;bottom:2px;font-size:30px;font-weight:900;line-height:1;color:rgba(169,148,224,.12);pointer-events:none}
-.ty-c.pal.ty{border-color:var(--zi-2);box-shadow:0 0 0 1px var(--zi-2)}
-.ty-c.pal.mid{background:none;border-style:dashed;align-items:center;justify-content:center;text-align:center;cursor:default}
-.ty-c.pal.mid .ju{font-size:18px;font-weight:600;letter-spacing:.1em;color:var(--fg);line-height:1.25}
-.ty-c.pal.mid .ju small{display:block;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:.06em}
-.ty-c.sel{box-shadow:0 0 0 2px var(--fg-2)}
-.ty-c.pal.ty.sel{box-shadow:0 0 0 2px var(--fg-2)}
-/* 标签 */
-.ty-tags{display:flex;flex-wrap:wrap;gap:2px 3px;margin-top:auto;position:relative;z-index:1}
-.ty-c.pal.mid .ty-tags{margin-top:2px;justify-content:center}
-.ty-t{display:inline-flex;align-items:baseline;font-style:normal;font-size:12px;line-height:17px;padding:0 4px;border-radius:3px;white-space:nowrap;letter-spacing:.02em;
-  color:var(--muted);border:1px solid var(--rule-2)}
-.ty-t.taiyi{background:var(--zi);border-color:var(--zi);color:#fff}
-.ty-t.zhu{color:var(--zhu-c);border-color:color-mix(in oklab,var(--zhu-c) 55%,transparent);background:color-mix(in oklab,var(--zhu-c) 12%,transparent)}
-.ty-t.ke{color:var(--ke-c);border-color:color-mix(in oklab,var(--ke-c) 55%,transparent);background:color-mix(in oklab,var(--ke-c) 12%,transparent)}
-.ty-t.mu{font-weight:600}
-.ty-t sup{font-size:12px;color:var(--zhu);margin-left:1px;vertical-align:baseline;position:relative;top:-3px}
-.ty-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--faint);letter-spacing:.04em}
-.ty-key .ty-t{margin-right:4px}
-.ty-detail{margin-top:10px;padding:10px 12px;border-radius:var(--r);background:var(--bg-3);font-size:13px;line-height:1.8;color:var(--fg-2)}
-.ty-detail b{font-family:var(--font-title);font-weight:600;color:var(--fg);letter-spacing:.08em;margin-right:6px}
-.ty-detail .hint{color:var(--faint)}
-.ty-detail .x{color:var(--zhu)}
-
-/* ---------- 右栏表 ---------- */
-.ty-card{padding:14px 16px}
-.ty-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:14px;line-height:1.6}
-.ty-dl dt{font-family:var(--font-title);font-size:12px;color:var(--faint);letter-spacing:.12em;padding-top:2px;white-space:nowrap}
-.ty-dl dd{color:var(--fg-2);min-width:0}
-.ty-dl dd b{font-family:var(--font-title);font-weight:600;color:var(--fg);letter-spacing:.06em}
-.ty-dl dd small{color:var(--faint);font-size:12px}
-.ty-dl dd .x{color:var(--zhu);font-size:12.5px}
-.ty-suan{display:flex;flex-direction:column;gap:8px}
-.ty-suan .row{display:grid;grid-template-columns:3.4em 2.4em minmax(0,1fr);align-items:center;gap:6px 10px;padding:8px 10px;border-radius:var(--r);background:var(--bg-3);border:1px solid var(--rule)}
-.ty-suan .row.zhu{border-left:3px solid var(--zhu-c)} .ty-suan .row.ke{border-left:3px solid var(--ke-c)} .ty-suan .row.ding{border-left:3px solid var(--rule-2)}
-.ty-suan .lab{font-family:var(--font-title);font-size:12px;color:var(--muted);letter-spacing:.15em}
-.ty-suan .n{font-family:var(--font-title);font-size:26px;font-weight:600;line-height:1;color:var(--fg);text-align:center}
-.ty-suan .info{display:flex;flex-direction:column;gap:3px;min-width:0}
-.ty-suan .tg{display:flex;flex-wrap:wrap;gap:3px 5px}
-.ty-suan .tg span{font-size:12px;line-height:18px;padding:0 7px;border-radius: var(--r-xs);border:1px solid var(--rule-2);color:var(--fg-2);font-family:var(--font-title);white-space:nowrap}
-.ty-suan .tg span.he{border-color:rgba(141,191,151,.55);color:var(--lv)}
-.ty-suan .tg span.bu{border-color:var(--rule-2);color:var(--muted)}
-.ty-suan .tg span.du{border-color:rgba(224,122,98,.55);color:var(--zhu)}
-.ty-suan .gen{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;color:var(--fg-2);line-height:1.6}
-.ty-suan .gen > span{white-space:nowrap}
-.ty-suan .gen b{font-family:var(--font-title);font-weight:600;color:var(--fg)}
-.ty-suan .gen .x{color:var(--zhu)} .ty-suan .gen .ok{color:var(--lv)}
-.ty-ge{display:flex;flex-direction:column}
-.ty-ge .it{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px;line-height:1.65;color:var(--fg-2)}
-.ty-ge .it:first-child{border-top:none;padding-top:0}
-.ty-ge .k{font-family:var(--font-title);font-weight:600;font-size:13px;letter-spacing:.1em;color:var(--zhu);text-align:center;border:1px solid rgba(224,122,98,.45);border-radius:var(--r-sm);line-height:24px;height:26px;white-space:nowrap}
-.ty-ge .k.n{color:var(--muted);border-color:var(--rule-2)}
-.ty-ge small{display:block;font-size:12px;color:var(--faint);line-height:1.6}
-.ty-ge .none{font-size:13px;color:var(--faint);padding:2px 0}
-.ty-mj{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--rule-2);font-size:13.5px;color:var(--fg-2);line-height:1.6}
-.ty-mj b{font-family:var(--font-title);font-weight:600;letter-spacing:.1em}
-.ty-mj b.ok{color:var(--lv)} .ty-mj b.no{color:var(--zhu)}
-.ty-mj span{min-width:0}
-.ty-doors{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:8px}
-.ty-doors span{display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:var(--r-sm);background:var(--bg-3);font-family:var(--font-title);font-size:12px;color:var(--faint);line-height:1.4}
-.ty-doors span b{font-size:15px;font-weight:600;color:var(--fg-2)}
-.ty-doors span.ji b{color:var(--lv)}
-.ty-doors span.ty{box-shadow:inset 0 0 0 1px var(--zi-2)}
-
-/* ---------- 口径 ---------- */
-
-@media (max-width:860px){
-  .ty-ctrl{min-width:0}
-  .ty-bh{margin-bottom:14px}
-  .ty-layout{grid-template-columns:1fr;gap:14px}
-  .ty-pan-card{padding:8px;position:static}
-  .ty-pan{gap:3px}
-  .ty-c{min-height:70px;padding:4px 3px 3px;border-radius:6px;gap:2px}
-  .ty-c.pal{min-height:78px}
-  .ty-c.ring .nm,.ty-c.pal .hd{font-size:11.5px;letter-spacing:0}
-  .ty-c.ring .nm small,.ty-c.pal .hd .door{font-size:11px}
-  .ty-c.pal .num{font-size:24px;right:3px}
-  .ty-c.pal.mid .ju{font-size:15px;letter-spacing:.04em}
-  .ty-c.pal.mid .ju small{font-size:11px;letter-spacing:.06em}
-  .ty-t{font-size:11px;line-height:15px;padding:0 2px;letter-spacing:0}
-  .ty-t sup{font-size:11px;top:-2px}
-  .ty-card{padding:12px}
-  .ty-suan .row{grid-template-columns:3em 2.1em minmax(0,1fr);gap:6px 8px;padding:8px}
-  .ty-suan .n{font-size:22px}
-  .ty-ge .it{grid-template-columns:3.2em minmax(0,1fr)}
+@media (min-width: 1081px) {
+  .fb-leaf { grid-template-columns: minmax(0, 1fr) 320px; }
 }
-@media (max-width:400px){
-  .ty-c.ring .nm small{font-size:11px}
-  .ty-doors span{font-size:11px}
-  .ty-doors span b{font-size:13px}
+@media (max-width: 1080px) {
+  /* 次序：盘、点开的那一格、旁注（3）、白话 */
+  .ty-card { order: 1; }
+  #selSec { order: 2; }
+  .fb-side > .s-zhu { padding-top: 10px; border-top: 1px solid var(--rule); }
+  #bhCard { order: 4; }
+  .ty-ju #zhuLine { display: inline; font-size: 14px; color: var(--fg-2); }
+  .s-zhu .ty-zhu { display: none; }
+}
+@media (min-width: 861px) and (max-height: 860px) {
+  .ty-pan { --h: 97px; }
+}
+@media (max-width: 860px) {
+  .ty-now { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0; border: 0; background: none; }
+  .ty-now .fb-seg button { padding: 0 7px; }
+  .ty-now > .fb-sum { min-height: 44px; gap: 8px; }
+  .ty-now > .fb-row { grid-column: 1 / -1; }
+  .ty-now #dtIn { flex: 1; width: auto; }
+  .ty-card .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 6px; }
+  .ty-card .fb-ph > .end { display: none; }
+  .ty-card #copyBtn { margin-left: auto; }
+  .ty-ju { order: 5; flex: 1 1 100%; }
+  .ty-ju #juName { font-size: 16px; }
+  .ty-ju #zhuLine { margin-left: auto; }
+  /* 临交节气时让出「太乙某宫」，盘头仍是两行 */
+  .ty-ju .bad i, .ty-ju .bad:not([hidden]) + small { display: none; }
+  .ty-pan { margin: 0 -5px; }
+}
+/* 手机竖屏：整张式盘连盘脚都在第一屏 */
+@media (max-width: 700px) {
+  .ty-pan { --h: 104px; }
+  .ty-c { grid-template-rows: 18px 1fr; padding: 6px 4px 5px 6px; }
+  .ty-c.ty::after { inset: 2px; }
+  .ty-c .nm { gap: 2px; font-size: 14px; line-height: 18px; }
+  .ty-c .nm small, .ty-c .door { font-size: 12px; }
+  .ty-c .num { right: 5px; bottom: 4px; line-height: 16px; }
+  .ty-t { grid-template-columns: auto 1fr; column-gap: 2px; font-size: 14px; line-height: 18px; }
+  .ty-t b { grid-column: 1; }
+  .ty-t sup { min-width: 0; white-space: normal; line-height: 13px; }
+  .ty-t.fu { font-size: 12px; }
+  .ty-t.mu, .ty-t.da { font-size: 14px; line-height: 18px; }
+  .ty-t.taiyi { font-size: 20px; line-height: 24px; }
+  .ty-c.mid { row-gap: 0; padding: 3px 2px; }
+  .ty-mid { grid-template-columns: auto; row-gap: 0; }
+  .ty-mid > div { display: grid; grid-template-columns: 24px auto; align-items: baseline; column-gap: 6px; }
+  .ty-mid b { font-size: 20px; line-height: 22px; text-align: left; }
+  .ty-c.mid .side, .ty-c.mid .ty-t { font-size: 12px; line-height: 16px; }
+  .ty-key { gap: 10px; }
+}
+@media (max-width: 375px) {
+  .ty-now .fb-seg button { padding: 0 4px; }
 }
 </style>
 </head>
 <body data-tool="taiyi">
 
 <main class="fb-main">
-  <header class="fb-head">
-    <div class="fb-seal" aria-hidden="true">乙</div>
-    <div>
-      <h1 class="fb-title">太乙神数</h1>
-      <p class="fb-sub">年计 · 月计 · 日计 · 时计 · 主客算 · 格局白话</p>
-    </div>
-  </header>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">乙</div><h1 class="fb-title">太乙神数</h1></header>
 
-  <!-- 此刻：起局 -->
-  <section class="fb-now" aria-label="起局">
-    <div class="fb-now-info">
-      <div class="fb-when"><span class="fb-tag" id="nowTag">此刻</span><span id="whenTxt"></span></div>
-      <div class="fb-pillars" id="pillars"></div>
-      <div class="fb-key" id="keyLine" aria-live="polite"></div>
-      <div class="fb-note ty-sub" id="subLine"></div>
-      <div class="ty-qi" id="qiLine"></div>
-      <div class="fb-note bad" id="edgeWarn" hidden></div>
+  <section class="fb-now ty-now" aria-label="起局">
+    <div class="fb-seg" id="jiSeg" role="group" aria-label="计法">
+      <button type="button" data-k="year">年计</button>
+      <button type="button" data-k="month">月计</button>
+      <button type="button" data-k="day">日计</button>
+      <button type="button" data-k="hour">时计</button>
     </div>
-    <div class="fb-now-ctrl ty-ctrl">
-      <div class="fb-seg" id="jiSeg" role="group" aria-label="计法">
-        <button type="button" data-k="year">年计</button>
-        <button type="button" data-k="month">月计</button>
-        <button type="button" data-k="day">日计</button>
-        <button type="button" data-k="hour">时计</button>
-      </div>
-      <div class="fb-row">
-        <input type="datetime-local" id="dtIn" class="grow" min="1900-02-05T00:00" max="2100-12-31T23:59" aria-label="起局时间">
-        <button type="button" class="fb-btn" id="nowBtn">此刻</button>
-      </div>
-      <div class="fb-row">
-        <button type="button" class="fb-btn grow" id="prevBtn" title="快捷键 ←">‹ 前一时</button>
-        <button type="button" class="fb-btn grow" id="nextBtn" title="快捷键 →">后一时 ›</button>
-      </div>
-      <div class="fb-row">
-        <button type="button" class="fb-btn primary grow" id="copyBtn">复制</button>
-        <button type="button" class="fb-btn grow" id="aiBtn" title="把盘面、白话和口径打包复制，贴给任意 AI">问 AI</button>
-        <button type="button" class="fb-btn grow" id="linkBtn">此盘链接</button>
-        <button type="button" class="fb-btn grow" id="shareBtn" title="把这一盘画成一张图，可存可分享">分享图</button>
-      </div>
-      <div class="fb-fine">积年依《太乙金镜式经》· 可排 1900–2100 年</div>
+    <div class="fb-row" data-fold>
+      <input type="datetime-local" id="dtIn" min="1900-02-05T00:00" max="2100-12-31T23:59" aria-label="起局时间">
     </div>
   </section>
 
-  <!-- 白话 -->
-  <section class="fb-card bh ty-bh" id="bhBox" aria-label="白话"></section>
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan ty-card" aria-label="式盘">
+        <div class="fb-ph">
+          <span class="fb-step" data-unit="时辰" id="step"></span>
+          <button type="button" class="fb-btn ghost" id="nowBtn">此刻</button>
+          <div class="ty-ju" aria-live="polite"><b id="juName"></b><span class="bad" id="edgeWarn" hidden></span><small id="juSub"></small><span id="zhuLine"></span></div>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
+        </div>
+        <div class="ty-pan" id="pan" role="group" aria-label="太乙式盘，外圈十六神、内九宫，南在上"></div>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" id="aiBtn">问 AI</button>
+          <button type="button" class="fb-btn ghost" id="shareBtn">分享图</button>
+          <p class="fb-fine ty-key"><span><i class="k"></i>太乙</span><span class="s-主">主方</span><span class="s-客">客方</span><span class="x">格局</span></p>
+        </div>
+      </section>
 
-  <div class="ty-layout">
-    <section class="fb-card ty-pan-card" aria-label="式盘">
-      <div class="ty-h"><h2>式盘</h2><small>外圈十六神 · 内九宫（太乙宫数）· 上南下北、左东右西</small></div>
-      <div class="ty-pan" id="pan" role="group" aria-label="太乙式盘，南在上"></div>
-      <div class="ty-key">
-        <span><i class="ty-t taiyi">太乙</i>所在宫</span>
-        <span><i class="ty-t zhu mu">文昌</i><i class="ty-t zhu">主大</i>主方</span>
-        <span><i class="ty-t ke mu">始击</i><i class="ty-t ke">客大</i>客方</span>
-        <span><i class="ty-t">囚<sup>迫</sup></i>右上小字为格局</span>
-      </div>
-      <div class="ty-detail" id="detail" aria-live="polite"></div>
-    </section>
-
-    <div class="ty-side">
-      <section class="fb-card ty-card" aria-label="盘要">
-        <div class="ty-h"><h2>盘要</h2><small id="yaoSub"></small></div>
-        <dl class="ty-dl" id="yaoBox"></dl>
-      </section>
-      <section class="fb-card ty-card" aria-label="主客定算">
-        <div class="ty-h"><h2>主客定算</h2><small>大将取算之个位（满十取十位），参将为大将乘三之个位</small></div>
-        <div class="ty-suan" id="suanBox"></div>
-      </section>
-      <section class="fb-card ty-card" aria-label="三门五将与格局">
-        <div class="ty-h"><h2>三门五将 · 格局</h2><small>依《金镜》卷三、卷四</small></div>
-        <div class="ty-mj" id="mjBox"></div>
-        <div class="ty-ge" id="geBox"></div>
-        <div class="ty-doors" id="doorBox" aria-label="八门"></div>
-      </section>
+      <details class="fb-card fb-more" id="bhCard" data-keep="bh">
+        <summary>白话</summary>
+        <div class="bh" id="bhBox"></div>
+      </details>
     </div>
+
+    <aside class="fb-side" aria-label="旁注">
+      <section class="s-zhu">
+        <div class="ty-zhu" id="pillars"></div>
+        <p class="ty-when" id="whenTxt"></p>
+        <dl class="fb-dl" id="qiLine"></dl>
+        <dl class="fb-dl" id="yaoBox"></dl>
+      </section>
+      <section id="selSec" aria-live="polite" hidden><h3 id="selName"></h3><div id="detail"></div></section>
+      <section><h3>主客定算</h3><dl class="fb-dl ty-suan" id="suanBox"></dl></section>
+      <section><h3>格局</h3><dl class="fb-dl ty-ge" id="mjBox"></dl><dl class="fb-dl ty-ge" id="geBox"></dl></section>
+    </aside>
   </div>
 
-  <p class="fb-fine ty-lic">算法参 kintaiyi（MIT，见 <a href="/taiyi/LICENSE-kintaiyi.txt">LICENSE-kintaiyi.txt</a>）；《太乙金镜式经》据 Kanripo（漢籍リポジトリ）KR3g0047 四库全书本。</p>
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
+  <p class="fb-foot">算法参 kintaiyi（MIT，见 <a href="/taiyi/LICENSE-kintaiyi.txt">LICENSE-kintaiyi.txt</a>）；《太乙金镜式经》据 Kanripo（漢籍リポジトリ）KR3g0047 四库全书本。</p>
 </main>
 
 <script src="/qimen/jieqi.js?v=1"></script>
@@ -317,11 +289,10 @@ function bhHTML(c) {
   const sl = (I, nm) => `${nm}算 <b>${I.n}</b> ${I.chang ? '长' : '短'}${I.du ? '、杜' : I.he ? '、' + I.name : '、不和'}${I.sancai.length ? '（' + I.sancai.join('、') + '）' : ''}`;
   rows.push(['算', `${sl(c.zsI, '主')}；${sl(c.ksI, '客')}；${sl(c.dsI, '定')}。`]);
   const ge = c.geju.filter(g => g.k !== '执提');
-  const chips = ge.length ? ge.map(g => `<span class="x">${esc(geShort(g))}</span>`).join('') : '<span class="g">无掩迫关囚击格对</span>';
+  const chips = ge.length ? ge.map(g => `<span class="x">${esc(geShort(g))}</span>`).join(' ') : '<span class="ok">无掩迫关囚击格对</span>';
   rows.push(['格局', `<span class="ty-chips">${chips}</span>${geLine(c)}`]);
   rows.push(['门将', `三门${c.sanmen.ju ? '具' : '不具（' + esc(c.sanmen.why.join('；')) + '）'}；五将${c.wujiang.fa ? '发' : '不发（' + esc(c.wujiang.why.join('；')) + '）'}。${c.sanmen.ju && c.wujiang.fa ? '门具将发，可以举事。' : !c.sanmen.ju && !c.wujiang.fa ? '门不具、将不发，不宜出兵临战之事。' : ''}`]);
-  return `<div class="bh-h"><span class="fb-tag">白话 · 参考</span><small>${KN[c.kind]}看${{ year: '这一年', month: '这个月', day: '这一天', hour: '这个时辰' }[c.kind]}的主客之势；主为守方后应，客为攻方先动</small></div>` +
-    rows.map(r => `<div class="r"><i>${r[0]}</i><span>${r[1]}</span></div>`).join('');
+  return rows.map(r => `<div class="r"><i>${r[0]}</i><span>${r[1]}</span></div>`).join('');
 }
 function geShort(g) {
   if (g.k === '提挟') return g.who === '二目' ? '二目挟太乙' : g.who.replace(/大将|参将/, m => m === '大将' ? '大' : '参');
@@ -352,171 +323,185 @@ function geLine(c) {
 // 5×5：外圈十六神（顺行：子在下中，丑艮寅卯辰巽巳午未坤申酉戌乾亥），内九宫；南在上
 const RING_CELL = { 6: [0, 0], 7: [0, 1], 8: [0, 2], 9: [0, 3], 10: [0, 4], 11: [1, 4], 12: [2, 4], 13: [3, 4], 14: [4, 4], 15: [4, 3], 0: [4, 2], 1: [4, 1], 2: [4, 0], 3: [3, 0], 4: [2, 0], 5: [1, 0] };
 const PAL_CELL = { 9: [1, 1], 2: [1, 2], 7: [1, 3], 4: [2, 1], 5: [2, 2], 6: [2, 3], 3: [3, 1], 8: [3, 2], 1: [3, 3] };
+const tag = (cls, name, marks) => `<i class="ty-t ${cls}"><b>${name}</b>${marks || ''}</i>`;
 function ringTags(c, p) {
   const t = [];
-  if (c.wc === p) t.push(`<i class="ty-t zhu mu">文昌${sup(c.st.wc)}</i>`);
-  if (c.sj === p) t.push(`<i class="ty-t ke mu">始击${sup(c.st.sj)}</i>`);
-  if (c.dm === p) t.push('<i class="ty-t">定目</i>');
-  if (c.js === p) t.push('<i class="ty-t">计神</i>');
-  if (c.hs === p) t.push('<i class="ty-t">合神</i>');
-  if (c.ts === p) t.push(`<i class="ty-t">${TY.KIND_SUI[c.kind]}</i>`);
+  if (c.wc === p) t.push(tag('zhu mu', '文昌', sup(c.st.wc)));
+  if (c.sj === p) t.push(tag('ke mu', '始击', sup(c.st.sj)));
+  if (c.dm === p) t.push(tag('', '定目'));
+  if (c.js === p) t.push(tag('fu', '计神'));
+  if (c.hs === p) t.push(tag('fu', '合神'));
+  if (c.ts === p) t.push(tag('fu', TY.KIND_SUI[c.kind]));
   return t.join('');
 }
 function palTags(c, g) {
   const t = [];
-  if (c.T === g) t.push('<i class="ty-t taiyi">太乙</i>');
-  [['zd', '主大', 'zhu'], ['zc', '主参', 'zhu'], ['kd', '客大', 'ke'], ['kc', '客参', 'ke']].forEach(([k, n, s]) => {
-    if (c[k] === g && !(k === 'zc' && c.zd === g && g === 5) && !(k === 'kc' && c.kd === g && g === 5)) t.push(`<i class="ty-t ${s}">${n}${sup(c.st[k])}</i>`);
+  if (c.T === g) t.push(tag('taiyi', '太乙'));
+  [['zd', '主大', 'zhu da'], ['zc', '主参', 'zhu'], ['kd', '客大', 'ke da'], ['kc', '客参', 'ke']].forEach(([k, n, s]) => {
+    if (c[k] === g && !(k === 'zc' && c.zd === g && g === 5) && !(k === 'kc' && c.kd === g && g === 5)) t.push(tag(s, n, sup(c.st[k])));
   });
   if (g === 5) {
-    if (c.zd === 5) t.push('<i class="ty-t zhu">主将<sup>杜</sup></i>');
-    if (c.kd === 5) t.push('<i class="ty-t ke">客将<sup>杜</sup></i>');
+    if (c.zd === 5) t.push(tag('zhu', '主将', '<sup>杜</sup>'));
+    if (c.kd === 5) t.push(tag('ke', '客将', '<sup>杜</sup>'));
   }
   return t.join('');
 }
 function panHTML(c) {
-  const cells = [];
+  const cells = [], T = TY.GONG[c.T].pos, k = p => TY.mod(p - T, 16);     // data-k：从太乙宫起顺着数，翻动时依次亮
+  const at = (id, [r, col], pos) => `style="grid-area:${r + 1}/${col + 1}" data-sel="${id}" data-k="${k(pos)}" role="button" tabindex="0" aria-pressed="${sel === id}"`;
   for (let p = 0; p < 16; p++) {
-    const [r, col] = RING_CELL[p], isG = TY.POS_GONG[p] > 0;
-    cells.push(`<div class="ty-c ring${isG ? ' gong' : ''}${sel === 'r' + p ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${col + 1}" data-sel="r${p}" role="button" tabindex="0" aria-pressed="${sel === 'r' + p}" aria-label="${TY.SHEN[p]}（${TY.RING[p]}）">
+    cells.push(`<div class="ty-c ring${TY.POS_GONG[p] > 0 ? ' gong' : ''}${sel === 'r' + p ? ' sel' : ''}" ${at('r' + p, RING_CELL[p], p)} aria-label="${TY.SHEN[p]}（${TY.RING[p]}）">
       <span class="nm">${TY.SHEN[p]}<small>${TY.RING[p]}</small></span><span class="ty-tags">${ringTags(c, p)}</span></div>`);
   }
-  for (const g of [9, 2, 7, 4, 5, 6, 3, 8, 1]) {
-    const [r, col] = PAL_CELL[g];
-    if (g === 5) {
-      cells.push(`<div class="ty-c pal mid" style="grid-row:${r + 1};grid-column:${col + 1}"><div class="ju">${c.yin ? '阴遁' : '阳遁'}<small>${cn(c.k)}局 · ${KN[c.kind]}</small></div><span class="ty-tags">${palTags(c, 5)}</span></div>`);
-      continue;
-    }
+  for (const g of [9, 2, 7, 4, 6, 3, 8, 1]) {
     const d = c.doors[g], ji = d === '开' || d === '休' || d === '生';
-    cells.push(`<div class="ty-c pal${c.T === g ? ' ty' : ''}${sel === 'g' + g ? ' sel' : ''}" style="grid-row:${r + 1};grid-column:${col + 1}" data-sel="g${g}" role="button" tabindex="0" aria-pressed="${sel === 'g' + g}" aria-label="${gname(g)}${c.T === g ? '，太乙所在' : ''}，${d}门">
-      <span class="hd">${TY.GONG[g].gua}<span class="door${ji ? ' ji' : ''}">${d}门</span></span><span class="num" aria-hidden="true">${cn(g)}</span><span class="ty-tags">${palTags(c, g)}</span></div>`);
+    cells.push(`<div class="ty-c pal${c.T === g ? ' ty' : ''}${sel === 'g' + g ? ' sel' : ''}" ${at('g' + g, PAL_CELL[g], TY.GONG[g].pos)} aria-label="${gname(g)}${c.T === g ? '，太乙所在' : ''}，${d}门">
+      <span class="nm">${TY.GONG[g].gua}<span class="door${ji ? ' ji' : ''}">${d}门</span></span><span class="ty-tags">${palTags(c, g)}</span><span class="num">${cn(g)}</span></div>`);
   }
+  cells.push(`<div class="ty-c pal mid" style="grid-area:3/3">
+    <div class="ty-mid">${[['主', c.zs], ['客', c.ks], ['定', c.ds]].map(([l, n]) => `<div><small>${l}算</small><b class="s-${l}">${n}</b></div>`).join('')}</div>
+    <span class="side s-${c.v.side}">${SIDE_KEY[c.v.side]}</span><span class="ty-tags">${palTags(c, 5)}</span></div><i class="ty-nei" aria-hidden="true"></i>`);
   return cells.join('');
 }
 function relTxt(c, pos) {
   const d = TY.mod(pos - TY.GONG[c.T].pos, 16);
   return { 0: '与太乙同宫', 1: '在太乙前一辰（外）', 15: '在太乙后一辰（内）', 2: '在太乙前一宫（外）', 14: '在太乙后一宫（内）', 8: '与太乙对冲' }[d] || '';
 }
-function detailHTML(c) {
-  if (!sel) return '<span class="hint">点盘上任一格，看那里有谁、与太乙什么关系。十六神顺行（子→丑→艮→寅…，盘上为顺时针）在太乙之前为外、之后为内。</span>';
-  const out = [];
-  if (sel[0] === 'r') {
-    const p = +sel.slice(1), g = TY.POS_GONG[p];
-    out.push(`<b>${TY.SHEN[p]} · ${TY.RING[p]}</b>${g ? `正宫（${gname(g)}之位）` : '间神（目在此先得一算）'}`);
-    const who = [];
-    if (c.wc === p) who.push(`文昌（主目）${c.st.wc.length ? '：<span class="x">' + c.st.wc.join('、') + '</span>' : ''}`);
-    if (c.sj === p) who.push(`始击（客目）${c.st.sj.length ? '：<span class="x">' + c.st.sj.join('、') + '</span>' : ''}`);
+// 点盘上一格：旁注里写那里有谁、与太乙什么关系
+function detail(c) {
+  const g = sel[0] === 'g' ? +sel.slice(1) : 0, p = g ? TY.GONG[g].pos : +sel.slice(1), who = [], st = a => a.length ? ` <span class="x">${a.join('、')}</span>` : '';
+  if (g) {
+    [['zd', '主大将'], ['zc', '主参将'], ['kd', '客大将'], ['kc', '客参将']].forEach(([k, n]) => { if (c[k] === g) who.push(`${n} ${stHTML(c.st[k])}`); });
+    if (c.dd === g) who.push('定大将'); if (c.dc === g) who.push('定参将');
+  } else {
+    if (c.wc === p) who.push(`文昌（主目）${st(c.st.wc)}`);
+    if (c.sj === p) who.push(`始击（客目）${st(c.st.sj)}`);
     if (c.dm === p) who.push('定目');
     if (c.js === p) who.push('计神');
     if (c.hs === p) who.push('合神');
     if (c.ts === p) who.push(TY.KIND_SUI[c.kind]);
-    out.push(who.length ? '此处：' + who.join('；') : '此处无目、无神。');
-    const r = relTxt(c, p); if (r) out.push(r + '。');
-  } else {
-    const g = +sel.slice(1);
-    out.push(`<b>${gname(g)}</b>${TY.GONG[g].dir} · ${c.doors[g]}门${c.T === g ? ' · <span style="color:var(--zi-2)">太乙所在</span>' : ''}`);
-    const who = [];
-    [['zd', '主大将'], ['zc', '主参将'], ['kd', '客大将'], ['kc', '客参将']].forEach(([k, n]) => { if (c[k] === g) who.push(`${n}：${stHTML(c.st[k])}`); });
-    if (c.dd === g) who.push('定大将'); if (c.dc === g) who.push('定参将');
-    out.push(who.length ? '此宫：' + who.join('；') : '此宫无将。');
-    const r = c.T === g ? '' : relTxt(c, TY.GONG[g].pos); if (r) out.push(r + '。');
   }
-  return out.join('<br>');
+  const G = TY.POS_GONG[p];
+  return {
+    name: g ? gname(g) : `${TY.SHEN[p]} ${TY.RING[p]}`,
+    sub: g ? `${TY.GONG[g].dir} · ${c.doors[g]}门${c.T === g ? ' · 太乙所在' : ''}` : G ? `正宫，${gname(G)}之位` : '间神，目在此先得一算',
+    body: [who.join('；') || (g ? '无将' : '无目无神'), g && c.T === g ? '' : relTxt(c, p)].filter(Boolean).join('<br>')
+  };
 }
 
-/* ================ 右栏 ================ */
+/* ================ 旁注 ================ */
+const WX = { 甲: 0, 乙: 0, 丙: 1, 丁: 1, 戊: 2, 己: 2, 庚: 3, 辛: 3, 壬: 4, 癸: 4, 寅: 0, 卯: 0, 巳: 1, 午: 1, 辰: 2, 戌: 2, 丑: 2, 未: 2, 申: 3, 酉: 3, 亥: 4, 子: 4 };
+const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+const two = (k, v, k2, v2) => `<div class="two"><dt>${k}</dt><dd>${v}</dd><dt>${k2}</dt><dd>${v2}</dd></div>`;
+// 本计这一格从哪到哪；快到边上时 near 给盘头那一句
+function edge(c) {
+  const M = c.M, d = +c.date, H = 3600e3;
+  let html, near = null;
+  if (c.kind === 'year') {
+    html = row('立春', `<b>${ymd(M.lichun.t)}</b> ${hm(M.lichun.t)} 起${M.lichunNext ? ` <span class="fine">至 ${ymd(M.lichunNext.t)} ${hm(M.lichunNext.t)}</span>` : ''}`);
+    if (M.lichunNext && M.lichunNext.t - d < 24 * H) near = ['临交立春', '不到一天换年计'];
+    if (d - M.lichun.t < 24 * H) near = ['刚交立春', '年计已换'];
+  } else if (c.kind === 'month') {
+    html = row('节气', `<b>${M.jie.n}</b> ${md(M.jie.t)} 交${M.jieNext ? ` <span class="fine">${M.jieNext.n} ${md(M.jieNext.t)}</span>` : ''}`);
+    if (M.jieNext && M.jieNext.t - d < 12 * H) near = ['临交' + M.jieNext.n, '不到半天换月计'];
+    if (d - M.jie.t < 12 * H) near = ['刚交' + M.jie.n, '月计已换'];
+  } else if (c.kind === 'day') {
+    html = row('换日', `夜 23 点${M.zhi ? ` <span class="fine">${M.yin ? '夏至后' : '冬至后'}</span>` : ''}`);
+    if (c.date.getHours() === 23) near = ['子初已换日'];
+  } else {
+    html = row('节气', `<b>${M.zhi.n}</b> ${md(M.zhi.t)} 起${M.yin ? '阴' : '阳'}遁${M.zhiNext ? ` <span class="fine">${M.zhiNext.n} ${md(M.zhiNext.t)} 换${M.yin ? '阳' : '阴'}遁</span>` : ''}`);
+    if (M.zhiNext && M.zhiNext.t - d < 2 * H) near = ['临交' + M.zhiNext.n, `两小时内换${M.yin ? '阳' : '阴'}遁`];
+    if (d - M.zhi.t < 2 * H) near = ['刚交' + M.zhi.n, `已换${M.yin ? '阴' : '阳'}遁`];
+  }
+  return { html, near };
+}
 function yaoHTML(c) {
-  const M = c.M, I = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
-  const st = a => a.length ? ` <span class="x">${a.join('、')}</span>` : '';
-  return I(TY.KIND_JI[c.kind], `<b>${TY.fmtN(c.ji)}</b>${c.kind === 'year' ? ` <small>统宗 ${TY.fmtN(c.ji - TY.EPOCH.nian + 10153917)}</small>` : ''}`) +
-    I('纪 · 元', `第${cn(c.jiNo)}纪 · ${c.yuan}元 <small>入纪第${cn(c.ruJi)}${UNIT[c.kind]}</small>`) +
-    I('局', `<b>${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局</b> <small>${c.gz}${UNIT[c.kind]}</small>`) +
-    I('太乙', `<b>${gname(c.T)}</b> ${TY.GONG[c.T].dir} <small>入宫第${cn(c.ruGong)}${UNIT[c.kind]} · ${c.li} · ${c.help === '主' ? '地内助主' : '天外助客'}${c.jue ? ' · ' + c.jue : ''}</small>`) +
-    I('文昌', `<b>${posN(c.wc)}</b> <small>主目</small>${st(c.st.wc)}`) +
-    I('始击', `<b>${posN(c.sj)}</b> <small>客目</small>${st(c.st.sj)}`) +
-    I('定目', `<b>${posN(c.dm)}</b>`) +
-    I(TY.KIND_SUI[c.kind], `<b>${TY.RING[c.ts]}</b> <small>计神 ${posN(c.js)} · 合神 ${posN(c.hs)}</small>`);
+  const st = a => a.length ? ` <span class="x">${a.join('、')}</span>` : '', u = UNIT[c.kind];
+  return row(TY.KIND_JI[c.kind], `<b>${TY.fmtN(c.ji)}</b>${c.kind === 'year' ? ` <span class="fine">统宗 ${TY.fmtN(c.ji - TY.EPOCH.nian + 10153917)}</span>` : ''}`) +
+    row('纪元', `第${cn(c.jiNo)}纪 · ${c.yuan}元 <span class="fine">入纪第${cn(c.ruJi)}${u}</span>`) +
+    row('局', `<b>${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局</b> <span class="fine">${c.gz}${u}</span>`) +
+    row('太乙', `<b>${gname(c.T)}</b> ${TY.GONG[c.T].dir} <span class="fine">${[`入宫第${cn(c.ruGong)}${u}`, c.li, c.help === '主' ? '地内助主' : '天外助客', c.jue].filter(Boolean).map(x => `<i>${x}</i>`).join(' · ')}</span>`) +
+    row('文昌', `<b>${posN(c.wc)}</b> <span class="fine">主目</span>${st(c.st.wc)}`) +
+    row('始击', `<b>${posN(c.sj)}</b> <span class="fine">客目</span>${st(c.st.sj)}`) +
+    two('定目', `<b>${posN(c.dm)}</b>`, TY.KIND_SUI[c.kind], `<b>${TY.RING[c.ts]}</b>`) +
+    two('计神', posN(c.js), '合神', posN(c.hs)) +
+    row('八门', `直使<b>${c.zhishi}门</b>，加${gname(c.T)}`);
 }
 function suanHTML(c) {
-  const tg = I => [`<span>${I.chang ? '长' : '短'}</span>`, I.du ? '<span class="du">杜</span>' : `<span class="${I.he ? 'he' : 'bu'}">${I.he ? I.name : '不和' + (I.name !== '不和' ? '·' + I.name : '')}</span>`]
-    .concat(I.sancai.map(s => `<span class="${s === '三才足' ? 'he' : 'bu'}">${s}</span>`)).join('');
-  const gen = (k, n) => `<span>${n} <b>${c[k] === 5 ? '中五' : cn(c[k]) + '宫'}</b>（${stHTML(c.st[k])}）</span>`;
-  return `<div class="row zhu"><span class="lab">主算</span><span class="n">${c.zs}</span><div class="info"><div class="tg">${tg(c.zsI)}</div><div class="gen">${gen('zd', '主大将')}${gen('zc', '主参将')}</div></div></div>
-    <div class="row ke"><span class="lab">客算</span><span class="n">${c.ks}</span><div class="info"><div class="tg">${tg(c.ksI)}</div><div class="gen">${gen('kd', '客大将')}${gen('kc', '客参将')}</div></div></div>
-    <div class="row ding"><span class="lab">定算</span><span class="n">${c.ds}</span><div class="info"><div class="tg">${tg(c.dsI)}</div><div class="gen"><span>定大将 <b>${c.dd === 5 ? '中五' : cn(c.dd) + '宫'}</b></span><span>定参将 <b>${c.dc === 5 ? '中五' : cn(c.dc) + '宫'}</b></span></div></div></div>`;
+  const g5 = n => n === 5 ? '中五' : cn(n) + '宫';
+  const tg = I => [I.chang ? '长' : '短', I.du ? '<span class="x">杜</span>' : I.he ? `<span class="ok">${I.name}</span>` : `<span class="x">不和${I.name !== '不和' ? '·' + I.name : ''}</span>`]
+    .concat(I.sancai.map(s => s === '三才足' ? `<span class="ok">${s}</span>` : s)).join(' · ');
+  const gen = (k, n) => `<span>${n} <b>${g5(c[k])}</b> ${stHTML(c.st[k])}</span>`;
+  const line = (l, n, I, g) => `<div><dt>${l}算</dt><dd><b class="n s-${l}">${n}</b></dd><dd>${tg(I)}<div class="gen">${g}</div></dd></div>`;
+  return line('主', c.zs, c.zsI, gen('zd', '大将') + gen('zc', '参将')) + line('客', c.ks, c.ksI, gen('kd', '大将') + gen('kc', '参将')) +
+    line('定', c.ds, c.dsI, `<span>大将 <b>${g5(c.dd)}</b></span><span>参将 <b>${g5(c.dc)}</b></span>`);
 }
 function mjHTML(c) {
-  return `<span><b class="${c.sanmen.ju ? 'ok' : 'no'}">三门${c.sanmen.ju ? '具' : '不具'}</b> ${c.sanmen.ju ? '开休生三门不临太乙、文昌' : esc(c.sanmen.why.join('；'))}</span>
-    <span><b class="${c.wujiang.fa ? 'ok' : 'no'}">五将${c.wujiang.fa ? '发' : '不发'}</b> ${c.wujiang.fa ? '目无掩击囚迫，将无关囚' : esc(c.wujiang.why.join('；'))}</span>`;
+  return row('三门', c.sanmen.ju ? '<b class="ok">具</b>' : `<b class="x">不具</b>${esc(c.sanmen.why.join('；'))}`) +
+    row('五将', c.wujiang.fa ? '<b class="ok">发</b>' : `<b class="x">不发</b>${esc(c.wujiang.why.join('；'))}`);
 }
+// 同名的格并在一行标签下；格义放在标签的浮注里
 function geHTML(c) {
-  if (!c.geju.length) return '<p class="none">无掩、迫、囚、击、关、格、对诸格。</p>';
-  const seen = new Set();
-  return c.geju.map(g => {
-    const nk = g.k === '掩' && g.txt.indexOf('掩太乙') < 0 ? '掩将' : g.k, note = seen.has(nk) ? '' : TY.GEJU_NOTE[nk] || '';
-    seen.add(nk);
-    return `<div class="it"><span class="k${g.k === '执提' ? ' n' : ''}">${g.k}</span><span>${esc(g.txt)}${note ? `<small>${esc(note)}</small>` : ''}</span></div>`;
-  }).join('');
-}
-function doorHTML(c) {
-  return TY.CLOCK8.map(g => { const d = c.doors[g], ji = d === '开' || d === '休' || d === '生'; return `<span class="${ji ? 'ji' : ''}${c.T === g ? ' ty' : ''}" title="${gname(g)}"><b>${d}</b>${TY.GONG[g].gua}</span>`; }).join('');
+  if (!c.geju.length) return row('诸格', '<span class="ok">无掩迫囚击关格对</span>');
+  const by = new Map();
+  c.geju.forEach(g => { const nk = g.k === '掩' && g.txt.indexOf('掩太乙') < 0 ? '掩将' : g.k; by.has(nk) ? by.get(nk).push(g) : by.set(nk, [g]); });
+  return [...by].map(([nk, L]) => `<div><dt class="k${L[0].k === '执提' ? ' n' : ''}" title="${esc(TY.GEJU_NOTE[nk] || '')}">${L[0].k}</dt><dd>${L.map(g => `<p>${esc(g.txt)}</p>`).join('')}</dd></div>`).join('');
 }
 
 /* ================ 起局 ================ */
-function stepLabel() {
-  const u = { year: '年', month: '月', day: '日', hour: '时' }[view.kind];
-  $('prevBtn').textContent = `‹ 前一${u}`; $('nextBtn').textContent = `后一${u} ›`;
-  $('prevBtn').title = `上一${u}（快捷键 ←）`; $('nextBtn').title = `下一${u}（快捷键 →）`;
-}
 function render() {
   const c = TY.cast(date, view.kind);
   if (!c) { F.toast('只能排 1900-02-05 至 2100 年底'); return; }
+  const was = cur && texts(), M = c.M, ju = `${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局`, e = edge(c);
   cur = c;
-  const M = c.M, d = date;
   document.querySelectorAll('#jiSeg button').forEach(b => { const on = b.dataset.k === view.kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  stepLabel();
-  $('nowTag').textContent = isNow ? '此刻' : '所选时刻';
-  $('whenTxt').textContent = `${F.fmt(d)} 周${WEEK[d.getDay()]} · ${ZHI_HOUR[M.zi]}时`;
-  $('pillars').innerHTML = [['年', M.pillars[0]], ['月', M.pillars[1]], ['日', M.pillars[2]], ['时', M.pillars[3]]]
-    .map(([l, v]) => `<span class="fb-pillar"><small>${l}</small><b>${v}</b></span>`).join('');
-  $('keyLine').innerHTML = `<strong>${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局</strong><span class="sep">·</span>太乙在${gname(c.T)}<span class="sep">·</span>${KN[c.kind]}`;
-  $('subLine').innerHTML = `<span>${TY.KIND_JI[c.kind]} <b>${TY.fmtN(c.ji)}</b></span><span class="sep">·</span><span>第${cn(c.jiNo)}纪 <b>${c.yuan}元</b></span><span class="sep">·</span>
-    <span>文昌 <b>${TY.SHEN[c.wc]}</b> · 始击 <b>${TY.SHEN[c.sj]}</b></span><span class="sep">·</span><span>主 <b>${c.zs}</b> 客 <b>${c.ks}</b> 定 <b>${c.ds}</b></span>`;
-  // 边界：本计这一格从哪到哪
-  let qi = '', near = '';
-  const H = 3600e3;
-  if (c.kind === 'year') {
-    qi = `<span><b>立春</b> ${ymd(M.lichun.t)} ${hm(M.lichun.t)} 起</span>${M.lichunNext ? `<span>下一立春 <b>${ymd(M.lichunNext.t)}</b> ${hm(M.lichunNext.t)}</span>` : ''}`;
-    if (M.lichunNext && M.lichunNext.t - +d < 24 * H) near = '距下一立春不到一天，年计将换局';
-    if (+d - M.lichun.t < 24 * H) near = '刚交立春不到一天，前一刻仍是上一年计';
-  } else if (c.kind === 'month') {
-    qi = `<span><b>${M.jie.n}</b> ${md(M.jie.t)} 交</span>${M.jieNext ? `<span>下一节 <b>${M.jieNext.n}</b> ${md(M.jieNext.t)}</span>` : ''}`;
-    if (M.jieNext && M.jieNext.t - +d < 12 * H) near = `距交${M.jieNext.n}不到半天，月计将换局`;
-    if (+d - M.jie.t < 12 * H) near = `刚交${M.jie.n}不到半天，月计已换`;
-  } else if (c.kind === 'day') {
-    qi = `<span><b>${M.pillars[2]}</b>日 · 夜 23 点换日</span><span>${M.zhi ? (M.yin ? '夏至后' : '冬至后') : ''}</span>`;
-    if (d.getHours() === 23) near = '23 点后已算次日（子初换日）';
-  } else {
-    const s = (M.zi * 2 + 23) % 24;
-    qi = `<span><b>${ZHI_HOUR[M.zi]}时</b> ${pad(s)}:00–${pad((s + 2) % 24)}:00</span><span><b>${M.zhi.n}</b> ${ymd(M.zhi.t)} 起${M.yin ? '阴' : '阳'}遁</span>${M.zhiNext ? `<span>${M.zhiNext.n} ${ymd(M.zhiNext.t)} ${hm(M.zhiNext.t)} 换${M.yin ? '阳' : '阴'}遁</span>` : ''}`;
-    if (M.zhiNext && M.zhiNext.t - +d < 2 * H) near = `两小时内交${M.zhiNext.n}，阴阳遁将换`;
-    if (+d - M.zhi.t < 2 * H) near = `刚交${M.zhi.n}，已换${M.yin ? '阴' : '阳'}遁`;
-  }
-  $('qiLine').innerHTML = qi + '<span>（本机时区）</span>';
-  $('edgeWarn').hidden = !near; $('edgeWarn').textContent = near;
-  $('bhBox').innerHTML = bhHTML(c);
-  renderPan();
-  $('yaoSub').textContent = `${KN[c.kind]} · ${c.yin ? '阴遁' : '阳遁'}`;
+  // 翻动的一格跟着计走：年、月、日、时辰
+  const u = { year: '年', month: '月', day: '日', hour: '时辰' }[view.kind];
+  stepLab(c.gz + UNIT[c.kind]);
+  document.querySelectorAll('#step button').forEach(b => { b.title = (b.dataset.d < 0 ? '前一' : '后一') + u; b.setAttribute('aria-label', b.title); });
+  $('juName').textContent = ju;
+  $('juSub').textContent = `太乙${gname(c.T)}`;
+  $('zhuLine').textContent = M.pillars.join(' ');
+  $('edgeWarn').hidden = !e.near; $('edgeWarn').title = e.near ? e.near.join('，') : '';
+  $('edgeWarn').innerHTML = e.near ? e.near[0] + (e.near[1] ? `<i>，${e.near[1]}</i>` : '') : '';
+  $('whenTxt').textContent = `${F.fmt(date)} 周${WEEK[date.getDay()]} · ${ZHI_HOUR[M.zi]}时`;
+  $('pillars').innerHTML = M.pillars.map((v, i) => `<div><small>${'年月日时'[i]}</small>${[...v].map(z => `<b data-w="${WX[z]}">${z}</b>`).join('')}</div>`).join('');
+  $('qiLine').innerHTML = e.html;
   $('yaoBox').innerHTML = yaoHTML(c);
   $('suanBox').innerHTML = suanHTML(c);
   $('mjBox').innerHTML = mjHTML(c);
   $('geBox').innerHTML = geHTML(c);
-  $('doorBox').innerHTML = doorHTML(c);
-  document.title = `太乙神数 · ${KN[c.kind]}${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局 · 潜蛟阁法宝库`;
+  $('bhBox').innerHTML = bhHTML(c);
+  renderPan();
+  F.sum(F.fmt(date));
+  document.title = `太乙神数 · ${KN[c.kind]}${ju} · 潜蛟阁法宝库`;
+  sweep(was);
+}
+/* 翻动：盘当下就换，新落进格里的、变了的字各亮一下（一次，四百毫秒），从太乙宫起顺着走一圈 */
+const LIT = '#juName, .ty-t, .ty-c .door, .ty-mid > div';
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const litKey = e => { const c = e.closest('.ty-c'); return (c && c.dataset.sel || 'mid') + e.textContent; };
+const texts = () => new Set([...document.querySelectorAll(LIT)].map(litKey));
+let glow = [];
+function sweep(was) {
+  glow.forEach(a => a.cancel()); glow = [];
+  if (!was || calm || !Element.prototype.animate) return;
+  document.querySelectorAll(LIT).forEach(e => {
+    if (was.has(litKey(e))) return;
+    const k = e.closest('[data-k]');
+    glow.push(e.animate([
+      { filter: 'brightness(1)', textShadow: '0 0 0 transparent', easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { filter: 'brightness(1.4)', textShadow: '0 0 12px currentColor', offset: .22, easing: 'cubic-bezier(.3,0,.5,1)' },
+      { filter: 'brightness(1)', textShadow: '0 0 12px transparent' }], { duration: 400, delay: k ? k.dataset.k * 16 : 0 }));
+  });
 }
 function renderPan() {
   $('pan').innerHTML = panHTML(cur);
-  $('detail').innerHTML = detailHTML(cur);
+  $('selSec').hidden = !sel;
+  if (!sel) return;
+  const d = detail(cur);
+  $('selName').innerHTML = `${d.name}<small>${d.sub}</small>`;
+  $('detail').innerHTML = d.body;
 }
 (function () {
   const el = $('pan');
@@ -533,13 +518,21 @@ function renderPan() {
   });
 })();
 
+// 时刻与哪一计都写进网址，刷新、转发回到这一盘；按「此刻」去掉时刻
+function keepUrl() {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (!isNow || q.has('ji')) { q.set('ji', view.kind); history.replaceState(null, '', location.pathname + '?' + q + location.hash); }
+  } catch (e) { /* 本地直接开文件 */ }
+  F.keepWhen(isNow ? null : date);
+}
 function setDate(d, now) {
-  if (!TY.inRange(d)) { F.toast('只能排 1900-02-05 至 2100 年底'); $('dtIn').value = F.toLocalInput(date); return; }
-  date = d; isNow = !!now; render();
+  if (!TY.inRange(d)) { F.toast('只能排 1900-02-05 至 2100 年底'); $('dtIn').value = F.toLocalInput(date); keepUrl(); return; }
+  date = d; isNow = !!now; keepUrl(); render();
 }
 function setKind(k) {
   if (KINDS.indexOf(k) < 0 || k === view.kind) return;
-  view.kind = k; saveView(); render();
+  view.kind = k; saveView(); keepUrl(); render();
 }
 // 前后一格：时、日按 2 小时、1 天；年、月按立春与节跳到前后一格，钟点不变（先挪这一格的天数，再按天微调落进目标格）
 function step(dir) {
@@ -563,8 +556,7 @@ function step(dir) {
   if (!TY.inRange(d)) { F.toast('只能排 1900-02-05 至 2100 年底'); return; }
   $('dtIn').value = F.toLocalInput(d); setDate(d, false);
 }
-$('prevBtn').onclick = () => step(-1);
-$('nextBtn').onclick = () => step(1);
+const stepLab = F.stepper($('step'), step);
 $('jiSeg').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setKind(b.dataset.k); });
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,textarea,select,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -572,23 +564,19 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
 });
 
-/* ================ 复制 · 问 AI · 链接 ================ */
+/* ================ 复制 · 问 AI · 分享图 ================ */
 function plain() {
   const c = cur;
   return TY.text(c) + `\n白话（参考）：${SIDE_KEY[c.v.side]}，${YI[c.v.side]}。`;
 }
 $('copyBtn').onclick = () => F.copy(plain(), '盘面已复制');
 $('aiBtn').onclick = () => F.askAI('太乙神数', plain(), RULES_TEXT);
-$('linkBtn').onclick = () => {
-  const u = new URL(location.href);
-  u.search = ''; u.searchParams.set('t', F.toLocalInput(date)); u.searchParams.set('ji', view.kind);
-  F.copy(u.toString(), '此盘链接已复制');
-};
-// 分享图：计与时刻为题，金句与几行取页上的要紧一句与白话卡；二维码回到这一盘
+// 分享图：计与时刻为题，局与太乙所在为金句，几行取白话卡；二维码回到这一盘
 $('shareBtn').onclick = () => {
-  const u = new URL(location.href);
+  const c = cur, u = new URL(location.href);
   u.search = ''; u.searchParams.set('t', F.toLocalInput(date)); u.searchParams.set('ji', view.kind);
-  F.share({ title: `${{ year: '年计', month: '月计', day: '日计', hour: '时计' }[view.kind] || '太乙'} · ${F.fmt(date)}`, url: u.toString() });
+  F.share({ title: `${KN[c.kind]} · ${F.fmt(date)}`, url: u.toString(), key: `${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局 · 太乙在${gname(c.T)} · ${KN[c.kind]}`,
+    lines: [...document.querySelectorAll('#bhBox .r')].map(r => [r.children[0].textContent, r.children[1].textContent.replace(/\s+/g, ' ').trim()]) });
 };
 // 网址可带 ?t=2026-11-04T15:30（时刻）&ji=year|month|day|hour（或 年/月/日/时）
 const Q = new URLSearchParams(location.search);
