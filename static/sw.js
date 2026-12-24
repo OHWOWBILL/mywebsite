@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-24e89c72f175';
+const V = 'fb-1ff6a75d99ef';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -53,8 +53,8 @@ const PRE = [
   '/fabao/cidian.js?v=1',
   '/fabao/cities.js?v=2',
   '/fabao/fabao.css?v=13',
-  '/fabao/fabao.js?v=30',
-  '/fabao/jiaoshi.js?v=2',
+  '/fabao/fabao.js?v=31',
+  '/fabao/jiaoshi.js?v=3',
   '/fabao/jieqi-se.js?v=1',
   '/fabao/kyureki.js?v=1',
   '/fabao/lunar.js?v=1',
@@ -176,6 +176,8 @@ self.addEventListener('fetch', e => {
   }
 });
 
+// 开页面时总问一声有没有新的（没改只回个 304）：改版一上线就看得到，不必等浏览器存的那十分钟过去
+function fresh(req) { try { return new Request(req, { cache: 'no-cache' }); } catch (e) { return req; } }
 // 先走网络；断网或迟迟不回时拿存档。页面按路径存（不带 ?参数，免得每一盘都存一份）
 function netFirst(req, url) {
   const nav = req.mode === 'navigate';
@@ -187,7 +189,7 @@ function netFirst(req, url) {
     const done = r => { if (!settled) { settled = true; resolve(r); } };
     const hit = () => c.match(key).then(r => r || c.match(req, { ignoreSearch: true }));
     const slow = setTimeout(() => { hit().then(r => { if (r) done(r); }); }, nav ? 3500 : 5000);
-    fetch(req).then(res => {
+    fetch(nav ? fresh(req) : req).then(res => {
       clearTimeout(slow);
       if (keep && res.ok && res.type === 'basic' && !res.redirected) c.put(key, res.clone()).catch(() => {});
       done(res);
