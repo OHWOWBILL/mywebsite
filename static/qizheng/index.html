@@ -27,6 +27,7 @@
 /* 生辰卡：比别页多一格纬度，经纬两格各带一个字 */
 .qz-ll{display:inline-flex;align-items:center;padding-left:10px;border-radius:var(--r-sm);background:var(--bg-4);font-family:var(--font-title);font-size:12px;color:var(--faint)}
 .fb-main .qz-ll input[type=number][id]{width:5.6em;padding:4px 4px 4px 8px;background:none}
+.fb-birth #cityIn{width:10em} .fb-birth #libSel{width:7.5em}      /* 有盘库时第二行也不折 */
 .qz-dst{font-size:12px;color:var(--fg-2)}
 
 /* 盘 */
@@ -86,7 +87,7 @@
   .qz-pan{order:1} .qz-o2{order:2} .qz-o4{order:4} .qz-o5{order:5}
 }
 @media (max-width:860px){
-  .fb-birth .qz-ll{flex:1 1 6em}
+  .fb-birth .qz-ll{flex:1 1 6em} .fb-birth #cityIn,.fb-birth #libSel{width:auto}
   .fb-main .qz-ll input[type=number][id]{width:100%}
   .qz-pan .qz-wheel{max-width:560px;margin:4px auto}
   .qz-say{order:5;flex:1 0 auto;padding-left:0}
@@ -239,7 +240,7 @@ const store = {
 const guess = window.QJ_CITIES.guess();
 const view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], luoji: 'qing', male: true, sun: false }, store.get(LS_VIEW, {}));
 const saveView = () => store.set(LS_VIEW, view);
-let C = null, P = null, wheelStarPos = {}, perspCtrl = null;
+let C = null, P = null, wheelStarPos = {}, perspCtrl = null, noLat = false, noLon = false;      // 带来的生辰没记经纬度：先按这里的排，提一句，也不写进共享生辰
 
 window.QJ_CITIES.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');
@@ -265,16 +266,14 @@ function cast() {
   const dn = $('dstNote');
   // 出生地当年当时钟表实际用的时区（台湾日治 UTC+9、历年日光节约时间、大陆 1986–1991 夏令时……），与所选不合就提一句
   const zc = window.QJ_CITIES.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi });
-  if (zc) {
-    dn.hidden = false;
-    dn.innerHTML = `${esc(zc.text)}<button class="fb-btn" type="button" id="dstBtn">${esc(zc.btn)}</button>`;
-    $('dstBtn').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; saveView(); syncUI(); cast(); F.toast('已' + zc.btn); };
-  } else dn.hidden = true;
+  dn.hidden = !zc && !noLat;
+  dn.innerHTML = (noLat ? `此盘没记出生地${noLon ? '' : '纬度'}，暂按${esc(view.city || '北纬 ' + view.lat + ' ')}排，命宫或有出入，请选一下出生地。` : '') + (zc ? `${esc(zc.text)}<button class="fb-btn" type="button" id="dstBtn">${esc(zc.btn)}</button>` : '');
+  if (zc) $('dstBtn').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; saveView(); syncUI(); cast(); F.toast('已' + zc.btn); };
   render(); writeURL();
   NL.sync();
   const when = $('whenIn').value.slice(0, 16);
-  F.birth.save({ when, name: C.name, now: isNow && !C.name, male, tz: +view.tz, lon: +view.lon, lat: +view.lat, sun: !!view.sun, dst, city: view.city || '' });
-  F.sum([C.name, male ? '乾造' : '坤造', when.replace('T', ' '), P && P.solar ? `真太阳时 ${hm(P.clock)}` : '', view.city].filter(Boolean).join(' '));
+  F.birth.save({ when, name: C.name, now: isNow && !C.name, male, tz: +view.tz, lon: noLon ? null : +view.lon, lat: noLat ? null : +view.lat, sun: !!view.sun, dst, city: noLat ? '' : view.city || '' });
+  F.sum([C.name, male ? '乾造' : '坤造', when.replace('T', ' '), zc ? (zc.kind === 'tz' ? '时区待核' : '夏令时待核') : '', P && P.solar ? `真太阳时 ${hm(P.clock)}` : '', noLat ? '暂按' + (view.city || '北纬' + view.lat) : view.city].filter(Boolean).join(' '));
 }
 const hm = f => `${pad(f.h)}:${pad(f.mi)}`;
 // 盘头翻时辰：前后各挪一个时辰
@@ -331,7 +330,7 @@ const head = () => {
 };
 function linkUrl() {
   const u = new URL(location.href); u.search = ''; u.hash = '';
-  u.searchParams.set('d', $('whenIn').value); u.searchParams.set('lat', view.lat); u.searchParams.set('lon', view.lon); u.searchParams.set('tz', view.tz);
+  u.searchParams.set('d', $('whenIn').value); if (!noLat) u.searchParams.set('lat', view.lat); if (!noLon) u.searchParams.set('lon', view.lon); u.searchParams.set('tz', view.tz);
   u.searchParams.set('g', view.male === false ? '0' : '1');
   if ($('dstIn').checked) u.searchParams.set('dst', '1');
   if (view.sun) u.searchParams.set('sun', '1');
@@ -469,9 +468,9 @@ $('nowBtn').onclick = $('nowBtn2').onclick = () => { $('whenIn').value = new Dat
 $('whenIn').onchange = () => { isNow = false; cast(); };
 $('sunIn').onchange = () => { view.sun = $('sunIn').checked; saveView(); cast(); };
 $('nameIn').onchange = cast;
-$('cityIn').onchange = () => { const c = CITY_LIST.find(x => x[0] === $('cityIn').value); if (c) { Object.assign(view, { city: c[0], lon: c[1], lat: c[2], tz: c[3] }); saveView(); syncUI(); cast(); } else { view.city = ''; $('latIn').focus(); } };
-$('latIn').onchange = () => { const v = parseFloat($('latIn').value); if (isFinite(v) && Math.abs(v) < 90) { view.lat = v; view.city = ''; saveView(); syncUI(); cast(); } else F.toast('纬度应在 −90 到 90 之间'); };
-$('lonIn').onchange = () => { const v = parseFloat($('lonIn').value); if (isFinite(v) && Math.abs(v) <= 180) { view.lon = v; view.city = ''; saveView(); syncUI(); cast(); } else F.toast('经度应在 −180 到 180 之间'); };
+$('cityIn').onchange = () => { const c = CITY_LIST.find(x => x[0] === $('cityIn').value); if (c) { noLat = noLon = false; Object.assign(view, { city: c[0], lon: c[1], lat: c[2], tz: c[3] }); saveView(); syncUI(); cast(); } else { view.city = ''; $('latIn').focus(); } };
+$('latIn').onchange = () => { const v = parseFloat($('latIn').value); if (isFinite(v) && Math.abs(v) < 90) { view.lat = v; view.city = ''; noLat = false; saveView(); syncUI(); cast(); } else F.toast('纬度应在 −90 到 90 之间'); };
+$('lonIn').onchange = () => { const v = parseFloat($('lonIn').value); if (isFinite(v) && Math.abs(v) <= 180) { view.lon = v; view.city = ''; noLon = false; saveView(); syncUI(); cast(); } else F.toast('经度应在 −180 到 180 之间'); };
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); cast(); };
 $('dstIn').onchange = cast;
 $('ljIn').onchange = () => { view.luoji = $('ljIn').value; saveView(); cast(); };
@@ -497,8 +496,9 @@ $('libSel').onchange = () => {
   if (!e) return;
   let when = e.when;
   if (e.cal === 'lunar') { const t = window.QJ_LUNAR.toSolar(+e.ly, parseInt(e.lm, 10), +e.ld, /\+$/.test(e.lm)); if (!t) return; when = `${t.y}-${pad(t.m)}-${pad(t.d)}T${e.lt || '12:00'}`; }
-  const c = CITY_LIST.find(x => x[0] === e.city);
-  Object.assign(view, { male: e.male !== false, tz: +e.tz, city: c ? e.city : '', lon: +e.lon, lat: e.lat != null ? +e.lat : c ? c[2] : view.lat, sun: !!e.sun });
+  const c = CITY_LIST.find(x => x[0] === e.city) || CITY_LIST.find(x => Math.abs(x[1] - e.lon) < 0.005 && (e.lat == null || Math.abs(x[2] - e.lat) < 0.005));
+  noLon = false; noLat = e.lat == null && !c;      // 八字页存的自定义经度没有纬度
+  Object.assign(view, { male: e.male !== false, tz: +e.tz, city: c ? c[0] : '', lon: +e.lon, lat: e.lat != null ? +e.lat : c ? c[2] : view.lat, sun: !!e.sun });
   $('whenIn').value = when; $('nameIn').value = e.name || ''; $('dstIn').checked = !!e.dst;
   isNow = false; saveView(); syncUI(); cast();
 };
@@ -534,8 +534,10 @@ view.sun = q.get('d') ? q.get('sun') === '1' : !!(last && last.sun);
 syncUI();
 setTab(q.get('v') === 'jiaoshi' ? 'jiaoshi' : 'pan', true);
 if (q.get('d')) {
-  const lat = q.get('lat') != null ? +q.get('lat') : view.lat, lon = q.get('lon') != null ? +q.get('lon') : view.lon;
-  const c = CITY_LIST.find(x => Math.abs(x[2] - lat) < 0.005 && Math.abs(x[1] - lon) < 0.005);
+  noLat = !q.get('lat'); noLon = !q.get('lon');
+  let lat = noLat ? view.lat : +q.get('lat');
+  const lon = noLon ? view.lon : +q.get('lon'), c = CITY_LIST.find(x => Math.abs(x[1] - lon) < 0.005 && (noLat || Math.abs(x[2] - lat) < 0.005));
+  if (noLat && c) { lat = c[2]; noLat = noLon; }      // 只带了经度，认得出是哪座城
   Object.assign(view, { lat, lon, tz: q.get('tz') != null ? +q.get('tz') : view.tz, city: c ? c[0] : '' });
   syncUI();
   $('whenIn').value = q.get('d'); $('nameIn').value = q.get('n') || ''; $('dstIn').checked = q.get('dst') === '1';

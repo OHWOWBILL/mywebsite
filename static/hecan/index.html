@@ -30,6 +30,7 @@
 /* 生辰卡：比别页多一格纬度，经纬两格各带一个字 */
 .hc-ll{display:inline-flex;align-items:center;padding-left:10px;border-radius:var(--r-sm);background:var(--bg-4);font-family:var(--font-title);font-size:12px;color:var(--faint)}
 .fb-main .hc-ll input[type=number][id]{width:5.6em;padding:4px 4px 4px 8px;background:none}
+.fb-birth #libSel{width:7.5em}
 .hc-note{font-size:12px;color:var(--fg-2)}
 
 /* 一叶两盘：左八字、右星盘，中缝一条线 */
@@ -204,7 +205,7 @@
 .hc-sub{margin-top:8px;padding-top:12px;border-top:1px solid var(--rule)}
 
 @media (max-width:860px){
-  .fb-birth .hc-ll{flex:1 1 6em}
+  .fb-birth .hc-ll{flex:1 1 6em} .fb-birth #libSel{width:auto}
   .fb-main .hc-ll input[type=number][id]{width:100%}
   .hc-pan{--lab:30px}
   .hc-title{display:none}      /* 手机上收起的那一行已写着是谁、哪一刻 */
@@ -388,7 +389,7 @@ function cast(keep) {
   else { const ly = sel.ly; pickYear(sel.ln); sel.ly = ly; }      // 时辰一换，起运前后会差一两年，所看的年归到它那一步
   const zc = CITY.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi }), n = $('note');
   n.hidden = !zc && !noLat && !stand;
-  n.innerHTML = stand + (noLat ? `此盘没记出生地纬度，右边暂按${esc(view.city || '北纬 ' + view.lat)}排，命宫或有出入，请选一下出生地。` : '') + (zc ? `${esc(zc.text)}<button class="fb-btn" type="button">${esc(zc.btn)}</button>` : '');
+  n.innerHTML = stand + (noLat ? `此盘没记出生地${noLon ? '' : '纬度'}，右边暂按${esc(view.city || '北纬 ' + view.lat + ' ')}排，命宫或有出入，请选一下出生地。` : '') + (zc ? `${esc(zc.text)}<button class="fb-btn" type="button">${esc(zc.btn)}</button>` : '');
   if (zc) n.querySelector('button').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; syncUI(); cast(true); F.toast('已' + zc.btn); };
   const b = { when: $('whenIn').value.slice(0, 16), name: C.name, now: isNow && !C.name, male: view.male, tz: +view.tz, sun: view.sun, dst };
   if (!noLon) b.lon = +view.lon;            // 猜来的经纬度不写进共享生辰
@@ -401,7 +402,7 @@ function cast(keep) {
     writeURL();
   }
   NL.sync();
-  F.sum([C.name, view.male ? '乾造' : '坤造', b.when.replace('T', ' '), P.solar ? `真太阳时 ${hm(P.clock)}` : '', view.city].filter(Boolean).join(' '));
+  F.sum([C.name, view.male ? '乾造' : '坤造', b.when.replace('T', ' '), zc ? (zc.kind === 'tz' ? '时区待核' : '夏令时待核') : '', P.solar ? `真太阳时 ${hm(P.clock)}` : '', noLat ? '暂按' + (view.city || '北纬' + view.lat) : view.city].filter(Boolean).join(' '));
   render();
 }
 const hm = f => `${pad(f.h)}:${pad(f.mi)}`;
@@ -766,9 +767,9 @@ $('libSel').onchange = () => {
   if (!e) return;
   let when = e.when;
   if (e.cal === 'lunar') { const t = window.QJ_LUNAR.toSolar(+e.ly, parseInt(e.lm, 10), +e.ld, /\+$/.test(e.lm)); if (!t) return; when = `${t.y}-${pad(t.m)}-${pad(t.d)}T${e.lt || '12:00'}`; }
-  const c = CITY.LIST.find(x => x[0] === e.city);
-  noLat = noLon = isNow = false;
-  Object.assign(view, { male: e.male !== false, tz: +e.tz, city: c ? e.city : '', lon: +e.lon, lat: e.lat != null ? +e.lat : c ? c[2] : view.lat, sun: !!e.sun });
+  const c = CITY.LIST.find(x => x[0] === e.city) || CITY.LIST.find(x => Math.abs(x[1] - e.lon) < 0.005 && (e.lat == null || Math.abs(x[2] - e.lat) < 0.005));
+  noLon = isNow = false; noLat = e.lat == null && !c;      // 八字页存的自定义经度没有纬度
+  Object.assign(view, { male: e.male !== false, tz: +e.tz, city: c ? c[0] : '', lon: +e.lon, lat: e.lat != null ? +e.lat : c ? c[2] : view.lat, sun: !!e.sun });
   $('whenIn').value = when; $('nameIn').value = e.name || ''; $('dstIn').checked = !!e.dst;
   syncUI(); cast();
 };
@@ -785,7 +786,7 @@ if (b0 && b0.when) {
   if (b0.lon != null) view.lon = +b0.lon; else noLon = true;
   if (b0.lat != null) { view.lat = +b0.lat; view.city = near ? near[0] : ''; }
   else if (near) Object.assign(view, { lat: near[2], city: near[0] });
-  else noLat = true;
+  else { noLat = true; if (!noLon) view.city = ''; }
   view.male = b0.male !== false; view.sun = !!b0.sun;
   syncUI();
   if (!now0) {
