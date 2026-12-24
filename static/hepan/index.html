@@ -21,210 +21,190 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    :root { --glyph: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", "Symbola", serif; }
-    .wx-0 { --wc: var(--wx-mu); } .wx-1 { --wc: var(--wx-huo); } .wx-2 { --wc: var(--wx-tu); } .wx-3 { --wc: var(--wx-jin); } .wx-4 { --wc: var(--wx-shui); }
+/* 合盘 · 一叶盘（外框见 /fabao/fabao.css） */
+:root{--glyph:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols","DejaVu Sans","Symbola",serif}
+.wx-0{--wc:var(--wx-mu)} .wx-1{--wc:var(--wx-huo)} .wx-2{--wc:var(--wx-tu)} .wx-3{--wc:var(--wx-jin)} .wx-4{--wc:var(--wx-shui)}
+.g{display:inline-block;min-width:20px;padding-right:2px;font-family:var(--glyph);font-style:normal}
+.t-good{color:var(--lv)} .t-bad{color:var(--zhu)} .t-mid{color:var(--muted)}
 
-    /* —— 两人 —— */
-    .fb-now.hp-pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px 22px; align-items: start; }
-    .hp-p { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    .hp-p-head { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; min-height: 30px; }
-    .hp-role { flex-shrink: 0; padding: 1px 10px; border-radius: var(--r-xs); background: rgba(122, 91, 192, .22); color: var(--zi-2); font-family: var(--font-title); font-size: 12px; letter-spacing: .2em; white-space: nowrap; }
-    .hp-hint { font-size: 12px; color: var(--faint); letter-spacing: .06em; }
-    .hp-chips { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
-    .hp-chip { padding: 4px 13px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--fg-2); white-space: nowrap; transition: border-color .2s, color .2s, background .2s; }
-    .hp-chip:hover { border-color: var(--zi-2); color: var(--fg); }
-    .hp-chip.on { background: var(--zi); border-color: var(--zi); color: #fff; }
-    .hp-chip.add { background: none; border-style: dashed; color: var(--zi-2); }
-    .hp-chip.add:hover { border-color: var(--zi-2); }
+/* 两人：各一张生辰卡，电脑左右并排，手机各收成一行 */
+.hp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.hp-hd{display:flex;align-items:center;gap:8px;min-height:32px;margin-bottom:4px}
+.hp-hd h2{flex-shrink:0;font-family:var(--font-title);font-size:16px;font-weight:600;letter-spacing:.08em}
+.hp-hd button{flex-shrink:0;min-height:32px;padding:0 10px;border-radius:var(--r-sm);font-family:var(--font-title);font-size:14px;color:var(--muted);white-space:nowrap;transition:color .16s}
+.hp-hd button:hover{color:var(--fg)} .hp-hd button.on{background:var(--bg-4);color:var(--fg)}
+.hp-hd .add{margin-left:auto;color:var(--zi-2)}
+.hp-ppl{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none} .hp-ppl::-webkit-scrollbar{display:none}
+.hp-b .fb-birth{padding:12px}
+.hp-b .fb-birth input[type=text]{flex:0 1 9em;width:auto;min-width:0}
+.hp-b .fb-birth input[type=time]{width:auto} .hp-b .fb-birth .qj-cq{flex:1 1 72px;min-width:0} .hp-b .fb-birth .qj-cq input{width:100%}
+.hp-b .fb-birth .place{flex:1 1 92px;min-width:0;width:auto}
+.hp-note{font-size:12px;color:var(--fg-2)}
 
-    .hp-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .hp-name { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
-    .hp-name b { font-family: var(--font-title); font-weight: 600; font-size: 21px; letter-spacing: .15em; color: var(--fg); overflow-wrap: anywhere; }
-    .hp-name span { font-size: 13px; color: var(--muted); letter-spacing: .08em; }
-    .hp-when { font-size: 13px; color: var(--muted); letter-spacing: .05em; }
-    .hp-when .fb-tag { margin-left: 6px; padding: 0 8px; font-size: 12px; }
-    .hp-card .fb-pillars { margin-top: 2px; }
-    .hp-card .fb-pillar.nt b { color: var(--faint); }
-    .hp-mini-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
-    .hp-mini { padding: 3px 11px; border-radius: var(--r-sm); border: 1px solid var(--rule-2); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
-    .hp-mini:hover { border-color: var(--zi-2); color: var(--fg); }
-    .hp-wait { font-family: var(--font-title); font-size: 14px; color: var(--faint); letter-spacing: .15em; line-height: 2; padding: 6px 0; }
-    .hp-err { font-size: 13px; color: var(--zhu); }
+/* 盘 */
+.fb-leaf{grid-template-columns:minmax(0,1fr) 340px}
+.fb-leaf.none{grid-template-columns:minmax(0,1fr)} .fb-leaf.none .fb-side,.fb-leaf.none .hp-yes,.fb-leaf:not(.none) #none{display:none}
+.hp-who{display:flex;align-items:center;min-width:0;font-size:16px}
+.hp-who b{overflow:hidden;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.hp-swap{display:grid;place-items:center;flex-shrink:0;width:40px;height:36px;border-radius:var(--r-sm);color:var(--zi-2)} .hp-swap:hover{background:var(--bg-4);color:var(--fg)}
+.hp-swap svg{width:18px;height:18px}
+.hp-tally{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 16px;margin-top:4px;font-size:14px;color:var(--muted)}
+.hp-tally b{margin-left:4px;font-size:16px;font-weight:600} .hp-tally small{font-size:12px;color:var(--faint)}
+.hp-vnote{font-size:12px;color:var(--fg-2)} .hp-vnote:empty{display:none}
+.hp-pan{padding-bottom:4px}
+.hp-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 32px;margin-top:12px}
 
-    .hp-swap { align-self: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--rule-2); background: var(--bg-3); color: var(--zi-2); display: grid; place-items: center; transition: border-color .2s, color .2s, opacity .2s; }
-    .hp-swap svg { width: 20px; height: 20px; }
-    .hp-swap:hover:not(:disabled) { border-color: var(--zi-2); color: var(--fg); }
-    .hp-swap:disabled { opacity: .3; cursor: default; }
+/* 两造四柱：日柱铺一道底，两人的日干日支上下相对 */
+.hp-gz{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));text-align:center}
+.hp-gz small{font-size:12px;line-height:22px;color:var(--faint)}
+.hp-gz .n{align-self:center;min-width:0;padding-right:8px;text-align:left;font-size:14px;line-height:20px;color:var(--fg);overflow-wrap:anywhere} .hp-gz .n small{display:block;line-height:18px}
+.hp-gz .p{padding:6px 0;border-top:1px solid var(--rule);font-size:28px;font-weight:600;line-height:36px} .hp-gz .n{border-top:0}
+.hp-gz .p i{display:block;font-style:normal;color:var(--wc)}
+.hp-gz .p.nt{display:grid;place-content:center;font-size:14px;font-weight:400;color:var(--faint)}
+.hp-gz .d{background:var(--bg-3)}
 
-    /* 手填 */
-    .hp-form { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px dashed var(--rule-2); border-radius: var(--r); }
-    .hp-form .fb-row { gap: 8px 10px; align-items: flex-end; }
-    .hp-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .hp-f > small { font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .12em; white-space: nowrap; }
-    .hp-form input[type=date] { width: 10.6em; }
-    .hp-form input[type=time] { width: 8.8em; }
-    .hp-form input[type=text] { width: 8.5em; }
-    .hp-form select { max-width: 11em; }
-    .hp-form .fb-seg button { padding: 7px 14px; }
-    .hp-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); letter-spacing: .08em; cursor: pointer; white-space: nowrap; padding-bottom: 8px; }
-    .hp-chk input { accent-color: var(--zi); }
-    .hp-preview { font-size: 12.5px; color: var(--muted); font-family: var(--font-title); letter-spacing: .08em; line-height: 1.7; }
-    .hp-preview b { color: var(--fg-2); font-weight: 600; }
-    .hp-dst { font-size: 12.5px; color: var(--qing); line-height: 1.7; }
-    .hp-form-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
-    .hp-form-foot .fb-btn { padding: 6px 14px; font-size: 13px; }
+/* 六项 */
+.hp-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--rule);font-size:14px;line-height:24px}
+.hp-row:first-child{border-top:0} .hp-row .lab{font-size:12px;color:var(--faint)} .hp-row .pair{color:var(--fg);overflow-wrap:anywhere} .hp-row .hp-word{white-space:nowrap}
+.hp-wx{display:grid;grid-template-columns:64px repeat(5,minmax(0,1fr));margin-top:8px;padding-top:4px;border-top:1px solid var(--rule);font-size:14px;line-height:24px;text-align:center}
+.hp-wx .h{font-weight:600;color:var(--wc)}
+.hp-wx .nm{padding-right:8px;overflow:hidden;font-size:12px;text-align:left;text-overflow:ellipsis;white-space:nowrap;color:var(--faint)}
+.hp-wx .v{color:var(--fg-2);white-space:nowrap} .hp-wx .v.hi{font-weight:600;color:var(--wc)} .hp-wx .v.lo{color:var(--faint)}
+.hp-wx .v small{margin-left:2px;font-size:12px;font-weight:400}
 
-    /* —— 总评 —— */
-    /* 宽屏：按钮在右上；手机：按钮落到最后，金句紧跟标题 */
-    .hp-verdict { padding: 18px 24px 16px; margin-bottom: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 18px; align-items: center; animation: fbIn .35s ease both; }
-    .hp-verdict > * { grid-column: 1 / -1; }
-    .hp-verdict > .hp-vhead { grid-column: 1; grid-row: 1; }
-    .hp-verdict > .acts { grid-column: 2; grid-row: 1; display: flex; gap: 8px; }
-    .hp-vhead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
-    .hp-vhead .who { font-family: var(--font-title); font-size: 15px; letter-spacing: .15em; color: var(--fg-2); overflow-wrap: anywhere; }
-    .hp-verdict .fb-key { font-size: 21px; line-height: 1.6; }
-    .hp-tally { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
-    .hp-tally .n { display: inline-flex; align-items: baseline; gap: 7px; padding: 2px 13px 3px; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; color: var(--muted); }
-    .hp-tally .n b { font-family: var(--font-mark); font-weight: 800; font-size: 15px; letter-spacing: 0; }
-    .hp-tally .good b { color: var(--lv); } .hp-tally .bad b { color: var(--zhu); } .hp-tally .mid b { color: var(--fg-2); }
-    .hp-tally .fb-fine { margin-left: 2px; }
-    .hp-vnote { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
-    .hp-verdict .fb-empty { padding: 26px 10px; }
+/* 星盘 */
+.hp-signs{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));font-family:var(--font-title);line-height:24px}
+.hp-signs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hp-signs .nm{padding-right:8px;font-size:12px;color:var(--faint)}
+.hp-signs .g{color:var(--zi-2)} .hp-signs .no{color:var(--faint)}
+.hp-ah,.hp-asp{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 44px 56px;align-items:baseline;font-family:var(--font-title);line-height:24px}
+.hp-ah{font-size:12px;line-height:20px;color:var(--faint)}
+.hp-ah span,.hp-asp>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hp-asp .t i{display:inline-block;width:18px;font-family:var(--glyph);font-style:normal} .hp-asp .t.soft{color:var(--lv)} .hp-asp .t.hard{color:var(--zhu)} .hp-asp .t.conj{color:var(--zi-2)}
+.hp-asp.key>span{color:var(--fg)} .hp-asp .k{font-size:12px;font-weight:400;white-space:nowrap;color:var(--kc,var(--zi-2))}
+.hp-asp.k-good{--kc:var(--lv)} .hp-asp.k-bad{--kc:var(--zhu)}
+.hp-ah .o,.hp-asp .o{text-align:right} .hp-asp:not(.key) .o{color:var(--muted)}
+.hp-asp[hidden]{display:none}
+.hp-more{margin-left:-14px}
+.hp-none{font-size:14px;color:var(--faint)}
+.hp-bk:empty{display:none}
 
-    /* —— 两节 —— */
-    .hp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-    .hp-sec { padding: 16px 20px 14px; min-width: 0; }
-    .hp-sec h3 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .2em; margin-bottom: 8px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-    .hp-sec h3 small { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .08em; }
-
-    .hp-row { display: grid; grid-template-columns: 2.7em minmax(0, 1fr) auto; gap: 3px 12px; padding: 11px 0; border-top: 1px dashed var(--rule); align-items: baseline; }
-    .hp-row:first-child { border-top: none; padding-top: 4px; }
-    .hp-row .lab { grid-row: span 2; font-family: var(--font-title); font-size: 13px; color: var(--muted); letter-spacing: .12em; }
-    .hp-row .pair { font-family: var(--font-title); font-size: 15.5px; color: var(--fg); letter-spacing: .08em; min-width: 0; overflow-wrap: anywhere; }
-    .hp-row .why { grid-column: 2 / 4; font-size: 13px; color: var(--fg-2); line-height: 1.75; }
-    .hp-row .hp-wx { grid-column: 2 / 4; }
-    .hp-word { justify-self: end; display: inline-block; padding: 1px 11px 2px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; white-space: nowrap; }
-    .t-good { background: rgba(141, 191, 151, .16); color: var(--lv); }
-    .t-bad { background: rgba(224, 122, 98, .16); color: var(--zhu); }
-    .t-mid { background: var(--bg-3); color: var(--muted); }
-
-    .hp-wx { display: grid; grid-template-columns: auto repeat(5, minmax(0, 1fr)); gap: 3px 5px; margin-top: 4px; font-size: 12.5px; align-items: center; }
-    .hp-wx .h { font-family: var(--font-title); font-weight: 600; color: var(--wc); text-align: center; font-size: 13px; }
-    .hp-wx .nm { font-family: var(--font-title); color: var(--muted); padding-right: 6px; max-width: 6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hp-wx .v { text-align: center; font-family: var(--font-mark); color: var(--fg-2); background: var(--bg-3); border-radius: 4px; padding: 2px 0; white-space: nowrap; }
-    .hp-wx .v.hi { color: var(--wc); font-weight: 800; box-shadow: inset 0 0 0 1px var(--wc); }
-    .hp-wx .v.lo { color: var(--faint); }
-    .hp-wx .v small { font-family: var(--font-title); font-weight: 400; font-size: 12px; margin-left: 2px; }
-
-    .hp-signs { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 4px 10px; margin: 2px 0 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13px; color: var(--fg-2); align-items: baseline; }
-    .hp-signs .nm { font-family: var(--font-title); color: var(--muted); max-width: 6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hp-signs span { font-family: var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hp-signs .g { font-family: var(--glyph); font-style: normal; color: var(--zi-2); margin-right: 3px; }
-    .hp-signs .no { color: var(--faint); }
-    .hp-sign-note { font-size: 12px; color: var(--faint); margin: -4px 0 10px; }
-
-    .hp-asps { display: flex; flex-direction: column; gap: 4px; }
-    .hp-ah, .hp-asp { display: grid; grid-template-columns: minmax(0, 1fr) 4.4em minmax(0, 1fr) 4.2em; gap: 6px; align-items: center; }
-    .hp-ah { padding: 0 10px 2px; font-family: var(--font-title); font-size: 12px; color: var(--faint); letter-spacing: .12em; }
-    .hp-ah span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hp-ah span:last-child { text-align: right; }
-    .hp-asp { padding: 5px 10px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13px; color: var(--fg-2); }
-    .hp-asp > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-title); }
-    .hp-asp .g { font-family: var(--glyph); font-style: normal; font-size: 15px; color: var(--fg); margin-right: 4px; }
-    .hp-asp .t { text-align: center; }
-    .hp-asp .t i { font-style: normal; font-family: var(--glyph); font-size: 15px; margin-right: 3px; }
-    .hp-asp .t.soft { color: var(--lv); } .hp-asp .t.hard { color: var(--zhu); } .hp-asp .t.conj { color: var(--zi-2); }
-    .hp-asp .o { text-align: right; font-family: var(--font-mark); font-size: 12px; color: var(--muted); }
-    .hp-asp.key { background: rgba(122, 91, 192, .13); box-shadow: inset 3px 0 0 var(--kc, var(--zi-2)); }
-    .hp-asp.k-good { --kc: var(--lv); } .hp-asp.k-bad { --kc: var(--zhu); } .hp-asp.k-mid { --kc: var(--qing); }
-    .hp-asp .mean { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; color: var(--fg-2); line-height: 1.65; padding: 1px 0 2px; }
-    .hp-asp .mean b { flex-shrink: 0; padding: 0 7px; border-radius: 4px; background: rgba(122, 91, 192, .26); color: var(--zi-2); font-family: var(--font-title); font-weight: 600; font-size: 12px; letter-spacing: .1em; }
-    .hp-more { align-self: flex-start; margin-top: 4px; padding: 4px 12px; border-radius: var(--r-sm); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .1em; color: var(--zi-2); border: 1px dashed var(--rule-2); }
-    .hp-more:hover { border-color: var(--zi-2); color: var(--fg); }
-    .hp-vx { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule-2); display: flex; flex-direction: column; gap: 4px; }
-    .hp-vx h4 { margin: 0 0 4px; font-family: var(--font-title); font-size: 14px; font-weight: 600; letter-spacing: .2em; color: var(--zi-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-    .hp-vx h4 small { font-weight: 400; font-size: 12px; letter-spacing: .05em; color: var(--muted); }
-    .hp-asp.k-fate { --kc: var(--zi-2); }
-    .hp-asp.vx-soft .mean { color: var(--muted); }
-    .hp-vx .fate { font-size: 12.5px; line-height: 1.7; color: var(--fg-2); margin: 4px 0 0; }
-    .hp-none { font-size: 13px; color: var(--faint); padding: 6px 0; }
-
-
-    @media (max-width: 1100px) {
-      .hp-grid { grid-template-columns: minmax(0, 1fr); }
-    }
-    @media (max-width: 860px) {
-      .fb-now.hp-pair { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-      .hp-swap { justify-self: center; width: 34px; height: 34px; margin: -8px 0; }
-      .hp-swap svg { width: 17px; height: 17px; transform: rotate(90deg); }
-      /* 手机上两张卡收紧些，好让总评露在第一屏 */
-      .hp-p { gap: 8px; }
-      .hp-name b { font-size: 19px; }
-      .hp-card { gap: 4px; }
-      .hp-card .fb-pillars { gap: 5px; }
-      .hp-card .fb-pillar { min-width: 0; padding: 3px 9px; }
-      .hp-card .fb-pillar small { display: none; }
-      .hp-card .fb-pillar b { font-size: 15px; }
-      .hp-form { padding: 10px; }
-      .hp-form .fb-row > .hp-f { flex: 1 1 8em; }
-      .hp-form input[type=date], .hp-form input[type=time], .hp-form input[type=text], .hp-form select { width: 100%; max-width: none; }
-      .hp-verdict { padding: 16px 16px 14px; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-      .hp-verdict > .acts { grid-column: 1; grid-row: auto; }
-      .hp-verdict > .acts .fb-btn { flex: 1; }
-      .hp-verdict .fb-key { font-size: 17.5px; }
-      .hp-sec { padding: 14px 14px 12px; }
-      .hp-row { grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 3px 8px; }
-      .hp-row .pair { font-size: 14.5px; letter-spacing: .04em; }
-      .hp-ah, .hp-asp { grid-template-columns: minmax(0, 1fr) 3.9em minmax(0, 1fr) 3.7em; gap: 4px; }
-      .hp-asp { padding: 5px 8px; font-size: 12.5px; }
-      .hp-ah { padding: 0 8px 2px; }
-      .hp-asp .g { margin-right: 2px; font-size: 14px; }
-      .hp-signs { grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 4px 6px; font-size: 12.5px; }
-    }
-  </style>
+@media (max-width:1080px){
+  .fb-leaf{grid-template-columns:minmax(0,1fr)}
+  .hp-pan{order:1} .hp-o2{order:2}
+}
+@media (max-width:860px){
+  .hp-two{grid-template-columns:minmax(0,1fr);margin-bottom:4px} .hp-b .fb-sum{margin-bottom:8px}
+  .hp-b:not(.open) .hp-body{display:none} .hp-b .fb-sum small{margin-right:8px;font-size:12px;color:var(--faint)}
+  .hp-hd h2{display:none} .hp-hd:not(:has(button)){display:none} .hp-hd button{min-height:40px}
+  .hp-b .fb-birth input[type=text],.hp-b .fb-birth input[type=date],.hp-b .fb-birth input[type=time]{flex:1 1 8em}
+  .hp-pan .fb-ph{margin-bottom:4px} .hp-swap{height:40px}
+  .hp-in{grid-template-columns:minmax(0,1fr)} .hp-gz,.hp-wx{grid-template-columns:56px repeat(4,minmax(0,1fr))} .hp-wx{grid-template-columns:56px repeat(5,minmax(0,1fr))}
+  #bzRows{margin-top:8px;border-top:1px solid var(--rule)}
+}
+</style>
 </head>
 <body data-tool="hepan">
 <main class="fb-main">
   <header class="fb-head">
     <div class="fb-seal" aria-hidden="true">合</div>
-    <div>
-      <h1 class="fb-title">合盘</h1>
-      <p class="fb-sub">八字合婚 · 星盘比较 · 两人一盘看</p>
-    </div>
+    <h1 class="fb-title">合盘</h1>
   </header>
 
-  <section class="fb-now hp-pair" aria-label="两人">
-    <div class="hp-p" id="slotA"></div>
-    <button class="hp-swap" id="swapBtn" type="button" title="两人互换：对方成为命部当前的人" aria-label="两人互换">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h15M15.5 5l3.5 3.5-3.5 3.5M20 15.5H5M8.5 12L5 15.5 8.5 19"/></svg>
-    </button>
-    <div class="hp-p" id="slotB"></div>
-  </section>
-
-  <section class="fb-card hp-verdict" id="verdict" aria-live="polite" data-gloss></section>
-
-  <div id="bookA"></div>
-  <div id="bookB"></div>
-
-  <div class="hp-grid" id="secs" hidden>
-    <section class="fb-card hp-sec" aria-label="八字合婚">
-      <h3>八字合婚<small>生肖 · 日干 · 日支 · 纳音 · 五行 · 命卦</small></h3>
-      <div id="bzRows" data-gloss></div>
+  <!-- 两人各一张生辰卡，次序同命部各页；一页两张，手机上的一行摘要由本页自己收放，不用 data-fold -->
+  <div class="hp-two">
+    <section class="hp-b" id="slotA" data-role="A" aria-label="本人的生辰">
+      <button class="fb-sum" type="button" id="a-sum"><span></span></button>
+      <div class="hp-body">
+        <div class="hp-hd"><h2>本人</h2><div class="hp-ppl" id="a-ppl"></div></div>
+        <div class="fb-now fb-birth">
+          <div class="fb-row">
+            <div class="fb-seg" id="a-calSeg"></div>
+            <div class="fb-seg" id="a-genSeg"></div>
+            <select id="a-genderIn" aria-label="本人性别" hidden><option value="1">乾造</option><option value="0">坤造</option></select>
+            <input type="text" id="a-nameIn" placeholder="姓名" maxlength="24" autocomplete="off" aria-label="本人姓名">
+          </div>
+          <div class="fb-row">
+            <span class="when" id="a-solarRow"><input type="date" id="a-whenIn" min="1900-01-01" max="2100-12-31" aria-label="本人出生日期（出生地）"></span>
+            <span class="when" id="a-lunarRow" hidden></span>
+            <input type="time" id="a-timeIn" title="出生地钟表时间，不知可空" aria-label="本人出生时间（出生地钟表时间，不知可空）">
+            <select class="place" id="a-cityIn" aria-label="本人出生地"></select>
+            <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="a-dstIn"><span>夏令时</span></label>
+          </div>
+          <p class="hp-note" id="a-note" hidden></p>
+        </div>
+      </div>
     </section>
-    <section class="fb-card hp-sec" aria-label="星盘比较">
-      <h3>星盘比较<small>合 0° · 六合 60° · 刑 90° · 拱 120° · 冲 180°</small></h3>
-      <div class="hp-signs" id="xpSigns"></div>
-      <p class="hp-sign-note" id="xpNote" hidden></p>
-      <div class="hp-asps" id="aspBox"></div>
-      <div class="hp-vx" id="vxBox"></div>
+    <section class="hp-b" id="slotB" data-role="B" aria-label="对方的生辰">
+      <button class="fb-sum" type="button" id="b-sum"><span></span></button>
+      <div class="hp-body">
+        <div class="hp-hd"><h2>对方</h2><div class="hp-ppl" id="b-ppl"></div><button class="add" id="saveBtn" type="button" title="把对方存进命部，下次一点就合" hidden>＋ 存入命部</button></div>
+        <div class="fb-now fb-birth">
+          <div class="fb-row">
+            <div class="fb-seg" id="b-calSeg"></div>
+            <div class="fb-seg" id="b-genSeg"></div>
+            <select id="b-genderIn" aria-label="对方性别" hidden><option value="1">乾造</option><option value="0">坤造</option></select>
+            <input type="text" id="b-nameIn" placeholder="姓名" maxlength="24" autocomplete="off" aria-label="对方姓名">
+          </div>
+          <div class="fb-row">
+            <span class="when" id="b-solarRow"><input type="date" id="b-whenIn" min="1900-01-01" max="2100-12-31" aria-label="对方出生日期（出生地）"></span>
+            <span class="when" id="b-lunarRow" hidden></span>
+            <input type="time" id="b-timeIn" title="出生地钟表时间，不知可空" aria-label="对方出生时间（出生地钟表时间，不知可空）">
+            <select class="place" id="b-cityIn" aria-label="对方出生地"></select>
+            <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="b-dstIn"><span>夏令时</span></label>
+          </div>
+          <p class="hp-note" id="b-note" hidden></p>
+        </div>
+      </div>
     </section>
   </div>
 
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
+  <div class="fb-leaf none" id="leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan hp-pan" aria-label="合盘">
+        <p class="fb-empty" id="none"></p>
+        <div class="fb-ph hp-yes">
+          <p class="hp-who"><b id="whoA"></b><button class="hp-swap" id="swapBtn" type="button" title="两人互换：对方成为命部当前的人" aria-label="两人互换"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h15M15.5 5l3.5 3.5-3.5 3.5M20 15.5H5M8.5 12L5 15.5 8.5 19"/></svg></button><b id="whoB"></b></p>
+          <span class="end"></span>
+          <button class="fb-btn primary" id="copyBtn" type="button">复制</button>
+        </div>
+        <div class="hp-yes" id="verdict" aria-live="polite" data-gloss></div>
+        <div class="hp-in hp-yes">
+          <div>
+            <div class="hp-gz" id="gz"></div>
+            <div class="hp-wx" id="wxBox"></div>
+          </div>
+          <div id="bzRows" data-gloss></div>
+        </div>
+        <div class="fb-pf hp-yes">
+          <button class="fb-btn ghost" id="aiBtn" type="button" title="把合盘连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
+          <button class="fb-btn ghost" id="shareBtn" type="button">分享图</button>
+        </div>
+      </section>
+      <details class="fb-card fb-more hp-yes" data-keep="bh"><summary>白话</summary><div class="bh" id="bh" data-gloss></div></details>
+      <!-- 两人各自在簿中的记录 -->
+      <div class="hp-bk" id="bookA"></div>
+      <div class="hp-bk" id="bookB"></div>
+    </div>
+    <aside class="fb-side">
+      <section class="hp-o2" aria-label="星盘互相位">
+        <h3>星盘</h3>
+        <div class="hp-signs" id="xpSigns"></div>
+      </section>
+      <section class="hp-o2" aria-label="两人之间的相位">
+        <h3>互相位<small id="aspNote"></small></h3>
+        <div id="aspBox"></div>
+      </section>
+      <section class="hp-o2" aria-label="宿命点">
+        <h3>宿命点<small id="vxNote"></small></h3>
+        <div id="vxBox"></div>
+      </section>
+    </aside>
+  </div>
 </main>
 
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
+<script src="/fabao/nongli.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
 <script src="/kanyu/kanyu.js?v=2"></script>
@@ -276,11 +256,12 @@ function defaultCity(role) {
   const g = QC.guess(), tz = role === 'B' && A && A.tz != null ? +A.tz : g[3];
   return (g[3] === tz ? g : QC.LIST.find(c => c[3] === tz) || g)[0];
 }
-const cityOptions = sel => QC.optionsHTML('', sel);
 
 /* ================ 状态 ================ */
-let A = null, B = null, PA = null, PB = null, R = null;
-let editA = false, editB = false, formNew = false, showAll = false;   // formNew：「＋ 手填」是另起一人，「改生辰」是改手填的那位
+let A = null, B = null, PA = null, PB = null, R = null, showAll = false;
+const of = r => r === 'A' ? A : B;
+// 本人默认就是命部当前这位：有名字的、存过的，或没写名字但在八字等页亲手填过生辰的（now: false）；按「此刻」起的不算
+const someone = b => valid(b) && (b.now === false || (!b.now && (b.name || people().some(p => keyOf(p) === keyOf(b))))) ? b : null;
 // 与存过的某人同一生辰：就当是那个人（记下 pid，人名一排里亮起）
 function asSaved(b) {
   if (!b || b.pid) return b;
@@ -293,7 +274,7 @@ function labels() {
   return [a, b];
 }
 function loadState() {
-  A = valid(F.birth.load());
+  A = someone(F.birth.load());
   let b = valid(store.get(LS_B, null));
   if (b && b.pid) {
     const p = people().find(x => x.id === b.pid);
@@ -306,9 +287,6 @@ function loadState() {
   }
   B = asSaved(b);
   store.set(LS_B, B);
-  const others = people().filter(p => !A || keyOf(p) !== keyOf(A));
-  editA = !A && !people().length;
-  editB = !B && !others.length;
 }
 
 function compute() {
@@ -317,129 +295,105 @@ function compute() {
   PB = B ? HP.person(norm(B), { noTime: isNT(B), name: nb }) : null;
   R = PA && PB && !PA.error && !PB.error ? HP.compare(PA, PB) : null;
 }
-function update(full) {
+// 生辰变了：重算、重画；正在填的那张卡不动，别处改来的（点人名、互换）由调用处先 fill
+function update() {
   compute();
-  if (full) { renderSlot('A'); renderSlot('B'); }
-  else { renderChips(); renderPreview('A'); renderPreview('B'); }
+  ['A', 'B'].forEach(r => { sum(r); chips(r); });
+  $('saveBtn').hidden = !B || people().some(p => sameAs(p, B));
   renderResults();
-  $('swapBtn').disabled = !(A && B);
   if (A) store.set(LS_A, A);
   document.dispatchEvent(new CustomEvent('fabao:birth'));      // 盘旁簿记跟着重画
 }
 
-/* ================ 两人 ================ */
-const SIGN = s => XP.SIGNS[s];
-function cardHTML(b, P, role) {
-  if (!P) return '';
-  if (P.error) return `<p class="hp-err">${esc(P.error)}</p>`;
-  const [na, nb] = labels(), name = role === 'A' ? na : nb;
-  const w = b.when.replace('T', ' ');
-  const saved = role === 'B' && people().some(p => keyOf(p) === keyOf(b));
-  return `<div class="hp-card">
-    <div class="hp-name"><b>${esc(name)}</b><span>${P.male ? '男' : '女'} · 属${P.sx} · ${SIGN(P.sunSign)}座</span></div>
-    <div class="hp-when">${P.noTime ? w.slice(0, 10) + ' · 时辰不详' : w}${b.dst ? '（夏令时）' : ''} · ${esc(placeLabel(b))}${b.sun && !P.noTime ? '<span class="fb-tag">真太阳时</span>' : ''}</div>
-    <div class="fb-pillars">${['年', '月', '日', '时'].map((l, i) => `<span class="fb-pillar${i === 3 && P.noTime ? ' nt' : ''}"><small>${l}</small><b>${i === 3 && P.noTime ? '不详' : P.pillars[i].name}</b></span>`).join('')}</div>
-    ${role === 'B' && !b.pid ? `<div class="hp-mini-row"><button type="button" class="hp-mini" data-act="editB">改生辰</button>${saved ? '' : '<button type="button" class="hp-mini" data-act="saveB">存入命部</button>'}</div>` : ''}
-  </div>`;
-}
-function formHTML(role) {
-  const cur = role === 'A' ? A : B;
-  const init = cur && (role === 'A' || (!cur.pid && !formNew)) ? cur : null;   // 改的是手填的那位就带上原值
-  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec((init && init.when) || '') || [];
-  const male = init ? init.male !== false : role === 'B' && A ? A.male === false : true;
-  const p = init ? placeOf(init) : null, city = p ? p.name : defaultCity(role);
-  return `<form class="hp-form" data-role="${role}" autocomplete="off">
-    <div class="fb-row">
-      <label class="hp-f"><small>出生日期</small><input type="date" name="d" value="${m[1] || ''}" min="1900-01-01" max="2100-12-31" aria-label="出生日期（出生地）"></label>
-      <label class="hp-f"><small>时间（不知可空）</small><input type="time" name="t" value="${init && !isNT(init) ? m[2] || '' : ''}" aria-label="出生时间（出生地钟表时间，不知可空）"></label>
-      <div class="fb-seg" role="group" aria-label="性别"><button type="button" data-v="1" class="${male ? 'on' : ''}">男</button><button type="button" data-v="0" class="${male ? '' : 'on'}">女</button></div>
-    </div>
-    <div class="fb-row">
-      <label class="hp-f"><small>出生地</small><select name="city" aria-label="出生地">${cityOptions(city)}</select></label>
-      <label class="hp-f"><small>称呼</small><input type="text" name="n" maxlength="12" placeholder="可空" value="${esc((init && init.name) || '')}" aria-label="称呼"></label>
-      <label class="hp-chk" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" name="dst"${init && init.dst ? ' checked' : ''}>夏令时</label>
-    </div>
-    <div class="hp-dst" hidden></div>
-    <div class="hp-form-foot"><span class="hp-preview"></span>${(role === 'A' ? A : B) ? `<button type="button" class="fb-btn" data-act="done${role}">好了</button>` : ''}</div>
-  </form>`;
-}
-function chipsHTML(role) {
-  // 本人只在还没有时手填；一个人都没存过时表单常开，不给「收起」
-  if (role === 'A') return A || !people().length ? '' : `<button type="button" class="hp-chip add" data-act="manualA">${editA ? '收起' : '＋ 手填'}</button>`;
-  const list = people().filter(p => !A || keyOf(p) !== keyOf(A)), k = B ? keyOf(B) : '';
-  const toggle = list.length || B ? `<button type="button" class="hp-chip add" data-act="manualB">${editB ? '收起' : '＋ 手填'}</button>` : '';
-  return list.map(p => `<button type="button" class="hp-chip${keyOf(p) === k ? ' on' : ''}" data-pid="${esc(p.id)}" title="${esc(p.when.replace('T', ' '))}">${esc(p.name || '未名')}</button>`).join('') + toggle;
-}
-function headHTML(role) {
-  const ppl = people();
-  const hint = role !== 'A' ? '' : A ? (ppl.some(p => keyOf(p) !== keyOf(A)) ? '命部当前 · 上方点人名可换' : '命部当前') : ppl.length ? '点上方命部条里的人名即定本人，或' : '';
-  return `<span class="hp-role">${role === 'A' ? '本人' : '对方'}</span>${hint ? `<span class="hp-hint">${hint}</span>` : ''}<span class="hp-chips">${chipsHTML(role)}</span>`;
-}
-function renderSlot(role) {
-  const el = $('slot' + role), b = role === 'A' ? A : B, P = role === 'A' ? PA : PB, edit = role === 'A' ? editA : editB;
-  let body;
-  if (edit) body = formHTML(role);
-  else if (b) body = cardHTML(b, P, role);
-  else if (role === 'A') body = `<p class="hp-wait">还没有本人的生辰。</p>`;
-  else body = `<p class="hp-wait">点上面一个人，一点就合；<br>没存过的，点「＋ 手填」。</p>`;
-  el.innerHTML = `<div class="hp-p-head">${headHTML(role)}</div>${body}` +
-    (role === 'A' && !A ? '<p class="fb-fine">在八字、紫微、占星里起过盘，会自动记作本人。</p>' : '');
-  if (edit) { const f = el.querySelector('form'); QC.mount(f.city); renderPreview(role); syncDst(f); }
-}
-// 只换页头（人名一排），不动正在填的表单
-function renderChips() { ['A', 'B'].forEach(r => { const h = $('slot' + r).querySelector('.hp-p-head'); if (h) h.innerHTML = headHTML(r); }); }
-function renderPreview(role) {
-  const f = $('slot' + role).querySelector('form'); if (!f) return;
-  const el = f.querySelector('.hp-preview'), b = role === 'A' ? A : B, P = role === 'A' ? PA : PB;
-  const mine = b && (role === 'A' || !b.pid) && f.d.value;
-  if (!mine || !P) { el.textContent = '填上出生日期即出（时间不知可空）'; return; }
-  if (P.error) { el.textContent = P.error; return; }
-  el.innerHTML = `四柱 <b>${P.pillars.map((p, i) => i === 3 && P.noTime ? '时辰不详' : p.name).join(' ')}</b> · 属${P.sx} · ${SIGN(P.sunSign)}座`;
+/* ================ 两张生辰卡 ================ */
+const ROLE = { A: '本人', B: '对方' }, NL = {};
+const inp = (r, id) => $(r.toLowerCase() + '-' + id);
+['A', 'B'].forEach(r => { QC.mount(inp(r, 'cityIn'), { custom: '原来的地方' }); NL[r] = QJ_NONGLI.mount({ pre: r.toLowerCase() + '-' }); });
+// 把某一位的生辰填进卡里。地方不在表里的（自定义经度、紫微只记了时区），多出一格照原样标着，不改它
+function fill(r) {
+  const b = of(r), p = b ? placeOf(b) : null, city = inp(r, 'cityIn'), own = city.querySelector('option[value=""]');
+  inp(r, 'whenIn').value = b ? b.when.slice(0, 10) : '';
+  inp(r, 'timeIn').value = b && !isNT(b) ? b.when.slice(11, 16) : '';
+  inp(r, 'genderIn').value = (b ? b.male !== false : r === 'A' || inp('A', 'genderIn').value === '0') ? '1' : '0';
+  inp(r, 'nameIn').value = (b && b.name) || '';
+  inp(r, 'dstIn').checked = !!(b && b.dst);
+  own.hidden = !b || !!p; own.textContent = b && !p ? placeLabel(b) : '';
+  city.value = p ? p.name : b ? '' : defaultCity(r);
+  NL[r].sync(); syncDst(r);
 }
 // 出生地当年当时钟表实际用的时区：该勾夏令时而没勾（台湾日光节约时间、大陆 1986–1991 等）提一句；
 // 当时标准时与今不同（台湾日治后期 UTC+9 之类）这里没有时区可选，就直接照当时的算，并说一声
-function zoneOf(f) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f.d.value), c = QC.byName(f.city.value);
+function zoneOf(r) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inp(r, 'whenIn').value), c = QC.byName(inp(r, 'cityIn').value);
   if (!m || !c) return null;
-  const t = /^(\d{2}):(\d{2})/.exec(f.t.value) || [0, 12, 0];
-  return QC.zoneCheck({ city: c, tz: c[3], dst: f.dst.checked, y: +m[1], mo: +m[2], d: +m[3], h: +t[1], mi: +t[2] });
+  const t = /^(\d{2}):(\d{2})/.exec(inp(r, 'timeIn').value) || [0, 12, 0];
+  return QC.zoneCheck({ city: c, tz: c[3], dst: inp(r, 'dstIn').checked, y: +m[1], mo: +m[2], d: +m[3], h: +t[1], mi: +t[2] });
 }
-function syncDst(f) {
-  if (!f) return;
-  const note = f.querySelector('.hp-dst'), zc = zoneOf(f);
-  note.hidden = !zc;
-  if (zc) note.textContent = zc.kind === 'tz' ? zc.text.replace(/若所报为.*$/, '这里已照 ' + QC.tzLabel(zc.fix.tz) + ' 折算。') : zc.text;
+function syncDst(r, err) {
+  const note = inp(r, 'note'), zc = err ? null : zoneOf(r);
+  note.hidden = !err && !zc;
+  note.textContent = err || (zc ? zc.kind === 'tz' ? zc.text.replace(/若所报为.*$/, '这里已照 ' + QC.tzLabel(zc.fix.tz) + ' 折算。') : zc.text : '');
 }
-function readForm(f) {
-  const d = f.d.value, t = f.t.value;
+// 读一张卡。what：刚改的是哪一格；没动时、地的，原来的经纬度、时区照旧（别页手填的时区不能因为改个名字就丢了）
+function read(r, what) {
+  const d = inp(r, 'whenIn').value, t = inp(r, 'timeIn').value, base = of(r), c = QC.byName(inp(r, 'cityIn').value);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
-  const y = +d.slice(0, 4);
-  if (y < 1900 || y > 2100) return { err: '只合 1900–2100 年' };
-  const c = QC.byName(f.city.value) || QC.LIST[0];
-  const on = f.querySelector('.fb-seg .on'), zc = zoneOf(f), tz = zc && zc.kind === 'tz' ? zc.fix.tz : c[3];
-  return { noTime: !t, b: { when: d + 'T' + (t || '12:00'), male: !on || on.dataset.v === '1', name: f.n.value.trim(), tz, lon: c[1], lat: c[2], city: c[0], sun: false, dst: tz === c[3] && f.dst.checked } };
+  if (+d.slice(0, 4) < 1900 || +d.slice(0, 4) > 2100) return { err: '只合 1900–2100 年' };
+  const b = Object.assign({ sun: false }, base, { when: d + 'T' + (t || '12:00'), male: inp(r, 'genderIn').value === '1', name: inp(r, 'nameIn').value.trim(), dst: inp(r, 'dstIn').checked });
+  ['pid', 'id', 'book', 'now'].forEach(k => delete b[k]);
+  if (c && (!base || what === 'cityIn' || /^(whenIn|timeIn|dstIn)$/.test(what) && ownTz[r] === false)) {
+    const zc = zoneOf(r);
+    Object.assign(b, { tz: zc && zc.kind === 'tz' ? zc.fix.tz : c[3], lon: c[1], lat: c[2], city: c[0] });
+    if (b.tz !== c[3]) b.dst = false;
+  }
+  return { noTime: !t, b };
 }
-function onForm(f) {
-  syncDst(f);
-  const role = f.dataset.role, r = readForm(f);
-  if (!r) { renderPreview(role); return; }
-  if (r.err) { f.querySelector('.hp-preview').textContent = r.err; return; }
-  if (role === 'A') {
-    F.birth.save(r.b);
-    A = valid(F.birth.load());
-    if (A) setNT(A, r.noTime);
-    if (A && B && keyOf(A) === keyOf(B)) F.toast('两人生辰相同');
+// 这一位的时区是不是照城市来的：是（false）就随日子重新核对，别页里另改过的（true）不动
+const ownTz = { A: false, B: false };
+function markTz(r) {
+  const b = of(r), c = b && placeOf(b), city = c && QC.byName(c.name);
+  if (!city) { ownTz[r] = !!b; return; }
+  const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec(b.when), zc = QC.zoneCheck({ city, tz: city[3], dst: !!b.dst, y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] });
+  ownTz[r] = b.tz != null && +b.tz !== city[3] && !(zc && zc.kind === 'tz' && zc.fix.tz === +b.tz);
+}
+function onForm(r, what) {
+  const o = read(r, what);
+  syncDst(r, o && o.err);
+  if (o && o.err) return;
+  if (r === 'A') {
+    if (o) F.birth.save(Object.assign(o.b, { now: false }));
+    A = o ? valid(F.birth.load()) : null;
+    if (A) setNT(A, o.noTime);
   } else {
-    B = r.b; formNew = false; setNT(B, r.noTime); store.set(LS_B, B);
-    if (A && keyOf(A) === keyOf(B)) F.toast('与本人生辰相同');
+    B = o ? o.b : null;
+    if (B) setNT(B, o.noTime);
+    store.set(LS_B, B);
   }
-  update(false);
-  if (role === 'A' && !$('slotA').querySelector('[data-act="doneA"]')) {
-    // 第一次有了本人：补上「好了」，表单仍留着好接着填时间
-    const foot = f.querySelector('.hp-form-foot');
-    foot.insertAdjacentHTML('beforeend', '<button type="button" class="fb-btn" data-act="doneA">好了</button>');
-  }
-  if (role === 'B' && !f.querySelector('[data-act="doneB"]')) f.querySelector('.hp-form-foot').insertAdjacentHTML('beforeend', '<button type="button" class="fb-btn" data-act="doneB">好了</button>');
+  if (what === 'whenIn' || what === 'cityIn') markTz(r);
+  if (/^(whenIn|timeIn|genderIn)$/.test(what) && A && B && keyOf(A) === keyOf(B)) F.toast('两人生辰相同');
+  // 对方还空着：性别、地方跟着本人换
+  if (r === 'A' && what !== 'nameIn' && !B && !inp('B', 'whenIn').value && !inp('B', 'nameIn').value) fill('B');
+  update();
+}
+const sameAs = (p, b) => keyOf(p) === keyOf(b) && (p.name || '') === (b.name || '') && !!p.dst === !!b.dst && +p.tz === +b.tz && Math.abs((+p.lon || 0) - (+b.lon || 0)) < 0.005;
+
+// 存过的人：对方那边常备；本人那边只在还没定时给（定了就在上面命部条里换）
+function chips(r) {
+  const o = of(r === 'A' ? 'B' : 'A'), k = of(r) ? keyOf(of(r)) : '';
+  const list = r === 'A' && A ? [] : people().filter(p => !o || keyOf(p) !== keyOf(o)), box = inp(r, 'ppl');
+  box.innerHTML = list.map(p => `<button type="button" class="${keyOf(p) === k ? 'on' : ''}" data-pid="${esc(p.id)}" title="${esc(p.when.replace('T', ' '))}">${esc(p.name || '未名')}</button>`).join('');
+  const on = box.querySelector('.on');
+  if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - 40;
+}
+// 手机上的一行摘要
+function sum(r) {
+  const b = of(r);
+  inp(r, 'sum').firstChild.innerHTML = `<small>${ROLE[r]}</small>` + (b ? esc([b.name, b.male === false ? '坤造' : '乾造', isNT(b) ? b.when.slice(0, 10) + ' 时辰不详' : b.when.replace('T', ' '), (placeOf(b) || { name: '' }).name].filter(Boolean).join(' ')) : '未填');
+}
+function open(r, on) {
+  $('slot' + r).classList.toggle('open', on);
+  inp(r, 'sum').setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (r === 'A') document.body.classList.toggle('fold-open', on);      // 一个人都没存过时，「存为」跟着本人这张卡一起展开
 }
 
 // 把某人整份写成命部当前的人：存过的人照存档整份替换，没存过的逐项写全
@@ -447,181 +401,154 @@ function setShared(p) {
   const saved = people().find(x => keyOf(x) === keyOf(p) && +x.tz === +p.tz && Math.abs((+x.lon || 0) - (+p.lon || 0)) < 0.005);
   if (saved) { F.people.use(saved.id); F.people.refresh(); return; }
   const pl = placeOf(p);
-  F.birth.replace({ when: p.when, male: p.male !== false, name: p.name || '', tz: p.tz, lon: p.lon, lat: p.lat != null ? p.lat : pl ? pl.lat : null, sun: !!p.sun, dst: !!p.dst, city: pl ? pl.name : p.city || '' });
+  F.birth.replace({ when: p.when, male: p.male !== false, name: p.name || '', now: false, tz: p.tz, lon: p.lon, lat: p.lat != null ? p.lat : pl ? pl.lat : null, sun: !!p.sun, dst: !!p.dst, city: pl ? pl.name : p.city || '' });
 }
-function swap() {
+$('swapBtn').onclick = () => {
   if (!A || !B) return;
   const oldA = Object.assign({}, A), oldB = Object.assign({}, B);
-  delete oldB.pid;
+  delete oldA.now; delete oldB.pid;
   setShared(oldB);
   A = valid(F.birth.load());
-  const saved = people().find(p => keyOf(p) === keyOf(oldA));
-  B = saved ? Object.assign({}, saved, { pid: saved.id }) : oldA;
+  B = asSaved(oldA);
   store.set(LS_B, B);
-  editA = editB = false;
-  update(true);
+  refill();
   F.toast(`已互换：${labels()[0]}成为命部当前的人${isNT(A) ? '（时辰不详，命部里先按正午记）' : ''}`);
-}
-function pickB(pid) {
+};
+function refill() { ['A', 'B'].forEach(r => { fill(r); markTz(r); }); update(); }
+function pick(r, pid) {
   const p = people().find(x => x.id === pid);
   if (!p) return;
-  B = Object.assign({}, p, { pid: p.id });
-  store.set(LS_B, B);
-  editB = false;
-  update(true);
-  reveal();
+  if (r === 'A') { F.people.use(pid); F.people.refresh(); A = valid(F.birth.load()); }
+  else { B = Object.assign({}, p, { pid: p.id }); store.set(LS_B, B); }
+  open(r, false); if (r === 'A' && !B) open('B', true);
+  refill();
 }
-// 一点就合：总评若在屏幕下半截以外（手机上常见），轻轻往上带一段，让金句露出来
-function reveal() {
-  const v = $('verdict'), top = v.getBoundingClientRect().top, vh = window.innerHeight;
-  if (top <= vh * 0.6) return;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollBy({ top: top - vh * 0.3, behavior: still ? 'auto' : 'smooth' });
-}
-function saveB() {
+$('saveBtn').onclick = () => {
   if (!B) return;
-  if (!B.name) {
-    editB = true; update(true);
-    const inp = $('slotB').querySelector('input[name=n]'); if (inp) inp.focus();
-    F.toast('先在「称呼」里写个名字');
-    return;
-  }
+  if (!B.name) { inp('B', 'nameIn').focus(); F.toast('先写个名字'); return; }
   const clean = Object.assign({}, B); delete clean.pid;
   const rec = F.people.add(B.name, clean);
   if (!rec) return;
   B = Object.assign({}, rec, { pid: rec.id });
   store.set(LS_B, B);
-  if (A) F.people.refresh();                          // 让命部条上的人名跟着刷新
-  editB = false; update(true);
+  F.people.refresh();                                 // 让命部条上的人名跟着刷新
+  update();
   F.toast(`已把「${rec.name}」存入命部，下次一点就合`);
-}
-
-['A', 'B'].forEach(role => {
-  const el = $('slot' + role);
-  el.addEventListener('click', e => {
-    const chip = e.target.closest('[data-pid]');
-    if (chip) { pickB(chip.dataset.pid); return; }
-    const seg = e.target.closest('.fb-seg button');
-    if (seg) { seg.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === seg)); onForm(seg.closest('form')); return; }
-    const act = e.target.closest('[data-act]'); if (!act) return;
-    const a = act.dataset.act;
-    if (a === 'manualA') { editA = !editA; update(true); }
-    else if (a === 'manualB') { editB = !editB; formNew = true; update(true); if (editB) { const d = $('slotB').querySelector('input[name=d]'); if (d) d.focus(); } }
-    else if (a === 'doneA') { editA = false; update(true); }
-    else if (a === 'doneB' || a === 'editB') { editB = a === 'editB'; formNew = false; update(true); }
-    else if (a === 'saveB') saveB();
-  });
-  el.addEventListener('change', e => { const f = e.target.closest('form'); if (f && e.target.name) onForm(f); });
-  el.addEventListener('input', e => { const f = e.target.closest('form'); if (f && e.target.name && e.target.name !== 'd') onForm(f); });
-  el.addEventListener('submit', e => e.preventDefault());
+};
+['A', 'B'].forEach(r => {
+  const box = $('slot' + r), id = e => (e.target.id || '').slice(2);
+  inp(r, 'sum').onclick = () => open(r, !box.classList.contains('open'));
+  box.addEventListener('click', e => { const c = e.target.closest('[data-pid]'); if (c) pick(r, c.dataset.pid); });
+  box.addEventListener('change', e => { if (/^(whenIn|timeIn|genderIn|cityIn|dstIn)$/.test(id(e))) onForm(r, id(e)); });
+  box.addEventListener('input', e => { if (id(e) === 'nameIn') onForm(r, 'nameIn'); });
+  inp(r, 'ppl').addEventListener('wheel', e => { const p = e.currentTarget; if (p.scrollWidth > p.clientWidth && !e.deltaX) { p.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 });
-$('swapBtn').onclick = swap;
 
 /* ================ 结果 ================ */
 const G = id => id === 'asc' ? '↑' : HP.BODY[id].g + T;
 const natCls = x => x.type.a === 0 ? 'conj' : x.type.a === 90 || x.type.a === 180 ? 'hard' : 'soft';
 const wxs = list => list.map(i => BZ.WX[i]).join('');
 function renderResults() {
-  const V = $('verdict'), S = $('secs');
-  if (!R) {
-    S.hidden = true;
-    const err = (PA && PA.error) || (PB && PB.error);
-    V.innerHTML = `<div class="fb-empty">${err ? esc(err) : !A && !B ? '定下本人、选好对方，<br>合盘即出' : !A ? '再定本人的生辰，合盘即出' : '选一个人或手填对方的生辰，<br>合盘即出'}</div>`;
-    return;
-  }
-  const t = R.tally, v = R.verdict, [na, nb] = labels();
-  const notes = [];
+  $('leaf').classList.toggle('none', !R);
+  if (!R) { $('none').textContent = (PA && PA.error) || (PB && PB.error) || (!A && !B ? '填好两人的生辰，合盘即出' : !A ? '再填本人的生辰，合盘即出' : '再填对方的生辰，合盘即出'); return; }
+  const t = R.tally, v = R.verdict, [na, nb] = labels(), notes = [];
   [PA, PB].forEach(P => { if (P.noTime) notes.push(`${esc(P.name)}时辰不详：时柱不计五行，月亮位置为约数`); });
   if (!PA.noTime && !PB.noTime && (PA.asc === null || PB.asc === null)) notes.push(`${esc((PA.asc === null ? PA : PB).name)}缺出生地纬度，未排上升`);
-  V.innerHTML = `
-    <div class="hp-vhead"><span class="fb-tag">合看 · 参考</span><span class="who">${esc(na)} × ${esc(nb)}</span></div>
+  $('whoA').textContent = na; $('whoB').textContent = nb;
+  $('verdict').innerHTML = `
     <p class="fb-key"><span class="jin">${esc(v.head)}</span>${v.tail ? '；' + esc(v.tail) : ''}</p>
-    <div class="hp-tally" aria-label="契合计数">
-      <span class="n good">合<b>${t.good}</b></span><span class="n bad">冲<b>${t.bad}</b></span><span class="n mid">平<b>${t.mid}</b></span>
-      <span class="fb-fine">八字六项（合 ${t.bz.good} · 冲 ${t.bz.bad}）＋ 星盘要紧相位 ${R.keys.length} 条（合 ${t.xp.good} · 冲 ${t.xp.bad}）· 粗看，仅供参考</span>
-    </div>
-    ${notes.length ? `<p class="hp-vnote">${notes.join('；')}。</p>` : ''}
-    <div class="acts"><button class="fb-btn" id="copyBtn" type="button">复制</button><button class="fb-btn primary" id="aiBtn" type="button">问 AI</button><button class="fb-btn" id="shareBtn" type="button" title="把合盘大概画成一张图，可存可分享">分享图</button></div>`;
-  $('copyBtn').onclick = () => F.copy(text(), '合盘已复制');
-  $('aiBtn').onclick = () => F.askAI('合盘（八字合婚与星盘比较）', text(), HP.RULES.map((s, i) => (i + 1) + '. ' + s).join('\n'));
-  // 分享图：两人为题、总评作金句、合冲计数；八字六项与要紧相位各取几条
-  $('shareBtn').onclick = () => F.share({
+    <p class="hp-tally" aria-label="契合计数">
+      <span class="n">合<b class="t-good">${t.good}</b></span><span class="n">冲<b class="t-bad">${t.bad}</b></span><span class="n">平<b>${t.mid}</b></span>
+      <small>八字六项（合 ${t.bz.good} · 冲 ${t.bz.bad}）＋ 星盘要紧相位 ${R.keys.length} 条（合 ${t.xp.good} · 冲 ${t.xp.bad}）</small>
+    </p>
+    <p class="hp-vnote">${notes.length ? notes.join('；') + '。' : ''}</p>`;
+  renderGz(); renderBazi(); renderXing(); renderVx(); renderBh();
+}
+function text() { return HP.toText(R, [placeLabel(A), placeLabel(B)]); }
+$('copyBtn').onclick = () => { if (R) F.copy(text(), '合盘已复制'); };
+$('aiBtn').onclick = () => { if (R) F.askAI('合盘（八字合婚与星盘比较）', text(), HP.RULES.map((s, i) => (i + 1) + '. ' + s).join('\n')); };
+// 分享图：两人为题、总评作金句、合冲计数；八字六项各取几条
+$('shareBtn').onclick = () => {
+  if (!R) return;
+  const t = R.tally, v = R.verdict, [na, nb] = labels();
+  F.share({
     title: `${na} × ${nb}`,
     key: v.head + (v.tail ? '；' + v.tail : ''),
     lines: [['契合', `合 ${t.good} · 冲 ${t.bad} · 平 ${t.mid}`]].concat(R.rows.filter(r => r.id !== 'wx').slice(0, 5).map(r => [r.label, `${r.word}：${r.text}`])),
     url: location.origin + '/hepan/', qrLabel: '扫码也合一盘'      // 两人生辰不进二维码
   });
-  S.hidden = false;
-  renderBazi(); renderXing();
-}
-function text() { return HP.toText(R, [placeLabel(A), placeLabel(B)]); }
+};
 
+// 两造四柱：上下两排，日柱铺底，两人的日干日支正相对
+function renderGz() {
+  const [na, nb] = labels();
+  $('gz').innerHTML = '<span></span>' + ['年', '月', '日', '时'].map((l, i) => `<small${i === 2 ? ' class="d"' : ''}>${l}</small>`).join('') +
+    [[na, PA], [nb, PB]].map(([n, P]) => `<span class="n">${esc(n)}<small>${P.male ? '乾造' : '坤造'}</small></span>` + P.pillars.map((p, i) => i === 3 && P.noTime ? '<span class="p nt">不详</span>'
+      : `<span class="p${i === 2 ? ' d' : ''}"><i class="wx-${BZ.GAN_WX[p.gan]}">${p.name[0]}</i><i class="wx-${BZ.ZHI_WX[p.zhi]}">${p.name[1]}</i></span>`).join('')).join('');
+}
 function renderBazi() {
   const [na, nb] = labels();
   $('bzRows').innerHTML = R.rows.map(r => {
-    let pair = esc(r.pair), extra = '';
+    let pair = esc(r.pair);
     if (r.id === 'wx') {
       const [ea, eb] = r.ext;
       pair = `${esc(na)}旺${wxs(ea.strong)}弱${wxs(ea.weak)} · ${esc(nb)}旺${wxs(eb.strong)}弱${wxs(eb.weak)}`;
       const cell = (w, e, i) => `<span class="v wx-${i}${e.strong.includes(i) ? ' hi' : e.weak.includes(i) ? ' lo' : ''}">${w[i]}${e.strong.includes(i) ? '<small>旺</small>' : e.weak.includes(i) ? '<small>弱</small>' : ''}</span>`;
-      extra = `<div class="hp-wx"><span></span>${BZ.WX.map((n, i) => `<b class="h wx-${i}">${n}</b>`).join('')}` +
-        [[na, r.wx[0], ea], [nb, r.wx[1], eb]].map(([n, w, e]) => `<span class="nm">${esc(n)}</span>${[0, 1, 2, 3, 4].map(i => cell(w, e, i)).join('')}`).join('') + '</div>';
+      $('wxBox').innerHTML = '<span></span>' + BZ.WX.map((n, i) => `<b class="h wx-${i}">${n}</b>`).join('') +
+        [[na, r.wx[0], ea], [nb, r.wx[1], eb]].map(([n, w, e]) => `<span class="nm">${esc(n)}</span>${[0, 1, 2, 3, 4].map(i => cell(w, e, i)).join('')}`).join('');
     }
-    return `<div class="hp-row"><span class="lab">${r.label}</span><span class="pair">${pair}</span><span class="hp-word t-${r.tone}">${r.word}</span><p class="why">${esc(r.text)}</p>${extra}</div>`;
+    return `<div class="hp-row"><span class="lab">${r.label}</span><span class="pair">${pair}</span><span class="hp-word t-${r.tone}">${r.word}</span></div>`;
   }).join('');
 }
 
+const aspRow = (x, cls, tag, hide) => `<div class="hp-asp${cls}"${hide ? ' hidden' : ''}>
+      <span><i class="g">${G(x.a)}</i>${HP.BODY[x.a].n}</span>
+      <span class="t ${natCls(x)}"><i>${x.type.g}${T}</i>${x.type.n}</span>
+      <span><i class="g">${G(x.b)}</i>${HP.BODY[x.b].n}</span>
+      <b class="k">${tag}</b>
+      <span class="o">${x.approx ? '约' : ''}${HP.fmtOrb(x.orb)}</span>
+    </div>`;
 function renderXing() {
   const [na, nb] = labels();
-  const moon = P => P.moonSigns.map(SIGN).join('或');
+  const moon = P => P.moonSigns.map(s => XP.SIGNS[s]).join('或');
   $('xpSigns').innerHTML = [[na, PA], [nb, PB]].map(([n, P]) =>
-    `<span class="nm">${esc(n)}</span><span><i class="g">☉${T}</i>${SIGN(P.sunSign)}</span><span><i class="g">☽${T}</i>${moon(P)}</span>` +
-    `<span${P.ascSign === null ? ' class="no"' : ''}><i class="g">↑</i>${P.ascSign === null ? '上升不详' : SIGN(P.ascSign)}</span>`).join('');
-  const noAsc = PA.ascSign === null || PB.ascSign === null;
-  $('xpNote').hidden = !noAsc;
-  if (noAsc) $('xpNote').textContent = '上升要两人都有出生时刻与地点，这一盘没算上升。';
-  renderVx();
+    `<span class="nm">${esc(n)}</span><span><i class="g">☉${T}</i>${XP.SIGNS[P.sunSign]}</span><span><i class="g">☽${T}</i>${moon(P)}</span>` +
+    `<span${P.ascSign === null ? ' class="no"' : ''}><i class="g">↑</i>${P.ascSign === null ? '上升不详' : XP.SIGNS[P.ascSign]}</span>`).join('');
+  $('aspNote').textContent = PA.ascSign === null || PB.ascSign === null ? '两人都有时刻、地点才计上升' : '由紧到松';
   const list = R.aspects;
   if (!list.length) { $('aspBox').innerHTML = '<p class="hp-none">两人七政之间没有主要相位。</p>'; return; }
   let nk = 0;
   list.forEach(x => { x.hide = !x.key && nk++ >= 8; });
   const hidden = list.filter(x => x.hide).length;
-  $('aspBox').innerHTML = `<div class="hp-ah" aria-hidden="true"><span>${esc(na)}</span><span></span><span>${esc(nb)}</span><span>容许</span></div>` +
-    list.map(x => `<div class="hp-asp${x.key ? ' key k-' + x.tone : ''}"${x.hide && !showAll ? ' hidden' : ''}>
-      <span><i class="g">${G(x.a)}</i>${HP.BODY[x.a].n}</span>
-      <span class="t ${natCls(x)}"><i>${x.type.g}${T}</i>${x.type.n}</span>
-      <span><i class="g">${G(x.b)}</i>${HP.BODY[x.b].n}</span>
-      <span class="o">${x.approx ? '约' : ''}${HP.fmtOrb(x.orb)}</span>
-      ${x.key ? `<p class="mean"><b>${HP.KEY_NAME[x.key]}</b><span>${esc(x.meaning)}</span></p>` : ''}
-    </div>`).join('') +
-    (hidden ? `<button type="button" class="hp-more" id="moreBtn">${showAll ? '收起较松的相位' : `再看 ${hidden} 条较松的相位`}</button>` : '');
-  const mb = $('moreBtn');
-  if (mb) mb.onclick = () => { showAll = !showAll; renderXing(); };
+  $('aspBox').innerHTML = `<div class="hp-ah" aria-hidden="true"><span>${esc(na)}</span><span></span><span>${esc(nb)}</span><span></span><span class="o">容许</span></div>` +
+    list.map(x => aspRow(x, x.key ? ' key k-' + x.tone : '', x.key ? HP.KEY_NAME[x.key] : '', x.hide && !showAll)).join('') +
+    (hidden ? `<button type="button" class="fb-btn ghost hp-more" id="moreBtn">${showAll ? '收起' : `其余 ${hidden} 条`}</button>` : '');
+  if (hidden) $('moreBtn').onclick = () => { showAll = !showAll; renderXing(); };
 }
-
 // 宿命点：谁的宿命点被谁的星合上；左右两栏仍是 本人 / 对方
 function renderVx() {
   const [na, nb] = labels(), box = $('vxBox');
-  const pos = P => P.vertex == null ? '不详' : esc(XP.fmtDeg(P.vertex).text);
-  const head = `<h4>宿命点<small>${esc(na)} ${pos(PA)} · ${esc(nb)} ${pos(PB)}</small></h4>`;
-  if (PA.vertex == null || PB.vertex == null) { box.innerHTML = head + '<p class="hp-none">宿命点要两人都有出生时刻与地点，这一盘没排。</p>'; return; }
-  const list = R.vx;
-  if (!list.length) { box.innerHTML = head + '<p class="hp-none">两人的宿命点没有被对方的星紧紧牵上。</p>'; return; }
-  box.innerHTML = head + list.map(x => `<div class="hp-asp ${x.strong ? 'key k-fate' : 'vx-soft'}">
-      <span><i class="g">${G(x.a)}</i>${HP.BODY[x.a].n}</span>
-      <span class="t ${natCls(x)}"><i>${x.type.g}${T}</i>${x.type.n}</span>
-      <span><i class="g">${G(x.b)}</i>${HP.BODY[x.b].n}</span>
-      <span class="o">${HP.fmtOrb(x.orb)}</span>
-      <p class="mean"><b>${x.strong ? '宿命' : '牵连'}</b><span>${esc(x.text)}</span></p>
-    </div>`).join('') +
-    (list.some(x => x.strong) ? '<p class="fate">宿命点牵上的缘分，常有一股不论代价都要把它走完的劲，理智想放下也难。</p>' : '');
+  const pos = P => P.vertex == null ? '不详' : XP.fmtDeg(P.vertex).text;
+  $('vxNote').textContent = `${na} ${pos(PA)} · ${nb} ${pos(PB)}`;
+  if (PA.vertex == null || PB.vertex == null) { box.innerHTML = '<p class="hp-none">两人都有时刻、地点才排。</p>'; return; }
+  box.innerHTML = R.vx.length ? R.vx.map(x => aspRow(x, x.strong ? ' key k-fate' : '', x.strong ? '宿命' : '牵连')).join('') : '<p class="hp-none">没有被对方的星紧紧牵上。</p>';
+}
+function renderBh() {
+  const row = (k, t, cls) => `<p class="r ${cls}"><i>${k}</i><span>${esc(t)}</span></p>`;
+  $('bh').innerHTML = R.rows.map(r => row(r.label, r.text, 'w')).join('') +
+    R.aspects.filter(x => x.key).map(x => row(HP.KEY_NAME[x.key], x.meaning, 'm')).join('') +
+    R.vx.map(x => row(x.strong ? '宿命' : '牵连', x.text, 'v')).join('') +
+    (R.vx.some(x => x.strong) ? '<p class="r f"><i>宿命点</i><span>宿命点牵上的缘分，常有一股不论代价都要把它走完的劲，理智想放下也难。</span></p>' : '') +
+    '<p class="fb-fine">合冲只是粗看，供参考。</p>';
 }
 
 loadState();
-update(true);
+document.body.classList.add('has-fold');
+open('A', !A); open('B', !!A && !B);
+refill();
 // 命部条上（或别的标签页）换了人：本人跟着换；命簿开了，名单添上簿中的人
-document.addEventListener('fabao:person', () => { A = valid(F.birth.load()); editA = false; update(true); });
-document.addEventListener('fabao:people', renderChips);
+document.addEventListener('fabao:person', () => { A = someone(F.birth.load()); refill(); });
+document.addEventListener('fabao:people', () => { chips('A'); chips('B'); });
 // 两人各自在簿中的记录
 F.book().then(MB => { if (MB) { MB.mount($('bookA'), { birth: () => A }); MB.mount($('bookB'), { birth: () => B }); } });
 })();
