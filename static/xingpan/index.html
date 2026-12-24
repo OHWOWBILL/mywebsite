@@ -80,9 +80,9 @@
 .xp-wheel .tdot{fill:none;stroke:var(--qing);stroke-width:1.2}
 .xp-wheel .out .hn,.xp-wheel .out .ax,.xp-wheel .out .pr,.xp-wheel .out .tr-r,.xp-wheel .out .pd{font-size:15px} .xp-wheel .out .pg,.xp-wheel .out .tg{font-size:25px}
 /* 手机上圆盘缩到一半，字按画布放大，画出来不小于 10px */
-.xp-wheel .sm .sg{font-size:26px} .xp-wheel .sm .hn,.xp-wheel .sm .ax,.xp-wheel .sm .pr,.xp-wheel .sm .pg.pa{font-size:19.5px}
+.xp-wheel .sm .sg{font-size:26px} .xp-wheel .sm .hn,.xp-wheel .sm .ax,.xp-wheel .sm .pr,.xp-wheel .sm .pg.pa{font-size:21px}
 .xp-wheel .sm .pg{font-size:29px} .xp-wheel .sm .pg.mn{font-size:23px}
-.xp-wheel .sm.out .hn,.xp-wheel .sm.out .ax,.xp-wheel .sm.out .pr,.xp-wheel .sm.out .tr-r{font-size:22.5px} .xp-wheel .sm.out .tg{font-size:29px}
+.xp-wheel .sm.out .hn,.xp-wheel .sm.out .ax,.xp-wheel .sm.out .pr,.xp-wheel .sm.out .tr-r{font-size:24.5px} .xp-wheel .sm.out .tg{font-size:29px}
 [data-view]:has(>.xp-legend){position:relative}
 .xp-legend{position:absolute;left:0;bottom:0;font-size:12px;line-height:18px;color:var(--muted)}
 .xp-legend span{display:block}
@@ -162,7 +162,7 @@
 /* 定位星链：左树图（箭头指向定位星），右逐星写到入庙或进圈为止 */
 .xp-key{margin-bottom:8px;font-family:var(--font-title);font-size:16px;line-height:1.6;color:var(--fg)}
 .xp-dsp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 32px;align-items:start}
-.xp-dsp-tree svg{display:block;margin:0 auto}
+.xp-dsp-tree svg{display:block;margin:0 auto;max-width:100%;height:auto}
 .xp-dsp-tree .nd{fill:var(--bg-3);stroke:var(--rule-2);stroke-width:1.2}
 .xp-dsp-tree .nd.fin{stroke:var(--jin);stroke-width:1.6}
 .xp-dsp-tree .halo{fill:none;stroke:var(--jin);stroke-width:1;opacity:.55}
@@ -270,7 +270,7 @@
   .xp-say{flex:1 0 100%;padding-left:0}
   .xp-bar input[type=datetime-local],.xp-bar select{flex:1 1 100%;width:auto;min-width:0}
   #trCtl .fb-btn{flex:1;padding:0 4px} #trWhen{order:-1}
-  .xp-wheel{max-width:none;margin:4px -6px}
+  .xp-wheel{max-width:none;margin:4px -4px}
   .xp-legend{position:static;text-align:center} .xp-legend span{display:inline} .xp-legend span+span::before{content:" · "}
   .xp-wheel svg{max-width:560px;margin:0 auto}
   .xp-in,.xp-card{padding-left:12px;padding-right:12px}
@@ -604,6 +604,23 @@ const shiLab = F.stepper($('shiStep'), n => {
 /* ================ 星盘轮 ================ */
 const CX = 300;
 const f1 = x => x.toFixed(1);
+// 三颗以上挤在几度里，spread 推来推去会有两颗换了先后、叠成一颗。有叠的才再理一遍：照黄经次序排开，相隔至少 gap 度，
+// 挪得最少；axes 是四轴的黄经，贴着轴的星不越到另一宫去
+function fan(items, gap, axes) {
+  const n = items.length, far = (a, b) => Math.abs(mod(a.pos - b.pos + 180, 360) - 180);
+  if (n < 3 || !items.some((a, i) => items.some((b, j) => j > i && far(a, b) < gap * .7))) return items;
+  let cut = 0, w = -1;      // 从最空的一处断开，摊成一条直线来排
+  items.forEach((a, i) => { const g = mod(a.lon - items[(i + n - 1) % n].lon, 360); if (g > w) { w = g; cut = i; } });
+  const L = items.slice(cut).concat(items.slice(0, cut)), x0 = L[0].lon, u = L.map(a => mod(a.lon - x0, 360)), G = [], p = [];
+  const avg = g => g.s / g.n;
+  u.forEach((x, i) => { G.push({ s: x - i * gap, n: 1 }); while (G.length > 1 && avg(G[G.length - 2]) > avg(G[G.length - 1])) { const t = G.pop(), q = G[G.length - 1]; q.s += t.s; q.n += t.n; } });
+  G.forEach(g => { for (let k = 0; k < g.n; k++) p.push(avg(g) + p.length * gap); });
+  const A = [].concat(...(axes || []).map(x => [-360, 0, 360].map(d => mod(x - x0, 360) + d))), half = gap / 2;
+  for (let i = 0; i < n; i++) p[i] = Math.max(p[i], i ? p[i - 1] + gap : -999, ...A.filter(x => x <= u[i]).map(x => x + half));
+  for (let i = n - 1; i >= 0; i--) p[i] = Math.min(p[i], i < n - 1 ? p[i + 1] - gap : 999, ...A.filter(x => x > u[i]).map(x => x - half));
+  L.forEach((a, i) => { a.pos = mod(x0 + p[i], 360); });
+  return items;
+}
 // X：要画的盘（本命、回归）。opt.hl 只亮第几条相位；opt.outer 外圈再画行运星 [{ id, lon, retro }]，
 // 此时盘内只画 opt.links（行运相位线，{ a 本命点黄经, b 行运黄经, type }），opt.hlLink 亮哪条
 // 手机上字放大（样式里的 .sm），画布四边多留些给 ASC、DSC、MC、IC，度数不画（表里有）
@@ -654,7 +671,7 @@ function wheelSVG(X, opt) {
   const ids = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'];
   const bodyOf = id => X.bodies[id] || X.extra[id];
   if (!outer && X.extra) MINOR_ROW.concat(['vertex', 'eastpoint']).forEach(id => { if (X.extra[id]) ids.push(id); });
-  const items = spread(ids.map(id => ({ id, lon: bodyOf(id).lon })));
+  const items = fan(spread(ids.map(id => ({ id, lon: bodyOf(id).lon }))), 7, [asc, X.angles.mc, asc + 180, X.angles.mc + 180]);
   s += `<circle class="inner" cx="${CX}" cy="${CX}" r="${R4 - 6}"/>`;
   // 相位线：本命盘画盘内相位；行运盘只画行运相位（虚线）
   const cls = a => a === 0 ? 'conj' : (a === 90 || a === 180) ? 'hard' : 'soft';
@@ -684,7 +701,7 @@ function wheelSVG(X, opt) {
   // 外圈：行运星
   if (outer) {
     s += `<circle class="ring" cx="${CX}" cy="${CX}" r="${RO}"/>`;
-    spread(outer.map(o => ({ id: o.id, lon: o.lon, retro: o.retro }))).forEach(it => {
+    fan(spread(outer.map(o => ({ id: o.id, lon: o.lon, retro: o.retro }))), 7).forEach(it => {
       const [ax, ay] = P(it.lon, R1), [bx, by] = P(it.lon, R1 + 9), [gx, gy] = P(it.pos, R1 + 25), [rx, ry] = P(it.pos, R1 + 25 + 14);
       s += `<line class="tpin" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}"/>`;
       s += `<text class="tg" x="${f1(gx)}" y="${f1(gy)}" data-tid="${it.id}"><title>行运${BODY[it.id].n} ${XP.fmtDeg(it.lon).text}${it.retro ? ' 逆行' : ''}</title>${G(it.id)}</text>`;
