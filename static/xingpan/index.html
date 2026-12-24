@@ -20,601 +20,503 @@
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
-  <style>
-    /* 小行星与莉莉丝的符号（⚳⚴⚵⚶⚷⚸）很多手机字体里没有，自带六个字形（取自 DejaVu Sans） */
-    @font-face { font-family: "XP Glyph"; src: url("/xingpan/glyph.woff2?v=1") format("woff2"); unicode-range: U+26B3-26B8; font-display: swap; }
-    :root { --el-fire: #E07A62; --el-earth: #C9A578; --el-air: #8FB0D8; --el-water: #7FA3D6; --glyph: "XP Glyph", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "Symbola", serif; }
-    .el-0 { --ec: var(--el-fire); } .el-1 { --ec: var(--el-earth); } .el-2 { --ec: var(--el-air); } .el-3 { --ec: var(--el-water); }
-    .xp-form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    .xp-form .fb-row { gap: 8px 10px; }
-    .xp-form input[type=number] { width: 6.2em; }
-    .xp-form input[type=text] { width: 9em; }
-    .xp-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); letter-spacing: .08em; cursor: pointer; white-space: nowrap; }
-    .xp-chk input { accent-color: var(--zi); }
-    .xp-side-ctrl { display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
-    .xp-side-ctrl .fb-row .fb-btn { flex: 1; }
-    .xp-dst { font-size: 12.5px; color: var(--jin); line-height: 1.7; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-    .xp-dst .fb-btn { padding: 3px 10px; font-size: 12px; letter-spacing: .08em; }
+<style>
+/* 占星 · 一叶盘（外框见 /fabao/fabao.css） */
+/* 小行星与莉莉丝的符号（⚳⚴⚵⚶⚷⚸）很多手机字体里没有，自带六个字形（取自 DejaVu Sans） */
+@font-face{font-family:"XP Glyph";src:url("/xingpan/glyph.woff2?v=1") format("woff2");unicode-range:U+26B3-26B8;font-display:swap}
+:root{--el-fire:#E07A62;--el-earth:#C9A578;--el-air:#8FB0D8;--el-water:#7FA3D6;--glyph:"XP Glyph","Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols","Symbola",serif}
+.el-0{--ec:var(--el-fire)} .el-1{--ec:var(--el-earth)} .el-2{--ec:var(--el-air)} .el-3{--ec:var(--el-water)}
+.g,.sgn{font-family:var(--glyph);font-weight:400;line-height:1}
+.g{margin-right:4px;font-size:16px;color:var(--fg)}
+.g.ax{font-family:var(--font-title);font-weight:600;font-size:12px}
+.g.q{color:var(--qing)}
+.sgn{margin-right:4px;color:var(--ec)}
+.hard{color:var(--zhu)} .soft{color:var(--lv)} .conj{color:var(--jin)}
+.jin,.jin .g{color:var(--jin)}
 
-    .xp-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
-    .xp-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .xp-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--top-h) + 14px); }
+/* 生辰卡：比七政多宫制、法达两格 */
+.xp-ll{display:inline-flex;align-items:center;padding-left:10px;border-radius:var(--r-sm);background:var(--bg-4);font-family:var(--font-title);font-size:12px;color:var(--faint)}
+.fb-main .xp-ll input[type=number][id]{width:5.6em;padding:4px 4px 4px 8px;background:none}
+.fb-birth #cityIn{width:9em} .fb-birth .qj-cq{width:7.5em} .fb-birth .qj-cq input{width:100%}
+.xp-dst{font-size:12px;color:var(--fg-2)}
 
-    .xp-board { padding: 16px; }
-    .xp-bhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-    .xp-bhead h2 { font-family: var(--font-title); font-weight: 600; font-size: 18px; letter-spacing: .2em; }
-    .xp-bhead p { font-size: 12.5px; color: var(--muted); letter-spacing: .05em; }
-    .xp-wheel { width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 1; }
-    .xp-wheel svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    .xp-wheel .ring { fill: none; stroke: var(--rule-2); stroke-width: 1; }
-    .xp-wheel .seg { stroke: var(--rule-2); stroke-width: 1; }
-    .xp-wheel .signbg { opacity: .1; }
-    .xp-wheel .sg { font-family: var(--glyph); font-size: 19px; text-anchor: middle; dominant-baseline: central; fill: var(--ec); }
-    .xp-wheel .tick { stroke: var(--muted); stroke-width: .6; opacity: .55; }
-    .xp-wheel .cusp { stroke: var(--rule-2); stroke-width: 1; }
-    .xp-wheel .axis { stroke: var(--fg-2); stroke-width: 1.6; }
-    .xp-wheel .hn { font-family: var(--font-mark); font-size: 11px; fill: var(--faint); text-anchor: middle; dominant-baseline: central; }
-    .xp-wheel .ax { font-family: var(--font-mark); font-weight: 800; font-size: 11px; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
-    .xp-wheel .pg { font-family: var(--glyph); font-size: 21px; text-anchor: middle; dominant-baseline: central; fill: var(--fg); cursor: pointer; }
-    .xp-wheel .pg.lum { fill: var(--jin); }
-    .xp-wheel .pd { font-family: var(--font-mark); font-size: 9.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
-    .xp-wheel .pr { font-family: var(--font-mark); font-size: 9px; fill: var(--zhu); text-anchor: middle; dominant-baseline: central; }
-    .xp-wheel .pin { stroke: var(--muted); stroke-width: .8; }
-    .xp-wheel .dot { fill: var(--fg-2); }
-    .xp-wheel .asp { stroke-width: 1.1; opacity: .75; }
-    .xp-wheel .asp.hard { stroke: var(--zhu); }
-    .xp-wheel .asp.soft { stroke: var(--lv); }
-    .xp-wheel .asp.conj { stroke: var(--jin); }
-    .xp-wheel .asp.dim { opacity: .14; }
-    .xp-wheel .asp.hl { opacity: 1; stroke-width: 1.8; }
-    .xp-wheel .asp.tr { stroke-dasharray: 5 4; }
-    .xp-wheel .inner { fill: var(--bg); stroke: var(--rule-2); }
-    /* 行运盘：外圈画行运星（青） */
-    .xp-wheel .tg { font-family: var(--glyph); font-size: 20px; text-anchor: middle; dominant-baseline: central; fill: var(--qing); cursor: pointer; }
-    .xp-wheel .tpin { stroke: var(--qing); stroke-width: 1; }
-    .xp-wheel .tdot { fill: none; stroke: var(--qing); stroke-width: 1.2; }
-    .xp-wheel .tr-r { font-family: var(--font-mark); font-size: 9px; fill: var(--zhu); text-anchor: middle; dominant-baseline: central; }
-    .xp-legend { text-align: center; font-size: 12px; color: var(--muted); letter-spacing: .08em; margin-top: 4px; }
-    .xp-legend i { font-style: normal; color: var(--qing); }
+/* 盘 */
+.fb-leaf{grid-template-columns:minmax(0,1fr) 340px}
+.xp-pan .fb-ph{flex-wrap:wrap}
+.xp-bar{flex:1 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:40px}
+.xp-bar input[type=datetime-local]{width:14.5em}
+.xp-say{padding-left:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+.xp-say b{margin:0 12px 0 4px;font-size:16px;font-weight:600;color:var(--fg)}
+.xp-pan .fb-key{margin:4px 0 8px}
+.xp-pan .fb-key small{font-size:14px;letter-spacing:0;color:var(--muted)}
+.xp-wheel{max-width:clamp(440px,100vh - 396px,640px);margin:0 auto}
+.xp-wheel.two{max-width:clamp(440px,100vh - 464px,640px)}
+.xp-wheel svg{display:block;width:100%;height:auto}
+.xp-wheel .ring{fill:none;stroke:var(--rule-2);stroke-width:1}
+.xp-wheel .seg,.xp-wheel .cusp{stroke:var(--rule-2);stroke-width:1}
+.xp-wheel .signbg{opacity:.1}
+.xp-wheel .tick{stroke:var(--muted);stroke-width:.6;opacity:.55}
+.xp-wheel .axis{stroke:var(--fg-2);stroke-width:1.6}
+.xp-wheel .inner{fill:var(--bg);stroke:var(--rule-2)}
+.xp-wheel .pin{stroke:var(--muted);stroke-width:.8}
+.xp-wheel .dot{fill:var(--fg-2)}
+.xp-wheel text{font-family:var(--font-title);text-anchor:middle;dominant-baseline:central}
+/* 星与度数压着宫线时，字边留一圈底色 */
+.xp-wheel .pg,.xp-wheel .pd,.xp-wheel .pr,.xp-wheel .tg{paint-order:stroke;stroke:var(--bg-2);stroke-width:4px;stroke-linejoin:round}
+.xp-wheel .sg{font-family:var(--glyph);font-size:20px;fill:var(--ec)}
+.xp-wheel .hn{font-size:13px;fill:var(--muted)}
+.xp-wheel .ax{font-size:14px;font-weight:600;fill:var(--fg)}
+.xp-wheel .pg{font-family:var(--glyph);font-size:23px;fill:var(--fg);cursor:pointer}
+.xp-wheel .pg.lum{fill:var(--jin)}
+.xp-wheel .pg.mn{font-size:18px;fill:var(--fg-2)}
+.xp-wheel .pg.pa{font-family:var(--font-title);font-size:13px;font-weight:600;fill:var(--fg-2)}
+.xp-wheel .pd{font-size:13px;fill:var(--muted)}
+.xp-wheel .pr,.xp-wheel .tr-r{font-size:13px;fill:var(--zhu)}
+.xp-wheel .asp{stroke-width:1.1;opacity:.75}
+.xp-wheel .asp.hard{stroke:var(--zhu)} .xp-wheel .asp.soft{stroke:var(--lv)} .xp-wheel .asp.conj{stroke:var(--jin)}
+.xp-wheel .asp.dim{opacity:.14} .xp-wheel .asp.hl{opacity:1;stroke-width:1.8}
+.xp-wheel .asp.tr{stroke-dasharray:5 4}
+.xp-wheel .tg{font-family:var(--glyph);font-size:21px;fill:var(--qing);cursor:pointer}
+.xp-wheel .tpin{stroke:var(--qing);stroke-width:1}
+.xp-wheel .tdot{fill:none;stroke:var(--qing);stroke-width:1.2}
+/* 手机上圆盘缩到一半，字按画布放大，画出来不小于 10px */
+.xp-wheel .sm .sg{font-size:26px} .xp-wheel .sm .hn,.xp-wheel .sm .ax,.xp-wheel .sm .pr,.xp-wheel .sm .pg.pa{font-size:19.5px}
+.xp-wheel .sm .pg{font-size:29px} .xp-wheel .sm .pg.mn{font-size:23px}
+.xp-wheel .sm.out .hn,.xp-wheel .sm.out .ax,.xp-wheel .sm.out .pr,.xp-wheel .sm.out .tr-r{font-size:22.5px} .xp-wheel .sm.out .tg{font-size:29px}
+.xp-legend{text-align:center;font-size:12px;color:var(--muted)}
+.xp-legend i{font-style:normal;color:var(--qing)}
 
-    .xp-card { padding: 16px 18px; }
-    .xp-card h3 { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .2em; margin-bottom: 10px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-    .xp-card h3 small { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .08em; }
-    table.xp-t { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .xp-t th { font-family: var(--font-title); font-weight: 400; font-size: 12px; color: var(--faint); letter-spacing: .12em; text-align: left; padding: 0 6px 6px; }
-    .xp-t td { padding: 5px 6px; border-top: 1px dashed var(--rule); color: var(--fg-2); white-space: nowrap; }
-    .xp-t tr.hl td { background: rgba(122, 91, 192, .1); }
-    .xp-t tr.grp td { border-top: 1px solid var(--rule-2); }
-    .xp-t .g.ax { font-family: var(--font-mark); font-weight: 800; font-size: 11px; display: inline-block; min-width: 1.6em; }
-    .xp-wheel .pg.mn { font-size: 16px; fill: var(--fg-2); }
-    .xp-wheel .pg.pa { font-family: var(--font-mark); font-weight: 800; font-size: 10px; fill: var(--fg-2); }
-    /* 相位表：三角形，左侧与底边是星，格里填相位 */
-    .xp-grid-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .xp-grid-h h3 { margin-bottom: 0; }
-    .xp-grid-wrap { margin-top: 10px; }
-    table.xp-grid { border-collapse: collapse; table-layout: fixed; width: 100%; max-width: 760px; margin: 0 auto; }
-    table.xp-grid.ten { max-width: 440px; }
-    .xp-grid td, .xp-grid th { padding: 0; text-align: center; vertical-align: middle; line-height: 1; }
-    .xp-grid th { font-weight: 400; font-family: var(--glyph); color: var(--fg); font-size: clamp(10px, 2.3vw, 16px); height: 1.9em; }
-    .xp-grid th.ax { font-family: var(--font-body); font-weight: 700; font-size: clamp(7.5px, 1.9vw, 11px); letter-spacing: -.04em; white-space: nowrap; }
-    .xp-grid.ten th { font-size: 17px; }
-    .xp-grid th.on { color: var(--jin); }
-    .xp-grid td.c { border: 1px solid var(--rule); background: var(--bg-3); cursor: pointer; aspect-ratio: 1; font-family: var(--glyph); font-size: clamp(9px, 2.2vw, 15px); position: relative; }
-    .xp-grid.ten td.c { font-size: 17px; }
-    .xp-grid td.c:hover, .xp-grid td.c.on { outline: 1.5px solid var(--zi-2); outline-offset: -1px; }
-    .xp-grid td.c.x { background: rgba(122, 91, 192, .12); }
-    .xp-grid td.c small { display: block; font-family: var(--font-mark); font-size: 9px; color: var(--muted); margin-top: 2px; }
-    .xp-grid td.hard { color: var(--zhu); } .xp-grid td.soft { color: var(--lv); } .xp-grid td.conj { color: var(--jin); }
-    .xp-grid-info { margin-top: 10px; min-height: 1.6em; font-size: 13px; color: var(--fg-2); text-align: center; }
-    .xp-grid-info .g { font-family: var(--glyph); color: var(--fg); margin: 0 3px; }
-    .xp-grid-info .g.ax { font-family: var(--font-mark); font-weight: 800; font-size: 11px; }
-    .xp-grid-info b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
-    .xp-grid-info .hard { color: var(--zhu); } .xp-grid-info .soft { color: var(--lv); } .xp-grid-info .conj { color: var(--jin); }
-    @media (max-width: 700px) { .xp-grid:not(.ten) td.c small { display: none; } }
-    .xp-t .g { font-family: var(--glyph); font-size: 16px; color: var(--fg); margin-right: 4px; }
-    .xp-t .n { font-family: var(--font-title); color: var(--fg); }
-    .xp-t .sgn { font-family: var(--glyph); color: var(--ec); margin-right: 2px; }
-    .xp-t .deg { font-family: var(--font-mark); font-size: 12px; }
-    .xp-t .r { color: var(--zhu); font-family: var(--font-mark); font-size: 12px; }
-    .xp-t .dig { font-family: var(--font-title); font-size: 12px; }
-    .xp-t .dig.庙, .xp-t .dig.旺 { color: var(--jin); } .xp-t .dig.陷, .xp-t .dig.弱 { color: #C99A9A; }
-    .xp-asps { display: flex; flex-direction: column; gap: 3px; max-height: 360px; overflow-y: auto; }
-    .xp-asps button { display: grid; grid-template-columns: 4.6em 1.6em 4.6em minmax(0, 1fr); gap: 6px; align-items: center; text-align: left; padding: 4px 8px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; font-size: 12.5px; color: var(--fg-2); }
-    .xp-asps button:hover, .xp-asps button.on { border-color: var(--zi-2); }
-    .xp-asps .g { font-family: var(--glyph); font-size: 14px; color: var(--fg); margin-right: 3px; }
-    .xp-asps .t { font-family: var(--glyph); font-size: 15px; text-align: center; }
-    .xp-asps .t.hard, .xp-tr .t.hard { color: var(--zhu); } .xp-asps .t.soft, .xp-tr .t.soft { color: var(--lv); } .xp-asps .t.conj, .xp-tr .t.conj { color: var(--jin); }
-    .xp-asps .o { font-family: var(--font-mark); font-size: 12px; color: var(--muted); }
-    .xp-dl { font-size: 13px; line-height: 1.75; color: var(--fg-2); }
-    .xp-dl > div { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 8px; padding: 4px 0; border-top: 1px dashed var(--rule); }
-    .xp-dl > div:first-child { border-top: none; }
-    .xp-dl dt { font-family: var(--font-title); color: var(--faint); letter-spacing: .1em; font-size: 12px; padding-top: 1px; }
-    .xp-dl b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
-    .xp-dl .g { font-family: var(--glyph); }
-    .xp-dl .fine { color: var(--muted); font-size: 12px; }
-    .xp-key { font-family: var(--font-title); font-size: 16px; letter-spacing: .08em; color: var(--fg); margin-bottom: 8px; line-height: 1.6; }
-    .xp-key .jin { color: var(--jin); font-weight: 600; }
-    .xp-fd { display: flex; flex-direction: column; gap: 3px; }
-    .xp-fd .m { display: grid; grid-template-columns: 1.4em 4.2em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 8px; border-radius: var(--r-sm); font-size: 12.5px; color: var(--fg-2); }
-    .xp-fd .m.now { background: rgba(122, 91, 192, .14); box-shadow: inset 0 0 0 1px var(--zi-2); color: var(--fg); }
-    .xp-fd .m .g { font-family: var(--glyph); font-size: 15px; color: var(--fg); }
-    .xp-fd .m .n { font-family: var(--font-title); }
-    .xp-fd .m .y { font-family: var(--font-mark); font-size: 12px; color: var(--muted); }
-    .xp-fd .m i { font-style: normal; font-size: 12px; color: var(--jin); font-family: var(--font-title); }
-    .xp-fd .subs { display: flex; flex-wrap: wrap; gap: 3px; padding: 2px 8px 6px 2.4em; }
-    .xp-fd .subs span { font-size: 12px; padding: 1px 6px; border-radius: 3px; background: var(--bg-3); color: var(--muted); font-family: var(--font-title); }
-    .xp-fd .subs span.now { background: rgba(217, 174, 78, .16); color: var(--jin); }
-    .xp-fd .subs .g { font-family: var(--glyph); margin-right: 2px; }
+/* 旁注 */
+.xp-big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px;text-align:center;font-family:var(--font-title)}
+.xp-big div+div{border-left:1px solid var(--rule)}
+.xp-big small{display:block;font-size:12px;line-height:18px;color:var(--faint)}
+.xp-big .sgn{display:block;margin:0;font-size:24px;line-height:32px}
+.xp-big b{display:block;font-size:16px;font-weight:600;line-height:24px;color:var(--fg)}
+.fb-side .fb-dl>div{grid-template-columns:48px minmax(0,1fr)}
+.fb-dl .g{margin-right:2px}
 
-    /* 定位星链：树图（箭头指向定位星）与逐星的链 */
-    .xp-dsp-h { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; }
-    .xp-dsp-h h3 { margin-bottom: 0; }
-    .xp-dmode button { padding: 4px 12px; font-size: 12.5px; letter-spacing: .1em; }
-    .xp-dsp-tree { overflow-x: auto; margin: 6px 0 10px; }
-    .xp-dsp-tree svg { display: block; margin: 0 auto; }
-    .xp-dsp-tree .nd { fill: var(--bg-3); stroke: var(--rule-2); stroke-width: 1.2; }
-    .xp-dsp-tree .nd.fin { stroke: var(--jin); stroke-width: 1.6; }
-    .xp-dsp-tree .halo { fill: none; stroke: var(--jin); stroke-width: 1; opacity: .55; }
-    .xp-dsp-tree .nd.cyc { stroke: var(--zi-2); stroke-width: 1.6; }
-    .xp-dsp-tree .gl { font-family: var(--glyph); font-size: 19px; text-anchor: middle; dominant-baseline: central; fill: var(--fg); pointer-events: none; }
-    .xp-dsp-tree .gl.fin { fill: var(--jin); }
-    .xp-dsp-tree .ed { fill: none; stroke: var(--muted); stroke-width: 1.1; }
-    .xp-dsp-tree .ed.cyc { stroke: var(--zi-2); stroke-width: 1.4; }
-    .xp-dsp-tree .cap { font-family: var(--font-title); font-size: 12px; letter-spacing: .1em; text-anchor: middle; fill: var(--muted); }
-    .xp-dsp-tree .cap.fin { fill: var(--jin); }
-    .xp-dsp-tree .cap.cyc { fill: var(--zi-2); }
-    .xp-dsp-tree g[data-dn] { cursor: pointer; }
-    .xp-chains { display: flex; flex-direction: column; gap: 3px; }
-    .xp-chains .c { display: grid; grid-template-columns: 4.6em 5.6em minmax(0, 1fr); gap: 6px; align-items: baseline; padding: 4px 8px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 12.5px; color: var(--fg-2); }
-    .xp-chains .g { font-family: var(--glyph); font-size: 14px; color: var(--fg); margin-right: 3px; }
-    .xp-chains .n { font-family: var(--font-title); color: var(--fg); }
-    .xp-chains .pl { color: var(--muted); font-size: 12px; white-space: nowrap; }
-    .xp-chains .ch { line-height: 1.8; }
-    .xp-chains .ch i { font-style: normal; color: var(--faint); margin: 0 4px; }
-    .xp-chains .ch span { white-space: nowrap; }
-    .xp-chains .ch .fin { color: var(--jin); } .xp-chains .ch .fin .g { color: var(--jin); }
-    .xp-chains .ch .cyc { color: var(--zi-2); } .xp-chains .ch .cyc .g { color: var(--zi-2); }
-    .xp-chains em { font-style: normal; font-family: var(--font-title); font-size: 12px; color: var(--muted); margin-left: 8px; white-space: nowrap; }
-    .xp-dsp-foot { margin-top: 10px; }
+.xp-t{width:100%;border-spacing:0;font-family:var(--font-title);font-size:14px;line-height:24px;white-space:nowrap}
+.xp-t th{padding:0 8px 0 0;font-size:12px;font-weight:400;line-height:20px;text-align:left;color:var(--faint)}
+.xp-t td{padding:0 8px 0 0;vertical-align:baseline;color:var(--fg-2)}
+.xp-t th:last-child,.xp-t td:last-child{padding-right:0}
+.xp-t .g{display:inline-block;width:20px;margin:0}
+.xp-t .g.ax{width:24px}
+.xp-t .n{font-weight:600;color:var(--fg)}
+.xp-t .num{text-align:right}
+.xp-t .r{color:var(--zhu)}
+.xp-t .rx{display:inline-block;width:14px;font-style:normal;font-size:12px;text-align:right;color:var(--zhu)}
+.xp-t .sp{font-size:12px;color:var(--muted)}
+.xp-t .dig.庙,.xp-t .dig.旺{color:var(--jin)} .xp-t .dig.陷,.xp-t .dig.弱{color:var(--muted)}
+.xp-t tr.hl .n{color:var(--jin)}
 
+/* 相位：一行一条，点了盘上只亮那一条 */
+.xp-asps{display:grid}
+.xp-asps button{display:grid;grid-template-columns:70px 24px 70px minmax(0,1fr);align-items:baseline;border-radius:var(--r-xs);font-family:var(--font-title);font-size:14px;line-height:24px;text-align:left;color:var(--fg-2);white-space:nowrap}
+.xp-asps button:hover,.xp-asps button.on{background:var(--bg-4);color:var(--fg)}
+.xp-asps .g{display:inline-block;width:20px;margin:0}
+.xp-asps .t{font-family:var(--glyph)}
+.xp-asps .o{display:grid;grid-template-columns:32px 48px 20px;justify-content:end;text-align:right}
+.xp-asps .o i{font-style:normal;font-size:12px;color:var(--muted)}
 
-    /* 白话：盘上几句大白话，随盘重画（八字、紫微同式） */
-    .bh .r em { font-style: normal; font-family: var(--font-title); font-size: 12px; color: var(--muted); letter-spacing: .08em; margin: 0 4px; }
+/* 附表 */
+.xp-in{padding:0 16px 14px;font-family:var(--font-title);font-size:14px}
+.xp-in .xp-asps{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 32px}
+.xp-2t{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px 32px;align-items:start}
+.xp-in>.fb-fine{margin-top:8px}
+.xp-card{padding:12px 16px}
+.xp-card h3{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;margin-bottom:8px;font-family:var(--font-title);font-weight:600;font-size:16px;letter-spacing:.08em}
+.xp-card h3 small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.xp-card h3 .fb-seg{margin-left:auto}
+.xp-below{margin-top:16px}
 
-    /* —— 视图切换：本命 · 行运 · 回归 · 逆行 · 空亡 —— */
-    .xp-views { display: flex; width: 100%; max-width: 620px; margin: 0 0 16px; }
-    .xp-views button { padding: 7px 8px; font-size: 14px; }
-    .xp-views .badge { font-family: var(--font-title); }
-    /* 读盘禁制 */
-    .dp-lock { max-width: 340px; margin: 14px auto 6px; text-align: center; display: grid; gap: 10px; justify-items: center; }
-    .dp-lock .fb-seal { width: 52px; height: 52px; font-size: 30px; background: var(--zhu); transform: rotate(-8deg); }
-    .dp-lock-t { font-family: var(--font-title); font-size: 17px; letter-spacing: .12em; }
-    .dp-lock-t .jin { color: var(--jin); }
-    .dp-lock input[type=password] { width: 100%; text-align: center; font-size: 16px; letter-spacing: .3em; padding: 10px 12px; }
-    .dp-lock .fb-btn { width: 100%; }
-    .dp-msg { min-height: 1.4em; font-size: 13px; color: var(--zhu); }
-    .dp { margin-top: 16px; }
-    /* 非本命视图：生辰面板收成一行，要改再展开 */
-    .xp-who { display: none; min-width: 0; font-size: 13.5px; color: var(--muted); letter-spacing: .04em; line-height: 1.8; }
-    .xp-who b { font-family: var(--font-title); font-weight: 600; color: var(--fg); letter-spacing: .1em; }
-    .xp-who .fb-btn, .xp-fold { padding: 2px 10px; font-size: 12.5px; letter-spacing: .1em; vertical-align: 1px; }
-    .xp-who .fb-btn { color: var(--zi-2); }
-    .fb-now.compact { padding-top: 14px; padding-bottom: 14px; align-items: center; }
-    .fb-now.compact .xp-form, .fb-now.compact #libSel, .fb-now.compact .xp-side-ctrl .fb-fine { display: none; }
-    .fb-now.compact .xp-who { display: block; }
+/* 三角相位：左侧与底边是星，格里填相位 */
+.xp-grid-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.xp-grid{border-collapse:collapse;table-layout:fixed;width:100%;max-width:720px;margin:0 auto}
+.xp-grid.ten{max-width:440px}
+.xp-grid td,.xp-grid th{padding:0;text-align:center;vertical-align:middle;line-height:1}
+.xp-grid th{height:1.9em;font-family:var(--glyph);font-size:clamp(11px,2.6vw,16px);font-weight:400;color:var(--fg)}
+.xp-grid th.ax{font-family:var(--font-title);font-size:clamp(10px,2.4vw,12px);font-weight:600;letter-spacing:0;white-space:nowrap}
+.xp-grid th.on{color:var(--jin)}
+.xp-grid td.c{border:1px solid var(--rule);font-family:var(--glyph);font-size:clamp(11px,2.6vw,16px);aspect-ratio:1;cursor:pointer}
+.xp-grid td.c:hover,.xp-grid td.c.on{outline:1.5px solid var(--zi-2);outline-offset:-1px}
+.xp-grid td.c small{display:block;margin-top:2px;font-family:var(--font-title);font-size:10px;color:var(--muted)}
+.xp-grid.ten th,.xp-grid.ten td.c{font-size:16px}
+.xp-grid-info b{font-weight:600;color:var(--fg)}
 
-    .xp-view { display: flex; flex-direction: column; gap: 14px; }
-    .xp-lead-h { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; }
-    .xp-lead-h h3 { margin-bottom: 0; }
-    .xp-ctl { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .xp-ctl .fb-btn { padding: 5px 11px; font-size: 13px; letter-spacing: .08em; }
-    .fb-main .xp-ctl input, .fb-main .xp-ctl select { padding: 5px 8px; font-size: 13px; }
-    .xp-ctl .yr { font-family: var(--font-mark); font-weight: 800; font-size: 15px; min-width: 3.4em; text-align: center; color: var(--fg); }
-    .xp-lead .fb-key { margin: 2px 0 12px; font-size: 18px; }
-    .xp-lead .fb-key small { font-size: 13px; color: var(--muted); letter-spacing: .06em; font-weight: 400; }
-    .xp-badge { display: inline-block; padding: 1px 12px; margin-right: 6px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; letter-spacing: .12em; vertical-align: 2px; white-space: nowrap; }
-    .xp-badge.on { background: rgba(224, 122, 98, .16); color: var(--zhu); box-shadow: inset 0 0 0 1px rgba(224, 122, 98, .55); }
-    .xp-badge.half { background: rgba(217, 174, 78, .12); color: var(--jin); box-shadow: inset 0 0 0 1px rgba(217, 174, 78, .45); }
-    .xp-badge.off { background: rgba(141, 191, 151, .12); color: var(--lv); box-shadow: inset 0 0 0 1px rgba(141, 191, 151, .45); }
-    .xp-note { font-size: 13px; color: var(--fg-2); line-height: 1.8; }
-    .xp-note b { font-family: var(--font-title); color: var(--fg); font-weight: 600; }
+/* 法达 */
+.xp-fd{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 32px}
+.xp-fd .m{display:grid;grid-template-columns:20px 48px minmax(0,1fr) auto;align-items:baseline;line-height:24px;color:var(--fg-2)}
+.xp-fd .m .n{font-weight:600;color:var(--fg)}
+.xp-fd .m i{font-style:normal;font-size:12px;color:var(--jin)}
+.xp-fd .m.now .n{color:var(--jin)}
+.xp-fd .subs{display:flex;flex-wrap:wrap;gap:0 12px;padding-left:20px;font-size:12px;line-height:20px;color:var(--muted)}
+.xp-fd .subs .g{margin-right:2px;font-size:12px;color:inherit}
+.xp-fd .subs .now{color:var(--jin)}
 
-    /* 今天最要紧的三条 */
-    .xp-top3 { list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: k; }
-    .xp-top3 li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px; border-radius: var(--r); background: var(--bg-3); }
-    .xp-top3 li::before { counter-increment: k; content: counter(k); font-family: var(--font-mark); font-weight: 800; font-size: 18px; line-height: 1.4; color: var(--zi-2); text-align: center; }
-    .xp-top3 .h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
-    .xp-top3 b { font-family: var(--font-title); font-weight: 600; font-size: 15px; letter-spacing: .06em; color: var(--fg); }
-    .xp-top3 b .g { font-family: var(--glyph); font-weight: 400; margin-right: 2px; }
-    .xp-top3 .g.q { color: var(--qing); }
-    .xp-top3 .g.ax { font-family: var(--font-mark); font-size: 12px; font-weight: 800; }
-    .xp-top3 .meta { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-    .xp-top3 p { font-size: 13.5px; color: var(--fg-2); line-height: 1.75; margin-top: 2px; }
+/* 定位星链：左树图（箭头指向定位星），右逐星写到入庙或进圈为止 */
+.xp-key{margin-bottom:8px;font-family:var(--font-title);font-size:16px;line-height:1.6;color:var(--fg)}
+.xp-dsp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 32px;align-items:start}
+.xp-dsp-tree svg{display:block;margin:0 auto}
+.xp-dsp-tree .nd{fill:var(--bg-3);stroke:var(--rule-2);stroke-width:1.2}
+.xp-dsp-tree .nd.fin{stroke:var(--jin);stroke-width:1.6}
+.xp-dsp-tree .halo{fill:none;stroke:var(--jin);stroke-width:1;opacity:.55}
+.xp-dsp-tree .nd.cyc{stroke:var(--zi-2);stroke-width:1.6}
+.xp-dsp-tree .gl{font-family:var(--glyph);font-size:19px;text-anchor:middle;dominant-baseline:central;fill:var(--fg);pointer-events:none}
+.xp-dsp-tree .gl.fin{fill:var(--jin)}
+.xp-dsp-tree .ed{fill:none;stroke:var(--muted);stroke-width:1.1}
+.xp-dsp-tree .ed.cyc{stroke:var(--zi-2);stroke-width:1.4}
+.xp-dsp-tree .cap{font-family:var(--font-title);font-size:12px;text-anchor:middle;fill:var(--muted)}
+.xp-dsp-tree .cap.fin{fill:var(--jin)} .xp-dsp-tree .cap.cyc{fill:var(--zi-2)}
+.xp-dsp-tree g[data-dn]{cursor:pointer}
+.xp-chains{font-family:var(--font-title);font-size:14px;line-height:24px}
+.xp-chains .c{display:grid;grid-template-columns:68px 72px minmax(0,1fr)}
+.xp-chains .n{font-weight:600;color:var(--fg)}
+.xp-chains .c>span>.g:first-child{display:inline-block;width:20px;margin:0}
+.xp-chains .pl{font-size:12px;color:var(--muted);white-space:nowrap}
+.xp-chains .ch{color:var(--fg-2)}
+.xp-chains .ch i{margin:0 4px;font-style:normal;color:var(--faint)}
+.xp-chains .ch span{white-space:nowrap}
+.xp-chains .ch .g{margin-right:2px;font-size:14px}
+.xp-chains .fin,.xp-chains .fin .g{color:var(--jin)} .xp-chains .cyc,.xp-chains .cyc .g{color:var(--zi-2)}
+.xp-chains em{margin-left:6px;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
 
-    /* 行运相位列表、外行星十二个月 */
-    .xp-tr { display: flex; flex-direction: column; gap: 3px; }
-    .xp-tr .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; text-align: left; padding: 5px 8px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; font-size: 12.5px; color: var(--fg-2); width: 100%; }
-    .xp-tr button.row:hover, .xp-tr .row.on { border-color: var(--zi-2); }
-    .xp-tr .row.now { box-shadow: inset 3px 0 0 var(--jin); }
-    .xp-tr .g { font-family: var(--glyph); font-size: 14px; color: var(--fg); margin-right: 2px; }
-    .xp-tr .g.q { color: var(--qing); }
-    .xp-tr .g.ax { font-family: var(--font-mark); font-size: 12px; font-weight: 800; }
-    .xp-tr .t { font-family: var(--glyph); font-size: 14px; margin: 0 5px; }
-    .xp-tr .o { font-family: var(--font-mark); font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
-    .xp-tr .o b { font-weight: 500; color: var(--fg-2); }
-    .xp-tr .d { display: flex; flex-wrap: wrap; gap: 3px 6px; font-family: var(--font-mark); font-size: 12px; color: var(--fg-2); justify-content: flex-end; }
-    .xp-tr .d span { white-space: nowrap; }
-    .xp-tr .d .r { color: var(--zhu); }
-    .xp-tr .d .past { color: var(--faint); }
-    .xp-tr em { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 4px; }
-    .xp-tr .tag { font-size: 12px; color: var(--jin); font-family: var(--font-title); margin-left: 6px; white-space: nowrap; }
-    .xp-scroll { max-height: 420px; overflow-y: auto; }
+.bh .r em{margin:0 4px;font-style:normal;font-family:var(--font-title);font-size:12px;color:var(--muted)}
 
-    /* 逆行时间轴 */
-    .xp-rt { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
-    .xp-rt .ln { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); gap: 8px; align-items: center; }
-    .xp-rt .lab { font-family: var(--font-title); font-size: 12.5px; color: var(--fg-2); white-space: nowrap; }
-    .xp-rt .lab .g { font-family: var(--glyph); margin-right: 3px; color: var(--fg); }
-    .xp-rt .ln.mer .lab { color: var(--fg); font-weight: 600; }
-    .xp-rt .mon { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); font-family: var(--font-mark); font-size: 12px; color: var(--faint); text-align: center; }
-    .xp-rt .mon i { font-style: normal; }
-    .xp-rt .trk { position: relative; height: 16px; border-radius: 4px; background-color: var(--bg-3);
-      background-image: repeating-linear-gradient(to right, transparent 0, transparent calc(100% / 12 - 1px), var(--rule) calc(100% / 12 - 1px), var(--rule) calc(100% / 12)); }
-    .xp-rt .ln.mer .trk { height: 20px; box-shadow: inset 0 0 0 1px rgba(224, 122, 98, .35); }
-    .xp-rt .trk i { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; background: var(--zhu); opacity: .85; }
-    .xp-rt .trk i.sh { background: var(--zhu); opacity: .22; }
-    .xp-rt .trk b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--jin); border-radius: 1px; }
-    .xp-rt-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
-    .xp-rt-key i { display: inline-block; width: 18px; height: 9px; border-radius: 2px; background: var(--zhu); opacity: .85; margin-right: 5px; vertical-align: 0; }
-    .xp-rt-key i.sh { opacity: .22; } .xp-rt-key i.tdy { width: 2px; height: 12px; background: var(--jin); opacity: 1; vertical-align: -2px; }
-    .xp-mer { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-    .xp-mer .p { padding: 10px 12px; border-radius: var(--r); background: var(--bg-3); border: 1px solid transparent; font-size: 12.5px; color: var(--fg-2); line-height: 1.75; }
-    .xp-mer .p.now { border-color: var(--zhu); }
-    .xp-mer .p.near { border-color: rgba(217, 174, 78, .6); }
-    .xp-mer .p h4 { font-family: var(--font-title); font-weight: 600; font-size: 14px; letter-spacing: .1em; color: var(--fg); margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
-    .xp-mer .p h4 small { font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-    .xp-mer .st { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 0 8px; }
-    .xp-mer .st dt { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
-    .xp-mer .st dd { font-family: var(--font-mark); font-size: 12px; }
-    .xp-mer .st dd.r { color: var(--zhu); }
-    .xp-mer .fine { font-size: 12px; color: var(--muted); margin-top: 4px; }
+/* 行运、逆行、空亡 */
+.xp-badge{display:inline-block;margin-right:8px;padding:0 8px;border-radius:var(--r-xs);font-size:14px;letter-spacing:0;line-height:24px;vertical-align:2px;white-space:nowrap}
+.xp-badge.on{background:rgba(224,122,98,.16);color:var(--zhu)} .xp-badge.half{background:rgba(217,174,78,.12);color:var(--jin)} .xp-badge.off{background:rgba(141,191,151,.12);color:var(--lv)}
+.xp-note{font-size:14px;line-height:24px;color:var(--fg-2)}
+.xp-note b{font-family:var(--font-title);font-weight:600;color:var(--fg)}
+.xp-top3{display:grid;gap:8px;list-style:none;counter-reset:k}
+.xp-top3 li{display:grid;grid-template-columns:20px minmax(0,1fr)}
+.xp-top3 li::before{counter-increment:k;content:counter(k);font-family:var(--font-title);font-size:12px;line-height:22px;color:var(--faint)}
+.xp-top3 b{font-family:var(--font-title);font-weight:600;color:var(--fg)}
+.xp-top3 .meta{display:block;font-size:12px;line-height:20px;color:var(--muted)}
+.xp-tr{display:grid;font-family:var(--font-title)}
+.xp-tr .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:baseline;border-radius:var(--r-xs);font-family:var(--font-title);font-size:14px;line-height:24px;text-align:left;color:var(--fg-2)}
+.xp-tr button.row:hover,.xp-tr .row.on{background:var(--bg-4);color:var(--fg)}
+.xp-tr .t{margin:0 6px;font-family:var(--glyph)}
+.xp-tr em{margin-left:4px;font-style:normal;font-size:12px;color:var(--muted)}
+.xp-tr .o{font-size:12px;color:var(--muted);text-align:right}
+.xp-tr .o b{font-size:14px;font-weight:400;color:var(--fg-2)}
+.xp-tr .o span{display:block;grid-column:1/-1;line-height:18px}
+.xp-tr .d{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 12px;white-space:nowrap}
+.xp-tr .d .r{color:var(--zhu)}
+.xp-tr .tag{margin-left:8px;font-size:12px;color:var(--jin);white-space:nowrap}
 
-    /* 月亮空亡 */
-    .xp-vc { display: flex; flex-direction: column; gap: 4px; }
-    .xp-vc .v { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 7px 10px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13px; color: var(--fg-2); }
-    .xp-vc .v.now { background: rgba(224, 122, 98, .12); box-shadow: inset 3px 0 0 var(--zhu); color: var(--fg); }
-    .xp-vc .v .day { font-family: var(--font-title); color: var(--fg); letter-spacing: .06em; white-space: nowrap; }
-    .xp-vc .v .tm { font-family: var(--font-mark); font-size: 13px; color: var(--fg); white-space: nowrap; }
-    .xp-vc .v .du { font-family: var(--font-mark); font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
-    .xp-vc .v .why { grid-column: 2 / -1; font-size: 12px; color: var(--muted); }
-    .xp-vc .v .why .g { font-family: var(--glyph); color: var(--fg-2); }
+.xp-rt{display:grid;gap:4px;margin:8px 0}
+.xp-rt .ln{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;font-size:14px}
+.xp-rt .lab{white-space:nowrap;color:var(--fg-2)}
+.xp-rt .lab .g{display:inline-block;width:20px;margin:0}
+.xp-rt .ln.mer .lab{font-weight:600;color:var(--fg)}
+.xp-rt .mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--faint);text-align:center}
+.xp-rt .mon i{font-style:normal}
+.xp-rt .trk{position:relative;height:16px;border-radius:var(--r-xs);background-color:var(--bg-3);background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(100%/12 - 1px),var(--rule) calc(100%/12 - 1px),var(--rule) calc(100%/12))}
+.xp-rt .ln.mer .trk{height:20px}
+.xp-rt .trk i{position:absolute;top:2px;bottom:2px;border-radius:var(--r-xs);background:var(--zhu);opacity:.85}
+.xp-rt .trk i.sh{opacity:.22}
+.xp-rt .trk b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--jin)}
+.xp-rt-key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.xp-rt-key i{display:inline-block;width:18px;height:9px;margin-right:4px;border-radius:var(--r-xs);background:var(--zhu);opacity:.85}
+.xp-rt-key i.sh{opacity:.22} .xp-rt-key i.tdy{width:2px;height:12px;background:var(--jin);opacity:1;vertical-align:-2px}
+.xp-mer{display:grid;gap:12px}
+.xp-mer h4{display:flex;align-items:baseline;gap:8px;font-family:var(--font-title);font-weight:600;font-size:14px;color:var(--fg)}
+.xp-mer h4 small{font-size:12px;font-weight:400;color:var(--jin)}
+.xp-mer .st{display:grid;grid-template-columns:48px minmax(0,1fr);font-family:var(--font-title)}
+.xp-mer .st dt{font-size:12px;color:var(--faint)}
+.xp-mer .st dd.r{color:var(--zhu)}
+.xp-mer .fine{font-size:12px;color:var(--muted)}
 
-    @media (max-width: 1100px) {
-      .xp-wrap { grid-template-columns: 1fr; }
-      .xp-side { position: static; display: grid; grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 860px) {
-      .xp-side { grid-template-columns: 1fr; }
-      .xp-board { padding: 10px 6px; margin: 0 -10px; border-radius: var(--r); }
-      /* 轮盘随屏缩小，字号按 viewBox 放大些，手机上才看得清 */
-      .xp-wheel .pg { font-size: 27px; } .xp-wheel .pg.mn { font-size: 21px; } .xp-wheel .pg.pa { font-size: 13px; }
-      .xp-wheel .pd { font-size: 13px; }
-      .xp-wheel .pr { font-size: 12px; }
-      .xp-wheel .sg { font-size: 24px; }
-      .xp-wheel .hn { font-size: 15px; }
-      .xp-wheel .ax { font-size: 15px; }
-      .xp-wheel .tg { font-size: 26px; }
-      .xp-wheel .tr-r { font-size: 12px; }
-      .xp-form input[type=text] { width: 100%; }
-      .xp-views { max-width: none; }
-      .xp-views button { padding: 7px 2px; letter-spacing: .08em; }
-      .xp-views .badge { margin-left: 2px; padding: 0 4px; min-width: 0; }
-      .xp-lead .fb-key { font-size: 16px; }
-      .xp-card { padding: 14px 14px; }
-      .xp-ctl { width: 100%; }
-      .xp-ctl input[type=datetime-local] { flex: 1 1 100%; order: -1; }
-      .xp-ctl.dates .fb-btn { flex: 1; padding: 6px 4px; }
-      .xp-ctl select { flex: 1 1 10em; min-width: 0; }
-      .xp-tr .row { grid-template-columns: minmax(0, 1fr); }
-      .xp-tr .o, .xp-tr .d { text-align: left; justify-content: flex-start; }
-      .xp-tr .o { white-space: normal; }
-      .xp-vc .v { grid-template-columns: minmax(0, 1fr) auto; }
-      .xp-vc .v .tm { grid-column: 1; }
-      .xp-vc .v .why { grid-column: 1 / -1; }
-      .xp-chains .c { grid-template-columns: 4.6em minmax(0, 1fr); }
-      .xp-chains .ch { grid-column: 1 / -1; }
-      .xp-rt .ln { grid-template-columns: 3.6em minmax(0, 1fr); gap: 6px; }
-      .xp-rt .lab .g, .xp-rt .mon i { display: none; }
-      .fb-now.compact { gap: 10px; }
-      .xp-who { font-size: 13px; }
-    }
-  </style>
+.xp-vc{font-size:14px;line-height:24px}
+.xp-vc .v{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--rule)}
+.xp-vc .day{font-weight:600;color:var(--fg)}
+.xp-vc .v.now .day,.xp-vc .v.now .tm{color:var(--zhu)}
+.xp-vc .tm{color:var(--fg);white-space:nowrap}
+.xp-vc .du{font-size:12px;color:var(--muted);white-space:nowrap}
+.xp-vc .why{grid-column:2/-1;font-size:12px;line-height:20px;color:var(--muted)}
+.xp-vc .why .g{margin-right:2px;font-size:14px;color:var(--fg-2)}
+
+/* 校时 */
+.xp-js{padding:4px 0 12px;font-family:var(--font-body)}
+#jsKey{margin-top:12px;font-size:16px} #jsCmp{margin-top:16px}
+.xp-flt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* 读盘：只在解过禁制的设备上露面 */
+.dp-lock{display:grid;gap:12px;justify-items:center;max-width:320px;margin:16px auto;text-align:center}
+.dp-lock .fb-seal{width:52px;height:52px;font-size:28px;background:var(--zhu);transform:rotate(-8deg)}
+.dp-lock-t{font-family:var(--font-title);font-size:16px}
+.dp-lock input[type=password]{width:100%;font-size:16px;text-align:center}
+.dp-lock .fb-btn{width:100%}
+.dp-msg{min-height:1.4em;font-size:14px;color:var(--zhu)}
+.dp{margin-top:16px}
+
+@media (max-width:1080px){
+  .fb-leaf{grid-template-columns:minmax(0,1fr)}
+  [data-book="up"]{order:0} .xp-pan{order:1} .xp-o2,[data-book="down"]{order:2}
+}
+@media (max-width:860px){
+  .fb-birth .xp-ll{flex:1 1 6em} .fb-birth #cityIn,.fb-birth #libSel{width:auto}
+  .fb-main .xp-ll input[type=number][id]{width:100%}
+  .xp-pan #viewSeg{order:1;flex:1 0 100%} .xp-pan #viewSeg button{padding:0}
+  .xp-bar{order:2;flex:1 1 0;min-width:0} .xp-pan #copyBtn{order:3;align-self:flex-start} .xp-pan .fb-ph .end{display:none}
+  .xp-say{flex:1 0 100%;padding-left:0}
+  .xp-bar input[type=datetime-local],.xp-bar select{flex:1 1 100%;width:auto;min-width:0}
+  #trCtl .fb-btn{flex:1;padding:0 4px} #trWhen{order:-1}
+  .xp-wheel,.xp-wheel.two{max-width:none;margin:4px -6px}
+  .xp-wheel svg{max-width:560px;margin:0 auto}
+  .xp-in,.xp-card{padding-left:12px;padding-right:12px}
+  .fb-more>summary{padding:0 12px}
+  .xp-dsp{grid-template-columns:minmax(0,1fr)}
+  .xp-grid:not(.ten) td.c small{display:none}
+  #houseT tbody{display:grid;grid-template-columns:repeat(3,auto)} #houseT tr{display:contents}
+  .xp-rt .ln{grid-template-columns:48px minmax(0,1fr)} .xp-rt .lab .g,.xp-rt .mon i{display:none}
+  .xp-tr .d{justify-content:flex-start} #trHits .row{grid-template-columns:minmax(0,1fr)}
+  .xp-vc .v{grid-template-columns:88px minmax(0,1fr)} .xp-vc .du{grid-column:2}
+}
+</style>
 </head>
 <body data-tool="xingpan">
 <main class="fb-main">
   <header class="fb-head">
     <div class="fb-seal" aria-hidden="true">星</div>
-    <div>
-      <h1 class="fb-title">星盘</h1>
-      <p class="fb-sub">本命 · 行运 · 太阳回归 · 逆行 · 月亮空亡 · 校时</p>
-    </div>
+    <h1 class="fb-title">星盘</h1>
   </header>
 
-  <div class="fb-seg xp-views" id="viewSeg" role="tablist" aria-label="看什么">
-    <button type="button" role="tab" data-v="natal" class="on" aria-selected="true">本命</button>
-    <button type="button" role="tab" data-v="transit" aria-selected="false">行运</button>
-    <button type="button" role="tab" data-v="return" aria-selected="false">回归</button>
-    <button type="button" role="tab" data-v="retro" aria-selected="false">逆行</button>
-    <button type="button" role="tab" data-v="void" aria-selected="false">空亡</button>
-    <button type="button" role="tab" data-v="jiaoshi" aria-selected="false">校时</button>
-    <button type="button" role="tab" data-v="dupan" aria-selected="false">读盘</button>
-  </div>
-
-  <section class="fb-now" id="nowPanel" aria-label="起盘">
-    <div class="xp-who" id="whoBar"><span id="whoTxt"></span> <button class="fb-btn ghost" id="openForm" type="button">改生辰</button></div>
-    <div class="xp-form">
-      <div class="fb-row">
-        <input type="datetime-local" id="whenIn" aria-label="出生时间（出生地钟表时间）">
-        <button class="fb-btn" id="nowBtn" type="button">此刻</button>
-        <input type="text" id="nameIn" placeholder="姓名或备注" maxlength="24" aria-label="姓名或备注">
-        <button class="fb-btn ghost xp-fold" id="foldForm" type="button" hidden>收起</button>
-      </div>
-      <div class="fb-row">
-        <select id="cityIn" aria-label="出生地"></select>
-        <label class="xp-chk">纬 <input type="number" id="latIn" step="0.01" min="-89.9" max="89.9" inputmode="decimal" aria-label="北纬（南纬为负）"></label>
-        <label class="xp-chk">经 <input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" aria-label="东经（西经为负）"></label>
-        <select id="tzIn" aria-label="出生地时区"></select>
-        <label class="xp-chk" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="dstIn">夏令时</label>
-      </div>
-      <div class="fb-row">
-        <select id="houseIn" aria-label="宫制"><option value="placidus">Placidus 宫制</option><option value="whole">整宫制</option><option value="equal">等宫制</option><option value="porphyry">波菲利宫制</option></select>
-        <select id="fdIn" aria-label="夜生法达次序"><option value="0">夜生法达：交点在火星后</option><option value="1">夜生法达：交点在最后（波那提）</option></select>
-      </div>
-      <div class="xp-dst" id="dstNote" hidden></div>
+  <!-- 生辰卡：命部六页同一张（标记见八字页）。头一行认人认时，第二行认地，末尾存取；提示按需才出第三行 -->
+  <section class="fb-now fb-birth" id="nowPanel" data-fold aria-label="生辰">
+    <div class="fb-row">
+      <div class="fb-seg" id="calSeg"></div>
+      <input type="text" id="nameIn" placeholder="姓名" maxlength="24" aria-label="姓名或备注">
+      <span class="when" id="solarRow"><input type="datetime-local" id="whenIn" min="1885-01-01T00:00" max="2099-12-31T23:59" aria-label="出生时间（出生地钟表时间）"></span>
+      <span class="when" id="lunarRow" hidden></span>
+      <button class="fb-btn" id="nowBtn" type="button">此刻</button>
     </div>
-    <div class="fb-now-ctrl xp-side-ctrl">
-      <div class="fb-row">
-        <button class="fb-btn primary" id="saveBtn" type="button">存盘</button>
-        <button class="fb-btn" id="copyBtn" type="button">复制</button>
-        <button class="fb-btn" id="aiBtn" type="button" title="把星盘连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
-        <button class="fb-btn" id="shareBtn" type="button" title="把这一页画成一张图，可存可分享">分享图</button>
-      </div>
-      <select id="libSel" aria-label="盘库"><option value="">盘库（存过的盘）</option></select>
-      <p class="fb-fine">回归黄道。行星位置按 Schlyter 算法，精度约一至二角分；排盘全在本机计算，不上传。</p>
+    <div class="fb-row" id="placeRow">
+      <select id="cityIn" aria-label="出生地"></select>
+      <label class="xp-ll" title="北纬，南纬写负数">纬<input type="number" id="latIn" step="0.01" min="-89.9" max="89.9" inputmode="decimal" aria-label="北纬（南纬为负）"></label>
+      <label class="xp-ll" title="东经，西经写负数">经<input type="number" id="lonIn" step="0.01" min="-180" max="180" inputmode="decimal" aria-label="东经（西经为负）"></label>
+      <select id="tzIn" aria-label="出生地时区"></select>
+      <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="dstIn"><span>夏令时</span></label>
+      <select id="houseIn" aria-label="宫制" title="宫制"><option value="placidus">Placidus</option><option value="whole">整宫制</option><option value="equal">等宫制</option><option value="porphyry">波菲利</option></select>
+      <select id="fdIn" aria-label="夜生法达次序" title="夜生的法达：南北交点排在火星之后，还是排在最后（波那提）"><option value="0">法达 交点随火</option><option value="1">法达 交点殿后</option></select>
+      <span class="fb-row end"><button class="fb-btn ghost" id="saveBtn" type="button">存盘</button><select id="libSel" aria-label="盘库" hidden></select></span>
     </div>
+    <p class="fb-row xp-dst" id="dstNote" hidden></p>
   </section>
 
-  <div data-book="up"></div>
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <div data-book="up"></div>
+      <section class="fb-card fb-pan xp-pan" aria-label="星盘">
+        <!-- 盘头：上一行换看什么，下一行翻这一样 -->
+        <div class="fb-ph">
+          <div class="fb-seg" id="viewSeg" role="tablist" aria-label="看什么">
+            <button type="button" role="tab" data-v="natal" class="on" aria-selected="true">本命</button>
+            <button type="button" role="tab" data-v="transit" aria-selected="false">行运</button>
+            <button type="button" role="tab" data-v="return" aria-selected="false">回归</button>
+            <button type="button" role="tab" data-v="retro" aria-selected="false">逆行</button>
+            <button type="button" role="tab" data-v="void" aria-selected="false">空亡</button>
+            <button type="button" role="tab" data-v="jiaoshi" aria-selected="false">校时</button>
+            <button type="button" role="tab" data-v="dupan" aria-selected="false" class="owner-only">读盘</button>
+          </div>
+          <span class="end"></span>
+          <button class="fb-btn primary" id="copyBtn" type="button">复制</button>
+          <div class="xp-bar" data-view="natal jiaoshi dupan">
+            <span class="fb-step" id="shiStep" data-unit="时辰"></span>
+            <button class="fb-btn ghost" id="nowBtn2" type="button">此刻</button>
+            <p class="xp-say" id="say"></p>
+          </div>
+          <div class="xp-bar" id="trCtl" data-view="transit" role="group" aria-label="行运日期" hidden>
+            <button class="fb-btn ghost" type="button" data-tr="-M" title="前一个月">‹ 月</button>
+            <button class="fb-btn ghost" type="button" data-tr="-D" title="前一天">‹ 日</button>
+            <input type="datetime-local" id="trWhen" aria-label="行运时刻（本机时间）">
+            <button class="fb-btn ghost" type="button" data-tr="+D" title="后一天">日 ›</button>
+            <button class="fb-btn ghost" type="button" data-tr="+M" title="后一个月">月 ›</button>
+            <button class="fb-btn ghost" type="button" data-tr="0">今天</button>
+          </div>
+          <div class="xp-bar" data-view="return" role="group" aria-label="回归年份与地点" hidden>
+            <span class="fb-step" id="srStep" data-unit="年"></span>
+            <select id="srLoc" aria-label="回归盘地点"></select>
+          </div>
+          <div class="xp-bar" data-view="retro" role="group" aria-label="年份" hidden>
+            <span class="fb-step" id="rtStep" data-unit="年"></span>
+            <button class="fb-btn ghost" type="button" id="rtNowBtn">今年</button>
+          </div>
+          <div class="xp-bar" data-view="void" hidden>
+            <button class="fb-btn ghost" type="button" id="vcRefresh">此刻</button>
+            <p class="xp-legend" id="vcSub"></p>
+          </div>
+        </div>
 
-  <!-- 本命 -->
-  <div class="xp-wrap" id="v-natal">
-    <div class="xp-main">
-      <section class="fb-card bh" id="bhCard" aria-label="白话" hidden></section>
-      <section class="fb-card xp-board" aria-label="星盘">
-        <div class="xp-bhead"><h2 id="title"></h2><p id="subtitle"></p></div>
-        <div class="xp-wheel" id="wheel"></div>
+        <div data-view="natal"><div class="xp-wheel" id="wheel"></div></div>
+
+        <div data-view="transit" hidden>
+          <p class="fb-key" id="trKey"></p>
+          <div class="xp-wheel two" id="trWheel"></div>
+          <p class="xp-legend">内圈本命 · 外圈<i>行运</i> · 虚线为行运相位 · <span id="trWheelSub"></span></p>
+        </div>
+
+        <div data-view="return" hidden>
+          <p class="fb-key" id="srKey"></p>
+          <div class="xp-wheel two" id="srWheel"></div>
+        </div>
+
+        <div data-view="retro" hidden>
+          <p class="fb-key" id="rtKey"></p>
+          <p class="xp-note" id="rtNow" data-gloss></p>
+          <div class="xp-rt" id="rtTL"></div>
+          <div class="xp-rt-key"><span><i></i>逆行（留逆至留顺）</span><span><i class="sh"></i>影子期</span><span><i class="tdy"></i>今天</span></div>
+        </div>
+
+        <div data-view="void" hidden>
+          <p class="fb-key" id="vcKey"></p>
+          <div class="xp-vc" id="vcList" data-gloss></div>
+        </div>
+
+        <!-- 校时：勾候选时辰或自加几段钟点，看盘面在哪几分换段 -->
+        <div class="xp-js" data-view="jiaoshi" hidden>
+          <div id="jsRange"></div>
+          <p class="fb-key" id="jsKey"></p>
+          <div id="jsBar"></div>
+          <ul class="js-chg" id="jsChg"></ul>
+        </div>
+
+        <div data-view="dupan" hidden>
+          <p class="xp-note" id="dpKey"></p>
+          <form class="dp-lock" id="dpLock" autocomplete="off" hidden>
+            <div class="fb-seal" aria-hidden="true">禁</div>
+            <p class="dp-lock-t">此段被阁主下了<span class="jin">禁制</span></p>
+            <input type="password" id="dpPw" placeholder="解禁口诀" aria-label="解禁口诀">
+            <label class="fb-chip"><input type="checkbox" id="dpKeep" checked><span>此设备记住</span></label>
+            <button class="fb-btn" id="dpGo">解禁</button>
+            <p class="dp-msg" id="dpMsg" role="status"></p>
+          </form>
+        </div>
+
+        <div class="fb-pf">
+          <button class="fb-btn ghost" id="aiBtn" type="button" title="把星盘连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
+          <button class="fb-btn ghost" id="shareBtn" type="button">分享图</button>
+        </div>
       </section>
       <div data-book="down"></div>
-      <section class="fb-card xp-card" aria-label="行星">
-        <h3>行星<small>星座 · 度数 · 宫位 · 庙旺陷弱</small></h3>
-        <div style="overflow-x:auto"><table class="xp-t" id="planetT"></table></div>
-      </section>
-      <section class="fb-card xp-card" aria-label="相位表">
-        <div class="xp-grid-h">
-          <h3>相位表<small id="gridNote"></small></h3>
-          <div class="fb-seg xp-dmode" id="gridSeg" role="group" aria-label="列哪些星">
-            <button type="button" data-m="all">全部</button>
-            <button type="button" data-m="ten">十星</button>
-          </div>
-        </div>
-        <div class="xp-grid-wrap" id="gridBox"></div>
-        <p class="xp-grid-info" id="gridInfo"></p>
-      </section>
-      <section class="fb-card xp-card" aria-label="定位星链">
-        <div class="xp-dsp-h">
-          <h3>定位星链<small id="dspNote"></small></h3>
-          <div class="fb-seg xp-dmode" id="dspSeg" role="group" aria-label="守护口径">
+
+      <!-- 本命的附表 -->
+      <section class="fb-card xp-card" data-view="natal" aria-label="定位星链">
+        <h3>定位星链<small id="dspNote"></small>
+          <span class="fb-seg" id="dspSeg" role="group" aria-label="守护口径">
             <button type="button" data-m="modern" title="十星：天蝎归冥王、水瓶归天王、双鱼归海王">现代</button>
             <button type="button" data-m="classic" title="七政：天蝎归火星、水瓶归土星、双鱼归木星，三王星不入链">古典</button>
-          </div>
-        </div>
+          </span>
+        </h3>
         <p class="xp-key" id="dspKey"></p>
-        <div class="xp-dsp-tree" id="dspTree"></div>
-        <div class="xp-chains" id="dspList"></div>
-        <p class="fb-fine xp-dsp-foot">箭头指向定位星：行星所落星座的主星。追到落在自己星座里的那一颗为止，它就是这条链的最终定位星；两星各落对方的座是相互定位（互容），三颗以上兜成一圈是循环定位。</p>
+        <div class="xp-dsp">
+          <div class="xp-dsp-tree" id="dspTree"></div>
+          <div class="xp-chains" id="dspList"></div>
+        </div>
       </section>
-      <section class="fb-card xp-card" aria-label="宫头">
-        <h3>宫头<small id="houseNote"></small></h3>
-        <div style="overflow-x:auto"><table class="xp-t" id="houseT"></table></div>
-      </section>
+      <details class="fb-card fb-more" data-keep="bh" data-view="natal"><summary>白话</summary><div class="bh" id="bhCard"></div></details>
+      <details class="fb-card fb-more" data-keep="xp-fd" data-view="natal"><summary>法达<small id="fdNote"></small></summary><div class="xp-in"><div class="xp-fd" id="fdBox"></div></div></details>
+      <details class="fb-card fb-more" data-keep="xp-asp" data-view="natal"><summary>全部相位<small id="aspNote"></small></summary><div class="xp-in"><div class="xp-asps" id="aspBox"></div></div></details>
+      <details class="fb-card fb-more" data-keep="xp-grid" data-view="natal"><summary>三角相位<small id="gridNote"></small></summary>
+        <div class="xp-in">
+          <div class="xp-grid-h">
+            <p class="xp-grid-info" id="gridInfo"></p>
+            <div class="fb-seg" id="gridSeg" role="group" aria-label="列哪些星">
+              <button type="button" data-m="all">全部</button>
+              <button type="button" data-m="ten">十星</button>
+            </div>
+          </div>
+          <div id="gridBox"></div>
+        </div>
+      </details>
+      <details class="fb-card fb-more" data-keep="xp-pt" data-view="natal"><summary>特殊点<small>小行星、交点、四轴、福点</small></summary><div class="xp-in xp-2t"><table class="xp-t" id="minorT"></table><table class="xp-t" id="axisT"></table></div></details>
+      <details class="fb-card fb-more" data-keep="xp-hs" data-view="natal"><summary>宫头<small id="houseNote"></small></summary><div class="xp-in"><table class="xp-t" id="houseT"></table><p class="fb-fine" id="sidNote"></p></div></details>
+
+      <!-- 行运、逆行的附表 -->
+      <details class="fb-card fb-more" data-keep="xp-hits" data-view="transit" open hidden><summary>外行星未来十二个月<small>木土天海冥与本命精确成相之日 · ℞ 为逆行经过</small></summary><div class="xp-in"><div class="xp-tr" id="trHits"></div></div></details>
+      <details class="fb-card fb-more" data-keep="xp-liu" data-view="retro" open hidden><summary>各星之留<small id="rtAllSub"></small></summary><div class="xp-in"><table class="xp-t" id="rtAll"></table></div></details>
     </div>
-    <aside class="xp-side">
-      <section class="fb-card xp-card" id="infoCard"></section>
-      <section class="fb-card xp-card" aria-label="相位">
-        <h3>相位<small>合 0° · 六合 60° · 刑 90° · 拱 120° · 冲 180°</small></h3>
-        <div class="xp-asps" id="aspBox"></div>
+
+    <aside class="fb-side">
+      <!-- 本命 -->
+      <section class="xp-o2" data-view="natal jiaoshi dupan" aria-label="命主">
+        <h3>命主<small id="dayNight"></small></h3>
+        <div class="xp-big" id="bigBox"></div>
+        <dl class="fb-dl" id="infoBox"></dl>
       </section>
-      <section class="fb-card xp-card" aria-label="法达">
-        <h3>法达<small id="fdNote"></small></h3>
-        <div class="xp-fd" id="fdBox"></div>
+      <section class="xp-o2" data-view="natal" aria-label="行星">
+        <h3>行星</h3>
+        <table class="xp-t" id="planetT"></table>
+      </section>
+      <section data-view="natal" aria-label="紧要相位">
+        <h3>紧要相位<small>由紧到松 · 点一条盘上只亮那条</small></h3>
+        <div class="xp-asps" id="aspTop"></div>
+      </section>
+      <!-- 行运 -->
+      <section class="xp-o2" data-view="transit" aria-label="最要紧的三条" hidden>
+        <h3><span id="trTopTag">今天最要紧的三条</span><small id="trSub"></small></h3>
+        <ol class="xp-top3" id="trTop" data-gloss></ol>
+      </section>
+      <section data-view="transit" aria-label="行运相位" hidden>
+        <h3>行运相位<small>对本命十星与上升、中天</small></h3>
+        <div class="xp-tr" id="trAsp"></div>
+      </section>
+      <section data-view="transit" aria-label="行运星" hidden>
+        <h3>行运星<small>此刻落本命第几宫</small></h3>
+        <table class="xp-t" id="trPos"></table>
+      </section>
+      <section data-view="transit" aria-label="次限" hidden>
+        <h3>次限<small id="progSub">一日一年</small></h3>
+        <dl class="fb-dl" id="progBox"></dl>
+      </section>
+      <!-- 太阳回归 -->
+      <section class="xp-o2" data-view="return" aria-label="太阳回归" hidden>
+        <h3 id="srTitle">回归盘</h3>
+        <dl class="fb-dl" id="srPoints" data-gloss></dl>
+      </section>
+      <section data-view="return" aria-label="回归盘行星" hidden>
+        <h3>回归盘行星<small id="srSub"></small></h3>
+        <table class="xp-t" id="srT"></table>
+      </section>
+      <!-- 逆行 -->
+      <section class="xp-o2" data-view="retro" aria-label="水逆" hidden>
+        <h3>水逆<small id="rtSub"></small></h3>
+        <div class="xp-mer" id="rtMer"></div>
+      </section>
+      <!-- 空亡 -->
+      <section class="xp-o2" data-view="void" aria-label="此刻月亮" hidden>
+        <h3>此刻月亮</h3>
+        <p class="xp-note" id="vcNow"></p>
       </section>
     </aside>
   </div>
 
-  <!-- 行运 -->
-  <div class="xp-view" id="v-transit" hidden>
-    <section class="fb-card xp-card xp-lead" aria-label="今天最要紧的三条">
-      <div class="xp-lead-h">
-        <h3>行运<small id="trSub"></small></h3>
-        <div class="xp-ctl dates" role="group" aria-label="行运日期">
-          <button class="fb-btn" type="button" data-tr="-M" title="前一个月">‹ 月</button>
-          <button class="fb-btn" type="button" data-tr="-D" title="前一天">‹ 日</button>
-          <input type="datetime-local" id="trWhen" aria-label="行运时刻（本机时间）">
-          <button class="fb-btn" type="button" data-tr="+D" title="后一天">日 ›</button>
-          <button class="fb-btn" type="button" data-tr="+M" title="后一个月">月 ›</button>
-          <button class="fb-btn primary" type="button" data-tr="0">今天</button>
-        </div>
-      </div>
-      <p class="fb-key" id="trKey"></p>
-      <div class="bh-h"><span class="fb-tag" id="trTopTag">今天最要紧的三条</span><small>按行运星轻重、落点、相位与紧密排 · 白话为常见说法，参考</small></div>
-      <ol class="xp-top3" id="trTop" data-gloss></ol>
-    </section>
-    <div class="xp-wrap">
-      <div class="xp-main">
-        <section class="fb-card xp-card" aria-label="行运相位">
-          <h3>行运相位<small>行运星对本命十星与上升、中天 · 由紧到松 · 点一条，盘上只亮那一条</small></h3>
-          <div class="xp-tr" id="trAsp"></div>
-        </section>
-        <section class="fb-card xp-card" aria-label="外行星未来十二个月">
-          <h3>外行星 · 未来十二个月<small>木土天海冥与本命精确成相之日 · ℞ 为逆行经过</small></h3>
-          <div class="xp-tr xp-scroll" id="trHits"></div>
-        </section>
-        <section class="fb-card xp-board" aria-label="行运盘">
-          <div class="xp-bhead"><h2>行运盘</h2><p id="trWheelSub"></p></div>
-          <div class="xp-wheel" id="trWheel"></div>
-          <p class="xp-legend">内圈本命 · 外圈<i>行运</i> · 虚线为行运相位</p>
-        </section>
-      </div>
-      <aside class="xp-side">
-        <section class="fb-card xp-card" aria-label="行运星">
-          <h3>行运星<small>此刻落本命第几宫</small></h3>
-          <div style="overflow-x:auto"><table class="xp-t" id="trPos"></table></div>
-        </section>
-        <section class="fb-card xp-card" aria-label="次限">
-          <h3>次限<small id="progSub">一日一年</small></h3>
-          <div class="xp-dl" id="progBox"></div>
-        </section>
-      </aside>
+  <section class="fb-card xp-card xp-below" data-view="jiaoshi" aria-label="两盘参看" hidden>
+    <h3>两盘参看<small>亮的是两盘不同处</small></h3>
+    <div class="js-pick">
+      <label class="js-rg">甲 <input type="time" id="jsA" step="60" aria-label="甲盘出生钟点"></label>
+      <label class="js-rg">乙 <input type="time" id="jsB" step="60" aria-label="乙盘出生钟点"></label>
+      <button class="fb-btn" type="button" id="jsUseB">按乙盘起盘</button>
     </div>
-  </div>
-
-  <!-- 太阳回归 -->
-  <div class="xp-view" id="v-return" hidden>
-    <section class="fb-card xp-card xp-lead" aria-label="太阳回归">
-      <div class="xp-lead-h">
-        <h3>太阳回归<small>太阳回到出生时的黄经，起一年之盘</small></h3>
-        <div class="xp-ctl" role="group" aria-label="回归年份与地点">
-          <button class="fb-btn" type="button" data-sy="-1" title="前一年">‹</button>
-          <span class="yr" id="srYearTxt"></span>
-          <button class="fb-btn" type="button" data-sy="1" title="后一年">›</button>
-          <select id="srLoc" aria-label="回归盘地点"></select>
-        </div>
-      </div>
-      <p class="fb-key" id="srKey"></p>
-      <div class="xp-dl" id="srPoints" data-gloss></div>
-    </section>
-    <div class="xp-wrap">
-      <div class="xp-main">
-        <section class="fb-card xp-board" aria-label="回归盘">
-          <div class="xp-bhead"><h2 id="srTitle">回归盘</h2><p id="srSub"></p></div>
-          <div class="xp-wheel" id="srWheel"></div>
-        </section>
-      </div>
-      <aside class="xp-side">
-        <section class="fb-card xp-card" aria-label="回归盘行星">
-          <h3>回归盘行星<small>星座 · 度数 · 回归盘宫位</small></h3>
-          <div style="overflow-x:auto"><table class="xp-t" id="srT"></table></div>
-        </section>
-      </aside>
+    <div class="js-two">
+      <div><p class="fb-fine" id="jsCapA"></p><div class="xp-wheel" id="jsWA"></div></div>
+      <div><p class="fb-fine" id="jsCapB"></p><div class="xp-wheel" id="jsWB"></div></div>
     </div>
-  </div>
-
-  <!-- 逆行日历 -->
-  <div class="xp-view" id="v-retro" hidden>
-    <section class="fb-card xp-card xp-lead" aria-label="逆行日历">
-      <div class="xp-lead-h">
-        <h3>逆行日历<small id="rtSub"></small></h3>
-        <div class="xp-ctl" role="group" aria-label="年份">
-          <button class="fb-btn" type="button" data-ry="-1" title="前一年">‹</button>
-          <span class="yr" id="rtYearTxt"></span>
-          <button class="fb-btn" type="button" data-ry="1" title="后一年">›</button>
-          <button class="fb-btn" type="button" data-ry="0">今年</button>
-        </div>
-      </div>
-      <p class="fb-key" id="rtKey"></p>
-      <p class="xp-note" id="rtNow" data-gloss></p>
-      <div class="xp-rt" id="rtTL"></div>
-      <div class="xp-rt-key"><span><i></i>逆行（留逆至留顺）</span><span><i class="sh"></i>影子期</span><span><i class="tdy"></i>今天</span></div>
-    </section>
-    <section class="fb-card xp-card" aria-label="水逆">
-      <h3>水逆<small>留逆 · 留顺 · 前后影子期 · 落本命第几宫</small></h3>
-      <div class="xp-mer" id="rtMer"></div>
-    </section>
-    <section class="fb-card xp-card" aria-label="各星留">
-      <h3>各星之留<small id="rtAllSub"></small></h3>
-      <div style="overflow-x:auto"><table class="xp-t" id="rtAll"></table></div>
-    </section>
-  </div>
-
-  <!-- 月亮空亡 -->
-  <div class="xp-view" id="v-void" hidden>
-    <section class="fb-card xp-card xp-lead" aria-label="月亮空亡">
-      <div class="xp-lead-h">
-        <h3>月亮空亡<small id="vcSub"></small></h3>
-        <div class="xp-ctl"><button class="fb-btn" type="button" id="vcRefresh">刷新</button></div>
-      </div>
-      <p class="fb-key" id="vcKey"></p>
-      <p class="xp-note" id="vcNow"></p>
-    </section>
-    <section class="fb-card xp-card" aria-label="未来七天">
-      <h3>未来七天<small>自末一相位起，至月亮入下一座止</small></h3>
-      <div class="xp-vc" id="vcList" data-gloss></div>
-    </section>
-  </div>
-
-  <!-- 校时 · 两盘参看 -->
-  <div class="xp-view" id="v-jiaoshi" hidden>
-    <section class="fb-card xp-card xp-lead" aria-label="校时">
-      <div class="xp-lead-h">
-        <h3>校时<small>勾候选时辰或自加几段钟点，看盘面在哪几分换段</small></h3>
-      </div>
-      <div id="jsRange"></div>
-      <p class="fb-key" id="jsKey" style="margin-top:10px"></p>
-      <div id="jsBar"></div>
-      <ul class="js-chg" id="jsChg"></ul>
-    </section>
-    <section class="fb-card xp-card" aria-label="两盘参看">
-      <h3>两盘参看<small>亮的是两盘不同处</small></h3>
-      <div class="js-pick">
-        <label class="js-rg">甲 <input type="time" id="jsA" step="60" aria-label="甲盘出生钟点"></label>
-        <label class="js-rg">乙 <input type="time" id="jsB" step="60" aria-label="乙盘出生钟点"></label>
-        <button class="fb-btn" type="button" id="jsUseB">按乙盘起盘</button>
-      </div>
-      <div class="js-two">
-        <div><p class="fb-fine" id="jsCapA"></p><div class="xp-wheel" id="jsWA"></div></div>
-        <div><p class="fb-fine" id="jsCapB"></p><div class="xp-wheel" id="jsWB"></div></div>
-      </div>
-      <div style="overflow-x:auto;margin-top:12px"><table class="js-cmp" id="jsCmp"></table></div>
-    </section>
-    <section class="fb-card xp-card" aria-label="事件对照">
-      <h3>事件对照<small>记下有日期的事，看哪一分出生的盘恰好应上</small></h3>
-      <div id="jsEv"></div>
-      <div id="jsSum"></div>
-      <div id="jsHits"></div>
-    </section>
-  </div>
-
-  <div class="xp-view" id="v-dupan" hidden>
-    <section class="fb-card xp-card xp-lead" aria-label="读盘">
-      <h3>读盘</h3>
-      <p class="fb-key" id="dpKey"></p>
-      <form class="dp-lock" id="dpLock" autocomplete="off" hidden>
-        <div class="fb-seal" aria-hidden="true">禁</div>
-        <p class="dp-lock-t">此段被阁主下了<span class="jin">禁制</span></p>
-        <input type="password" id="dpPw" placeholder="解禁口诀" aria-label="解禁口诀">
-        <label class="xp-chk"><input type="checkbox" id="dpKeep" checked> 此设备记住</label>
-        <button class="fb-btn primary" id="dpGo">解 禁</button>
-        <p class="dp-msg" id="dpMsg" role="status"></p>
-      </form>
-    </section>
-    <div class="dp" id="dpOut"></div>
-  </div>
-
-  <p class="fb-foot">潜蛟阁 · 法宝库 · 仅供学习参考</p>
+    <table class="js-cmp" id="jsCmp"></table>
+  </section>
+  <section class="fb-card xp-card xp-below" data-view="jiaoshi" aria-label="事件对照" hidden>
+    <h3>事件对照<small>记下有日期的事，看哪一分出生的盘恰好应上</small></h3>
+    <div id="jsEv"></div>
+    <div id="jsSum"></div>
+    <div id="jsHits"></div>
+  </section>
+  <div class="dp owner-only" id="dpOut" data-view="dupan" hidden></div>
 </main>
 
 <script src="/xingpan/minor.js?v=1"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
+<script src="/fabao/lunar.js?v=1"></script>
+<script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=2"></script>
 <script src="/fabao/fabao.js?v=30"></script>
@@ -622,7 +524,7 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const { toast, copy } = window.Fabao;
+const F = window.Fabao, { toast, copy } = F;
 const XP = window.XP, mod = XP.mod;
 const T = '︎';
 const pad = n => String(n).padStart(2, '0');
@@ -647,11 +549,15 @@ const store = {
 };
 const guess = window.QJ_CITIES.guess();
 let view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], house: 'placidus', bonatti: false, disp: 'modern' }, store.get(LS_VIEW, {}));
-let C = null, hlAsp = -1, gridMode = 'all', gridSel = '', nowCast = false;   // nowCast：盘是按「此刻」起的（没填生辰），天象页就不套本命宫位
+const small = () => window.matchMedia('(max-width: 860px)').matches;      // 手机：圆盘的字放大、不画度数
+let C = null, hlAsp = -1, gridMode = small() ? 'ten' : 'all', gridSel = '';
+let nowCast = false;                   // 盘是按「此刻」起的（没填生辰）：天象页不套本命宫位，也不当成某个人带去别页
+let noLat = false, noLon = false;      // 带来的生辰没记经纬度：先按这里的排，提一句，不写进共享生辰
 window.TONGCAN_SUM = () => C && !nowCast ? `${C.name ? C.name + ' · ' : ''}日${XP.SIGNS[XP.fmtDeg(C.bodies.sun.lon).sign]} 月${XP.SIGNS[XP.fmtDeg(C.bodies.moon.lon).sign]} 升${XP.SIGNS[XP.fmtDeg(C.angles.asc).sign]}` : '';   // 「记一笔」带去命簿的一句
 
 window.QJ_CITIES.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');
+const NL = window.QJ_NONGLI.mount();      // 公历、农历两格
 function syncUI() {
   $('cityIn').value = CITY_LIST.some(c => c[0] === view.city) ? view.city : '';
   $('latIn').value = view.lat; $('lonIn').value = view.lon; $('tzIn').value = String(view.tz);
@@ -668,29 +574,38 @@ function cast() {
   C = XP.chart({ y, mo, d, h, mi, tz: +view.tz, dst: $('dstIn').checked, lat: +view.lat, lon: +view.lon, house: view.house, bonatti: view.bonatti });
   C.name = $('nameIn').value.trim();
   hlAsp = -1; gridSel = ''; trHl = -1;
-  const dn = $('dstNote');
+  const dn = $('dstNote'), dst = $('dstIn').checked;
   // 出生地当年当时钟表实际用的时区（台湾日治 UTC+9、历年日光节约时间、大陆 1986–1991 夏令时……），与所选不合就提一句
-  const zc = window.QJ_CITIES.zoneCheck({ city: view.city, tz: +view.tz, dst: $('dstIn').checked, y, mo, d, h, mi });
-  if (zc) {
-    dn.hidden = false;
-    dn.innerHTML = `${esc(zc.text)}<button class="fb-btn" type="button" id="dstBtn">${esc(zc.btn)}</button>`;
-    $('dstBtn').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; saveView(); syncUI(); cast(); toast('已' + zc.btn); };
-  } else dn.hidden = true;
-  render(); renderView(); writeURL();
-  Fabao.birth.save({ when: $('whenIn').value, name: C.name, tz: +view.tz, lon: +view.lon, lat: +view.lat, dst: $('dstIn').checked, city: view.city || '' });
+  const zc = window.QJ_CITIES.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi });
+  const hi = C.placidusFallback ? '纬度过高，Placidus 排不出，宫位改用波菲利。' : '';
+  dn.hidden = !zc && !noLat && !noLon && !hi;
+  dn.innerHTML = (noLat || noLon ? `此盘没记出生地${noLon ? '' : '纬度'}，暂按${esc(view.city || '北纬 ' + view.lat + ' ')}排，上升与宫位或有出入，请选一下出生地。` : '') + hi + (zc ? `${esc(zc.text)}<button class="fb-btn" type="button" id="dstBtn">${esc(zc.btn)}</button>` : '');
+  if (zc) $('dstBtn').onclick = () => { view.tz = zc.fix.tz; $('dstIn').checked = zc.fix.dst; saveView(); syncUI(); cast(); toast('已' + zc.btn); };
+  render(); renderView(); writeURL(); NL.sync();
+  const when = $('whenIn').value.slice(0, 16);
+  F.birth.save({ when, name: C.name, now: nowCast && !C.name, tz: +view.tz, lon: noLon ? null : +view.lon, lat: noLat ? null : +view.lat, dst, city: noLat || noLon ? '' : view.city || '' });
+  F.sum([C.name, when.replace('T', ' '), zc ? (zc.kind === 'tz' ? '时区待核' : '夏令时待核') : '', noLat || noLon ? '暂按' + (view.city || '北纬' + view.lat) : view.city, C.house !== 'placidus' ? HOUSE_NAME[C.house] : ''].filter(Boolean).join(' '));
 }
+// 盘头翻时辰：前后各挪一个时辰
+const shiLab = F.stepper($('shiStep'), n => {
+  if (!C) return;
+  const i = C.input, t = new Date(Date.UTC(i.y, i.mo - 1, i.d, i.h + 2 * n, i.mi)), y = t.getUTCFullYear();
+  if (y < 1885 || y > 2099) { toast('只排 1885–2099 年'); return; }
+  nowCast = false; $('whenIn').value = t.toISOString().slice(0, 16); cast();
+});
 
 /* ================ 星盘轮 ================ */
 const CX = 300;
 const f1 = x => x.toFixed(1);
 // X：要画的盘（本命、回归）。opt.hl 只亮第几条相位；opt.outer 外圈再画行运星 [{ id, lon, retro }]，
 // 此时盘内只画 opt.links（行运相位线，{ a 本命点黄经, b 行运黄经, type }），opt.hlLink 亮哪条
+// 手机上字放大（样式里的 .sm），画布四边多留些给 ASC、DSC、MC、IC，度数不画（表里有）
 function wheelSVG(X, opt) {
   opt = opt || {};
-  const asc = X.angles.asc, hl = opt.hl == null ? -1 : opt.hl, outer = opt.outer;
+  const asc = X.angles.asc, hl = opt.hl == null ? -1 : opt.hl, outer = opt.outer, sm = small();
   const P = (lon, r) => { const a = (180 + lon - asc) * Math.PI / 180; return [CX + r * Math.cos(a), CX - r * Math.sin(a)]; };
-  const R1 = 290, R2 = 252, R3 = 226, R4 = 150, RO = 340;
-  let s = outer ? `<svg viewBox="-66 -66 732 732" role="img" aria-label="行运盘">` : `<svg viewBox="0 0 600 600" role="img" aria-label="星盘">`;
+  const R1 = 290, R2 = 252, R3 = 226, R4 = 150, RO = 340, RL = (outer ? RO : R1) + (sm ? outer ? 25 : 22 : 19);
+  let s = outer ? `<svg class="out${sm ? ' sm' : ''}" viewBox="${sm ? '-90 -80 780 760' : '-78 -70 756 740'}" role="img" aria-label="行运盘">` : `<svg class="${sm ? 'sm' : ''}" viewBox="${sm ? '-34 -24 668 648' : '-26 -18 652 636'}" role="img" aria-label="星盘">`;
   // 黄道十二宫
   for (let k = 0; k < 12; k++) {
     const a0 = k * 30, a1 = a0 + 30, [x0, y0] = P(a0, R1), [x1, y1] = P(a1, R1), [x2, y2] = P(a1, R2), [x3, y3] = P(a0, R2);
@@ -715,7 +630,7 @@ function wheelSVG(X, opt) {
     s += `<text class="hn" x="${f1(hx)}" y="${f1(hy)}">${i}</text>`;
   }
   [['ASC', X.angles.asc], ['MC', X.angles.mc], ['DSC', mod(X.angles.asc + 180, 360)], ['IC', mod(X.angles.mc + 180, 360)]].forEach(([n, l]) => {
-    const [x, y] = P(l, outer ? RO + 15 : R1 + 14); s += `<text class="ax" x="${f1(x)}" y="${f1(y)}">${n}</text>`;
+    const [x, y] = P(l, RL); s += `<text class="ax" x="${f1(x)}" y="${f1(y)}">${n}</text>`;
   });
   // 行星：按黄经排开，挤在一起的往旁边让
   const spread = list => {
@@ -752,11 +667,11 @@ function wheelSVG(X, opt) {
     outer.forEach(o => { const [x, y] = P(o.lon, R4 - 6); s += `<circle class="tdot" cx="${f1(x)}" cy="${f1(y)}" r="2.6"/>`; });
   }
   items.forEach(it => {
-    const b = bodyOf(it.id), mn = !X.bodies[it.id], [px, py] = P(b.lon, R3), [qx, qy] = P(b.lon, R3 - 8), [gx, gy] = P(it.pos, R3 - 26), [dx, dy] = P(it.pos, R3 - 50), [rx, ry] = P(it.pos, R3 - 63);
+    const b = bodyOf(it.id), mn = !X.bodies[it.id], [px, py] = P(b.lon, R3), [qx, qy] = P(b.lon, R3 - 8), [gx, gy] = P(it.pos, R3 - 26), [dx, dy] = P(it.pos, R3 - 50), [rx, ry] = P(it.pos, sm ? R3 - 52 : R3 - 64);
     const dd = XP.fmtDeg(b.lon);
     s += `<line class="pin" x1="${f1(px)}" y1="${f1(py)}" x2="${f1(qx)}" y2="${f1(qy)}"/><circle class="dot" cx="${f1(P(b.lon, R4 - 6)[0])}" cy="${f1(P(b.lon, R4 - 6)[1])}" r="1.8"/>`;
     s += `<text class="pg${it.id === 'sun' || it.id === 'moon' ? ' lum' : ''}${mn ? (BODY[it.id].axis ? ' pa' : ' mn') : ''}" x="${f1(gx)}" y="${f1(gy)}" data-id="${it.id}"><title>${BODY[it.id].n} ${dd.text}${b.retro ? ' 逆行' : ''}</title>${BODY[it.id].axis ? BODY[it.id].g : G(it.id)}</text>`;
-    s += `<text class="pd" x="${f1(dx)}" y="${f1(dy)}">${dd.d}°${pad(dd.m)}</text>`;
+    if (!sm) s += `<text class="pd" x="${f1(dx)}" y="${f1(dy)}">${dd.d}°</text>`;
     if (b.retro) s += `<text class="pr" x="${f1(rx)}" y="${f1(ry)}">℞</text>`;
   });
   // 外圈：行运星
@@ -777,26 +692,31 @@ function wheel() { $('wheel').innerHTML = wheelSVG(C, { hl: hlAsp }); }
 const HOUSE_NAME = { placidus: 'Placidus', whole: '整宫', equal: '等宫', porphyry: '波菲利' };
 const signCell = lon => { const dd = XP.fmtDeg(lon); return `<td class="el-${dd.sign % 4}"><span class="sgn">${XP.SIGN_GLYPH[dd.sign]}${T}</span>${XP.SIGNS[dd.sign]}</td>`; };
 const degTxt = lon => { const dd = XP.fmtDeg(lon); return `${dd.d}°${pad(dd.m)}′`; };
+const nameCell = id => `<td>${GL(id)}<span class="n">${BODY[id].n}</span></td>`;
+const degCell = (lon, retro) => `<td class="num">${degTxt(lon)}<i class="rx">${retro ? '℞' : ''}</i></td>`;
+const spdCell = (b, n) => `<td class="num sp">${b.speed >= 0 ? '' : '−'}${Math.abs(b.speed).toFixed(n)}°</td>`;
+const TH = '<th>天体</th><th>星座</th><th class="num">度数<i class="rx"></i></th><th class="num">宫</th>';
 function render() {
-  const A = C.angles, inp = C.input;
-  $('title').innerHTML = `${C.name ? esc(C.name) + ' · ' : ''}本命盘`;
-  $('subtitle').textContent = `${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''} ${tzLabel(+inp.tz)} · ${Math.abs(inp.lat).toFixed(2)}°${inp.lat >= 0 ? 'N' : 'S'} ${Math.abs(inp.lon).toFixed(2)}°${inp.lon >= 0 ? 'E' : 'W'} · ${HOUSE_NAME[C.house]}${C.placidusFallback ? '（高纬改波菲利）' : ''}`;
+  const i = C.input, sg = lon => XP.SIGNS[XP.fmtDeg(lon).sign];
+  shiLab(F.dayHour(new Date(i.y, i.mo - 1, i.d, i.h, i.mi)).hour.name + '时');
+  $('say').innerHTML = `日<b>${sg(C.bodies.sun.lon)}</b>月<b>${sg(C.bodies.moon.lon)}</b>升<b>${sg(C.angles.asc)}</b>`;
   wheel();
   const ids = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'];
-  $('planetT').innerHTML = `<tr><th>天体</th><th>星座</th><th>度数</th><th>宫</th><th>庙旺</th><th>日行</th></tr>` + ids.map(id => {
-    const b = C.bodies[id], dd = XP.fmtDeg(b.lon);
-    return `<tr><td><span class="g">${G(id)}</span><span class="n">${BODY[id].n}</span></td><td class="el-${dd.sign % 4}"><span class="sgn">${XP.SIGN_GLYPH[dd.sign]}${T}</span>${XP.SIGNS[dd.sign]}</td><td class="deg">${dd.d}°${pad(dd.m)}′ ${b.retro ? '<span class="r">℞</span>' : ''}</td><td>${b.house}</td><td class="dig ${b.dig}">${b.dig}</td><td class="deg">${b.speed >= 0 ? '' : '−'}${Math.abs(b.speed).toFixed(id === 'moon' ? 1 : 3)}°</td></tr>`;
-  }).join('') + MINOR_ROW.filter(id => C.extra[id]).map((id, k) => {
-    const b = C.extra[id], dd = XP.fmtDeg(b.lon);
-    return `<tr${k ? '' : ' class="grp"'}><td><span class="g">${G(id)}</span><span class="n">${BODY[id].n}</span></td>${signCell(b.lon)}<td class="deg">${dd.d}°${pad(dd.m)}′ ${b.retro ? '<span class="r">℞</span>' : ''}</td><td>${b.house}</td><td></td><td class="deg">${b.speed >= 0 ? '' : '−'}${Math.abs(b.speed).toFixed(3)}°</td></tr>`;
-  }).join('') + AXIS_ROW.map((id, k) => {
-    const b = C.extra[id], dd = XP.fmtDeg(b.lon);
-    return `<tr${k ? '' : ' class="grp"'}><td><span class="g ax">${BODY[id].g}</span><span class="n">${BODY[id].n}</span></td>${signCell(b.lon)}<td class="deg">${dd.d}°${pad(dd.m)}′</td><td>${b.house}</td><td></td><td></td></tr>`;
-  }).join('') + (() => { const dd = XP.fmtDeg(C.fortune); return `<tr><td><span class="g">⊗</span><span class="n">福点</span></td>${signCell(C.fortune)}<td class="deg">${dd.d}°${pad(dd.m)}′</td><td>${XP.houseOf(C.fortune, C.cusps)}</td><td></td><td></td></tr>`; })();
+  $('planetT').innerHTML = `<tr>${TH}<th>庙旺</th><th class="num">日行</th></tr>` + ids.map(id => {
+    const b = C.bodies[id];
+    return `<tr>${nameCell(id)}${signCell(b.lon)}${degCell(b.lon, b.retro)}<td class="num">${b.house}</td><td class="dig ${b.dig}">${b.dig}</td>${spdCell(b, id === 'moon' ? 1 : 3)}</tr>`;
+  }).join('');
+  $('minorT').innerHTML = `<tr>${TH}<th class="num">日行</th></tr>` + MINOR_ROW.filter(id => C.extra[id]).map(id => {
+    const b = C.extra[id];
+    return `<tr>${nameCell(id)}${signCell(b.lon)}${degCell(b.lon, b.retro)}<td class="num">${b.house}</td>${spdCell(b, 3)}</tr>`;
+  }).join('');
+  $('axisT').innerHTML = `<tr>${TH}</tr>` + AXIS_ROW.map(id => `<tr>${nameCell(id)}${signCell(C.extra[id].lon)}${degCell(C.extra[id].lon)}<td class="num">${C.extra[id].house}</td></tr>`).join('') +
+    `<tr><td><span class="g">⊗</span><span class="n">福点</span></td>${signCell(C.fortune)}${degCell(C.fortune)}<td class="num">${XP.houseOf(C.fortune, C.cusps)}</td></tr>`;
   $('houseNote').textContent = HOUSE_NAME[C.house] + (C.placidusFallback ? '（纬度过高，改用波菲利）' : '');
-  const hrow = from => `<tr>${[0, 1, 2, 3, 4, 5].map(k => { const i = from + k, dd = XP.fmtDeg(C.cusps[i]); return `<td><span class="n">${i}</span> <span class="el-${dd.sign % 4}"><span class="sgn">${XP.SIGN_GLYPH[dd.sign]}${T}</span></span><span class="deg">${dd.d}°${pad(dd.m)}′</span></td>`; }).join('')}</tr>`;
+  const hrow = from => `<tr>${[0, 1, 2, 3, 4, 5].map(k => { const i = from + k, dd = XP.fmtDeg(C.cusps[i]); return `<td><span class="n">${i}</span> <span class="el-${dd.sign % 4}"><span class="sgn">${XP.SIGN_GLYPH[dd.sign]}${T}</span></span>${dd.d}°${pad(dd.m)}′</td>`; }).join('')}</tr>`;
   $('houseT').innerHTML = hrow(1) + hrow(7);
-  renderInfo(); renderAsp(); renderGrid(); renderDsp(); renderFd(); renderBH(); renderWho();
+  $('sidNote').textContent = `恒星时 本地 ${(C.angles.ramc / 15).toFixed(4)} 时 · 黄赤交角 ${C.angles.eps.toFixed(3)}°`;
+  renderInfo(); renderAsp(); renderGrid(); renderDsp(); renderFd(); renderBH();
 }
 function ageNow() {
   const now = Date.now(), b = new Date(C.utc + (+C.input.tz) * 3600e3), n = new Date(now + (+C.input.tz) * 3600e3);
@@ -808,19 +728,24 @@ function renderInfo() {
   const A = C.angles, asc = XP.fmtDeg(A.asc), sun = XP.fmtDeg(C.bodies.sun.lon), moon = XP.fmtDeg(C.bodies.moon.lon);
   const age = ageNow(), pf = age >= 0 ? XP.profection(C, age) : null;
   const ascLord = XP.RULER[asc.sign];
-  $('infoCard').innerHTML = `<h3>命主<small>${C.day ? '昼生' : '夜生'} · 太阳${C.day ? '在地平上' : '在地平下'} ${C.sunAlt.toFixed(1)}°</small></h3>
-    <p class="xp-key">日 <span class="jin">${XP.SIGNS[sun.sign]}</span> · 月 ${XP.SIGNS[moon.sign]} · 升 ${XP.SIGNS[asc.sign]}</p>
-    <dl class="xp-dl">
-      <div><dt>命主星</dt><dd><span class="g">${G(ascLord)}</span> <b>${BODY[ascLord].n}</b> <span class="fine">（上升${XP.SIGNS[asc.sign]}之主）落${XP.SIGNS[C.bodies[ascLord].sign]} ${C.bodies[ascLord].house} 宫</span></dd></div>
-      ${pf ? `<div><dt>小限</dt><dd>今 ${age} 岁，小限到第 ${pf.house} 宫${XP.SIGNS[pf.sign]}，年主星 <span class="g">${G(pf.lord)}</span> <b>${BODY[pf.lord].n}</b></dd></div>` : ''}
-      <div><dt>恒星时</dt><dd><span class="fine">本地 ${(A.ramc / 15).toFixed(4)} 时 · 黄赤交角 ${A.eps.toFixed(3)}°</span></dd></div>
-    </dl>`;
+  $('dayNight').textContent = `${C.day ? '昼生' : '夜生'} · 太阳${C.day ? '在地平上' : '在地平下'} ${C.sunAlt.toFixed(1)}°`;
+  $('bigBox').innerHTML = [['日', C.bodies.sun.lon], ['月', C.bodies.moon.lon], ['升', A.asc], ['顶', A.mc]].map(([k, l]) => {
+    const dd = XP.fmtDeg(l);
+    return `<div class="el-${dd.sign % 4}"><small>${k}</small><span class="sgn">${XP.SIGN_GLYPH[dd.sign]}${T}</span><b>${XP.SIGNS[dd.sign]}</b><small>${degTxt(l)}</small></div>`;
+  }).join('');
+  $('infoBox').innerHTML = `<div><dt>命主星</dt><dd><span class="g">${G(ascLord)}</span><b>${BODY[ascLord].n}</b> <span class="fine">（上升${XP.SIGNS[asc.sign]}之主）落${XP.SIGNS[C.bodies[ascLord].sign]} ${C.bodies[ascLord].house} 宫</span></dd></div>` +
+    (pf ? `<div><dt>小限</dt><dd>今 ${age} 岁，小限到第 ${pf.house} 宫${XP.SIGNS[pf.sign]}，年主星 <span class="g">${G(pf.lord)}</span><b>${BODY[pf.lord].n}</b></dd></div>` : '');
 }
+const TOP_N = 8;      // 旁注里只列最紧的几条，其余在「全部相位」
 function renderAsp() {
   const tcls = a => a.type.a === 0 ? 'conj' : (a.type.a === 90 || a.type.a === 180) ? 'hard' : 'soft';
-  $('aspBox').innerHTML = C.aspects.length ? C.aspects.map((a, i) => `<button data-i="${i}" class="${hlAsp === i ? 'on' : ''}"><span><span class="g">${G(a.a)}</span>${BODY[a.a].n}</span><span class="t ${tcls(a)}">${a.type.g}${T}</span><span><span class="g">${G(a.b)}</span>${BODY[a.b].n}</span><span class="o">${a.type.n} ${Math.floor(a.orb)}°${pad(Math.round((a.orb % 1) * 60) % 60)}′ ${a.applying ? '入' : '出'}</span></button>`).join('') : '<p class="fb-fine">无主要相位</p>';
+  const row = (a, i) => `<button type="button" data-i="${i}" class="${hlAsp === i ? 'on' : ''}"><span><span class="g">${G(a.a)}</span>${BODY[a.a].n}</span><span class="t ${tcls(a)}">${a.type.g}${T}</span><span><span class="g">${G(a.b)}</span>${BODY[a.b].n}</span><span class="o"><i>${a.type.n}</i><span>${Math.floor(a.orb)}°${pad(Math.round((a.orb % 1) * 60) % 60)}′</span><i>${a.applying ? '入' : '出'}</i></span></button>`;
+  const none = '<p class="fb-fine">无主要相位</p>';
+  $('aspBox').innerHTML = C.aspects.map(row).join('') || none;
+  $('aspTop').innerHTML = C.aspects.slice(0, TOP_N).map(row).join('') || none;
+  $('aspNote').textContent = `${C.aspects.length} 条 · 合 0° 六合 60° 刑 90° 拱 120° 冲 180°`;
 }
-$('aspBox').onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; const i = +b.dataset.i; hlAsp = hlAsp === i ? -1 : i; gridSel = ''; wheel(); renderAsp(); renderGrid(); };
+$('aspBox').onclick = $('aspTop').onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; const i = +b.dataset.i; hlAsp = hlAsp === i ? -1 : i; gridSel = ''; wheel(); renderAsp(); renderGrid(); };
 
 /* ================ 相位表 ================ */
 // 三角形：第 i 行是第 i 颗星，往右一格格对前面各星，行首与底边写星名；格里是相位符号与容许度
@@ -867,11 +792,12 @@ $('gridSeg').onclick = e => { const b = e.target.closest('button[data-m]'); if (
 function renderFd() {
   const now = Date.now(), Y = 365.2422 * 864e5, bms = C.utc;
   const yr = t => new Date(t + (+C.input.tz) * 3600e3).getUTCFullYear();
-  $('fdNote').textContent = (C.day ? '昼生' : '夜生') + ' · 一轮七十五年';
+  const cp = C.firdaria.find(p => now >= p.from && now < p.to), cs = cp && cp.subs.find(s => now >= s.from && now < s.to);
+  $('fdNote').textContent = (C.day ? '昼生' : '夜生') + (cp ? ` · 今行${BODY[cp.lord].n}${cs ? '，子运' + BODY[cs.lord].n : ''}` : '') + ' · 一轮七十五年';
   $('fdBox').innerHTML = C.firdaria.map(p => {
     const cur = now >= p.from && now < p.to, a0 = Math.round((p.from - bms) / Y), a1 = Math.round((p.to - bms) / Y);
     const subs = p.subs.length && cur ? `<div class="subs">${p.subs.map(s => `<span class="${now >= s.from && now < s.to ? 'now' : ''}" title="${new Date(s.from).toISOString().slice(0, 10)} 起"><span class="g">${G(s.lord)}</span>${BODY[s.lord].n.slice(0, 1)} ${yr(s.from)}</span>`).join('')}</div>` : '';
-    return `<div class="m${cur ? ' now' : ''}"><span class="g">${G(p.lord)}</span><span class="n">${BODY[p.lord].n}</span><span class="y">${a0}–${a1} 岁 · ${yr(p.from)}–${yr(p.to)}</span>${cur ? '<i>今</i>' : '<span></span>'}</div>${subs}`;
+    return `<div><div class="m${cur ? ' now' : ''}"><span class="g">${G(p.lord)}</span><span class="n">${BODY[p.lord].n}</span><span class="y">${a0}–${a1} 岁 · ${yr(p.from)}–${yr(p.to)}</span>${cur ? '<i>今</i>' : '<span></span>'}</div>${subs}</div>`;
   }).join('');
 }
 
@@ -886,7 +812,7 @@ function dspSVG(D, avail) {
   let units = 0;
   D.roots.forEach(r => r.members.forEach(m => { units += wOf(m); }));
   units += (D.roots.length - 1) * 0.5;
-  const U = Math.max(42, Math.min(64, Math.floor((avail - 8) / units))), V = 60;
+  const U = Math.max(42, Math.min(60, Math.floor((avail - 8) / units))), V = 48;
   const hasLoop = D.loops.length > 0, top = 22 + (hasLoop ? 20 : 0) + R, padX = 4;
   let x = 0, depth = 0;
   const place = (id, x0, d) => { const n = N[id]; n.x = padX + (x0 + n.w / 2) * U; n.y = top + d * V; depth = Math.max(depth, d); let c = x0; n.kids.forEach(k => { place(k, c, d + 1); c += N[k].w; }); };
@@ -942,18 +868,20 @@ function dspKeyHtml(D) {
   }
 }
 let dspData = null;
+const dspRoom = () => small() ? Math.min(window.innerWidth, 860) - 60 : 360;      // 树图能占多宽：手机整行，电脑让出右边逐星那一栏
 function renderDsp() {
   const D = dspData = XP.dispositors(C, view.disp), N = D.nodes;
   document.querySelectorAll('#dspSeg button').forEach(b => { const on = b.dataset.m === D.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   $('dspNote').textContent = DSP_NAME[D.mode] + (D.mode === 'classic' ? '（三王星不入链）' : '');
   $('dspKey').innerHTML = dspKeyHtml(D);
-  $('dspTree').innerHTML = dspSVG(D, $('dspTree').clientWidth || 600);
+  $('dspTree').innerHTML = dspSVG(D, dspRoom());
   $('dspList').innerHTML = D.ids.map(id => {
-    const n = N[id], rest = n.chain.slice(1);
-    const hop = (x, last) => { const k = N[x].self ? 'fin' : N[x].cyc ? 'cyc' : ''; return `<span class="${k}"><span class="g">${G(x)}</span>${last ? BODY[x].n : N1(x)}</span>`; };
-    const tail = n.self ? '<span class="fin">入庙，自为定位星</span>' : rest.map((x, i) => '<i>→</i>' + hop(x, i === rest.length - 1)).join('');
-    const tag = n.self ? (n.under ? `名下 ${n.under} 星` : '') : n.root.kind === 'final' ? '' : n.root.kind === 'mutual' ? '互容' : '循环';
-    return `<div class="c"><span><span class="g">${G(id)}</span><span class="n">${BODY[id].n}</span></span><span class="pl">${XP.SIGNS[n.sign]} ${C.bodies[id].house} 宫</span><span class="ch">${tail}${tag ? `<em>${tag}</em>` : ''}</span></div>`;
+    const n = N[id], rest = n.chain.slice(1), at = rest.findIndex(x => N[x].cyc);      // at：头一颗在圈里的，进圈处
+    const hop = (x, k) => `<i>→</i><span class="${k}"><span class="g">${G(x)}</span>${N1(x)}</span>`;
+    const ch = n.self ? '<span class="fin">入庙，自为定位星</span>' + (n.under ? `<em>名下 ${n.under} 星</em>` : '')
+      : n.cyc ? hop(n.disp, 'cyc') + `<em>${n.root.kind === 'mutual' ? '互容' : '在圈里'}</em>`
+        : (at < 0 ? rest : rest.slice(0, at + 1)).map(x => hop(x, N[x].self ? 'fin' : N[x].cyc ? 'cyc' : '')).join('') + (at < 0 ? '' : `<em>由${N1(rest[at])}进圈</em>`);
+    return `<div class="c"><span><span class="g">${G(id)}</span><span class="n">${BODY[id].n}</span></span><span class="pl">${XP.SIGNS[n.sign]} ${C.bodies[id].house} 宫</span><span class="ch">${ch}</span></div>`;
   }).join('');
 }
 function setDisp(m) {
@@ -969,8 +897,13 @@ $('dspTree').addEventListener('click', e => {
 });
 // 读盘里的口径开关（在加密的那段里画出来，点了回到这里换）
 $('dpOut').addEventListener('click', e => { const b = e.target.closest('button[data-disp]'); if (b) setDisp(b.dataset.disp); });
-let dspRz = 0;
-window.addEventListener('resize', () => { clearTimeout(dspRz); dspRz = setTimeout(() => { if (C && dspData && tab === 'natal') $('dspTree').innerHTML = dspSVG(dspData, $('dspTree').clientWidth || 600); }, 150); });
+// 宽窄过了手机那条线，圆盘与树图按新尺寸重画
+let rz = 0, wasSm = small();
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+  if (!C || (small() === wasSm && !small())) return;
+  if (small() !== wasSm) { wasSm = small(); wheel(); renderView(); }
+  if (dspData) $('dspTree').innerHTML = dspSVG(dspData, dspRoom());
+}, 150); });
 
 /* ================ 白话 ================ */
 // 日、月、升各一句（核心自我 / 情绪需要 / 外在印象），日月五星的元素与模式分布。只作参考，随盘重画。
@@ -985,12 +918,10 @@ const ASC_TXT = ['爽快、有冲劲', '沉稳、可靠、温和', '灵活、健
 const EL_TXT = ['热情、行动快', '务实、求稳', '爱思考、重交流', '重感受、善体察'];   // 火土风水（XP.ELEM 序）
 const MODE = ['本位', '固定', '变动'], MODE_TXT = ['主动、爱开头', '有定力、能坚持', '灵活、善应变'];
 const QIZHENG = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
-// 网址只带了生时、没带全经纬（如从紫微切过来）：上升按本页记着的地点估，白话里要说一声；改了地点就不算
-let placeGuess = null;
+// 网址只带了生时、没带全经纬（如从紫微切过来）：上升按本页记着的地点估，白话里、问 AI 时要说一声；改了地点就不算
 function guessNote() {
-  const g = placeGuess;
-  if (!g || +view.lat !== g.lat || +view.lon !== g.lon) return '';
-  return `出生地${g.noLat && g.noLon ? '经纬度' : g.noLat ? '纬度' : '经度'}没给，上升与宫位按 ${Math.abs(g.lat).toFixed(2)}°${g.lat >= 0 ? 'N' : 'S'} ${Math.abs(g.lon).toFixed(2)}°${g.lon >= 0 ? 'E' : 'W'}${view.city ? '（' + view.city + '）' : ''} 估算`;
+  if (!noLat && !noLon) return '';
+  return `出生地${noLat && noLon ? '经纬度' : noLat ? '纬度' : '经度'}没给，上升与宫位按 ${Math.abs(+view.lat).toFixed(2)}°${+view.lat >= 0 ? 'N' : 'S'} ${Math.abs(+view.lon).toFixed(2)}°${+view.lon >= 0 ? 'E' : 'W'}${view.city ? '（' + view.city + '）' : ''} 估算`;
 }
 function spread() {
   const el = [0, 0, 0, 0], md = [0, 0, 0];
@@ -1013,39 +944,26 @@ function renderBH() {
   const near = (lon, tol) => { const x = lon % 30; return x < tol ? -1 : x > 30 - tol ? 1 : 0; };
   const edge = (n, lon, tol, when) => { const k = near(lon, tol), s = Math.floor(lon / 30); return k ? `${n}在${S[s]} ${Math.floor(lon % 30)}°，贴着${S[(s + k + 12) % 12]}，出生时间${when}就可能换座` : ''; };
   const notes = [ascOK ? edge('上升', ascL, 1.5, '差几分钟') : '', edge('月亮', moonL, 0.6, '差一两个小时'), edge('太阳', sunL, 0.15, '差几个小时'), guessNote()].filter(Boolean);
-  $('bhCard').innerHTML = `<div class="bh-h"><span class="fb-tag">白话</span><small>一眼看个大概 · 参考</small></div>` +
-    bhRow('太阳', `<b>${S[sun]}</b><em>核心自我</em>${SUN_TXT[sun]}。`) +
+  $('bhCard').innerHTML = bhRow('太阳', `<b>${S[sun]}</b><em>核心自我</em>${SUN_TXT[sun]}。`) +
     bhRow('月亮', `<b>${S[moon]}</b><em>情绪需要</em>${MOON_TXT[moon]}。`) +
     bhRow('上升', ascOK ? `<b>${S[asc]}</b><em>外在印象</em>给人${ASC_TXT[asc]}的第一印象。` : '出生时间或地点不详，定不了上升（外在印象）与宫位。') +
     bhRow('分布', `日月五星里${elTxt}${miss.length ? '；没有' + miss.join('、') : ''}；${mdTxt}。`) +
     `<p class="fb-fine">${notes.length ? notes.join('；') + '。' : ''}分布只数日月与水金火木土七星，三王星一代人大致相同，不计；星座性情为常见说法，参考。</p>`;
-  $('bhCard').hidden = false;
 }
 
 /* ================ 视图：本命 · 行运 · 回归 · 逆行 · 空亡 ================ */
-// 一个分段切换；本命以外的几页，生辰面板收成一行（要改再展开），各页最上面先给结论
+// 盘头一个分段切换；各块标 data-view，写着哪几样就在哪几样里露面
 const VIEWS = ['natal', 'transit', 'return', 'retro', 'void', 'jiaoshi', 'dupan'];
 const VIEW_NAME = { natal: '本命', transit: '行运', return: '太阳回归', retro: '逆行', void: '月亮空亡', jiaoshi: '校时', dupan: '读盘' };
-let tab = 'natal', formOpen = false;
+let tab = 'natal';
 function setTab(v, quiet) {
-  if (VIEWS.indexOf(v) < 0) v = 'natal';
-  tab = v; formOpen = false;
+  if (VIEWS.indexOf(v) < 0 || (v === 'dupan' && !F.unlocked('mingbu'))) v = 'natal';      // 读盘只给解过禁制的设备
+  tab = v;
   document.querySelectorAll('#viewSeg button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  VIEWS.forEach(k => { $('v-' + k).hidden = k !== v; });
-  foldPanel();
+  document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view.split(' ').indexOf(v) < 0; });
   try { sessionStorage.setItem(SS_TAB, v); } catch (e) { /* 无痕模式 */ }
-  if (C && v === 'natal' && dspData) $('dspTree').innerHTML = dspSVG(dspData, $('dspTree').clientWidth || 600);   // 藏着时量不到宽度，回到本命再画一次
   if (C) renderView();      // 起盘前（初次载入）由 cast() 来画
   if (!quiet && C) writeURL();
-}
-function foldPanel() {
-  $('nowPanel').classList.toggle('compact', tab !== 'natal' && !formOpen);
-  $('foldForm').hidden = tab === 'natal' || !formOpen;
-}
-function renderWho() {
-  if (!C) return;
-  const inp = C.input, place = view.city || `${Math.abs(inp.lat).toFixed(2)}°${inp.lat >= 0 ? 'N' : 'S'} ${Math.abs(inp.lon).toFixed(2)}°${inp.lon >= 0 ? 'E' : 'W'}`;
-  $('whoTxt').innerHTML = `${nowCast ? '此刻盘' : '本命'}${C.name ? ` <b>${esc(C.name)}</b>` : ''} · ${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''} ${tzLabel(+inp.tz)} · ${esc(place)} · 日${XP.SIGNS[C.bodies.sun.sign]} 月${XP.SIGNS[C.bodies.moon.sign]} 升${XP.SIGNS[Math.floor(C.angles.asc / 30)]}`;
 }
 function renderView() {
   renderBadges();
@@ -1138,17 +1056,12 @@ function renderTransit() {
   const t = trNow(), D = trData = trCompute(t), isNow = trAt == null;
   $('trWhen').value = toLocal(t);
   $('trSub').textContent = `${isNow ? '此刻' : ymd(t) + ' ' + wk(t)} · 本机时间 ${tzOf(t)}`;
-  // 结论：最要紧的一条
-  const k = D.top[0];
-  $('trKey').innerHTML = k ? `${isNow ? '今天' : ymd(t)}最要紧：<span class="jin">${BODY[k.tr].n}${k.type.n}本命${PT(k.na).n}</span><small>（${k.applying ? '入相' : '出相'}，差 ${dm(k.orb)}）</small>`
-    : `${isNow ? '今天' : ymd(t)}行运星与本命没有紧的相位`;
   $('trTopTag').textContent = `${isNow ? '今天' : '这一天'}最要紧的三条`;
   $('trTop').innerHTML = D.top.map(a => `<li><div><div class="h"><b>${GL(a.tr, 'q')}${BODY[a.tr].n} ${a.type.n} ${GL(a.na)}本命${PT(a.na).n}</b><span class="meta">${a.applying ? '入相' : '出相'} · 差 ${dm(a.orb)}${a.passes.length ? ' · ' + exactTxt(a, t) : ''}</span></div>
-    <p>${TR_THEME[a.tr]}碰上你的${NA_THEME[a.na]}：${ASP_ADV[a.type.a]}。</p></div></li>`).join('');
+<p>${TR_THEME[a.tr]}碰上你的${NA_THEME[a.na]}：${ASP_ADV[a.type.a]}。</p></div></li>`).join('');
   // 全部行运相位
-  $('trAsp').innerHTML = D.list.length ? D.list.map((a, i) => `<button type="button" class="row${trHl === i ? ' on' : ''}" data-i="${i}">
-      <span>${GL(a.tr, 'q')}${BODY[a.tr].n}<span class="t ${aspCls(a.type.a)}">${a.type.g}${T}</span>${GL(a.na)}${PT(a.na).n}<em>${a.type.n}</em></span>
-      <span class="o"><b>${dm(a.orb)}</b> ${a.applying ? '入' : '出'}${a.passes.length ? ' · ' + exactTxt(a, t) : ''}</span></button>`).join('')
+  $('trAsp').innerHTML = D.list.length ? D.list.map((a, i) => `<button type="button" class="row${trHl === i ? ' on' : ''}" data-i="${i}"><span>${GL(a.tr, 'q')}${BODY[a.tr].n}<span class="t ${aspCls(a.type.a)}">${a.type.g}${T}</span>${GL(a.na)}${PT(a.na).n}<em>${a.type.n}</em></span>
+<span class="o"><b>${dm(a.orb)}</b> ${a.applying ? '入' : '出'}</span>${a.passes.length ? `<span class="ex">${exactTxt(a, t)}</span>` : ''}</button>`).join('')
     : '<p class="fb-fine">此刻行运星与本命十星、上升、中天都不在容许度内。</p>';
   // 外行星十二个月
   const live = new Set(D.list.map(a => a.tr + '|' + a.na + '|' + a.type.a));
@@ -1160,9 +1073,11 @@ function renderTransit() {
   $('trWheelSub').textContent = `${ymd(t)} ${hm(t)} ${tzOf(t)} · 宫位按本命`;
   trWheel();
   // 行运星落本命第几宫
-  $('trPos').innerHTML = `<tr><th>行运星</th><th>星座</th><th>度数</th><th>本命宫</th></tr>` + D.pos.map(p => `<tr><td><span class="g">${G(p.id)}</span><span class="n">${BODY[p.id].n}</span></td>${signCell(p.lon)}<td class="deg">${degTxt(p.lon)} ${p.retro ? '<span class="r">℞</span>' : ''}</td><td>${XP.houseOf(p.lon, C.cusps)}</td></tr>`).join('');
+  $('trPos').innerHTML = `<tr><th>行运星</th><th>星座</th><th class="num">度数<i class="rx"></i></th><th class="num">本命宫</th></tr>` + D.pos.map(p => `<tr>${nameCell(p.id)}${signCell(p.lon)}${degCell(p.lon, p.retro)}<td class="num">${XP.houseOf(p.lon, C.cusps)}</td></tr>`).join('');
   renderProg(D);
 }
+// 最要紧的一条写成一句（分享图用）
+const trKey = () => { const k = trData && trData.top[0], d = trAt == null ? '今天' : ymd(trNow()); return k ? `${d}最要紧：${BODY[k.tr].n}${k.type.n}本命${PT(k.na).n}（${k.applying ? '入相' : '出相'}，差 ${dm(k.orb)}）` : `${d}行运星与本命没有紧的相位`; };
 function trWheel() {
   const D = trData; if (!D) return;
   $('trWheel').innerHTML = wheelSVG(C, { outer: D.pos, links: D.list.map(a => a.link), hlLink: trHl });
@@ -1205,7 +1120,7 @@ function trShift(k) {
   }
   trHl = -1; renderTransit(); writeURL();
 }
-document.querySelector('#v-transit .xp-ctl').addEventListener('click', e => { const b = e.target.closest('button[data-tr]'); if (b) trShift(b.dataset.tr); });
+$('trCtl').addEventListener('click', e => { const b = e.target.closest('button[data-tr]'); if (b) trShift(b.dataset.tr); });
 $('trWhen').addEventListener('change', () => {
   const d = new Date($('trWhen').value);
   if (isNaN(d)) return;
@@ -1246,7 +1161,7 @@ function renderReturn() {
   const next = srTime(Y + 1), now = Date.now();
   srData = { Y, t, pl, SR, next };
   srOptions();
-  $('srYearTxt').textContent = Y;
+  srLab(Y + ' 年');
   const S = XP.SIGNS, asc = Math.floor(SR.angles.asc / 30), sunH = SR.bodies.sun.house, inp = SR.input;
   const when = `${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}`;
   const state = t <= now && now < next ? '正管着这一年' : t > now ? '还没到' : '已过';
@@ -1262,14 +1177,14 @@ function renderReturn() {
   $('srTitle').textContent = `${C.name ? C.name + ' · ' : ''}${Y} 回归盘`;
   $('srSub').textContent = `${when} ${tzLabel(pl.tz)} · ${Math.abs(pl.lat).toFixed(2)}°${pl.lat >= 0 ? 'N' : 'S'} ${Math.abs(pl.lon).toFixed(2)}°${pl.lon >= 0 ? 'E' : 'W'} · ${HOUSE_NAME[SR.house]}${SR.placidusFallback ? '（高纬改波菲利）' : ''}`;
   $('srWheel').innerHTML = wheelSVG(SR, {});
-  $('srT').innerHTML = `<tr><th>天体</th><th>星座</th><th>度数</th><th>宫</th></tr>` + XP.PLANETS.map(id => {
+  $('srT').innerHTML = `<tr>${TH}</tr>` + XP.PLANETS.map(id => {
     const b = SR.bodies[id];
-    return `<tr class="${[1, 4, 7, 10].indexOf(b.house) >= 0 ? 'hl' : ''}"><td><span class="g">${G(id)}</span><span class="n">${BODY[id].n}</span></td>${signCell(b.lon)}<td class="deg">${degTxt(b.lon)} ${b.retro ? '<span class="r">℞</span>' : ''}</td><td>${b.house}</td></tr>`;
-  }).join('') + `<tr><td><span class="n">上升 ASC</span></td>${signCell(SR.angles.asc)}<td class="deg">${degTxt(SR.angles.asc)}</td><td>1</td></tr><tr><td><span class="n">中天 MC</span></td>${signCell(SR.angles.mc)}<td class="deg">${degTxt(SR.angles.mc)}</td><td>10</td></tr>`;
+    return `<tr class="${[1, 4, 7, 10].indexOf(b.house) >= 0 ? 'hl' : ''}">${nameCell(id)}${signCell(b.lon)}${degCell(b.lon, b.retro)}<td class="num">${b.house}</td></tr>`;
+  }).join('') + `<tr><td><span class="n">上升 ASC</span></td>${signCell(SR.angles.asc)}${degCell(SR.angles.asc)}<td class="num">1</td></tr><tr><td><span class="n">中天 MC</span></td>${signCell(SR.angles.mc)}${degCell(SR.angles.mc)}<td class="num">10</td></tr>`;
 }
-document.querySelector('#v-return .xp-ctl').addEventListener('click', e => {
-  const b = e.target.closest('button[data-sy]'); if (!b || !C) return;
-  srYear = Math.max(birthYear(), Math.min(2099, (srYear == null ? srAuto() : srYear) + (+b.dataset.sy)));
+const srLab = F.stepper($('srStep'), n => {
+  if (!C) return;
+  srYear = Math.max(birthYear(), Math.min(2099, (srYear == null ? srAuto() : srYear) + n));
   renderReturn(); writeURL();
 });
 $('srLoc').onchange = () => { srCity = $('srLoc').value; renderReturn(); writeURL(); };
@@ -1304,7 +1219,7 @@ function renderRetro() {
   });
   const M = merState(now);
   rtData = { Y, R, M };
-  $('rtYearTxt').textContent = Y;
+  rtLab(Y + ' 年');
   $('rtSub').textContent = `${Y} 年 · 本机时间 ${tzOf(t0 + 180 * DAY)}`;
   // 结论：此刻是否水逆
   const left = ms => ms > DAY ? `还有 ${Math.ceil(ms / DAY)} 天` : `还有 ${dur(ms)}`;
@@ -1335,16 +1250,15 @@ function renderRetro() {
   RT_IDS.forEach(id => R[id].forEach(p => { [p.R, p.D].forEach(s => { if (s.t >= t0 && s.t < t1) rows.push({ id, s }); }); }));
   rows.sort((a, b) => a.s.t - b.s.t);
   $('rtAllSub').textContent = `${Y} 年 · 共 ${rows.length} 次 · ${RT_IDS.filter(id => !R[id].length).map(id => BODY[id].n).join('、') || '无'}${RT_IDS.some(id => !R[id].length) ? '本年不逆行' : ''}`;
-  const degCell = lon => { const dd = XP.fmtDeg(lon); return `<td class="el-${dd.sign % 4}"><span class="sgn">${XP.SIGN_GLYPH[dd.sign]}${T}</span>${XP.SIGNS[dd.sign]} <span class="deg">${dd.d}°${pad(dd.m)}′</span></td>`; };
-  $('rtAll').innerHTML = `<tr><th>${Y} 年</th><th>星</th><th>留</th><th>度数</th>${C && !nowCast ? '<th title="落本命第几宫">宫</th>' : ''}</tr>` + rows.map(({ id, s }) => `<tr class="${id === 'mercury' ? 'hl' : ''}"><td class="deg">${md(s.t)} ${hm(s.t)}</td><td><span class="g">${G(id)}</span><span class="n">${BODY[id].n}</span></td><td class="${s.kind === 'R' ? 'r' : ''}">${s.kind === 'R' ? '留逆℞' : '留顺'}</td>${degCell(s.lon)}${C && !nowCast ? `<td>${XP.houseOf(s.lon, C.cusps)}</td>` : ''}</tr>`).join('');
+  $('rtAll').innerHTML = `<tr><th>${Y} 年</th><th>星</th><th>留</th><th colspan="2">度数</th>${C && !nowCast ? '<th class="num" title="落本命第几宫">宫</th>' : ''}</tr>` + rows.map(({ id, s }) => `<tr class="${id === 'mercury' ? 'hl' : ''}"><td>${md(s.t)} ${hm(s.t)}</td>${nameCell(id)}<td class="${s.kind === 'R' ? 'r' : ''}">${s.kind === 'R' ? '留逆℞' : '留顺'}</td>${signCell(s.lon)}<td class="num">${degTxt(s.lon)}</td>${C && !nowCast ? `<td class="num">${XP.houseOf(s.lon, C.cusps)}</td>` : ''}</tr>`).join('');
 }
-document.querySelector('#v-retro .xp-ctl').addEventListener('click', e => {
-  const b = e.target.closest('button[data-ry]'); if (!b) return;
-  const cy = new Date().getFullYear(), y = rtYear == null ? cy : rtYear;
-  rtYear = b.dataset.ry === '0' ? null : Math.max(1886, Math.min(2098, y + (+b.dataset.ry)));
+const rtLab = F.stepper($('rtStep'), n => {
+  const cy = new Date().getFullYear();
+  rtYear = Math.max(1886, Math.min(2098, (rtYear == null ? cy : rtYear) + n));
   if (rtYear === cy) rtYear = null;
   renderRetro(); writeURL();
 });
+$('rtNowBtn').onclick = () => { rtYear = null; renderRetro(); writeURL(); };
 
 /* ================ 月亮空亡 ================ */
 let vcData = null;
@@ -1371,15 +1285,16 @@ $('vcRefresh').onclick = () => { badgeAt = 0; renderBadges(); renderVoid(); toas
 
 /* ================ 盘库 · 复制 · 网址 ================ */
 function snap() { return { when: $('whenIn').value, name: $('nameIn').value.trim(), city: view.city, lat: +view.lat, lon: +view.lon, tz: +view.tz, dst: $('dstIn').checked, house: view.house, bonatti: view.bonatti }; }
-function apply(s) {
-  nowCast = false;
+function apply(s, now) {
+  nowCast = !!now;
   $('whenIn').value = s.when; $('nameIn').value = s.name || ''; $('dstIn').checked = !!s.dst;
   Object.assign(view, { city: s.city || '', lat: s.lat, lon: s.lon, tz: s.tz, house: s.house || 'placidus', bonatti: !!s.bonatti });
   syncUI(); cast();
 }
 function renderLib() {
   const lib = store.get(LS_LIB, []);
-  $('libSel').innerHTML = `<option value="">盘库（${lib.length ? '存过 ' + lib.length + ' 盘' : '尚无存盘'}）</option>` +
+  $('libSel').hidden = !lib.length;
+  $('libSel').innerHTML = `<option value="">盘库 ${lib.length}</option>` +
     lib.map((e, i) => `<option value="${i}">${esc(e.name || '无名')} · ${esc(e.when.replace('T', ' '))} · ${esc(e.city || (e.lat + ',' + e.lon))}</option>`).join('') +
     (lib.length ? '<option value="del">删去当前这盘…</option><option value="export">导出全部（JSON）</option>' : '');
 }
@@ -1396,7 +1311,7 @@ $('libSel').onchange = () => {
   if (v === 'del') { if (libCur >= 0 && lib[libCur] && confirm('删去这一盘？')) { lib.splice(libCur, 1); store.set(LS_LIB, lib); libCur = -1; toast('已删'); } else toast('先从盘库里选一盘'); renderLib(); return; }
   if (v === 'export') { copy(JSON.stringify(lib, null, 1), '盘库已复制为 JSON'); renderLib(); return; }
   if (v === '') return;
-  libCur = +v; apply(lib[libCur]); renderLib(); $('libSel').value = String(libCur);
+  libCur = +v; noLat = noLon = false; apply(lib[libCur]); renderLib(); $('libSel').value = String(libCur);
 };
 // 盘面文字：「复制」与「问 AI」共用
 function chartText() {
@@ -1457,7 +1372,7 @@ $('shareBtn').onclick = () => {
     retro: '逆行日历 · ' + (rtData ? rtData.Y : ''), void: '月亮空亡 · 未来七天', jiaoshi: '校时 · 两盘参看'
   }[tab];
   Fabao.share(Object.assign({ title, url: u, qrLabel: self ? '扫码看这一页' : '扫码也排一盘' },
-    tab === 'natal' ? {} : { key: key({ transit: 'trKey', 'return': 'srKey', retro: 'rtKey', void: 'vcKey', jiaoshi: 'jsKey' }[tab]), lines }));
+    tab === 'natal' ? {} : { key: tab === 'transit' ? trKey() : key({ 'return': 'srKey', retro: 'rtKey', void: 'vcKey', jiaoshi: 'jsKey' }[tab]), lines }));
 };
 $('copyBtn').onclick = () => { if (C) { const v = tab === 'natal' ? '' : viewText(); copy(chartText() + (v ? '\n\n' + v : ''), (tab === 'natal' ? '星盘' : VIEW_NAME[tab]) + '已复制'); } };
 // 问 AI：盘面文字再补元素模式分布、命主星、今年的小限与法达，连同本页口径一并复制
@@ -1493,7 +1408,7 @@ function rulesText() {
 $('aiBtn').onclick = () => { if (C) Fabao.askAI(tab === 'natal' ? '西洋占星（本命盘）' : `西洋占星（本命盘与${VIEW_NAME[tab]}）`, aiText(), rulesText()); };
 function writeURL() {
   const s = snap(), q = new URLSearchParams();
-  q.set('d', s.when); q.set('lat', s.lat); q.set('lon', s.lon); q.set('tz', s.tz);
+  q.set('d', s.when); if (!noLat) q.set('lat', s.lat); if (!noLon) q.set('lon', s.lon); q.set('tz', s.tz);
   if (s.dst) q.set('dst', '1'); if (s.house !== 'placidus') q.set('h', s.house); if (s.bonatti) q.set('b', '1'); if (s.name) q.set('n', s.name);
   if (view.disp === 'classic') q.set('r', 'c');
   if (tab !== 'natal') q.set('v', tab);
@@ -1574,8 +1489,8 @@ function renderJsEvents() {
     const n = D.mins.length, bin = n > 600 ? 30 : n > 180 ? 15 : n > 90 ? 10 : 5;
     const hg = JS.histHTML(D.mins, allHits, bin);
     D.best = hg.best;
-    $('jsSum').innerHTML = `<div class="xp-lead-h" style="margin-top:12px"><p class="xp-note" style="margin:0">${hg.best ? `命中最密：<b class="jin">${JS.fmt(hg.best.from)}–${JS.fmt(hg.best.to)}</b>（快星、推运记二分，木土一分，天海冥半分）` : '候选钟点里没有精确命中。'}</p>` +
-      `<div class="fb-seg xp-dmode" id="jsFlt" role="group" aria-label="列哪些命中">${[['all', '全部'], ['vx', '宿命点'], ['fp', '快星推运']].map(([v, t]) => `<button type="button" data-f="${v}" class="${jsFilter === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>` + hg.html;
+    $('jsSum').innerHTML = `<div class="xp-flt"><p class="xp-note">${hg.best ? `命中最密：<b class="jin">${JS.fmt(hg.best.from)}–${JS.fmt(hg.best.to)}</b>（快星、推运记二分，木土一分，天海冥半分）` : '候选钟点里没有精确命中。'}</p>` +
+      `<div class="fb-seg" id="jsFlt" role="group" aria-label="列哪些命中">${[['all', '全部'], ['vx', '宿命点'], ['fp', '快星推运']].map(([v, t]) => `<button type="button" data-f="${v}" class="${jsFilter === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>` + hg.html;
     $('jsFlt').onclick = e => { const b = e.target.closest('button[data-f]'); if (b) { jsFilter = b.dataset.f; draw(JS.list(jsKeyOf())); } };
     $('jsHits').innerHTML = D.hits.map(({ ev, hits, lords }) => {
       const H = hits.filter(keep);
@@ -1649,11 +1564,11 @@ $('dpLock').addEventListener('submit', async e => {
 
 /* ================ 绑定 ================ */
 $('whenIn').addEventListener('change', () => { nowCast = false; cast(); });
-$('nowBtn').onclick = () => { nowCast = true; const t = new Date(Date.now() + (+view.tz) * 3600e3); $('whenIn').value = `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}T${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`; cast(); };
-$('nameIn').addEventListener('change', () => { if (C) { C.name = $('nameIn').value.trim(); render(); renderView(); writeURL(); } });
-$('cityIn').onchange = () => { const c = CITY_LIST.find(x => x[0] === $('cityIn').value); if (c) { Object.assign(view, { city: c[0], lon: c[1], lat: c[2], tz: c[3] }); saveView(); syncUI(); cast(); } else { view.city = ''; $('latIn').focus(); } };
-$('latIn').onchange = () => { const v = parseFloat($('latIn').value); if (isFinite(v) && Math.abs(v) < 90) { view.lat = v; view.city = ''; saveView(); syncUI(); cast(); } else toast('纬度应在 −90 到 90 之间'); };
-$('lonIn').onchange = () => { const v = parseFloat($('lonIn').value); if (isFinite(v) && Math.abs(v) <= 180) { view.lon = v; view.city = ''; saveView(); syncUI(); cast(); } else toast('经度应在 −180 到 180 之间'); };
+$('nowBtn').onclick = $('nowBtn2').onclick = () => { nowCast = true; $('dstIn').checked = false; const t = new Date(Date.now() + (+view.tz) * 3600e3); $('whenIn').value = `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}T${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}`; cast(); };
+$('nameIn').addEventListener('change', cast);
+$('cityIn').onchange = () => { const c = CITY_LIST.find(x => x[0] === $('cityIn').value); if (c) { noLat = noLon = false; Object.assign(view, { city: c[0], lon: c[1], lat: c[2], tz: c[3] }); saveView(); syncUI(); cast(); } else { view.city = ''; $('latIn').focus(); } };
+$('latIn').onchange = () => { const v = parseFloat($('latIn').value); if (isFinite(v) && Math.abs(v) < 90) { view.lat = v; view.city = ''; noLat = false; saveView(); syncUI(); cast(); } else toast('纬度应在 −90 到 90 之间'); };
+$('lonIn').onchange = () => { const v = parseFloat($('lonIn').value); if (isFinite(v) && Math.abs(v) <= 180) { view.lon = v; view.city = ''; noLon = false; saveView(); syncUI(); cast(); } else toast('经度应在 −180 到 180 之间'); };
 $('tzIn').onchange = () => { view.tz = +$('tzIn').value; saveView(); cast(); };
 $('dstIn').onchange = cast;
 $('houseIn').onchange = () => { view.house = $('houseIn').value; saveView(); cast(); };
@@ -1666,8 +1581,6 @@ $('trWheel').addEventListener('click', e => {
 });
 $('srWheel').addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t && srData) { const b = srData.SR.bodies[t.dataset.id]; toast(`回归${BODY[t.dataset.id].n} ${XP.fmtDeg(b.lon).text}${b.retro ? ' 逆行' : ''} · 回归盘 ${b.house} 宫`, 2600); } });
 $('viewSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && b.dataset.v !== tab) setTab(b.dataset.v); });
-$('openForm').onclick = () => { formOpen = true; foldPanel(); $('whenIn').focus(); };
-$('foldForm').onclick = () => { formOpen = false; foldPanel(); };
 
 syncUI(); renderLib();
 const q = new URLSearchParams(location.search);
@@ -1686,10 +1599,13 @@ const q = new URLSearchParams(location.search);
 })();
 setTab(tab, true);
 if (q.get('d')) {
-  const c = CITY_LIST.find(x => Math.abs(x[2] - (+q.get('lat'))) < 0.005 && Math.abs(x[1] - (+q.get('lon'))) < 0.005);
-  const lat = +q.get('lat') || view.lat, lon = +q.get('lon') || view.lon;
-  if (!+q.get('lat') || !+q.get('lon')) placeGuess = { lat: +lat, lon: +lon, noLat: !+q.get('lat'), noLon: !+q.get('lon') };
-  apply({ when: q.get('d'), name: q.get('n') || '', lat, lon, tz: q.get('tz') != null ? +q.get('tz') : view.tz, city: c ? c[0] : '', dst: q.get('dst') === '1', house: q.get('h') || 'placidus', bonatti: q.get('b') === '1' });
+  noLat = !+q.get('lat'); noLon = !+q.get('lon');
+  let lat = +q.get('lat') || view.lat;
+  const lon = +q.get('lon') || view.lon, c = CITY_LIST.find(x => Math.abs(x[1] - lon) < 0.005 && (noLat || Math.abs(x[2] - lat) < 0.005));
+  if (noLat && c) { lat = c[2]; noLat = noLon; }      // 只带了经度，认得出是哪座城
+  const last = F.birth.load();
+  apply({ when: q.get('d'), name: q.get('n') || '', lat, lon, tz: q.get('tz') != null ? +q.get('tz') : view.tz, city: c ? c[0] : '', dst: q.get('dst') === '1', house: q.get('h') || 'placidus', bonatti: q.get('b') === '1' },
+    !!last && !!last.now && last.when === q.get('d'));      // 按「此刻」起的盘，刷新后还算此刻
 } else $('nowBtn').click();
 })();
 </script>
