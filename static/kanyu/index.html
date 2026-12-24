@@ -109,8 +109,8 @@
     .ky-dial .shan { font-size: 14px; }
     .ky-dial .shan.yang { fill: var(--fg); font-weight: 600; }
     .ky-dial .shan.yin { fill: var(--muted); }
-    .ky-dial .gua { font-size: 17px; fill: var(--zi-2); }
-    .ky-dial .deg { font-size: 10px; fill: var(--faint); }
+    .ky-dial .gua { font-size: 16px; fill: var(--zi-2); }
+    .ky-dial .deg { font-size: 12px; fill: var(--faint); }
     .ky-dial .ptr { stroke: var(--zhu); stroke-width: 2; }
     .ky-dial .ptr-h { fill: var(--zhu); }
     .ky-dial .core { fill: var(--bg-3); stroke: var(--rule-2); }
@@ -171,6 +171,10 @@
       .ky-you { right: 7px; }
       .ky-yun { font-size: 14px; }
       .ky-key { gap: 0 8px; }
+    }
+    /* 更窄的手机：坐、向两宫让出小圈的位置，方位看旁注 */
+    @media (max-width: 380px) {
+      .ky-cell.zuo .pn span, .ky-cell.xiang .pn span { display: none; }
     }
   </style>
 </head>
@@ -307,10 +311,11 @@ const today = () => ymd(new Date());
 const noon = s => new Date(s + 'T12:00:00').getTime();      // 年月都按这天正午论
 const inRange = s => s >= '1900-02-05' && s <= '2100-12-31';
 const JIE = TERMS.filter(t => /^(立春|惊蛰|清明|立夏|芒种|小暑|立秋|白露|寒露|立冬|大雪|小寒)$/.test(t.n));
-function setDay(s) { $('flowDate').value = s && inRange(s) ? s : today(); render(); writeURL(); }
+let day = today();
+function setDay(s) { day = $('flowDate').value = s; render(); writeURL(); }
 // 翻一个节月，落在交节之后的头一天（午后交节的，从次日算）
 const stepLab = Fabao.stepper($('step'), dir => {
-  const t = noon($('flowDate').value);
+  const t = noon(day);
   let j = JIE.length - 1; while (j > 0 && JIE[j].t > t) j--;
   const to = JIE[j + dir], d = to && new Date(to.t);
   if (d && noon(ymd(d)) < to.t) d.setDate(d.getDate() + 1);
@@ -347,7 +352,7 @@ function syncForm() {
 const ORDER = { s: [4, 9, 2, 3, 5, 7, 8, 1, 6], n: [6, 1, 8, 7, 5, 3, 2, 9, 4] };
 function palaceShan(p) { return SHAN.filter(s => s.gua === p).map(s => s.n).join(''); }
 function render() {
-  const fl = view.flow && $('flowDate').value ? ganzhiYM(new Date($('flowDate').value + 'T12:00:00')) : null;
+  const fl = view.flow ? ganzhiYM(new Date(noon(day))) : null;
   const yearPan = fl ? KY.fly(KY.yearStar(fl.Y), 1) : null, monthPan = fl ? KY.fly(KY.monthStar(fl.Y, fl.k), 1) : null;
   C.flow = fl ? { Y: fl.Y, k: fl.k, yearPan, monthPan } : null;
   const n = C.yun, yz = view.you !== false ? KY.youNian(C.zuo.gua) : null;
@@ -361,7 +366,7 @@ function render() {
     const s = C.shan[p], x = C.xiangPan[p], y = C.yunPan[p];
     const cls = ['ky-cell', p === 5 ? 'center' : '', p === C.zp ? 'zuo' : '', p === C.xp ? 'xiang' : '', p === at ? 'sel' : ''].join(' ');
     return `<div class="${cls}" data-p="${p}" tabindex="0" role="button" aria-label="${PALACE[p].n}宫">
-      <span class="pn"><b>${PALACE[p].n}</b>${p === 5 ? '' : `${PALACE[p].dir}<i> · </i>${palaceShan(p)}`}</span>
+      <span class="pn"><b>${PALACE[p].n}</b>${p === 5 ? '' : `<span>${PALACE[p].dir}<i> · </i></span>${palaceShan(p)}`}</span>
       <div class="ky-stars"><span class="s q-${KY.qiOf(s, n)}"><i>${s}</i><small>山</small></span><span class="s q-${KY.qiOf(x, n)}"><i>${x}</i><small>向</small></span></div>
       <div class="ky-yun">${CN[y]}<small>运</small></div>
       ${yz && p !== 5 ? `<span class="ky-you ${yz[p].luck === '吉' ? 'ji' : 'xiong'}" title="八宅游星（${KY.GUA_NAME[C.zuo.gua]}宅）">${yz[p].name}</span>` : ''}
@@ -547,7 +552,7 @@ function writeURL() {
   q.set('x', st.deg); q.set('y', st.yun); if (st.ti) q.set('t', '1'); if (!st.tiAuto) q.set('m', '1');
   if (st.year) q.set('yr', st.year);
   if ($('nameIn').value.trim()) q.set('n', $('nameIn').value.trim());
-  if ($('flowDate').value && $('flowDate').value !== today()) q.set('d', $('flowDate').value);
+  if (day !== today()) q.set('d', day);
   history.replaceState(null, '', '?' + q.toString());
 }
 function saveView() { view.birth = $('birthIn').value; view.male = male; store.set(LS_VIEW, view); }
@@ -564,9 +569,10 @@ $('flowIn').checked = view.flow !== false;
 $('flowIn').onchange = () => { view.flow = $('flowIn').checked; saveView(); render(); };
 $('youIn').checked = view.you !== false;
 $('youIn').onchange = () => { view.you = $('youIn').checked; saveView(); render(); };
-$('flowDate').value = today();
-$('flowDate').addEventListener('change', () => setDay($('flowDate').value));
-$('todayBtn').onclick = () => setDay('');
+// 键盘逐位填年份时会先成 0002、0020，出了范围的先不理；离开输入框还不对，就退回原来那天
+$('flowDate').addEventListener('change', () => { const v = $('flowDate').value; if (v && inRange(v)) setDay(v); });
+$('flowDate').addEventListener('blur', () => { $('flowDate').value = day; });
+$('todayBtn').onclick = () => setDay(today());
 if (view.birth) $('birthIn').value = view.birth;
 if (view.male === false) { male = false; seg($('sexSeg'), '0', v => { male = v === '1'; renderBazhai(); renderCell(); saveView(); }); }
 
@@ -576,7 +582,8 @@ if (q.get('x')) {
   st.deg = tidy(parseFloat(q.get('x')) || 0); st.yun = +q.get('y') || st.yun; st.ti = q.get('t') === '1'; st.tiAuto = q.get('m') !== '1';
   st.year = +q.get('yr') || (q.get('y') ? null : st.year); st.name = q.get('n') || '';
 }
-if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '') && inRange(q.get('d'))) $('flowDate').value = q.get('d');
+if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '') && inRange(q.get('d')) && !isNaN(noon(q.get('d')))) day = ymd(new Date(noon(q.get('d'))));
+$('flowDate').value = day;
 cast();
 setHeading(st.deg);
 })();

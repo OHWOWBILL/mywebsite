@@ -27,7 +27,8 @@
 
     /* ---------- 看谁 ---------- */
     .jx-now { display: block; }
-    .jx-who, .jx-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .jx-who { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+    .jx-chips { display: contents; }
     .jx-who .lab { margin-right: 4px; font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; }
     .jx-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; cursor: pointer; transition: color .16s, background-color .16s; }
     .jx-chip:hover { color: var(--fg); }
@@ -46,16 +47,16 @@
     .jx-bhead h2 { font-size: 16px; font-weight: 600; letter-spacing: .08em; }
     .jx-bhead .fb-step { margin-left: -8px; }
     .jx-bhead .fb-step b { min-width: 0; font-size: 14px; font-weight: 500; color: var(--fg-2); }
-    .jx-bhead p { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .jx-bhead p { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--muted); white-space: nowrap; }
     .jx-grid { --h: 116px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: var(--h); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
-    .jx-cell { --tc: var(--zhu); position: relative; display: grid; grid-template-rows: 20px 1fr 20px; min-width: 0; padding: 8px 10px 10px; background: var(--bg-2); cursor: pointer; transition: background-color .16s; }
+    .jx-cell { --tc: var(--zhu); position: relative; display: grid; grid-template-rows: 20px 1fr auto; min-width: 0; padding: 8px 10px 10px; background: var(--bg-2); cursor: pointer; transition: background-color .16s; }
     @media (hover: hover) { .jx-cell:hover { background: var(--bg-3); } }
     .jx-cell:focus-visible { outline-offset: -4px; }
     .jx-cell .dir { display: flex; justify-content: space-between; font-size: 12px; line-height: 20px; color: var(--muted); }
     .jx-cell .dir small { font-size: 12px; color: var(--faint); }
     .jx-cell .star { align-self: center; text-align: center; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--fg); white-space: nowrap; }
     .jx-cell .star i { margin-left: 3px; font-style: normal; font-weight: 400; font-size: 12px; color: var(--wc); }
-    .jx-cell .tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; font-size: 12px; line-height: 20px; color: var(--tc); white-space: nowrap; }
+    .jx-cell .tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; min-height: 20px; margin: 0 -6px; font-size: 12px; line-height: 20px; color: var(--tc); white-space: nowrap; }
     .jx-cell .tags i { font-style: normal; }
     .jx-cell.ji { --tc: var(--lv); background: color-mix(in oklab, var(--lv) 9%, var(--bg-2)); }
     .jx-cell.best::after, .jx-cell.sel::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--lv); opacity: .7; pointer-events: none; }
@@ -74,7 +75,8 @@
     .fb-side b.ji, .fb-side b.best { color: var(--lv); } .fb-side b.xiong { color: var(--zhu); }
     .fb-side b.ji, .fb-side b.best, .fb-side b.xiong { white-space: nowrap; }
     .fb-side b.none { font-weight: 400; color: var(--muted); }
-    .jx-star { color: var(--wc) !important; }
+    .jx-nat .jx-star { color: var(--wc); }
+    .jx-nat > div:nth-child(5) { margin-top: 8px; }      /* 月命与本命隔开一点 */
     .jx-edge { margin-bottom: 4px; color: var(--zi-2); }
 
     /* ---------- 九星一览 ---------- */
@@ -107,15 +109,19 @@
     @media (max-width: 700px) {
       .jx-boards { grid-template-columns: minmax(0, 1fr); }
       .jx-grid { --h: 66px; margin: 0 -5px; }
-      .jx-cell { grid-template-rows: 1fr 16px; padding: 5px 7px 6px; }
+      .jx-cell { grid-template-rows: 1fr auto; padding: 5px 7px 6px; }
       .jx-cell .dir { position: absolute; top: 4px; left: 7px; right: 7px; line-height: 16px; }
       .jx-cell .star { line-height: 24px; padding-top: 10px; }
-      .jx-cell .tags { gap: 0 4px; line-height: 16px; }
+      .jx-cell .tags { gap: 0 4px; min-height: 16px; margin: 0 -4px; line-height: 16px; }
+      /* 三四样凶煞叠在一宫：省去「杀」字，排不下就两行 */
+      .jx-cell .many { line-height: 14px; }
       .jx-cell .many i { display: none; }
+      .jx-cell:has(.many) .star { padding-top: 0; }
       .jx-cell.best::after, .jx-cell.sel::before { inset: 2px; }
       #monthCard .jx-bhead { min-height: 32px; }
       .jx-allgrid { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (max-width: 350px) { .jx-cell .tags i { display: none; } }
   </style>
 </head>
 <body data-tool="jiuxing">
@@ -247,6 +253,7 @@ function renderWho() {
   const other = box.querySelector('label[data-k="other"]');
   if (other) other.addEventListener('click', () => { if (view.other && pick !== 'other') { pick = 'other'; render(); } });
   $('otherIn').addEventListener('change', () => {
+    if ($('otherIn').value && !inRange($('otherIn').value)) return;
     view.other = $('otherIn').value || ''; view.otherT = ''; $('otherTime').value = ''; saveView(); dropB();
     pick = view.other ? 'other' : defaultPick(); render();
   });
@@ -279,7 +286,7 @@ function renderNatal(W, N) {
       <div><dt></dt><dd>${x.sketch}</dd></div>`;
   };
   box.innerHTML = `<h3>${esc(W.name)}<small>${esc(W.when.replace('T', ' '))} 生 · ${N.gz}年${N.month}</small></h3>${edge ? `<p class="fb-fine jx-edge">${edge}</p>` : ''}
-    <dl class="fb-dl">${row('本命', N.honmei, `${N.Y} ${N.gz}年生 · ${N.lichun.n} ${JX.fmtT(N.lichun.t, N.tz, true)} 之后`, '看一生的大势与对外的样子，吉方以它为主')}
+    <dl class="fb-dl jx-nat">${row('本命', N.honmei, `${N.Y} ${N.gz}年生 · ${N.lichun.n} ${JX.fmtT(N.lichun.t, N.tz, true)} 之后`, '看一生的大势与对外的样子，吉方以它为主')}
     ${row('月命', N.getsumei, `${N.month}生 · ${N.jie.n} ${JX.fmtT(N.jie.t, N.tz, true)} 之后`, '看内在性情，也常用来看少年时；与本命同吉之方即最大吉方')}</dl>`;
 }
 
@@ -444,7 +451,10 @@ $('shareBtn').onclick = () => {
 };
 
 /* ================ 绑定 ================ */
-$('dateIn').addEventListener('change', () => go(parseYMD($('dateIn').value) || today()));
+// 键盘逐位填年份时会先成 0002、0020，出了范围的先不理；离开输入框还不对，就退回原来那天
+const inRange = s => s >= '1900-02-05' && s <= '2100-12-31';
+$('dateIn').addEventListener('change', () => { const v = $('dateIn').value; if (v && inRange(v)) go(parseYMD(v)); });
+$('dateIn').addEventListener('blur', () => { $('dateIn').value = ymd(target); });
 $('todayBtn').onclick = () => go(today());
 // 别的分页改了共享生辰或人名单：跟着换
 window.addEventListener('storage', e => {
@@ -453,7 +463,7 @@ window.addEventListener('storage', e => {
 
 // 网址可带 ?d=出行日 &b=出生（YYYY-MM-DD 或 YYYY-MM-DDTHH:MM）
 const Q = new URLSearchParams(location.search);
-const qd = parseYMD(Q.get('d')); if (qd) target = qd;
+const qd = parseYMD(Q.get('d')); if (qd) { const x = new Date(qd.y, qd.m - 1, qd.d); target = { y: x.getFullYear(), m: x.getMonth() + 1, d: x.getDate() }; }
 const qb = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?$/.exec(Q.get('b') || '');
 pick = defaultPick();
 if (qb) { view.other = qb[1]; view.otherT = qb[2] || ''; pick = 'other'; }
