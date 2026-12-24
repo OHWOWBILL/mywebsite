@@ -68,6 +68,11 @@
     refresh();
     return true;
   }
+  // 手机上输入区收成的那一行：水调歌头 · 毛滂体 · 平水韵
+  function foldSum() {
+    const f = PU[st.cur.tune][st.cur.fi];
+    if (window.Fabao) window.Fabao.sum([st.cur.tune, /字/.test(f[1]) ? f[0] + '体' : f[1], st.yun === 'ps' ? '平水韵' : '词林正韵', st.cur.title].filter(Boolean).join(' · '));
+  }
   function renderChips() {
     const list = [...new Set(st.recent.concat(DEFAULT_CHIPS))].filter(t => PU[t]).slice(0, 8);
     $('chips').innerHTML = list.map(t => `<button type="button" data-t="${esc(t)}" class="${t === st.cur.tune ? 'on' : ''}">${esc(t)}</button>`).join('');
@@ -82,6 +87,7 @@
     renderPu(chars);
     renderKey(chars);
     renderSide();
+    foldSum();
   }
   function cellCls(s, r, i) {
     const c = ['tc-c', 't-' + s.t];
@@ -109,7 +115,7 @@
       const cells = chunk.map(i => {
         const s = P.slots[i], r = R.res[i];
         const title = `${TC.where(P, i)} · 应${SNAME[s.t]}${TC.isRhyme(s.m) ? ' · ' + TC.MARK_TXT[s.m] : ''}`;
-        return `<button type="button" class="${cellCls(s, r, i)}" data-i="${i}" title="${esc(title)}"><i class="sym">${SYM[s.t]}</i><b class="ch">${esc(r.ch)}</b><s class="tn">${esc(toneTag(r))}</s></button>`;
+        return `<button type="button" class="${cellCls(s, r, i)}" data-i="${i}" title="${esc(title)}"><i class="sym">${SYM[s.t]}</i><b class="ch">${esc(r.ch)}</b><s class="tn${toneTag(r).length > 2 ? ' l' : ''}">${esc(toneTag(r))}</s></button>`;
       }).join('');
       const p = last.m ? `<span class="tc-p${TC.isRhyme(last.m) ? ' rh' : ''}"><b>${TC.PUNCT[last.m]}</b><small>${TC.MARK_TXT[last.m]}</small></span>` : '';
       return `<span class="tc-chunk">${cells}${p}</span>`;
@@ -122,8 +128,10 @@
   }
   function renderKey(chars) {
     const n = R.filled;
-    const parts = [`<span>${n} / ${P.n} 字</span>`];
-    if (n) {
+    const parts = [`<span>${n ? n + ' / ' : ''}${P.n} 字</span>`];
+    if (!n) {
+      parts.push(`<span>${P.slots.filter(s => s.m && s.m !== '/').length} 句</span>`, `<span>${P.slots.filter(s => TC.isRhyme(s.m)).length} 韵</span>`);
+    } else {
       parts.push(R.toneBad ? `<span class="bad">平仄不合 ${R.toneBad} 处</span>` : '<span class="ok">平仄皆合</span>');
       if (R.rhymeBad) parts.push(`<span class="bad">出韵 ${R.rhymeBad} 处</span>`);
       const main = R.groups.find(g => !g.ye && g.bu);
@@ -131,19 +139,18 @@
       if (R.unknown) parts.push(`<span>未收 ${R.unknown} 字</span>`);
     }
     $('keyLine').innerHTML = parts.join('<span class="sep">·</span>');
+    $('keyLine').classList.toggle('on', n > 0);      // 手机上：空谱与词牌同一行，填了字另起一行
   }
 
   // 右栏：字
   function renderSide() {
     const i = Math.min(curSlot, P.n - 1), s = P.slots[i], r = R.res[i];
     const role = TC.isRhyme(s.m) ? (s.m === ';' ? '叶韵' : '韵脚') : s.m === '/' ? '读' : s.m ? '句末' : '';
-    const filled = realCount($('txt').value);
-    let h = `<div class="tc-h"><h2>字</h2><small>${TC.where(P, i)}</small></div>`;
-    h += `<div class="big"><b class="${r.ok === false || (r.rhyme && r.rhyme.inBu === false) ? 'bad' : ''}">${esc(r.ch) || '　'}</b><div>此位应<em>${SNAME[s.t]}</em>${role ? '，为' + role : ''}<br>${r.ch ? verdict(r, s) : '尚未填字'}</div></div>`;
+    let h = `<h3>字<small>${TC.where(P, i)}</small></h3>`;
+    h += `<div class="big"><b class="${!r.ch ? 'no' : r.ok === false || (r.rhyme && r.rhyme.inBu === false) ? 'bad' : ''}">${esc(r.ch) || SYM[s.t]}</b><div>此位应<em>${SNAME[s.t]}</em>${role ? '，为' + role : ''}<br>${r.ch ? verdict(r, s) : '尚未填字'}</div></div>`;
     if (r.ch && r.reads.length) {
       h += '<ul class="tc-reads">' + r.reads.map(x => `<li><span class="${x.s === '入' ? 'ru' : x.s === '平' ? 'p' : ''}">${x.s}</span>平水韵 ${esc(x.y)} · 词林正韵${TC.BU_NAME(x.b)}</li>`).join('') + '</ul>';
-    } else if (r.ch) h += '<p class="tc-note">字表未收此字（繁体、异体请换通行简体再看）</p>';
-    else if (!filled) h += '<p class="tc-note">点谱上的格子直接打字，打满一格自动跳下一格；退格回删，← → 移格。</p>';
+    } else if (r.ch) h += '<p class="fb-fine">字表未收此字，繁体、异体请换通行简体</p>';
     $('ziBox').innerHTML = h;
     // 手机：输入框上方一行，免得往下翻
     const rd = r.reads.length ? [...new Set(r.reads.map(x => x.s + ' ' + x.y.replace(/^(上平|下平|上声|去声|入声)/, '') + '·' + TC.BU_NAME(x.b).replace('第', '').replace('部', '部')))].join('；') : '';
@@ -168,16 +175,16 @@
     const kind = g ? g.kind || 'p' : 'p';
     const ps = st.yun === 'ps';
     const sum = R.groups.length ? R.groups.map(x => (x.ye ? '叶' : x.kind === 'p' ? '平' : '仄') + ' ' + (ps && x.ym ? x.ym : x.bu ? TC.BU_NAME(x.bu) : '未定') + ' ' + x.idx.filter(k => R.res[k].ch).length + '/' + x.idx.length).join('　') : '此体无韵';
-    let h = `<div class="tc-h"><h2>韵</h2><small>${sum}</small></div>`;
+    let h = `<h3>韵<small>${sum}</small></h3>`;
     let list = '';
     if (ps) {
       const cur = yunBu || (g && g.ym) || '';
       const opts = YM.filter(y => kind === 'p' ? y.s === '平' : y.s !== '平');
-      h += `<div class="fb-row"><select id="buSel" aria-label="韵目">${cur ? '' : '<option value="" selected>选一韵看字</option>'}${opts.map(y => `<option value="${y.y}"${y.y === cur ? ' selected' : ''}>${y.y}</option>`).join('')}</select></div>`;
+      h += `<select id="buSel" aria-label="韵目">${cur ? '' : '<option value="" selected>选一韵看字</option>'}${opts.map(y => `<option value="${y.y}"${y.y === cur ? ' selected' : ''}>${y.y}</option>`).join('')}</select>`;
       if (cur) { const y = YM.find(x => x.y === cur); list = y ? y.c : ''; }
     } else {
       const bu = +yunBu || (g && g.bu) || 0;
-      h += `<div class="fb-row"><select id="buSel" aria-label="韵部">${Array.from({ length: 19 }, (_, k) => k + 1).filter(n => kind === 'p' ? n < 15 : true).map(n => `<option value="${n}"${n === bu ? ' selected' : ''}>${TC.BU_NAME(n)}${kind === 'p' ? ' 平声' : n >= 15 ? ' 入声' : ' 上去'}</option>`).join('')}${bu ? '' : '<option value="0" selected>选一部看字</option>'}</select></div>`;
+      h += `<select id="buSel" aria-label="韵部">${Array.from({ length: 19 }, (_, k) => k + 1).filter(n => kind === 'p' ? n < 15 : true).map(n => `<option value="${n}"${n === bu ? ' selected' : ''}>${TC.BU_NAME(n)}${kind === 'p' ? ' 平声' : n >= 15 ? ' 入声' : ' 上去'}</option>`).join('')}${bu ? '' : '<option value="0" selected>选一部看字</option>'}</select>`;
       if (bu && ZB[bu]) list = (kind === 'p' ? ZB[bu].p : ZB[bu].z) || '';
     }
     if (list) {
@@ -190,7 +197,7 @@
   // 右栏：稿本
   function renderGao() {
     const d = st.drafts;
-    let h = `<div class="tc-h"><h2>稿本</h2><small>只存在这台设备</small></div>`;
+    let h = `<h3>稿本<small>只存在这台设备</small></h3>`;
     h += d.length ? '<ul>' + d.map(x => {
       const first = hanChars(x.text).slice(0, 10).join('');
       const t = new Date(x.t);
@@ -361,8 +368,8 @@ ${rows.length ? rows.join('\n') : '无'}`;
     tuneIn.addEventListener('change', tryTune);
     tuneIn.addEventListener('input', () => { if (PU[tuneIn.value.trim()]) tryTune(); });
     tuneIn.addEventListener('keydown', e => { if (e.key === 'Enter') { const v = tuneIn.value.trim(); if (!PU[v]) { const hit = Object.keys(PU).find(k => k.includes(v)); if (hit) { tuneIn.value = hit; tryTune(); } else toast('谱里没有「' + v + '」'); } } });
-    $('chips').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) setTune(b.dataset.t); });
-    $('titleIn').addEventListener('input', e => { st.cur.title = e.target.value.trim(); save(); });
+    $('chips').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) { setTune(b.dataset.t); if (window.Fabao) window.Fabao.openFold(false); } });
+    $('titleIn').addEventListener('input', e => { st.cur.title = e.target.value.trim(); save(); foldSum(); });
     $('saveBtn').onclick = storeDraft;
     $('fmtBtn').onclick = () => {
       const chars = hanChars(ta.value);
