@@ -31,10 +31,12 @@
 .dy .fb-ph { min-height: 36px; }
 .dy-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; min-width: 0; font-size: 14px; color: var(--muted); }
 .dy-key .rule { font-size: 16px; color: var(--fg-2); }
-.dy-key .rule b { font-weight: 600; font-size: 20px; letter-spacing: .08em; color: var(--jin); }
+.dy-key .rule b { font-weight: 600; font-size: 20px; letter-spacing: 0; color: var(--jin); }
+.dy-key .rule i { font-style: normal; }
 
 /* ---------- 左蓍草台，右卦；格与格只隔一条细线 ---------- */
 .dy-body { display: grid; grid-template-columns: minmax(0, 1fr) 460px; margin: 0 -13px; border: solid var(--rule); border-width: 1px 0; }
+.dy:not(.done) .dy-body { border-bottom: 0; }
 .dy-tai, .dy-hex { padding: 14px 20px 16px; min-width: 0; }
 .dy-hex { border-left: 1px solid var(--rule); }
 
@@ -88,10 +90,11 @@
 
 /* ---------- 当读之辞 ---------- */
 .dy-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 44px; padding: 16px 0 8px; }
-.dy-ci { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: start; }
+.dy-ci { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; }
 .dy-ci:only-child { grid-column: 1 / -1; }
 .dy-ci .t { font-size: 14px; line-height: 32px; color: var(--fg-2); white-space: nowrap; }
 .dy-ci.bian .t { color: var(--zhu); }
+.dy-ci .t em { margin-left: 6px; font-style: normal; font-size: 12px; color: var(--muted); }
 .dy-ci .t small { display: block; font-size: 12px; line-height: 16px; color: var(--faint); }
 .dy-ci .o { font-size: 20px; line-height: 32px; text-wrap: pretty; }
 .dy-ci.ci2 .o { font-size: 16px; color: var(--fg-2); }
@@ -104,9 +107,10 @@
   .dy { --h: 9px; --p: 30px; --cut: 14px; --mk: 10px; --cols: 28px minmax(0, 1.7fr) 12px 44px minmax(0, 1fr); --gap: 8px; --sh: 148px; padding-top: 8px; }
   .dy .fb-ph { flex-wrap: wrap; gap: 0 4px; min-height: 40px; margin-bottom: 6px; }
   .dy-key { flex: 1; }
-  .done .dy-key { display: contents; }
-  .dy-key .rule { order: 5; flex: 1 0 100%; font-size: 14px; }
-  .dy-key .rule b { font-size: 20px; letter-spacing: 0; }
+  /* 几爻变与「复制」一行，怎么占另起一行；时刻在上面那一行摘要里 */
+  .done .dy-key, .dy-key .rule { display: contents; }
+  .dy-key .rule span { order: 5; flex: 1 0 100%; font-size: 14px; color: var(--fg-2); }
+  .dy-key .rule i, .dy-key .when { display: none; }
   .done #againBtn { display: inline-flex; }
   /* 卦在上，手在下；成了卦台子就收走 */
   .dy-body { grid-template-columns: minmax(0, 1fr); margin: 0 -5px; }
@@ -121,10 +125,11 @@
   .dy-yao .mk { left: calc(100% + 6px); }
   .dy-yao .v { font-size: 12px; }
   .dy-stage .num { font-size: 12px; }
+  .dy-stage .lab { top: 0; }
   .dy-cap { margin-top: 6px; }
   .dy-btns .fb-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; }
   .dy-read { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 0 4px; }
-  .dy-ci { grid-template-columns: 60px minmax(0, 1fr); }
+  .dy-ci { grid-template-columns: 70px minmax(0, 1fr); }
   .dy-ci .t, .dy-ci .o { line-height: 28px; }
   .dy-ci + .dy-ci { padding-top: 6px; border-top: 1px solid var(--rule); }
   .dy .fb-pf .fb-fine { order: -1; flex-basis: 100%; margin: 0 0 4px 14px; }
@@ -267,7 +272,7 @@ async function runBian(ids, b, yi, bi) {
   const yuL = L.slice(L.length - b.rl), yuR = R2.slice(R2.length - b.rr);
   row(L, 150, Math.min(4.6, 200 / L.length), 4, k => k >= L.length - b.rl ? 'yu' : '');
   row(R2, 330, Math.min(4.6, 200 / Math.max(1, R2.length)), 4, k => k >= R2.length - b.rr ? 'yu' : '');
-  cap('揲四', `四四数之，左余 <b>${b.rl}</b>，右余 <b>${b.rr}</b>`);
+  cap('揲四', `左余 <b>${b.rl}</b>，右余 <b>${b.rr}</b>`);
   await wait(tms * 2);
   // 归奇
   le = le.concat([g], yuL, yuR);
@@ -288,7 +293,7 @@ async function runYao(yi, y) {
   }
   vals[yi] = y.v; grown = yi;
   paintGua();
-  cap('', `三变余 <b>${y.rest}</b>，四除得 <b>${CN[y.v]}</b>，${DY.V_NAME[y.v]}`);
+  cap('', `余 <b>${y.rest}</b>，四除得<b>${CN[y.v]}</b>`);
   await wait(500 * phaseT(yi * 3));
 }
 async function start(step) {
@@ -318,7 +323,7 @@ function setBtns() {
 }
 function ready() {      // 备好四十九策，等人动手
   vals = []; res = null; le = []; layLe(); gather(Array.from({ length: 49 }, (_, i) => i));
-  setBtns(); paintGua(); cap('', ''); head('大衍之数五十，其用四十有九');
+  setBtns(); paintGua(); cap('', ''); head('大衍之数五十，其用四十有九'); sum();
 }
 $('goBtn').onclick = () => {
   if (running) { if (stepMode) { stepMode = false; setBtns(); if (waiter) { const w = waiter; waiter = null; w(); } } return; }
@@ -345,16 +350,17 @@ function show(r) {
   res = r;
   setBtns(); paintGua();
   $('names').innerHTML = `<h2>${nameHTML(r.ben.name)}</h2>` + (r.zhi ? `<h2 class="zhi"><small>之</small>${nameHTML(r.zhi.name)}</h2>` : '<h2 class="zhi jing">不变</h2>');
-  $('keyLine').innerHTML = `${castAt ? `<span>${F.fmt(castAt)}</span>` : ''}<span class="rule">${esc(r.rule).replace(/^([^：，]+)/, '<b>$1</b>')}</span>`;
+  $('keyLine').innerHTML = `${castAt ? `<span class="when">${F.fmt(castAt)}</span>` : ''}<span class="rule">${esc(r.rule).replace(/^([^：，]+)(.)(.*)$/, '<b>$1</b><i>$2</i><span>$3</span>')}</span>`;
+  sum();
   $('readBox').innerHTML = r.items.map((it, i) => {
     const bian = it.gua === r.ben.name && r.bian.some(k => T[r.ben.name] && T[r.ben.name].yao[k][0] === it.title);
-    return `<div class="dy-ci${bian ? ' bian' : ''}${r.main != null && r.main !== i ? ' ci2' : ''}"><div class="t">${esc(it.title.replace(/^[本之]卦/, ''))}<small>${esc(it.gua)}${r.main === i ? ' 为主' : ''}</small></div><p class="o">${esc(it.text)}</p></div>`;
+    return `<div class="dy-ci${bian ? ' bian' : ''}${r.main != null && r.main !== i ? ' ci2' : ''}"><div class="t">${esc(it.title.replace(/^[本之]卦/, ''))}${r.main === i ? '<em>为主</em>' : ''}<small>${esc(it.gua)}</small></div><p class="o">${esc(it.text)}</p></div>`;
   }).join('');
   // 白话：先是所占之辞，再是两卦的大意（所占就是卦辞的，不重一遍）
   const has = t => r.items.some(it => it.title === t);
-  $('bhBox').innerHTML = r.items.filter(it => it.plain).map(it => [it.title, it.plain])
+  $('bhBox').innerHTML = r.items.filter(it => it.plain).map(it => [it.title, it.plain, ' yi'])
     .concat(has('本卦卦辞') ? [] : [['本卦', r.ben.meaning]], !r.zhi || has('之卦卦辞') ? [] : [['之卦', r.zhi.meaning]])
-    .map(x => `<div class="r"><i>${esc(x[0])}</i><span>${esc(x[1])}</span></div>`).join('');
+    .map(x => `<div class="r${x[2] || ''}"><i>${esc(x[0])}</i><span>${esc(x[1])}</span></div>`).join('');
   const u = new URL(location.href); u.search = ''; u.searchParams.set('y', vals.join(''));
   if (castAt) u.searchParams.set('t', F.toLocalInput(castAt));
   history.replaceState(null, '', u.pathname + u.search.replace(/%3A/g, ':'));
@@ -364,7 +370,8 @@ const txt = () => DY.text(res, { ask: ask(), when: castAt ? F.fmt(castAt) : '' }
 $('copyBtn').onclick = () => { if (res) F.copy(txt(), '卦已复制'); };
 $('aiBtn').onclick = () => { if (res) F.askAI('大衍筮法', txt(), DY.RULES.map(r => `· ${r[0]}：${r[1]}`).join('\n')); };
 $('linkBtn').onclick = () => { if (res) F.copy(location.href, '此卦链接已复制'); };
-$('askIn').addEventListener('input', () => F.sum(ask() || '所问'));
+const sum = () => F.sum([ask() || '所问', res && castAt ? F.fmt(castAt) : ''].filter(Boolean).join(' · '));
+$('askIn').addEventListener('input', sum);
 $('shareBtn').onclick = () => {
   if (!res) return;
   const r = res;
@@ -373,7 +380,7 @@ $('shareBtn').onclick = () => {
 };
 
 /* ================ 开页 ================ */
-ready(); F.sum('所问');
+ready();
 const Q = new URLSearchParams(location.search), q = Q.get('y');
 if (q && /^[6-9]{6}$/.test(q)) {
   const t = Q.get('t') ? new Date(Q.get('t')) : null;      // 旧链接不带时刻，就不写时刻
