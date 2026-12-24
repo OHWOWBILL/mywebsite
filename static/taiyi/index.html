@@ -38,13 +38,14 @@
 .ty-ju #juName { font-size: 20px; font-weight: 600; letter-spacing: 0; color: var(--jin); }
 .ty-ju small { font-size: 14px; color: var(--fg-2); }
 .ty-ju .bad { font-size: 12px; }
+.ty-ju .bad i { font-style: normal; }
 .ty-ju #zhuLine { display: none; }
 
 /* ---------- 式盘：外圈十六神、内九宫，南在上；格与格只隔一条细线，线接到版框 ---------- */
 .ty-pan { --h: 108px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(var(--h), auto); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
 .ty-c { position: relative; display: grid; grid-template-rows: 20px 1fr; min-width: 0; padding: 10px 12px 8px; background: var(--bg-2); cursor: pointer; transition: background-color .16s; }
 .ty-c.pal { background: var(--bg-3); }
-.ty-c:hover { background: var(--bg-4); }
+@media (hover: hover) { .ty-c:not(.mid, .sel):hover { background: var(--bg-4); } }
 .ty-c:focus-visible { outline-offset: -3px; z-index: 2; }
 .ty-c.sel { background: linear-gradient(rgba(122, 91, 192, .2), rgba(122, 91, 192, .2)), var(--bg-2); }
 /* 内九宫的界：比格线深一层 */
@@ -59,6 +60,7 @@
 .ty-c .num { position: absolute; right: 12px; bottom: 8px; font-size: 12px; line-height: 18px; color: var(--faint); }
 /* 落在这一格的：名居中，格局小字挂在右边 */
 .ty-tags { display: grid; align-content: center; }
+.ty-tags:empty { display: none; }
 .ty-t { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; column-gap: 4px; font-style: normal; font-size: 16px; line-height: 20px; color: var(--fg-2); white-space: nowrap; }
 .ty-t b { grid-column: 2; font-weight: 500; }
 .ty-t sup { font-size: 12px; line-height: 1; vertical-align: baseline; color: var(--zhu); }
@@ -88,7 +90,9 @@
 .fb-side .ty-suan > div { grid-template-columns: 44px 36px minmax(0, 1fr); align-items: baseline; }
 .ty-suan > div + div { margin-top: 4px; }
 .ty-suan .n { font-size: 20px; line-height: 22px; }
-.ty-suan .n.s-定 { color: var(--fg); }
+.fb-side .ty-suan .s-主 { color: var(--zhu-c); } .fb-side .ty-suan .s-客 { color: var(--ke-c); }
+#qiLine .fine { display: inline-block; }
+#yaoBox .fine i { font-style: normal; white-space: nowrap; }
 .ty-suan .gen { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .ty-suan .gen > span { white-space: nowrap; }
 .ty-ge .k { font-size: 14px; color: var(--zhu); }
@@ -129,6 +133,8 @@
   .ty-ju { order: 5; flex: 1 1 100%; }
   .ty-ju #juName { font-size: 16px; }
   .ty-ju #zhuLine { margin-left: auto; }
+  /* 临交节气时让出「太乙某宫」，盘头仍是两行 */
+  .ty-ju .bad i, .ty-ju .bad:not([hidden]) + small { display: none; }
   .ty-pan { margin: 0 -5px; }
 }
 /* 手机竖屏：整张式盘连盘脚都在第一屏 */
@@ -141,6 +147,7 @@
   .ty-c .num { right: 5px; bottom: 4px; line-height: 16px; }
   .ty-t { grid-template-columns: auto 1fr; column-gap: 2px; font-size: 14px; line-height: 18px; }
   .ty-t b { grid-column: 1; }
+  .ty-t sup { min-width: 0; white-space: normal; line-height: 13px; }
   .ty-t.fu { font-size: 12px; }
   .ty-t.mu, .ty-t.da { font-size: 14px; line-height: 18px; }
   .ty-t.taiyi { font-size: 20px; line-height: 24px; }
@@ -149,7 +156,7 @@
   .ty-mid > div { display: grid; grid-template-columns: 24px auto; align-items: baseline; column-gap: 6px; }
   .ty-mid b { font-size: 20px; line-height: 24px; text-align: left; }
   .ty-c.mid .side { font-size: 12px; line-height: 18px; }
-  .ty-key { margin: 0 0 6px 14px; gap: 10px; }
+  .ty-key { gap: 10px; }
 }
 @media (max-width: 375px) {
   .ty-now .fb-seg button { padding: 0 4px; }
@@ -179,7 +186,7 @@
         <div class="fb-ph">
           <span class="fb-step" data-unit="时辰" id="step"></span>
           <button type="button" class="fb-btn ghost" id="nowBtn">此刻</button>
-          <div class="ty-ju" aria-live="polite"><b id="juName"></b><small id="juSub"></small><span class="bad" id="edgeWarn" hidden></span><span id="zhuLine"></span></div>
+          <div class="ty-ju" aria-live="polite"><b id="juName"></b><span class="bad" id="edgeWarn" hidden></span><small id="juSub"></small><span id="zhuLine"></span></div>
           <span class="end"></span>
           <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
         </div>
@@ -187,7 +194,7 @@
         <div class="fb-pf">
           <button type="button" class="fb-btn ghost" id="aiBtn">问 AI</button>
           <button type="button" class="fb-btn ghost" id="shareBtn">分享图</button>
-          <p class="fb-fine ty-key"><span><i class="k"></i>太乙</span><span class="s-主">主方</span><span class="s-客">客方</span><span class="x">格局</span><span>角上宫数</span></p>
+          <p class="fb-fine ty-key"><span><i class="k"></i>太乙</span><span class="s-主">主方</span><span class="s-客">客方</span><span class="x">格局</span></p>
         </div>
       </section>
 
@@ -388,24 +395,22 @@ const two = (k, v, k2, v2) => `<div class="two"><dt>${k}</dt><dd>${v}</dd><dt>${
 // 本计这一格从哪到哪；快到边上时 near 给盘头那一句
 function edge(c) {
   const M = c.M, d = +c.date, H = 3600e3;
-  let html, near = '';
+  let html, near = null;
   if (c.kind === 'year') {
     html = row('立春', `<b>${ymd(M.lichun.t)}</b> ${hm(M.lichun.t)} 起${M.lichunNext ? ` <span class="fine">至 ${ymd(M.lichunNext.t)} ${hm(M.lichunNext.t)}</span>` : ''}`);
-    if (M.lichunNext && M.lichunNext.t - d < 24 * H) near = '距立春不到一天，年计将换局';
-    if (d - M.lichun.t < 24 * H) near = '刚交立春，前一刻仍是上一年';
+    if (M.lichunNext && M.lichunNext.t - d < 24 * H) near = ['临交立春', '不到一天换年计'];
+    if (d - M.lichun.t < 24 * H) near = ['刚交立春', '年计已换'];
   } else if (c.kind === 'month') {
     html = row('节气', `<b>${M.jie.n}</b> ${md(M.jie.t)} 交${M.jieNext ? ` <span class="fine">${M.jieNext.n} ${md(M.jieNext.t)}</span>` : ''}`);
-    if (M.jieNext && M.jieNext.t - d < 12 * H) near = `距交${M.jieNext.n}不到半天，月计将换局`;
-    if (d - M.jie.t < 12 * H) near = `刚交${M.jie.n}，月计已换`;
+    if (M.jieNext && M.jieNext.t - d < 12 * H) near = ['临交' + M.jieNext.n, '不到半天换月计'];
+    if (d - M.jie.t < 12 * H) near = ['刚交' + M.jie.n, '月计已换'];
   } else if (c.kind === 'day') {
     html = row('换日', `夜 23 点${M.zhi ? ` <span class="fine">${M.yin ? '夏至后' : '冬至后'}</span>` : ''}`);
-    if (c.date.getHours() === 23) near = '子初已换次日';
+    if (c.date.getHours() === 23) near = ['子初已换日'];
   } else {
-    const s = (M.zi * 2 + 23) % 24;
-    html = row('时辰', `<b>${ZHI_HOUR[M.zi]}时</b> ${pad(s)}:00–${pad((s + 2) % 24)}:00`) +
-      row('节气', `<b>${M.zhi.n}</b> ${md(M.zhi.t)} 起${M.yin ? '阴' : '阳'}遁${M.zhiNext ? ` <span class="fine">${M.zhiNext.n} ${md(M.zhiNext.t)} 换${M.yin ? '阳' : '阴'}遁</span>` : ''}`);
-    if (M.zhiNext && M.zhiNext.t - d < 2 * H) near = `两小时内交${M.zhiNext.n}，将换${M.yin ? '阳' : '阴'}遁`;
-    if (d - M.zhi.t < 2 * H) near = `刚交${M.zhi.n}，已换${M.yin ? '阴' : '阳'}遁`;
+    html = row('节气', `<b>${M.zhi.n}</b> ${md(M.zhi.t)} 起${M.yin ? '阴' : '阳'}遁${M.zhiNext ? ` <span class="fine">${M.zhiNext.n} ${md(M.zhiNext.t)} 换${M.yin ? '阳' : '阴'}遁</span>` : ''}`);
+    if (M.zhiNext && M.zhiNext.t - d < 2 * H) near = ['临交' + M.zhiNext.n, `两小时内换${M.yin ? '阳' : '阴'}遁`];
+    if (d - M.zhi.t < 2 * H) near = ['刚交' + M.zhi.n, `已换${M.yin ? '阴' : '阳'}遁`];
   }
   return { html, near };
 }
@@ -414,7 +419,7 @@ function yaoHTML(c) {
   return row(TY.KIND_JI[c.kind], `<b>${TY.fmtN(c.ji)}</b>${c.kind === 'year' ? ` <span class="fine">统宗 ${TY.fmtN(c.ji - TY.EPOCH.nian + 10153917)}</span>` : ''}`) +
     row('纪元', `第${cn(c.jiNo)}纪 · ${c.yuan}元 <span class="fine">入纪第${cn(c.ruJi)}${u}</span>`) +
     row('局', `<b>${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局</b> <span class="fine">${c.gz}${u}</span>`) +
-    row('太乙', `<b>${gname(c.T)}</b> ${TY.GONG[c.T].dir} <span class="fine">入宫第${cn(c.ruGong)}${u} · ${c.li} · ${c.help === '主' ? '地内助主' : '天外助客'}${c.jue ? ' · ' + c.jue : ''}</span>`) +
+    row('太乙', `<b>${gname(c.T)}</b> ${TY.GONG[c.T].dir} <span class="fine">${[`入宫第${cn(c.ruGong)}${u}`, c.li, c.help === '主' ? '地内助主' : '天外助客', c.jue].filter(Boolean).map(x => `<i>${x}</i>`).join(' · ')}</span>`) +
     row('文昌', `<b>${posN(c.wc)}</b> <span class="fine">主目</span>${st(c.st.wc)}`) +
     row('始击', `<b>${posN(c.sj)}</b> <span class="fine">客目</span>${st(c.st.sj)}`) +
     two('定目', `<b>${posN(c.dm)}</b>`, TY.KIND_SUI[c.kind], `<b>${TY.RING[c.ts]}</b>`) +
@@ -456,7 +461,8 @@ function render() {
   $('juName').textContent = ju;
   $('juSub').textContent = `太乙${gname(c.T)}`;
   $('zhuLine').textContent = M.pillars.join(' ');
-  $('edgeWarn').hidden = !e.near; $('edgeWarn').textContent = e.near;
+  $('edgeWarn').hidden = !e.near; $('edgeWarn').title = e.near ? e.near.join('，') : '';
+  $('edgeWarn').innerHTML = e.near ? e.near[0] + (e.near[1] ? `<i>，${e.near[1]}</i>` : '') : '';
   $('whenTxt').textContent = `${F.fmt(date)} 周${WEEK[date.getDay()]} · ${ZHI_HOUR[M.zi]}时`;
   $('pillars').innerHTML = M.pillars.map((v, i) => `<div><small>${'年月日时'[i]}</small>${[...v].map(z => `<b data-w="${WX[z]}">${z}</b>`).join('')}</div>`).join('');
   $('qiLine').innerHTML = e.html;
@@ -568,7 +574,8 @@ $('aiBtn').onclick = () => F.askAI('太乙神数', plain(), RULES_TEXT);
 $('shareBtn').onclick = () => {
   const c = cur, u = new URL(location.href);
   u.search = ''; u.searchParams.set('t', F.toLocalInput(date)); u.searchParams.set('ji', view.kind);
-  F.share({ title: `${KN[c.kind]} · ${F.fmt(date)}`, url: u.toString(), key: `${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局 · 太乙在${gname(c.T)} · ${KN[c.kind]}` });
+  F.share({ title: `${KN[c.kind]} · ${F.fmt(date)}`, url: u.toString(), key: `${c.yin ? '阴遁' : '阳遁'}${cn(c.k)}局 · 太乙在${gname(c.T)} · ${KN[c.kind]}`,
+    lines: [...document.querySelectorAll('#bhBox .r')].map(r => [r.children[0].textContent, r.children[1].textContent.replace(/\s+/g, ' ').trim()]) });
 };
 // 网址可带 ?t=2026-11-04T15:30（时刻）&ji=year|month|day|hour（或 年/月/日/时）
 const Q = new URLSearchParams(location.search);
