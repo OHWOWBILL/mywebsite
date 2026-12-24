@@ -414,6 +414,26 @@ auditHtmlAssets('yanli/index.html', [
   ['/qizheng/qz-perspective.js', '/yanli/retrospect.js']
 ]);
 
+// —— 四柱按哪种时间：只听八字页那个真太阳时开关（网址 sun=1），没写按关算 ——
+// 八字、合参、七政同用 bazi.js 起四柱；紫微自有一份真太阳时，两家逐例对时支：时辰交界、东八区以外、夏令时都有
+global.self = global;
+const BZ = require('../../static/bazi/bazi.js'), ZW = require('../../static/ziwei/ziwei.js');
+const qzHtml = fs.readFileSync(path.join(STATIC_DIR, 'qizheng/index.html'), 'utf8');
+check(/lon: view\.sun \? \+view\.lon : null/.test(qzHtml), '七政页：关着真太阳时，经度不传给八字引擎');
+check(/view\.sun = q\.get\('d'\) \? q\.get\('sun'\) === '1'/.test(qzHtml), '七政页：网址没写 sun=1 按关算');
+[
+  // 时刻、时区、经度、夏令时，钟表时支，真太阳时时支
+  ['1991-05-07T08:50', 9, 139.69, 0, '辰', '巳'], ['1991-05-07T08:36', 9, 139.69, 0, '辰', '辰'], ['1988-07-15T13:05', 8, 121.47, 1, '午', '午'],
+  ['1990-08-08T00:20', 8, 116.4, 1, '子', '亥'], ['2001-07-04T13:02', -5, -74, 1, '午', '午'], ['1979-12-31T23:40', 0, -0.13, 0, '子', '子'],
+  ['1995-01-01T00:10', 10, 151.21, 1, '子', '子'], ['2010-03-21T05:01', 5.5, 77.21, 0, '卯', '寅'], ['2000-02-29T17:00', 8, 87.62, 0, '酉', '未'],
+  ['1966-11-03T18:50', 8, 121.56, 0, '酉', '戌'], ['1975-10-10T23:00', -3, -58.38, 0, '子', '亥'], ['1993-07-01T00:59', 1, 2.35, 1, '子', '子'],
+  ['2024-07-10T03:01', -8, -118.24, 1, '丑', '丑'], ['1999-08-11T15:20', 12, 174.76, 0, '申', '未']
+].forEach(([w, tz, lon, dst, off, on]) => {
+  const [y, mo, d, h, mi] = w.split(/\D/).map(Number), z = l => ZW.ZHI[BZ.chart({ male: true, zi: 'next', y, mo, d, h, mi, tz, dst: !!dst, lon: l }).pillars[3].zhi];
+  const std = new Date(y, mo - 1, d, h - dst, mi), zw = t => ZW.ZHI[ZW.timeIndexOf(t.getHours()) % 12];
+  eq([z(null), zw(std), z(lon), zw(ZW.solarClock(std, lon, tz).date)], [off, off, on, on], `${w} 时支：钟表${off}、真太阳时${on}，八字与紫微两家相同`);
+});
+
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);
 
