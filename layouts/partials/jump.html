@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <title>{{ .title }} · {{ site.Title }}</title>
-<link rel="canonical" href="{{ $to | absURL }}">
+<link rel="canonical" href="{{ index (split $to "#") 0 | absURL }}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <script>var u=new URL({{ $to }},location.href);if(location.search)u.search=location.search;location.replace(u)</script>
