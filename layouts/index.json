@@ -10,7 +10,7 @@
   {{- $row := dict
     "title" (.Title | emojify | safeJS)
     "section" ($section.Title | emojify | safeJS)
-    "summary" ((cond (and .IsPage .Params.book) .Description .Summary) | safeJS)
+    "summary" ((.Description | default .Summary) | safeJS)
     "content" ((cond (and .IsPage .Params.book) "" .Plain) | safeJS)
     "permalink" .RelPermalink
     "externalUrl" .Params.externalUrl

@@ -311,11 +311,13 @@ function executeQuery(term) {
   }
 }
 
-// 网址带 ?q=字词 时直接打开问路（旧「寻物」页 /seek/?q=字词 会转到 /posts/?q=字词）
+// /posts/?q=字词 直接打开问路；q 空着就只打开（首页「寻物」用它，旧「寻物」页 /seek/?q=字词 也转到这里）
 (function () {
   var q = new URLSearchParams(location.search).get("q");
-  if (!q || location.pathname !== "/posts/") return;
+  if (q === null || location.pathname !== "/posts/") return;
   displaySearch();
-  input.value = q;
-  executeQuery(q);
+  if (q) {
+    input.value = q;
+    executeQuery(q);
+  }
 })();

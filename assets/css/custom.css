@@ -59,8 +59,6 @@
 
   /* 旧名沿用（短代码里还在用），统一指到新色板 */
   --qj-line:    var(--ge-rule);
-  --qj-paper-0: var(--ge-fg);
-  --qj-paper-2: var(--ge-muted);
   --qj-paper-3: var(--ge-muted);
   --qj-zhu:     var(--zi);
   --qj-zhu-2:   var(--ge-zi);
@@ -127,12 +125,13 @@ h1, h2, h3, h4,
   --tw-prose-invert-quotes: var(--ge-fg-2);
   --tw-prose-invert-quote-borders: var(--zi);
   --tw-prose-invert-hr: var(--ge-rule);
+  --tw-prose-invert-code: var(--ge-fg);
 }
 
 .prose h1, .prose h2, .prose h3, #single_header h1 { font-weight: 600; }
-.prose h1, .prose h2 { font-size: 1.25rem; line-height: 1.6; }
-.prose h2 { margin-top: 2.2em; margin-bottom: .8em; }
-.prose h3, .prose h4 { font-size: 1em; line-height: 1.6; }
+.prose :is(h1, h2):not(.not-prose *) { font-size: 1.25rem; line-height: 1.6; }
+.prose h2:not(.not-prose *) { margin-top: 2.2em; margin-bottom: .8em; }
+.prose :is(h3, h4):not(.not-prose *) { font-size: 1em; line-height: 1.6; }
 
 /* 分隔线：一条细线 */
 .prose hr {
@@ -492,8 +491,6 @@ h1, h2, h3, h4,
   line-height: 1.7;
 }
 
-.qj-head .qj-boards { margin-top: 1rem; }
-
 .qj-tally {
   font-size: .875rem;
   color: var(--ge-muted);
@@ -525,11 +522,6 @@ h1, h2, h3, h4,
   color: var(--ge-zi);
   border: 1px solid rgba(169, 148, 224, .55);
   border-radius: 3px;
-}
-
-.qj-seal-dim {
-  color: var(--ge-muted);
-  border-color: var(--ge-rule);
 }
 
 .qj-sec-name {
@@ -621,6 +613,10 @@ h1, h2, h3, h4,
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* 文末一行小注（万法归一、书架） */
+.qj-note { margin: 3rem 0 0; padding-top: .9rem; border-top: 1px solid var(--ge-rule); font-size: .875rem; color: var(--ge-muted); }
+.qj-note a { color: var(--ge-zi); text-underline-offset: 3px; }
 
 .qj-new {
   float: right;
@@ -1214,8 +1210,8 @@ html.qj-noscroll { overflow: hidden; }
   scrollbar-color: var(--ge-rule) transparent;
 }
 .article-content.qj-vert > * { margin-block: 0 1.4em; }
-.article-content.qj-vert h1 { font-size: 1.75rem; }
-.article-content.qj-vert h1, .article-content.qj-vert h2, .article-content.qj-vert h3 { margin-block: .4em 1.2em; }
+.prose .article-content.qj-vert > h1 { font-size: 1.75rem; }
+.prose .article-content.qj-vert > :is(h1, h2, h3) { margin-block: .4em 1.2em; }
 .article-content.qj-vert img { max-height: 70%; max-width: none; width: auto; margin-block: 0 1em; }
 .article-content.qj-vert blockquote { border-left: 0; border-top: 2px solid var(--zi); padding: 1em 0 0; }
 .article-content.qj-vert ul, .article-content.qj-vert ol { padding: 1.4em 0 0; }
