@@ -1,0 +1,323 @@
+/* =========================================================
+   寓意格物台 · 案头思想仪器样式（static/yuyicao/yuyicao.css）
+   严格沿用潜蛟阁紫夜色板（无游戏化徽章、分数与弹窗感）
+   ========================================================= */
+:root {
+  --bg:       #17131F;
+  --bg-2:     #1E1828;
+  --bg-3:     #241D31;
+  --rule:     #30283F;
+  --rule-2:   #3E3452;
+  --fg:       #EDEBF2;
+  --fg-2:     #CFCAD9;
+  --muted:    #A39DB0;
+  --faint:    #9089A0;
+  --zi:       #7A5BC0;
+  --zi-2:     #A994E0;
+  --zi-soft:  rgba(122, 91, 192, .16);
+  --jin:      #D9AE4E;
+  --jin-soft: rgba(217, 174, 78, .12);
+  --zhu:      #E07A62;
+  --zhu-soft: rgba(224, 122, 98, .13);
+  --lv:       #8DBF97;
+  --lv-soft:  rgba(141, 191, 151, .13);
+  --qing:     #7FA3D6;
+
+  --font-title: "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif;
+  --font-body:  "LXGW WenKai TC", "Kaiti SC", "STKaiti", var(--font-title);
+  --font-num:   "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --r-sm: 6px;
+  --r:    10px;
+  --r-lg: 14px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+body {
+  background-image:
+    radial-gradient(ellipse 920px 380px at 14% -8%, rgba(122, 91, 192, .14), transparent 68%),
+    radial-gradient(ellipse 680px 300px at 88% 0%, rgba(217, 174, 78, .06), transparent 65%);
+  overflow-x: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+button { border: none; background: none; cursor: pointer; }
+a { color: var(--zi-2); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--zi-2); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* 顶栏 */
+.yy-top {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(23, 19, 31, .9);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+.yy-top-in {
+  max-width: 1220px; margin: 0 auto;
+  padding: 10px 24px;
+  display: flex; align-items: center; gap: 16px;
+}
+.yy-brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.yy-back {
+  font-size: 13px; color: var(--muted); white-space: nowrap;
+  padding: 5px 10px; border: 1px solid var(--rule); border-radius: var(--r-sm);
+  transition: color .2s, border-color .2s;
+}
+.yy-back:hover { color: var(--fg); border-color: var(--zi); text-decoration: none; }
+.yy-title {
+  font-family: var(--font-title); font-size: 18px; font-weight: 700; letter-spacing: .16em;
+  display: flex; align-items: baseline; gap: 8px; white-space: nowrap;
+}
+.yy-title small { font-size: 11px; font-weight: 400; color: var(--jin); letter-spacing: .18em; }
+
+.yy-nav {
+  display: flex; gap: 4px; margin-left: auto;
+  overflow-x: auto; scrollbar-width: none; min-width: 0;
+}
+.yy-nav::-webkit-scrollbar { display: none; }
+.yy-nav-btn {
+  padding: 7px 14px; border-radius: var(--r-sm);
+  font-family: var(--font-title); font-size: 13.5px; letter-spacing: .12em;
+  color: var(--muted); white-space: nowrap; flex-shrink: 0;
+  border: 1px solid transparent; transition: all .2s var(--ease);
+}
+.yy-nav-btn:hover { color: var(--fg); background: var(--bg-3); }
+.yy-nav-btn.on { color: var(--fg); background: var(--bg-3); border-color: var(--rule-2); box-shadow: inset 0 -2px 0 var(--jin); }
+
+/* 主舞台 */
+.yy-main {
+  max-width: 1220px; margin: 0 auto;
+  padding: 20px 24px 72px;
+}
+.yy-intro {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px;
+  padding: 11px 16px; margin-bottom: 18px;
+  background: var(--bg-2); border: 1px solid var(--rule); border-radius: var(--r);
+  font-size: 13.5px; color: var(--fg-2);
+}
+.yy-intro strong { color: var(--jin); font-weight: 600; }
+.yy-intro-note { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+
+.yy-subtabs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+}
+.yy-pill {
+  padding: 6px 14px; border-radius: 99px;
+  font-family: var(--font-title); font-size: 13px; letter-spacing: .08em;
+  color: var(--muted); background: var(--bg-2); border: 1px solid var(--rule);
+  transition: all .18s var(--ease);
+}
+.yy-pill:hover { color: var(--fg); border-color: var(--rule-2); }
+.yy-pill.on { color: var(--fg); background: var(--zi-soft); border-color: var(--zi); }
+
+.yy-grid-2 {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 18px;
+  align-items: start;
+}
+.yy-grid-eq {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  align-items: start;
+}
+.yy-grid-3 {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+  align-items: stretch;
+}
+.yy-card {
+  background: var(--bg-2); border: 1px solid var(--rule); border-radius: var(--r-lg);
+  padding: 18px 20px; min-width: 0;
+}
+.yy-card-hd {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+}
+.yy-card-hd h2, .yy-card-hd h3 {
+  font-family: var(--font-title); font-size: 16px; font-weight: 600; letter-spacing: .12em;
+}
+.yy-muted { color: var(--muted); font-size: 13px; }
+
+/* 状态签 */
+.yy-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 99px; font-size: 12px; letter-spacing: .06em;
+  white-space: nowrap;
+}
+.yy-tag.fit { background: var(--lv-soft); color: var(--lv); border: 1px solid rgba(141,191,151,.36); }
+.yy-tag.mismatch { background: var(--zi-soft); color: var(--zi-2); border: 1px solid rgba(169,148,224,.32); }
+.yy-tag.danger { background: var(--zhu-soft); color: var(--zhu); border: 1px solid rgba(224,122,98,.38); }
+.yy-tag.gold { background: var(--jin-soft); color: var(--jin); border: 1px solid rgba(217,174,78,.38); }
+
+/* 原文引证 */
+.yy-ref {
+  margin-top: 14px; padding: 12px 14px;
+  background: var(--bg-3); border-left: 3px solid var(--jin);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.yy-ref q {
+  display: block; quotes: none;
+  font-family: var(--font-title); font-size: 13.8px; line-height: 1.85; color: var(--fg);
+  margin-bottom: 6px;
+}
+.yy-ref-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; color: var(--muted);
+}
+.yy-ref-meta a { color: var(--jin); white-space: nowrap; }
+
+.yy-note-box {
+  margin-top: 12px; padding: 12px 14px; border-radius: var(--r-sm);
+  font-size: 13.8px; line-height: 1.78;
+  background: var(--bg-3); border: 1px solid var(--rule-2); color: var(--fg-2);
+}
+.yy-note-box strong { color: var(--fg); display: block; margin-bottom: 4px; font-family: var(--font-title); font-size: 14.5px; letter-spacing: .08em; }
+.yy-note-box.fit { border-color: rgba(141,191,151,.36); background: var(--lv-soft); }
+.yy-note-box.fit strong { color: var(--lv); }
+.yy-note-box.danger { border-color: rgba(224,122,98,.38); background: var(--zhu-soft); }
+.yy-note-box.danger strong { color: var(--zhu); }
+
+/* —— 仪器一：格物沙盘 —— */
+.gw-svg-frame {
+  background: #130F1A; border: 1px solid var(--rule); border-radius: var(--r);
+  padding: 10px;
+}
+.gw-svg-frame svg { width: 100%; height: auto; display: block; }
+.gw-btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.gw-zone-btn, .gw-method-btn {
+  padding: 7px 12px; border-radius: var(--r-sm); font-size: 13px;
+  background: var(--bg-3); border: 1px solid var(--rule); color: var(--fg-2);
+  transition: all .18s var(--ease); text-align: left;
+}
+.gw-zone-btn:hover, .gw-method-btn:hover { border-color: var(--zi-2); color: var(--fg); }
+.gw-zone-btn.on { border-color: var(--jin); background: var(--jin-soft); color: var(--fg); }
+.gw-method-btn.on { border-color: var(--zi); background: var(--zi-soft); color: var(--fg); }
+.gw-slider-row { margin-bottom: 14px; }
+.gw-slider-row label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 13px; color: var(--fg-2); margin-bottom: 5px;
+}
+.gw-slider-row label b { color: var(--jin); font-family: var(--font-num); font-size: 13px; }
+.gw-slider-row input[type=range] { width: 100%; accent-color: var(--zi); }
+.gw-slider-hints { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); margin-top: 2px; }
+.gw-ctrl-lbl { font-family: var(--font-title); font-size: 12.5px; letter-spacing: .12em; color: var(--muted); margin-bottom: 6px; }
+.gw-toggle-row { display: flex; gap: 8px; margin: 10px 0 14px; }
+.gw-toggle-btn {
+  flex: 1; padding: 7px 10px; border-radius: var(--r-sm); font-size: 13px;
+  background: var(--bg-3); border: 1px solid var(--rule); color: var(--muted);
+}
+.gw-toggle-btn.on { background: var(--jin-soft); border-color: rgba(217,174,78,.5); color: var(--jin); }
+.gw-metrics {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;
+}
+.gw-metric {
+  background: var(--bg-3); border: 1px solid var(--rule); border-radius: var(--r-sm);
+  padding: 8px 10px; text-align: center;
+}
+.gw-metric small { display: block; font-size: 11px; color: var(--muted); }
+.gw-metric strong { font-family: var(--font-num); font-size: 20px; color: var(--fg); }
+
+/* —— 仪器二：平行病程分岔图 —— */
+.tl-svg-wrap {
+  background: #130F1A; border: 1px solid var(--rule); border-radius: var(--r);
+  padding: 12px; overflow-x: auto; margin-bottom: 14px;
+}
+.tl-svg-wrap svg { width: 100%; min-width: 580px; height: auto; display: block; }
+.tl-scrubber {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 14px; margin-bottom: 16px;
+  background: var(--bg-3); border: 1px solid var(--rule); border-radius: var(--r);
+}
+.tl-scrubber input[type=range] { flex: 1; accent-color: var(--jin); }
+.tl-scrubber b { font-family: var(--font-title); color: var(--jin); white-space: nowrap; font-size: 14px; }
+.tl-track-card {
+  background: var(--bg-3); border: 1px solid var(--rule); border-radius: var(--r);
+  padding: 14px 15px; display: flex; flex-direction: column; gap: 8px;
+}
+.tl-track-card.gold { border-color: rgba(217,174,78,.5); background: rgba(217,174,78,.05); }
+.tl-track-card.warn { border-color: rgba(169,148,224,.4); }
+.tl-track-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.tl-track-hd h3 { font-family: var(--font-title); font-size: 14px; letter-spacing: .06em; }
+.tl-track-card.gold .tl-track-hd h3 { color: var(--jin); }
+.tl-track-node { font-family: var(--font-title); font-size: 15.5px; color: var(--fg); }
+.tl-kv { font-size: 12.8px; color: var(--fg-2); line-height: 1.65; }
+.tl-kv b { color: var(--muted); font-weight: 400; margin-right: 4px; }
+.tl-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tl-post-chip {
+  font-size: 12.5px; padding: 4px 10px; border: 1px solid rgba(169,148,224,.38);
+  border-radius: var(--r-sm); color: var(--zi-2); background: var(--zi-soft);
+}
+
+/* —— 仪器四：《议病式》折叠 + 反证逻辑树 —— */
+.lg-fold-list { display: flex; flex-direction: column; gap: 8px; }
+.lg-fold-item {
+  border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--bg-3); overflow: hidden;
+}
+.lg-fold-item summary {
+  list-style: none; cursor: pointer; padding: 9px 12px;
+  font-family: var(--font-title); font-size: 13.5px; color: var(--zi-2); letter-spacing: .06em;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.lg-fold-item summary::-webkit-details-marker { display: none; }
+.lg-fold-item summary::after { content: "展開"; font-size: 11px; color: var(--faint); }
+.lg-fold-item[open] summary::after { content: "收合"; }
+.lg-fold-item p { padding: 0 12px 10px; font-size: 13.5px; color: var(--fg); line-height: 1.7; }
+.lg-claim {
+  padding: 10px 14px; border-radius: var(--r-sm); margin-bottom: 10px;
+  background: var(--bg-3); border: 1px dashed var(--rule-2); font-family: var(--font-title); font-size: 14.5px; color: var(--fg);
+}
+.lg-cond-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.lg-cond {
+  text-align: left; width: 100%; padding: 11px 14px; border-radius: var(--r-sm);
+  background: var(--bg-3); border: 1px solid var(--rule); transition: all .18s var(--ease);
+}
+.lg-cond:hover { border-color: var(--zi-2); }
+.lg-cond.refutes { border-left: 3px solid var(--lv); }
+.lg-cond.supports { border-left: 3px solid var(--zhu); background: var(--zhu-soft); }
+.lg-cond-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+.lg-cond-top b { font-family: var(--font-title); font-size: 14px; }
+.lg-cond-top em { font-style: normal; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--rule-2); color: var(--muted); white-space: nowrap; }
+.lg-cond.refutes .lg-cond-top em { color: var(--lv); border-color: rgba(141,191,151,.35); }
+.lg-cond.supports .lg-cond-top em { color: var(--zhu); border-color: rgba(224,122,98,.4); }
+.lg-cond p { font-size: 12.8px; color: var(--fg-2); line-height: 1.55; }
+.lg-verdict {
+  padding: 13px 15px; border-radius: var(--r-sm); font-size: 14px; line-height: 1.75;
+}
+.lg-verdict.refuted { background: var(--lv-soft); border: 1px solid rgba(141,191,151,.38); }
+.lg-verdict.partial { background: var(--jin-soft); border: 1px solid rgba(217,174,78,.38); }
+.lg-verdict.confirmed { background: var(--zhu-soft); border: 1px solid rgba(224,122,98,.38); }
+
+/* —— 仪器五：微象横切对照台 —— */
+.cr-summary {
+  padding: 12px 16px; margin-bottom: 16px;
+  background: var(--bg-2); border: 1px solid var(--rule); border-left: 3px solid var(--jin);
+  border-radius: 0 var(--r) var(--r) 0; font-size: 14px; color: var(--fg-2); line-height: 1.8;
+}
+.cr-card {
+  background: var(--bg-2); border: 1px solid var(--rule); border-radius: var(--r-lg);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+}
+.cr-card h3 { font-family: var(--font-title); font-size: 15.5px; color: var(--jin); letter-spacing: .08em; }
+.cr-row { font-size: 13.5px; color: var(--fg-2); line-height: 1.65; }
+.cr-row b { color: var(--muted); font-weight: 400; font-size: 12px; display: block; letter-spacing: .1em; margin-bottom: 1px; }
+.cr-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 12.5px; }
+
+@media (max-width: 920px) {
+  .yy-grid-2, .yy-grid-eq, .yy-grid-3 { grid-template-columns: 1fr; }
+  .yy-top-in { flex-wrap: wrap; padding: 10px 16px; }
+  .yy-nav { order: 3; width: 100%; margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .yy-main { padding: 14px 14px 56px; }
+  .yy-title { font-size: 16px; }
+  .gw-metrics { grid-template-columns: 1fr; }
+}

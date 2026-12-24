@@ -5,6 +5,11 @@ description: "医案随笔 · 寓意草第二案（下）"
 categories: ["医"]
 series: "寓意草"
 series_order: 3
+guji:
+  - book: yu-yi-cao
+    at: "005-005"
+  - book: yu-yi-cao
+    at: "005-009"
 ---
 
 ## 前言
