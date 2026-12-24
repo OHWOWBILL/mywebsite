@@ -1,33 +1,45 @@
-/* 七政圆盘的样子：七政（/qizheng/）、合参（/hecan/）共用；画法见 wheel.js */
+/* 七政圆盘的样子：七政（/qizheng/）、校时、合参（/hecan/）共用；画法见 wheel.js */
 [data-w="木"]{--wc:var(--wx-mu)} [data-w="火"]{--wc:var(--wx-huo)} [data-w="土"]{--wc:var(--wx-tu)} [data-w="金"]{--wc:var(--wx-jin)} [data-w="水"]{--wc:var(--wx-shui)}
 /* 圆盘：南上东左，午在上、卯在左 */
-.qz-wheel{width:100%;max-width:640px;margin:0 auto;aspect-ratio:1}
+.qz-wheel{width:100%;max-width:640px;margin:0 auto;aspect-ratio:1;container-type:inline-size}
 .qz-wheel svg{width:100%;height:100%;display:block;overflow:visible}
+.qz-wheel text{font-family:var(--font-title);text-anchor:middle;dominant-baseline:central}
 .qz-wheel .ring{fill:none;stroke:var(--rule-2);stroke-width:1}
 .qz-wheel .seg{stroke:var(--rule-2);stroke-width:1}
 .qz-wheel .xbg{opacity:.09}
 .qz-wheel .xbg.x0{fill:var(--qing)} .qz-wheel .xbg.x1{fill:var(--wx-shui)} .qz-wheel .xbg.x2{fill:var(--wx-jin)} .qz-wheel .xbg.x3{fill:var(--zhu)}
 .qz-wheel .xbg.x1{opacity:.05}
-.qz-wheel .xn{font-family:var(--font-title);font-size:15px;font-weight:600;fill:var(--fg-2);text-anchor:middle;dominant-baseline:central}
+.qz-wheel .xn{font-size:16px;font-weight:600;fill:var(--fg-2)}
 .qz-wheel .xn.on{fill:var(--jin)}
-.qz-wheel .xl{font-family:var(--font-title);font-size:9.5px;fill:var(--faint);text-anchor:middle;dominant-baseline:central}
+.qz-wheel .xl{font-size:10.5px;fill:var(--faint)}
 .qz-wheel .gbg{fill:transparent}
 .qz-wheel .gbg.ming{fill:rgba(217,174,78,.1)}
 .qz-wheel .gbg.shen{fill:rgba(122,91,192,.12)}
-.qz-wheel .gz{font-family:var(--font-title);font-size:20px;font-weight:600;fill:var(--fg);text-anchor:middle;dominant-baseline:central}
-.qz-wheel .gc{font-family:var(--font-title);font-size:10px;fill:var(--faint);text-anchor:middle;dominant-baseline:central}
-.qz-wheel .gh{font-family:var(--font-title);font-size:11.5px;fill:var(--muted);text-anchor:middle;dominant-baseline:central;letter-spacing:.05em}
+.qz-wheel .gz{font-size:20px;font-weight:600;fill:var(--fg)}
+.qz-wheel .gc{font-size:10.5px;fill:var(--faint)}
+.qz-wheel .gh{font-size:12.5px;fill:var(--muted)}
 .qz-wheel .gh.ming{fill:var(--jin);font-weight:600}
 .qz-wheel .gh.shen{fill:var(--zi-2)}
+.qz-wheel .gz.ming,.qz-wheel .gh.ming,.qz-wheel .st{paint-order:stroke;stroke:var(--bg-2);stroke-width:4px;stroke-linejoin:round}      /* 命度线从字后面过 */
 .qz-wheel .tick{stroke:var(--muted);stroke-width:.6;opacity:.5}
-.qz-wheel .st{font-family:var(--font-title);font-size:19px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:var(--wc,var(--fg));cursor:pointer}
+.qz-wheel .st{font-size:20px;font-weight:600;fill:var(--wc,var(--fg));cursor:pointer}
 .qz-wheel .st.yu{font-weight:400}
-.qz-wheel .sd{font-family:var(--font-mark);font-size:9.5px;fill:var(--muted);text-anchor:middle;dominant-baseline:central}
-.qz-wheel .sr{font-family:var(--font-title);font-size:9.5px;fill:var(--zhu);text-anchor:middle;dominant-baseline:central}
+.qz-wheel .sd{font-size:11px;fill:var(--muted)}
+.qz-wheel .sr{font-size:10.5px;fill:var(--zhu)}
 .qz-wheel .pin{stroke:var(--muted);stroke-width:.8}
 .qz-wheel .asc{stroke:var(--jin);stroke-width:1.6}
-.qz-wheel .ascl{font-family:var(--font-title);font-size:11px;fill:var(--jin);text-anchor:middle;dominant-baseline:central;letter-spacing:.1em}
+.qz-wheel .ascl{font-size:12px;fill:var(--jin)}
 .qz-wheel .inner{fill:var(--bg);stroke:var(--rule-2)}
-.qz-wheel .c1{font-family:var(--font-title);font-size:13px;fill:var(--faint);text-anchor:middle;letter-spacing:.2em}
-.qz-wheel .c2{font-family:var(--font-title);font-size:22px;font-weight:600;fill:var(--jin);text-anchor:middle;letter-spacing:.1em}
-.qz-wheel .c3{font-family:var(--font-title);font-size:13px;fill:var(--fg-2);text-anchor:middle;letter-spacing:.08em}
+.qz-wheel .c1{font-size:13px;fill:var(--faint);letter-spacing:.2em}
+.qz-wheel .c2{font-size:24px;font-weight:600;fill:var(--jin);letter-spacing:.08em}
+.qz-wheel .c3{font-size:13px;fill:var(--fg-2)}
+/* 画得小的时候（手机）：只留宿、宫、星的名，度数看下面的表；最小的字也有十来个像素 */
+@container (max-width:460px){
+  .qz-wheel .xl,.qz-wheel .gc,.qz-wheel .sd,.qz-wheel .sr,.qz-wheel .sh,.qz-wheel .ascl{display:none}
+  .qz-wheel .xn{font-size:20px}
+  .qz-wheel .gz{font-size:24px}
+  .qz-wheel .gh{font-size:19px}
+  .qz-wheel .st{font-size:25px}
+  .qz-wheel .c1,.qz-wheel .c3{font-size:19px}
+  .qz-wheel .c2{font-size:32px}
+}
