@@ -70,11 +70,12 @@
 .ty-t.zhu { color: var(--zhu-c); }
 .ty-t.ke { color: var(--ke-c); }
 /* 中宫写三算 */
-.ty-c.mid { grid-template-rows: none; place-content: center; justify-items: center; row-gap: 2px; padding: 8px; background: var(--bg-3); cursor: default; }
+.ty-c.mid { grid-template-rows: none; place-content: center; justify-items: center; row-gap: 1px; padding: 4px 8px; background: var(--bg-3); cursor: default; }
 .ty-mid { display: grid; grid-template-columns: repeat(3, minmax(28px, auto)); column-gap: 12px; text-align: center; }
 .ty-mid small { display: block; font-size: 12px; line-height: 18px; color: var(--faint); }
 .ty-mid b { display: block; font-size: 28px; line-height: 34px; font-weight: 500; }
 .ty-c.mid .side { font-size: 14px; line-height: 20px; }
+.ty-c.mid .ty-t.da { display: none; }   /* 大将入中五，参将必同在：只留「主将 杜」一句，翻动时盘高不跳 */
 
 .ty-key { display: flex; align-items: center; gap: 12px; margin-left: auto; white-space: nowrap; }
 .ty-key span { display: inline-flex; align-items: center; gap: 4px; }
@@ -139,7 +140,7 @@
 }
 /* 手机竖屏：整张式盘连盘脚都在第一屏 */
 @media (max-width: 700px) {
-  .ty-pan { --h: 98px; }
+  .ty-pan { --h: 104px; }
   .ty-c { grid-template-rows: 18px 1fr; padding: 6px 4px 5px 6px; }
   .ty-c.ty::after { inset: 2px; }
   .ty-c .nm { gap: 2px; font-size: 14px; line-height: 18px; }
@@ -151,11 +152,11 @@
   .ty-t.fu { font-size: 12px; }
   .ty-t.mu, .ty-t.da { font-size: 14px; line-height: 18px; }
   .ty-t.taiyi { font-size: 20px; line-height: 24px; }
-  .ty-c.mid { padding: 4px 2px; }
+  .ty-c.mid { row-gap: 0; padding: 3px 2px; }
   .ty-mid { grid-template-columns: auto; row-gap: 0; }
   .ty-mid > div { display: grid; grid-template-columns: 24px auto; align-items: baseline; column-gap: 6px; }
-  .ty-mid b { font-size: 20px; line-height: 24px; text-align: left; }
-  .ty-c.mid .side { font-size: 12px; line-height: 18px; }
+  .ty-mid b { font-size: 20px; line-height: 22px; text-align: left; }
+  .ty-c.mid .side, .ty-c.mid .ty-t { font-size: 12px; line-height: 16px; }
   .ty-key { gap: 10px; }
 }
 @media (max-width: 375px) {
