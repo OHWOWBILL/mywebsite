@@ -5,7 +5,7 @@
      { op: 'p', id, t, name, rel, birth: { when, male, tz, lon, lat, sun, dst, city }, gone, note }  一个人
      { op: 'e', id, t, pid, kind: 'qian'|'jie'|'yu', at, due, text, li, tags: [], lei, chart: { tool, url, sum }, verdict, vnote, made, k }  一条纪事：一事一条
      { op: 'e', id, t, pid, kind: 'yj', scope: 'yj', cid, dim, text, li, tags: [] }                         一条原局特征，挂在点评 cid 名下；tags 是用到的几家，没标的哪家都看得到
-     { op: 'c', id, t, pid, who, ws, wr, gj, xi, ji, zong }                                                 一份点评（旺衰、旺弱、格局、喜、忌、总结）
+     { op: 'c', id, t, pid, tag, who, ws, wr, gj, xi, ji, dsz, ssz, mz, hua, zong }                           一份点评：tag 是哪家的，几栏见 PING，zong 是总纲
      { op: 'd', id, t, pid, tag, text }                                                                  原始拆盘草稿，一人一家一份
      { op: 'x', id, t }                                                                                  删去某人、某条或某份点评
    一条纪事分三层：text 是「事／断」（发生了什么、断定会发生什么），li 是「理」（依据），vnote 是「验」（事后实况）；哪一层都可以空。
@@ -35,11 +35,14 @@
   ];
   var LEI_N = {}; LEI.forEach(function (x) { LEI_N[x.k] = x.n; });
   var VERDICT = { ying: '应', ban: '半应', wei: '未应' };
-  var JX = { ji: '吉', xiong: '凶', ping: '平' };
+  var JX = { ji: '吉', ping: '平', xiong: '凶' };
   // 原局特征的现成标签（也可自己写）
   var DIMS = ['心性', '人际', '婚姻', '财官', '六亲', '健康', '相貌'];
   // 点评的几栏
-  var PING = [{ k: 'ws', n: '旺衰' }, { k: 'wr', n: '旺弱' }, { k: 'gj', n: '格局' }, { k: 'xi', n: '喜' }, { k: 'ji', n: '忌' }];
+  var PING = [{ k: 'ws', n: '旺衰' }, { k: 'wr', n: '旺弱' }, { k: 'gj', n: '格局' }, { k: 'xi', n: '喜' }, { k: 'ji', n: '忌' },
+    { k: 'dsz', n: '大十字' }, { k: 'ssz', n: '三巨头' }, { k: 'mz', n: '命主' }, { k: 'hua', n: '四化' }];
+  // 各家点评摆哪几栏；旺弱与旺衰是一回事，不再单给，早先写过的照样显示
+  var PING_SYS = { bazi: ['gj', 'ws', 'xi', 'ji'], qizheng: ['gj', 'mz', 'xi', 'ji'], xingpan: ['dsz', 'ssz'], ziwei: ['gj', 'hua'] };
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -423,9 +426,10 @@
   function say(m) { if (root.Fabao && root.Fabao.toast) root.Fabao.toast(m); }
   var fileText = function (box) { return JSON.stringify({ iv: box.iv, data: box.data }) + '\n'; };
 
-  function Store() { this.key = null; this.files = []; this.ops = []; this.S = merge([]); this.subs = []; this.bad = 0; }
+  function Store() { this.key = null; this.files = []; this.ops = []; this.S = merge([]); this.subs = []; this.bad = 0; this.st = null; this.q = Promise.resolve(); }
   Store.prototype.on = function (f) { this.subs.push(f); };
-  Store.prototype.emit = function () { var S = this.S; this.subs.forEach(function (f) { f(S); }); };
+  // soft：就地编辑存下的，数据换新了，但画面不必马上重画
+  Store.prototype.emit = function (soft) { var S = this.S; this.subs.forEach(function (f) { f(S, !!soft); }); };
   // 本机记住的钥匙；没有就返回 false
   Store.prototype.useSaved = function () {
     var raw = ls(KEY_LS), self = this;
@@ -453,8 +457,54 @@
           return open(self.key, f).then(function (L) { L.forEach(function (o) { o._f = f.n; o._p = f.pending; self.ops.push(o); }); }, function () { self.bad++; });
         }));
       })
-      .then(function () { self.S = merge(self.ops); self.emit(); return self.S; });
+      .then(function () { if (self.st) self.putStaged(); self.adopt(); self.S = merge(self.ops); self.emit(); return self.S; });
   };
+  /* 就地编辑：改一格存一次，全攒在同一个文件里先放本机；停笔 IDLE 毫秒再封口送仓库，免得一句话一个提交 */
+  var IDLE = 15000, STALE = 60000;
+  Store.prototype.putStaged = function () {
+    var st = this.st;
+    this.ops = this.ops.filter(function (o) { return o._f !== st.n; }).concat(Object.keys(st.ops).map(function (id) { var o = st.ops[id]; o._f = st.n; o._p = true; return o; }));
+  };
+  Store.prototype.stage = function (newOps) {
+    var self = this;
+    if (!self.st) self.st = { n: fileName(), ops: {} };
+    var st = self.st;
+    newOps.forEach(function (o) { o.t = Math.max(Date.now(), ((self.S.byId[o.id] || {}).t || 0) + 1); st.ops[o.id] = o; });
+    self.putStaged(); self.S = merge(self.ops);
+    self.q = self.q.then(function () { return seal(self.key, Object.keys(st.ops).map(function (id) { return strip(st.ops[id]); })); }).then(function (box) {
+      var pend = lsJ(PEND_LS, {}); if (st.done) return;
+      box.draft = Date.now(); pend[st.n] = box; ls(PEND_LS, JSON.stringify(pend));
+    });
+    clearTimeout(self.tick); self.tick = setTimeout(function () { self.flush(); }, IDLE);
+    self.emit(true);
+    return self.q;
+  };
+  Store.prototype.flush = function () {
+    var self = this, st = self.st;
+    clearTimeout(self.tick);
+    if (!st) return self.q;
+    self.st = null;
+    return (self.q = self.q.then(function () { st.done = true; return self.closeDraft(st.n); }));
+  };
+  // 封口：有钥匙就送，没有就留在「未入簿」里等人送
+  Store.prototype.closeDraft = function (n) {
+    var pend = lsJ(PEND_LS, {}), box = pend[n];
+    if (!box || !box.draft) return;
+    delete box.draft; ls(PEND_LS, JSON.stringify(pend));
+    if (this.token()) return this.send(n, box);
+    this.emit();
+  };
+  // 别的标签页写到一半就关了，留下的那一份由这里接着送
+  Store.prototype.adopt = function () {
+    var self = this, pend = lsJ(PEND_LS, {}), wait = false;
+    Object.keys(pend).forEach(function (n) {
+      if (!pend[n].draft || (self.st && self.st.n === n)) return;
+      if (Date.now() - pend[n].draft > STALE) self.q = self.q.then(function () { return self.closeDraft(n); }); else wait = true;
+    });
+    clearTimeout(self.tack); if (wait) self.tack = setTimeout(function () { self.adopt(); }, STALE + 5000);
+  };
+  // 还没送出去的有几份（正在写的不算）
+  Store.prototype.unsent = function () { var P = lsJ(PEND_LS, {}); return Object.keys(P).filter(function (n) { return !P[n].sent && !P[n].draft; }).length; };
   Store.prototype.pending = function () { return lsJ(PEND_LS, {}); };
   Store.prototype.token = function (v) { if (arguments.length) ls(TOK_LS, v || null); return ls(TOK_LS) || ''; };
   // 一次落笔 = 一个文件；先存本机（未入簿），再送仓库
@@ -472,11 +522,16 @@
   Store.prototype.send = function (name, box) {
     var self = this, t = self.token();
     if (t) {
+      // 一份一份送：同一条分支上两个提交撞在一起，GitHub 会退回后到的
+      return (self.line = (self.line || Promise.resolve()).then(function () { return put(1); }));
+    }
+    function put(again) {
       return fetch('https://api.github.com/repos/' + REPO + '/contents/' + DIR + name + '.json', {
         method: 'PUT',
         headers: { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: '命簿 · 添一笔', content: btoa(fileText(box)), branch: 'main' })
       }).then(function (r) {
+        if (r.status === 409 && again) return new Promise(function (f) { setTimeout(f, 1500); }).then(function () { return put(0); });
         if (r.ok) { self.markSent(name); say('已入簿，一两分钟后各设备可见'); return true; }
         say(r.status === 401 || r.status === 403 || r.status === 404 ? 'GitHub 钥匙不认（过期或没给读写权限），这笔先存本机' : '没送到 GitHub（' + r.status + '），这笔先存本机');
         self.emit(); return false;
@@ -498,9 +553,12 @@
     this.emit();
   };
   Store.prototype.resend = function () {
-    var self = this, pend = lsJ(PEND_LS, {});
-    return Object.keys(pend).filter(function (n) { return !pend[n].sent; })
-      .reduce(function (p, n) { return p.then(function () { return self.send(n, pend[n]); }); }, Promise.resolve());
+    var self = this;
+    return self.flush().then(function () {
+      var pend = lsJ(PEND_LS, {});
+      return Object.keys(pend).filter(function (n) { return !pend[n].sent && !pend[n].draft; })
+        .reduce(function (p, n) { return p.then(function () { return self.send(n, pend[n]); }); }, Promise.resolve());
+    });
   };
   Store.prototype.pendingText = function () {
     var P = lsJ(PEND_LS, {});
@@ -508,7 +566,7 @@
   };
   function strip(o) { var c = {}; Object.keys(o).forEach(function (k) { if (k[0] !== '_') c[k] = o[k]; }); return c; }
 
-  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, parseDraft: parseDraft, tagsIn: tagsIn, hasTag: hasTag, proofs: proofs, leiOf: leiOf, byAt: byAt,
+  var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, PING_SYS: PING_SYS, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, parseDraft: parseDraft, tagsIn: tagsIn, hasTag: hasTag, proofs: proofs, leiOf: leiOf, byAt: byAt,
     uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
     merge: merge, matchBirth: matchBirth, flowOf: flowOf, flowLabel: flowLabel, monthDays: monthDays, yearNotes: yearNotes, monthNotes: monthNotes, dayNotes: dayNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;

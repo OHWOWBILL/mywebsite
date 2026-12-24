@@ -2,10 +2,10 @@
    命簿 · 盘旁簿记（window.MB）
    ---------------------------------------------------------
    命部各件的盘上、盘下显示「当前这个人」在命簿里的点评与笔记，就地可添可改；
-   「记一笔」「点评」两张表单也在这里，命簿页 /tongcan/ 与各盘用的是同一份。
+   「记一笔」的弹窗、点评的就地活页也在这里，命簿页 /tongcan/ 与各盘用的是同一份。
    别的页不必自己引本文件：Fabao.book() 会取齐脚本、开簿，返回 MB（没解过禁制的设备得 null）。
      MB.mount(容器, { tool, tags, birth, up })  birth：() => 生辰，默认命部当前的人；up：「移到盘上」时用的另一个容器
-     MB.entry(记录或 null, 预设)、MB.item(记录, { when, foot })、MB.ping(人, 点评或 null)、MB.paste(人, 标签)、MB.person(生辰)、MB.store
+     MB.entry(记录或 null, 预设)、MB.item(记录, { when, foot })、MB.ping(人, 点评或 null, 哪家)、MB.paste(人, 标签)、MB.person(生辰)、MB.store
    盘上换选大运流年时调 Fabao.focus({ dy, y, ym, day })，簿记里相应的几笔会亮，「记一笔」也预填到那里。
    ========================================================= */
 (function () {
@@ -22,7 +22,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 无
 const ST = new TC.Store();
 let S = ST.S;
 const MB = window.MB = { store: ST };
-ST.on(s => { S = s; if (window.Fabao && Fabao.people.extra) Fabao.people.extra(s.people); });
+ST.on((s, soft) => { S = s; if (soft) later(); if (window.Fabao && Fabao.people.extra) Fabao.people.extra(s.people); });
 const write = ops => ST.write(ops);
 MB.personOf = id => S.people.find(p => p.id === id) || null;
 MB.person = b => TC.matchBirth(S.people, b || (window.Fabao && Fabao.birth.page()));
@@ -79,28 +79,165 @@ function itemHTML(e, o) {
     (yu ? `<span class="sp"></span><span class="it-v" role="group" aria-label="验证">${vb('', '未验')}${vb('ying', '应')}${vb('ban', '半应')}${vb('wei', '未应')}</span>` : '');
   return `<article class="it${yu ? ' yu' : ''}${o.on ? ' on' : ''}">${head ? `<div class="it-h">${head}</div>` : ''}` +
     (shi ? layer(yu ? '断' : '事', 'shi', 'edit', e.id, shi) : '') + (e.li ? layer('理', 'li', 'li', e.id, e.li) : '') +
-    (ed ? `<div class="it-fb"><textarea data-fb aria-label="事后实况" placeholder="后来实际怎样（可空）">${esc(ed.note)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="vno">不改了</button><button type="button" class="fb-btn primary" data-mb="vgo">入簿</button></div></div>`
+    (ed ? `<div class="it-fb"><textarea data-fb aria-label="事后实况" placeholder="实况">${esc(ed.note)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="vno">取消</button><button type="button" class="fb-btn primary" data-mb="vgo">入簿</button></div></div>`
       : yu && e.vnote ? layer('验', 'yan', 'vnote', e.id, e.vnote) : '') +
     `<div class="it-f">${e.li ? '' : `<button type="button" class="addli" data-mb="li" data-id="${id}">＋ 补写理法</button>`}${yu && e.verdict && !e.vnote && !ed ? `<button type="button" data-mb="vnote" data-id="${id}">＋ 补写实况</button>` : ''}${canSplit(shi) ? `<button type="button" data-mb="split" data-id="${id}">拆成几条</button>` : ''}${tags ? `<span>${tags}</span>` : ''}${o.foot || ''}</div></article>`;
 }
-// 一份点评：几栏总断，下面一条条原局特征
-const tagLine = o => (o.tags || []).map(t => TC.TAG_N[t]).filter(Boolean).join(' · ');
+/* ================ 点评：就地写的活页 ================
+   不开弹窗，写的时候盘一直看得见。哪一格都直接打字，离开或停手一秒就存（ST.stage 先存本机，停笔十几秒并成一个文件送仓库）。
+   可写的格子带 data-f（哪一栏）与 data-id（哪条记录）；正在写时整块不重画，放下笔再画。 */
+const CE = (() => { const d = document.createElement('div'); try { d.contentEditable = 'plaintext-only'; return 'plaintext-only'; } catch (e) { return 'true'; } })();
+const cell = (o, k, cls, ph, one) => `<span class="ce ${cls}" contenteditable="${CE}" role="textbox"${one ? ' data-one' : ' aria-multiline="true"'} aria-label="${ph}" data-ph="${ph}" data-f="${k}" data-id="${esc(o.id)}" spellcheck="false">${esc(o[k])}</span>`;
+let nC = null, nF = null;          // 刚添、还没落过笔的一份点评、一条特征
+let held = 0, down = false;
+const typing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('[data-f], [data-ytx], [data-yat], [data-fb]')); };
+MB.hold = box => { if (!typing() || !box.contains(document.activeElement)) return false; held = held || 1; return true; };
+function later() { clearTimeout(held); held = setTimeout(calm, 250); }
+function calm() {
+  if (typing() || down) return;
+  held = 0;
+  if (nF) nF = null;               // 空着就离开的新卡片，收掉
+  ST.emit();
+}
+document.addEventListener('pointerdown', ev => { down = true; if (ev.target.closest && ev.target.closest('[data-keep]')) ev.preventDefault(); }, true);
+document.addEventListener('mousedown', ev => { if (ev.target.closest && ev.target.closest('[data-keep]')) ev.preventDefault(); }, true);      // 点标签、体系时光标不离开正文
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { down = false; if (held) later(); }, true));
+const recOf = id => S.byId[id] || (nC && nC.id === id ? nC : nF && nF.id === id ? nF : null);
+const blankC = c => !c.zong && !TC.PING.some(k => c[k.k]);
+function putRec(o, d) {
+  const isNew = !S.byId[o.id], n = Object.assign(TC.strip(o), d), ops = [];
+  if (!isNew) n.made = o.made || o._t0;
+  if (nC && nC.id === n.id) nC = n;
+  if (nF && nF.id === n.id) nF = n;
+  if (n.op === 'c') { if (isNew && blankC(n)) return; ops.push(n); if (isNew) nC = null; }
+  else {
+    if (isNew && !n.text && !n.li) return;
+    if (nC && nC.id === n.cid) { ops.push(nC); nC = null; }
+    ops.push(n); if (isNew) nF = null;
+  }
+  ST.stage(ops);
+}
+function saveCell(el) {
+  clearTimeout(el._t);
+  if (!el._d) return;
+  el._d = false;
+  const o = recOf(el.dataset.id), v = el.innerText.replace(/\u00a0/g, ' ').replace(/\s+$/, '');
+  if (o && (o[el.dataset.f] || '') !== v) putRec(o, { [el.dataset.f]: v });
+}
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (!el.matches || !el.matches('[data-f]')) return;
+  if (!el.innerText.trim()) el.textContent = '';          // 删空后浏览器会留一个换行，占位字就出不来
+  el._d = true; clearTimeout(el._t); el._t = setTimeout(() => saveCell(el), 1000);
+});
+// 正在写的那张卡：光标一离开不马上收，等重画时再收。不然按下鼠标的一刻页面变矮，要点的按钮就挪开了
+document.addEventListener('focusin', ev => { const c = ev.target.closest && ev.target.closest('.fc'); if (c) c.classList.add('act'); });
+document.addEventListener('focusout', ev => { if (!ev.target.matches) return; if (ev.target.matches('[data-f]')) { saveCell(ev.target); later(); } else if (held) later(); });
+document.addEventListener('keydown', ev => {
+  const el = ev.target;
+  if (!el.matches || !el.matches('[data-f]') || ev.isComposing) return;
+  if (ev.key === 'Escape') el.blur();
+  else if (ev.key === 'Enter' && el.hasAttribute('data-one')) {
+    ev.preventDefault();
+    const L = [...el.closest('.pg').querySelectorAll('[data-f]')], nx = L[L.indexOf(el) + 1];
+    if (nx) caretEnd(nx); else el.blur();
+  }
+});
+if (CE === 'true') document.addEventListener('paste', ev => {
+  if (!ev.target.closest || !ev.target.closest('[data-f]')) return;
+  ev.preventDefault(); document.execCommand('insertText', false, ev.clipboardData.getData('text/plain'));
+});
+function caretEnd(el) {
+  el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' });
+  const s = window.getSelection(); s.selectAllChildren(el); s.collapseToEnd();
+}
+document.addEventListener('click', ev => { const k = ev.target.closest && ev.target.closest('.pp'); if (k && !ev.target.closest('.ce')) caretEnd(k.querySelector('.ce')); });      // 点「格局」二字也能写
+function focusCell(id, k, box) {
+  const el = [...(box && box.isConnected ? box : document).querySelectorAll(`[data-f="${k}"]`)].find(x => x.dataset.id === id);
+  if (el) caretEnd(el);
+}
+
+// 一份点评属哪家：写明了的照写明的；早先没写的看名下特征，再看题名，都没有当八字
+function sysOf(c) {
+  if (c.tag) return c.tag;
+  const n = {}; S.feats.forEach(f => { if (f.cid === c.id) (f.tags || []).forEach(t => { n[t] = (n[t] || 0) + 1; }); });
+  const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0], t = TC.TAGS.find(x => (c.who || '').includes(x.n));
+  return t ? t.k : top || 'bazi';
+}
+MB.comments = (pid, tag) => S.comments.concat(nC && !S.byId[nC.id] ? [nC] : []).filter(c => c.pid === pid && (!tag || c === nC || sysOf(c) === tag || S.feats.some(f => f.cid === c.id && (f.tags || []).includes(tag))));
+
 let yEd = null;          // 正在写现实印证：{ fid, at, text }
 // 特征名下的印证：一行一件，日子在前
 function proofHTML(f) {
-  const id = esc(f.id), ed = yEd && yEd.fid === f.id ? yEd : null;
-  return TC.proofs(S, f.id).map(e => `<div class="it-r yan pf"><b>${esc(TC.flowLabel(e) || TC.fmtAt(e.at) || '时日未详')}</b><div data-mb="edit" data-id="${esc(e.id)}" title="点一下改写">${esc(TC.shi(e) || e.li)}${e._p ? ' <span class="tc-np">未入簿</span>' : ''}</div></div>`).join('') +
-    (ed ? `<div class="it-fb"><input type="date" data-yat min="1800-01-01" max="2199-12-31" aria-label="哪一天" value="${esc(ed.at)}"><textarea data-ytx aria-label="现实印证" placeholder="这条在现实里落到了什么事上">${esc(ed.text)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="yno">不记了</button><button type="button" class="fb-btn primary" data-mb="ygo">入簿</button></div></div>`
-      : `<div class="it-f">${f.li ? '' : `<button type="button" class="addli" data-mb="featli" data-id="${id}">＋ 补写理法</button>`}<button type="button" data-mb="proof" data-id="${id}">＋ 记一条现实印证</button>${tagLine(f) ? `<span>${tagLine(f)}</span>` : ''}</div>`);
+  const ed = yEd && yEd.fid === f.id ? yEd : null;
+  return TC.proofs(S, f.id).map(e => `<div class="it-r yan pf"><b>${esc(TC.flowLabel(e) || TC.fmtAt(e.at) || '时日未详')}</b><div data-mb="edit" data-id="${esc(e.id)}">${esc(TC.shi(e) || e.li)}</div></div>`).join('') +
+    (ed ? `<div class="it-fb"><input type="date" data-yat min="1800-01-01" max="2199-12-31" aria-label="日期" value="${esc(ed.at)}"><textarea data-ytx aria-label="现实印证" placeholder="现实印证">${esc(ed.text)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="yno">取消</button><button type="button" class="fb-btn primary" data-mb="ygo">入簿</button></div></div>` : '');
+}
+const np = o => o._p ? '<span class="tc-np">未入簿</span>' : '';
+const X = (act, id, n) => `<button type="button" class="x" data-mb="${act}" data-id="${esc(id)}" aria-label="${n}" title="${n}">×</button>`;
+function featHTML(f) {
+  const id = esc(f.id), t = f.tags || [];
+  return `<article class="fc"><div class="fc-h">${cell(f, 'dim', 'fc-l', '标签', true)}${np(f)}<span class="sp"></span>${X('fdel', f.id, '删去这条')}</div>` +
+    (f.dim ? '' : `<div class="tg fc-d">${TC.DIMS.map(d => `<button type="button" data-keep data-mb="fdim" data-v="${d}" data-id="${id}">${d}</button>`).join('')}</div>`) +
+    cell(f, 'text', 'fc-x', '象') + cell(f, 'li', 'fc-li', '理法') + proofHTML(f) +
+    `<div class="fc-f">${S.byId[f.id] && !(yEd && yEd.fid === f.id) ? `<button type="button" data-mb="proof" data-id="${id}">＋ 现实印证</button>` : ''}<span class="sp"></span><span class="fc-t" role="group" aria-label="体系">${TC.TAGS.map(x => `<button type="button" data-keep data-mb="ftag" data-v="${x.k}" data-id="${id}" aria-pressed="${t.includes(x.k)}">${x.n}</button>`).join('')}</span></div></article>`;
 }
 // tag：只看用到这一家的特征
 function pingHTML(c, tag) {
-  const id = esc(c.id), L = S.feats.filter(f => f.cid === c.id && TC.hasTag(f, tag));
-  return `<div class="pg-h" data-mb="ping" data-id="${id}" title="点一下改写"><b>${esc(c.who || '点评')}</b>${c._p ? '<span class="tc-np">未入簿</span>' : ''}${TC.PING.filter(k => c[k.k]).map(k => `<span><i>${k.n}</i>${esc(c[k.k])}</span>`).join('') || '<span><i>旺衰、格局、喜忌未写</i></span>'}</div>` +
-    (c.zong ? `<article class="it">${layer('总', 'shi', 'ping', c.id, c.zong)}<div class="it-f"><button type="button" data-mb="split" data-id="${id}">拆成几条特征</button></div></article>` : '') +
-    L.map(f => `<article class="it"><div class="it-h"><span class="lei">${esc(f.dim || '特征')}</span>${f._p ? '<span class="tc-np">未入簿</span>' : ''}</div>${f.text ? layer('象', 'shi', 'feat', f.id, f.text) : ''}${f.li ? layer('理', 'li', 'featli', f.id, f.li) : ''}${proofHTML(f)}</article>`).join('') +
-    `<button type="button" class="pg-add" data-mb="featnew" data-id="${id}">＋ 记一条原局特征</button>`;
+  const id = esc(c.id), sys = sysOf(c), L = S.feats.filter(f => f.cid === c.id && TC.hasTag(f, tag)).concat(nF && nF.cid === c.id && !S.byId[nF.id] ? [nF] : []);
+  const has = TC.PING.filter(k => c[k.k]), em = TC.PING_SYS[sys].filter(k => !c[k]).map(k => TC.PING.find(x => x.k === k));
+  const prop = (k, e) => `<span class="pp${e ? ' em' : ''}"><i>${k.n}</i>${cell(c, k.k, '', k.n, true)}</span>`;
+  return `<section class="pg"><header class="pg-top">${cell(c, 'who', 'pg-who', '谁的点评', true)}${np(c)}<span class="sg" role="group" aria-label="体系">${TC.TAGS.map(t => `<button type="button" data-mb="csys" data-v="${t.k}" data-id="${id}" aria-pressed="${t.k === sys}">${t.n}</button>`).join('')}</span><span class="sp"></span><button type="button" class="lk" data-mb="paste" data-id="${id}">整段导入</button>${X('cdel', c.id, '删去这份点评')}</header>` +
+    `<div class="pg-p">${has.map(k => prop(k)).join('')}${em.map(k => prop(k, true)).join('')}</div>` +
+    cell(c, 'zong', 'pg-z', '总纲') + (S.byId[c.id] && canSplit(c.zong || '') ? `<button type="button" class="lk pg-s" data-mb="split" data-id="${id}">拆成特征</button>` : '') +
+    `<div class="pg-m"><b>原局特征</b><span class="sp"></span><button type="button" class="lk" data-mb="featnew" data-id="${id}">＋ 记一条</button></div>${L.map(featHTML).join('')}</section>`;
 }
+// 点评里各个按钮
+function pingAct(act, b, root) {
+  const id = b.dataset.id, v = b.dataset.v, o = recOf(id);
+  if (!o) return;
+  if (act === 'csys') { putRec(o, { tag: v }); ST.emit(); return; }
+  if (act === 'paste') { pasteForm(MB.personOf(o.pid), null, o); return; }
+  if (act === 'ftag') {      // 光标还在卡片里，不重画，只改这一颗
+    const t = o.tags || [], on = !t.includes(v);
+    b.setAttribute('aria-pressed', on);
+    putRec(o, { tags: on ? t.concat(v) : t.filter(x => x !== v) });
+    return;
+  }
+  if (act === 'fdim') {
+    const el = b.closest('.fc').querySelector('[data-f="dim"]'), had = typing();
+    el.textContent = v; b.parentNode.hidden = true;
+    putRec(o, { dim: v });
+    if (had) focusCell(id, 'text', b.closest('.fc'));
+    return;
+  }
+  if (act === 'featnew') {
+    nF = { op: 'e', id: TC.uid(), made: Date.now(), pid: o.pid, cid: o.id, kind: 'yj', scope: 'yj', at: '', dim: '', text: '', li: '', tags: [sysOf(o)] };
+    ST.emit(); focusCell(nF.id, 'text', root); return;
+  }
+  if (act === 'fdel') {
+    if (nF && nF.id === id) { nF = null; ST.emit(); return; }
+    const n = TC.proofs(S, id).length;
+    if (!confirm(`删去「${o.dim || '这条特征'}」？${n ? `\n${n} 条现实印证仍留在时间轴里` : ''}`)) return;
+    ST.stage([{ op: 'x', id: id }]); ST.emit(); return;
+  }
+  if (act === 'cdel') {
+    if (nC && nC.id === id) { nC = nF = null; ST.emit(); return; }
+    const L = S.feats.filter(f => f.cid === id);
+    if (!confirm(`删去这份点评${L.length ? `和名下 ${L.length} 条特征` : ''}？`)) return;
+    ST.stage([o].concat(L).map(x => ({ op: 'x', id: x.id }))); ST.emit();
+  }
+}
+// 添一份点评：就地开一张空页
+function pingForm(p, c, tag) {
+  if (!p) { MB.noPerson(); return; }
+  if (!c) c = nC = { op: 'c', id: TC.uid(), made: Date.now(), pid: p.id, who: '自断', tag: tag || pageTags()[0] || 'bazi' };
+  lsSet(FOLD, '0');
+  ST.emit(); focusCell(c.id, 'zong');
+  const a = document.activeElement; if (a && a.closest('.pg')) a.closest('.pg').scrollIntoView({ block: 'center' });
+}
+const pageTags = () => { const d = document.body.dataset, t = d.bookTags != null ? d.bookTags.split(',') : [d.tool]; return t.filter(x => TC.TAG_N[x]); };      // 在哪家的盘上写，就先标哪家
+const featRec = (c, f, i, t) => ({ op: 'e', id: TC.uid() + i, t: t, made: t, k: i, pid: c.pid, cid: c.id, kind: 'yj', scope: 'yj', at: '', dim: f.lab.trim(), text: f.text.trim(), li: f.li.trim(), tags: f.tags || pageTags() });
 // 原始拆盘草稿：逐星逐相位写的那份，平时收着。tag 空就列各家的
 const dOpen = new Set();
 function draftHTML(pid, tag, add) {
@@ -126,6 +263,8 @@ document.addEventListener('click', ev => {
   if (!b) return;
   if (String(window.getSelection()).trim() && !/^BUTTON$/.test(b.tagName)) return;      // 在选字，不是要改
   const e = S.byId[b.dataset.id], act = b.dataset.mb, root = b.closest('.mb, .tc-note, #list');
+  if (/^(csys|paste|ftag|fdim|featnew|fdel|cdel)$/.test(act)) { pingAct(act, b, root); return; }
+  if (act === 'resend') { ST.resend(); return; }
   if (act === 'hideli') { lsSet(HIDE, lsGet(HIDE) === '1' ? '0' : '1'); syncLi(); ST.emit(); return; }
   if (act === 'vno') { vEd = null; ST.emit(); return; }
   if (act === 'vgo') {
@@ -154,86 +293,24 @@ document.addEventListener('click', ev => {
   else if (act === 'v') { if (b.dataset.v || e.verdict || vEd) openV(root, e, b.dataset.v); }
   else if (act === 'vnote') openV(root, e, e.verdict || '');
   else if (act === 'split') splitForm(e);
-  else if (act === 'ping') pingForm(MB.personOf(e.pid), e);
-  else if (act === 'feat' || act === 'featli') featForm(S.byId[e.cid] || { id: e.cid, pid: e.pid }, e, act === 'featli');
-  else if (act === 'featnew') featForm(e, null);
 });
 
-document.body.insertAdjacentHTML('beforeend', `<div class="fb-modal" id="eModal" role="dialog" aria-modal="true" aria-labelledby="eTitle">
-  <form class="fb-modal-card tc-form" id="eForm" autocomplete="off">
-    <h2 id="eTitle">记一笔</h2>
+const CAL = (id, n) => `<button type="button" class="cal" data-cal="${id}" aria-label="${n}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg><input type="date" id="${id}" tabindex="-1" aria-hidden="true" min="1800-01-01" max="2199-12-31"></button>`;
+document.body.insertAdjacentHTML('beforeend', `<div class="fb-modal" id="eModal" role="dialog" aria-modal="true" aria-label="记一笔">
+  <form class="fb-modal-card tc-form ef" id="eForm" autocomplete="off">
+    <div class="ef-r"><select id="ePid" class="who" aria-label="何人"></select><div class="sg" id="eKind" role="group" aria-label="类型"></div><span class="sp"></span><button class="lk" type="button" id="ePaste">整段导入</button></div>
+    <div class="ef-r"><div class="sg" id="eScope" role="group" aria-label="时间"></div>
+      <span class="ef-at" id="eFlow"><select id="eDy" aria-label="大运"></select><select id="eLn" aria-label="流年"></select><select id="eLy" aria-label="流月"></select><select id="eLr" aria-label="流日"></select></span>
+      <span class="ef-at" id="eAtL"><input type="text" id="eAt" placeholder="2026-11-21 20:17" aria-label="日期，可只写年月">${CAL('eD', '选日期')}<button class="lk" type="button" id="eNow">此刻</button></span>
+      <small id="eSay" aria-live="polite"></small></div>
+    <div class="wr"><textarea id="eX" class="shi"></textarea><textarea id="eLi" class="li" placeholder="理法" aria-label="理法"></textarea><textarea id="eVn" class="yan" placeholder="实况" aria-label="事后实况"></textarea></div>
+    <div class="ef-r" id="eVBox"><span class="ef-at"><input type="text" id="eDue" placeholder="应期" aria-label="应期，如 2027-03">${CAL('eDueD', '选应期')}</span><div class="sg" id="eV" role="group" aria-label="验证"></div></div>
+    <div class="ef-r"><select id="eLei" class="cap" aria-label="领域"></select><div class="tg jx" id="eJx" role="group" aria-label="吉凶"></div><span class="sp"></span><div class="tg" id="eTags" role="group" aria-label="体系"></div></div>
     <div class="ctx" id="eCtx" hidden></div>
-    <label class="f">何人<select id="ePid"></select></label>
-    <div class="f"><span class="fb-label" style="margin:0">记什么</span><div class="chips" id="eKind"></div></div>
-    <div class="f"><span class="fb-label" style="margin:0">挂在</span><div class="chips" id="eScope"></div></div>
-    <div class="two" id="eFlow">
-      <label class="f" id="eDyL">大运<select id="eDy"></select></label>
-      <label class="f" id="eLnL">流年<select id="eLn"></select></label>
-      <label class="f" id="eLyL">流月<select id="eLy"></select></label>
-      <label class="f" id="eLrL">流日<select id="eLr"></select></label>
-    </div>
-    <div class="f" id="eAtL"><span class="fb-label" style="margin:0">时日</span>
-      <div class="row when"><input type="date" id="eD" min="1800-01-01" max="2199-12-31" aria-label="日期"><input type="time" id="eH" aria-label="钟点（可空）"><button class="fb-btn" type="button" id="eNow">此刻</button></div>
-      <input type="text" id="eAt" placeholder="只记得大概就手写：2026-11 或 2026" aria-label="手写时日">
-    </div>
-    <p class="fb-fine" id="eSay" aria-live="polite"></p>
-    <label class="f"><span id="eXn"></span><textarea id="eX" class="shi" placeholder="大白话，一事一条"></textarea></label>
-    <label class="f"><span id="eLn2"></span><textarea id="eLi" class="li" placeholder="干支作用、十神、神煞、宫位……"></textarea></label>
-    <div class="two">
-      <label class="f">领域<select id="eLei"></select></label>
-      <div class="f"><span class="fb-label" style="margin:0">吉凶</span><div class="chips" id="eJx"></div></div>
-    </div>
-    <div class="f"><span class="fb-label" style="margin:0">用哪家看的</span><div class="chips" id="eTags"></div></div>
-    <div class="f" id="eDueL"><span class="fb-label" style="margin:0">应期</span>
-      <div class="row when"><input type="date" id="eDueD" min="1800-01-01" max="2199-12-31" aria-label="应期日期"><input type="text" id="eDue" placeholder="或手写：2027-03、2027（可空）" aria-label="手写应期"></div>
-    </div>
-    <div id="eVBox" hidden>
-      <div class="f"><span class="fb-label" style="margin:0">验证</span><div class="chips" id="eV"></div></div>
-      <label class="f" id="eVnL" style="margin-top:8px">事后实况<textarea id="eVn" class="li" placeholder="后来实际怎样"></textarea></label>
-    </div>
     <div class="acts">
-      <button class="fb-btn ghost del" type="button" id="eDel" hidden>删去这笔</button>
-      <button class="fb-btn ghost lead" type="button" id="ePaste">整段贴入</button>
-      <button class="fb-btn ghost" type="button" data-close>不记了</button>
+      <button class="fb-btn ghost del" type="button" id="eDel" hidden>删除</button>
+      <button class="fb-btn ghost" type="button" data-close>取消</button>
       <button class="fb-btn primary" id="eGo">入 簿</button>
-    </div>
-  </form>
-</div>
-<div class="fb-modal" id="cModal" role="dialog" aria-modal="true" aria-labelledby="cTitle">
-  <form class="fb-modal-card tc-form" id="cForm" autocomplete="off">
-    <h2 id="cTitle">点评</h2>
-    <label class="f">谁的点评<input type="text" id="cWho" maxlength="16" placeholder="自断、某师傅、某派……"></label>
-    <div class="two">
-      <label class="f">旺衰<input type="text" id="cWs" maxlength="40"></label>
-      <label class="f">旺弱<input type="text" id="cWr" maxlength="40"></label>
-    </div>
-    <label class="f">格局<input type="text" id="cGj" maxlength="60"></label>
-    <div class="two">
-      <label class="f">喜<input type="text" id="cXi" maxlength="60"></label>
-      <label class="f">忌<input type="text" id="cJi" maxlength="60"></label>
-    </div>
-    <label class="f">总纲<textarea id="cZ" class="li" placeholder="整张盘的大势（可空）"></textarea></label>
-    <div id="cFeats"></div>
-    <button type="button" class="pg-add" id="cMore">＋ 加一条原局特征</button>
-    <div class="acts">
-      <button class="fb-btn ghost del" type="button" id="cDel" hidden>删去这份</button>
-      <button class="fb-btn ghost lead" type="button" id="cPaste">整段贴入</button>
-      <button class="fb-btn ghost" type="button" data-close>不写了</button>
-      <button class="fb-btn primary">入 簿</button>
-    </div>
-  </form>
-</div>
-<div class="fb-modal" id="fModal" role="dialog" aria-modal="true" aria-labelledby="fTitle">
-  <form class="fb-modal-card tc-form" id="fForm" autocomplete="off">
-    <h2 id="fTitle">原局特征</h2>
-    <div class="f"><span class="fb-label" style="margin:0">标签</span><div class="chips" id="fDims"></div><input type="text" id="fDim" maxlength="40" placeholder="或自己写一个" aria-label="自定标签"></div>
-    <label class="f">象 · 是什么样<textarea id="fX" class="shi"></textarea></label>
-    <label class="f">理 · 依据（可空）<textarea id="fLi" class="li" placeholder="干支作用、十神、神煞、宫位……"></textarea></label>
-    <div class="f"><span class="fb-label" style="margin:0">用哪家看的（可多选）</span><div class="chips" id="fTags"></div></div>
-    <div class="acts">
-      <button class="fb-btn ghost del" type="button" id="fDel" hidden>删去这条</button>
-      <button class="fb-btn ghost" type="button" data-close>不记了</button>
-      <button class="fb-btn primary">入 簿</button>
     </div>
   </form>
 </div>
@@ -243,7 +320,7 @@ document.body.insertAdjacentHTML('beforeend', `<div class="fb-modal" id="eModal"
     <div id="sList"></div>
     <p class="fb-fine" id="sMiss" role="status"></p>
     <div class="acts">
-      <button class="fb-btn ghost" type="button" data-close>先不拆</button>
+      <button class="fb-btn ghost" type="button" data-close>取消</button>
       <button class="fb-btn primary" id="sGo">入 簿</button>
     </div>
   </form>
@@ -251,29 +328,29 @@ document.body.insertAdjacentHTML('beforeend', `<div class="fb-modal" id="eModal"
 <div class="fb-modal" id="gModal" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <form class="fb-modal-card tc-form sp-form" id="gForm" autocomplete="off">
     <h2 id="gTitle">原始拆盘草稿</h2>
-    <textarea id="gX" aria-label="草稿" placeholder="逐星、逐相位随手写"></textarea>
+    <textarea id="gX" aria-label="草稿" placeholder="逐星、逐相位"></textarea>
     <div class="acts">
       <button class="fb-btn ghost del" type="button" id="gDel" hidden>删去草稿</button>
-      <button class="fb-btn ghost" type="button" data-close>不写了</button>
+      <button class="fb-btn ghost" type="button" data-close>取消</button>
       <button class="fb-btn primary">入 簿</button>
     </div>
   </form>
 </div>
 <div class="fb-modal" id="dModal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <form class="fb-modal-card tc-form sp-form" id="dForm" autocomplete="off">
-    <h2 id="dTitle">整段贴入</h2>
+    <h2 id="dTitle">整段导入</h2>
     <textarea id="dSrc" aria-label="稿子" placeholder="【感情】&#10;象/断：……&#10;理法：……&#10;&#10;2026 丙午年【平】&#10;断语：……&#10;理法：……"></textarea>
     <div id="dView" hidden>
       <div class="two" id="dOfL"><label class="f">原局特征归到<select id="dOf"></select></label><label class="f" id="dWhoL">谁的点评<input type="text" id="dWho" maxlength="16"></label></div>
       <label class="f" id="dZL">总纲<textarea id="dZ" class="li"></textarea></label>
-      <div class="f"><span class="fb-label" style="margin:0">用哪家看的 · 全部</span><div class="chips" id="dTags"></div></div>
+      <div class="f"><span class="fb-label" style="margin:0">体系</span><div class="tg" id="dTags"></div></div>
       <div id="dList" class="sp-list"></div>
     </div>
     <p class="fb-fine" id="dSay" role="status"></p>
     <details class="dr" id="dSkip" hidden></details>
     <div class="acts">
       <button class="fb-btn ghost lead" type="button" id="dBack" hidden>回去改稿</button>
-      <button class="fb-btn ghost" type="button" data-close>不贴了</button>
+      <button class="fb-btn ghost" type="button" data-close>取消</button>
       <button class="fb-btn primary" id="dGo">分 条</button>
     </div>
   </form>
@@ -281,15 +358,23 @@ document.body.insertAdjacentHTML('beforeend', `<div class="fb-modal" id="eModal"
 `);
 
 /* ================ 表单 ================ */
+const snap = m => [...m.querySelectorAll('input, textarea, select')].map(i => i.type === 'checkbox' || i.type === 'radio' ? i.checked : i.value).join('\u0001');
 function modal(id, on) {
   $(id).classList.toggle('on', on);
   document.documentElement.classList.toggle('fb-noscroll', on);
+  if (on) { $(id).scrollTop = 0; growAll($(id)); $(id)._was = snap($(id)); }
 }
+// 正文框跟着字长高；浏览器自己会的（field-sizing）就不管
+const GROW = !(window.CSS && CSS.supports('field-sizing', 'content'));
+function grow(t) { if (GROW) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } }
+function growAll(m) { if (GROW) m.querySelectorAll('textarea').forEach(grow); }
+document.addEventListener('input', ev => { if (ev.target.matches && ev.target.matches('.tc-form textarea, .it-fb textarea, .tc-note textarea')) grow(ev.target); });
 function bindModal(m) {
-  m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-close')) modal(m.id, false); });
-  m.addEventListener('keydown', e => { if (e.key === 'Escape') modal(m.id, false); });
+  // 写了一半时，误点外面不关；按 Esc 先问一声
+  m.addEventListener('click', e => { if (e.target.hasAttribute('data-close') || (e.target === m && snap(m) === m._was)) modal(m.id, false); });
+  m.addEventListener('keydown', e => { if (e.key === 'Escape' && (snap(m) === m._was || confirm('写了还没入簿，丢掉？'))) modal(m.id, false); });
 }
-['eModal', 'cModal', 'fModal', 'sModal', 'dModal', 'gModal'].forEach(id => bindModal($(id)));
+['eModal', 'sModal', 'dModal', 'gModal'].forEach(id => bindModal($(id)));
 const nowAt = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const atInput = at => (at || '').replace('T', ' ');
 function chips(el, name, items, sel, type) {
@@ -297,14 +382,13 @@ function chips(el, name, items, sel, type) {
 }
 const picked = el => (el.querySelector('input:checked') || {}).value || '';
 /* —— 挂在哪里：大运 → 流年 → 流月 → 流日，逐级选单 —— */
-const F = { y: NOW_Y, k: 0, day: '', all: false };          // 选到的流年、第几个流月、哪一天；all：不按大运，直接列年份
+const F = { y: NOW_Y, k: 0, day: '' };          // 选到的流年、第几个流月、哪一天
 const formPerson = () => MB.personOf($('ePid').value);
 const formTz = () => { const p = formPerson(); return p && p.birth && p.birth.tz != null ? p.birth.tz : 8; };
 const formChart = () => { const p = formPerson(); return p ? chartOf(p.birth) : null; };
 const todayStr = () => nowAt().slice(0, 10);
 function flowFrom(o) {          // 由一条记录、预设或日期定出 F
   const p = TC.parseAt(o.at);
-  F.all = false;
   F.y = o.y || (o.scope === 'dy' || o.scope === 'ln' ? p && p.y : p && (TC.flowOf(o) || {}).y) || TC.flowOf({ at: todayStr() }).y;
   const f = p && p.d ? TC.flowOf(o) : TC.flowOf({ at: todayStr() });
   F.k = Math.max(0, BZ.liuyue(F.y).findIndex(m => m.name === (o.ym || (f && f.y === F.y ? f.ym : ''))));
@@ -317,27 +401,27 @@ const hm = (t, tz) => { const d = new Date(t + tz * 3600e3); return pad(d.getUTC
 function drawFlow() {
   const sc = picked($('eScope')), C = formChart(), tz = formTz(), lv = { dy: 1, ln: 2, ly: 3, lr: 4 }[sc] || 0;
   $('eFlow').hidden = !lv; $('eAtL').hidden = !!lv;
-  $('eLnL').hidden = lv < 2; $('eLyL').hidden = lv < 3; $('eLrL').hidden = lv < 4;
+  $('eDy').hidden = lv !== 1; $('eLn').hidden = lv < 2; $('eLy').hidden = lv < 3; $('eLr').hidden = lv < 4;
   if (!lv) { say(); return; }
   const D = C ? C.yun.dayun : [], by = C ? C.std.y : null;
-  const segs = (lv > 1 && C && C.yun.start.y > by ? [{ name: '童限', startYear: by, endYear: C.yun.start.y - 1, kid: true }] : []).concat(D);
-  let cur = segs.find(d => F.y >= d.startYear && F.y <= d.endYear);
-  if (!cur && lv === 1 && segs.length) { cur = segs[0]; F.y = cur.startYear; }
-  $('eDyL').hidden = lv > 1 && !segs.length;
-  $('eDy').innerHTML = segs.length ? segs.map(d => opt(d.startYear, `${d.name} · ${d.startYear}–${d.endYear}`, !F.all && d === cur)).join('') + (lv > 1 ? opt('', '其他年份', F.all || !cur) : '')
-    : '<option value="">（此人没有生辰，排不出大运）</option>';
-  if (lv < 2) { say(); return; }
-  const lo = cur && !F.all ? cur.startYear : 1900, hi = cur && !F.all ? cur.endYear : 2099;
-  F.y = Math.min(hi, Math.max(lo, F.y));
-  $('eLn').innerHTML = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(y => opt(y, `${y} ${BZ.gzName(BZ.yearGZ(y))}${by != null && y >= by ? ` · ${y - by + 1}岁` : ''}${y === NOW_Y ? ' · 今年' : ''}`, y === F.y)).join('');
+  if (lv === 1) {
+    let cur = D.find(d => F.y >= d.startYear && F.y <= d.endYear);
+    if (!cur && D.length) { cur = D[0]; F.y = cur.startYear; }
+    $('eDy').innerHTML = D.length ? D.map(d => opt(d.startYear, `${d.name} · ${d.startYear}–${d.endYear}`, d === cur)).join('') : '<option value="">没有生辰，排不出大运</option>';
+    say(); return;
+  }
+  // 流年一张单子，按大运分组；没有生辰的直接列年份
+  const row = y => opt(y, `${y} ${BZ.gzName(BZ.yearGZ(y))}${by != null && y >= by ? ` · ${y - by + 1}岁` : ''}`, y === F.y), span = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => row(a + i)).join('');
+  const grp = (n, a, b) => b < a ? '' : `<optgroup label="${n}">${span(a, b)}</optgroup>`, end = D.length ? D[D.length - 1].endYear : 0;
+  $('eLn').innerHTML = D.length ? grp('童限', by, C.yun.start.y - 1) + D.map(d => grp(d.name + '大运', d.startYear, d.endYear)).join('') + grp('生前', Math.min(F.y, by - 60), by - 1) + grp('其后', end + 1, Math.max(F.y, end)) : span(Math.min(F.y, 1900), Math.max(F.y, 2099));
   if (lv < 3) { say(); return; }
   const M = BZ.liuyue(F.y);
   F.k = Math.min(M.length - 1, F.k);
-  $('eLy').innerHTML = M.map((m, k) => { const L = TC.monthDays(F.y, k, tz); return opt(k, `${m.name}月 · ${m.jie} ${mdOf(L[0].at)} 起`, k === F.k); }).join('');
+  $('eLy').innerHTML = M.map((m, k) => { const L = TC.monthDays(F.y, k, tz); return opt(k, `${m.name}月 · ${m.jie} ${mdOf(L[0].at)}`, k === F.k); }).join('');
   if (lv < 4) { say(); return; }
-  const L = TC.monthDays(F.y, F.k, tz), today = todayStr();
+  const L = TC.monthDays(F.y, F.k, tz);
   if (!L.some(r => r.at === F.day)) F.day = L[0].at;
-  $('eLr').innerHTML = L.map(r => opt(r.at, `${mdOf(r.at)} ${r.rd}日${r.jie ? ` · ${r.jie} ${hm(r.jieT, tz)} ${r.tail ? '前' : '起'}` : ''}${r.at === today ? ' · 今天' : ''}`, r.at === F.day)).join('');
+  $('eLr').innerHTML = L.map(r => opt(r.at, `${mdOf(r.at)} ${r.rd}日${r.jie ? ` · ${r.jie} ${hm(r.jieT, tz)} ${r.tail ? '前' : '起'}` : ''}`, r.at === F.day)).join('');
   say();
 }
 // 把选到的写成记录里的时间几项
@@ -358,24 +442,25 @@ function say() {
   else if (sc === 'ly' || sc === 'lr') { const r = flowRec(); t = `${BZ.gzName(BZ.yearGZ(F.y))}年 ${TC.flowLabel(Object.assign({ scope: sc }, r))}`; }
   $('eSay').textContent = t;
 }
-$('eDy').onchange = () => { const v = $('eDy').value; F.all = !v; if (v) { const y = +v, d = formChart().yun.dayun.find(x => x.startYear === y); F.y = d && NOW_Y >= d.startYear && NOW_Y <= d.endYear ? NOW_Y : y; } drawFlow(); };
+$('eDy').onchange = () => { const y = +$('eDy').value; F.y = NOW_Y >= y && NOW_Y <= y + 9 ? NOW_Y : y; drawFlow(); };
 $('eLn').onchange = () => { F.y = +$('eLn').value; drawFlow(); };
 $('eLy').onchange = () => { F.k = +$('eLy').value; drawFlow(); };
 $('eLr').onchange = () => { F.day = $('eLr').value; say(); };
-// 日历与手写两边同步，以手写框的值为准
-function pickToText() { const d = $('eD').value; if (!d) $('eH').value = ''; $('eAt').value = d ? d + ($('eH').value ? ' ' + $('eH').value : '') : ''; say(); }
-function textToPick() { const at = TC.normAt($('eAt').value), p = TC.parseAt(at); $('eD').value = p && p.d ? at.slice(0, 10) : ''; $('eH').value = p && p.h != null ? at.slice(11) : ''; say(); }
-$('eD').onchange = $('eH').onchange = pickToText;
-$('eAt').oninput = textToPick;
-$('eDueD').onchange = () => { $('eDue').value = $('eDueD').value; };
-const dueToPick = () => { const at = TC.normAt($('eDue').value), p = TC.parseAt(at); $('eDueD').value = p && p.d ? at.slice(0, 10) : ''; };
-$('eDue').oninput = dueToPick;
+// 手写与日历合一：点小日历选了日子，填进手写框，原先写的钟点留着
+$('eAt').oninput = say;
+$('eD').onchange = () => { const d = $('eD').value, m = /\d{1,2}:\d{2}\s*$/.exec($('eAt').value); if (d) $('eAt').value = d + (m ? ' ' + m[0].trim() : ''); say(); };
+$('eDueD').onchange = () => { if ($('eDueD').value) $('eDue').value = $('eDueD').value; };
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-cal]'); if (!b) return;
+  const i = $(b.dataset.cal), at = TC.normAt(b.previousElementSibling.value), p = TC.parseAt(at);
+  i.value = p && p.d ? at.slice(0, 10) : '';
+  try { i.showPicker(); } catch (e) { i.focus(); }
+});
 function syncForm() {
-  const yu = picked($('eKind')) === 'yu';
-  $('eDueL').hidden = $('eVBox').hidden = !yu;
-  $('eVnL').hidden = !picked($('eV')) && !$('eVn').value;      // 核过才写实况
-  $('eXn').textContent = yu ? '断 · 会发生什么' : '事 · 发生了什么';
-  $('eLn2').textContent = yu ? '理 · 推演的依据（可空）' : '理 · 回头看的依据（可空）';
+  const yu = picked($('eKind')) === 'yu', n = yu ? '断语' : '事';
+  $('eVBox').hidden = !yu;
+  $('eVn').hidden = !yu || (!picked($('eV')) && !$('eVn').value);      // 核过才写实况
+  $('eX').placeholder = n; $('eX').setAttribute('aria-label', n);
 }
 let eEdit = null, eCtx = null;
 function entryForm(e, preset, at) {
@@ -385,7 +470,7 @@ function entryForm(e, preset, at) {
   $('ePid').innerHTML = (S.people.length ? '' : '<option value="">（簿上还没有人）</option>') + opts;
   $('ePid').value = (e && e.pid) || preset.pid || MB.curPid() || (S.people[0] && S.people[0].id) || '';
   const scope = e ? e.scope || '' : preset.scope || '';
-  chips($('eScope'), 'es', [['dy', '大运'], ['ln', '流年'], ['ly', '流月'], ['lr', '流日'], ['', '具体时日']], [scope], 'radio');
+  chips($('eScope'), 'es', [['dy', '大运'], ['ln', '流年'], ['ly', '流月'], ['lr', '流日'], ['', '日期']], [scope], 'radio');
   const src = Object.assign({}, e || preset, { scope: scope, at: TC.normAt((e ? e.at : preset.at) || '') });
   flowFrom(src);
   const y0 = scope ? F.y : 0;
@@ -393,18 +478,18 @@ function entryForm(e, preset, at) {
   chips($('eKind'), 'ek', [['shi', '实事复盘'], ['yu', '事前推演']], [kind0 === 'yu' ? 'yu' : 'shi'], 'radio');
   chips($('eTags'), 'et', TC.TAGS.map(t => [t.k, t.n]), (e && e.tags) || preset.tags || [], 'checkbox');
   chips($('eV'), 'ev', [['', '未验'], ['ying', '应'], ['ban', '半应'], ['wei', '未应']], [(e && e.verdict) || ''], 'radio');
-  chips($('eJx'), 'ej', [['', '不标'], ['ji', '吉'], ['ping', '平'], ['xiong', '凶']], [(e && e.jx) || ''], 'radio');
-  $('eLei').innerHTML = '<option value="">（不分）</option>' + TC.LEI.map(x => `<option value="${x.k}">${x.n}</option>`).join('');
+  chips($('eJx'), 'ej', [['ji', '吉'], ['ping', '平'], ['xiong', '凶']], [(e && e.jx) || ''], 'checkbox');
+  $('eLei').innerHTML = '<option value="">领域</option>' + TC.LEI.map(x => `<option value="${x.k}">${x.n}</option>`).join('');
   $('eLei').value = (e && e.lei) || '';
   $('eAt').value = scope ? '' : atInput(src.at);
-  $('eDue').value = atInput(e && e.due); dueToPick();
+  $('eDue').value = atInput(e && e.due);
   $('eX').value = e ? TC.shi(e) : '';
   $('eLi').value = (e && e.li) || '';
   $('eVn').value = (e && e.vnote) || '';
   $('eCtx').hidden = !eCtx;
-  if (eCtx) $('eCtx').innerHTML = `带着：${esc(TOOL_N[eCtx.tool] || '')}${eCtx.sum ? ' · ' + esc(eCtx.sum) : ''} <button type="button" class="fb-btn ghost" id="eCtxX" style="padding:0 8px;font-size:12px">不带</button>`;
+  if (eCtx) $('eCtx').innerHTML = `${esc(TOOL_N[eCtx.tool] || '')}${eCtx.sum ? ' · ' + esc(eCtx.sum) : ''} <button type="button" class="x" id="eCtxX" aria-label="不带原盘" title="不带原盘">×</button>`;
   if (eCtx) $('eCtxX').onclick = () => { eCtx = null; $('eCtx').hidden = true; };
-  $('eTitle').textContent = e ? '改这一笔' : '记一笔';
+  $('eModal').setAttribute('aria-label', e ? '改这一笔' : '记一笔');
   $('eDel').hidden = !e; $('ePaste').hidden = !!e;
   [$('eKind'), $('eV')].forEach(x => x.querySelectorAll('input').forEach(i => i.onchange = syncForm));
   let was = scope;
@@ -413,15 +498,16 @@ function entryForm(e, preset, at) {
     if (!was && at) flowFrom({ at: at });
     if (!sc && was === 'lr') $('eAt').value = F.day;
     was = sc;
-    if (!sc) textToPick();
     drawFlow();
   });
   $('ePid').onchange = drawFlow;
-  textToPick(); drawFlow(); syncForm();
+  drawFlow(); syncForm();
   modal('eModal', true);
   setTimeout(() => $(at === 'li' ? 'eLi' : 'eX').focus(), 60);
 }
-$('eNow').onclick = () => { $('eAt').value = nowAt(); textToPick(); };
+$('eNow').onclick = () => { $('eAt').value = nowAt(); say(); };
+$('eJx').addEventListener('change', ev => { if (ev.target.checked) $('eJx').querySelectorAll('input').forEach(i => { i.checked = i === ev.target; }); });      // 三选一，再点一下取消
+$('eForm').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); $('eForm').requestSubmit(); } });
 $('eForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const pid = $('ePid').value;
@@ -433,13 +519,13 @@ $('eForm').addEventListener('submit', async ev => {
     if (!W) { toast('此人没有生辰，挂不上大运'); return; }
   } else {
     W = { at: TC.normAt($('eAt').value) };
-    if ($('eAt').value.trim() && !W.at) { toast('时间点写法认不出：如 2026-11-21 20:17、2026-11、2026'); $('eAt').focus(); return; }
+    if ($('eAt').value.trim() && !W.at) { toast('日期认不出，写成 2026-11-21 20:17、2026-11 或 2026'); $('eAt').focus(); return; }
   }
   const due = TC.normAt($('eDue').value);
-  if ($('eDue').value.trim() && !due) { toast('应期写法认不出'); $('eDue').focus(); return; }
+  if ($('eDue').value.trim() && !due) { toast('应期认不出，写成 2027-03 或 2027'); $('eDue').focus(); return; }
   const yu = picked($('eKind')) === 'yu', kind = yu ? 'yu' : eEdit && eEdit.kind !== 'yu' ? eEdit.kind : 'jie';
   const text = $('eX').value.trim(), li = $('eLi').value.trim();
-  if (!text && !li) { toast('事与理至少写一样'); $('eX').focus(); return; }
+  if (!text && !li) { toast('还没写正文'); $('eX').focus(); return; }
   const old = eEdit ? TC.strip(eEdit) : { op: 'e', id: TC.uid() };
   ['at', 'to', 'y', 'ym', 'rd', 'dy'].forEach(k => delete old[k]);
   const rec = Object.assign(old, W, {
@@ -456,75 +542,6 @@ $('eDel').onclick = () => {
   if (!eEdit || !confirm('删去这一笔？')) return;
   modal('eModal', false);
   write([{ op: 'x', id: eEdit.id, t: Date.now() }]);
-};
-
-let cEdit = null, cPid = '', cNew = [];      // cNew：连同这份点评一起添的原局特征
-function drawNew(focus) {
-  $('cFeats').innerHTML = cNew.map((f, n) => `<section class="sp-i" data-n="${n}"><div class="sp-h"><input type="text" data-k="lab" list="cDims" maxlength="40" placeholder="标签" aria-label="标签" value="${esc(f.lab)}"><span class="sp"></span><button type="button" data-del>不要</button></div>
-    <textarea data-k="text" class="li" aria-label="象" placeholder="象">${esc(f.text)}</textarea><textarea data-k="li" class="li dim" aria-label="理" placeholder="理（可空）">${esc(f.li)}</textarea></section>`).join('') + `<datalist id="cDims">${TC.DIMS.map(x => `<option value="${x}">`).join('')}</datalist>`;
-  if (focus) $('cFeats').querySelector('section:last-of-type input').focus();
-}
-$('cMore').onclick = () => { cNew.push({ lab: '', text: '', li: '' }); drawNew(true); };
-$('cFeats').addEventListener('input', ev => { const s = ev.target.closest('[data-n]'); if (s) cNew[+s.dataset.n][ev.target.dataset.k] = ev.target.value; });
-$('cFeats').addEventListener('click', ev => { if (ev.target.closest('[data-del]')) { cNew.splice(+ev.target.closest('[data-n]').dataset.n, 1); drawNew(); } });
-const featRec = (c, f, i, t) => ({ op: 'e', id: TC.uid() + i, t: t, made: t, k: i, pid: c.pid, cid: c.id, kind: 'yj', scope: 'yj', at: '', dim: f.lab.trim(), text: f.text.trim(), li: f.li.trim(), tags: f.tags || pageTags() });
-const pageTags = () => { const d = document.body.dataset, t = d.bookTags != null ? d.bookTags.split(',') : [d.tool]; return t.filter(x => TC.TAG_N[x]); };      // 在哪家的盘上写，就先标哪家
-const C_F = { cWs: 'ws', cWr: 'wr', cGj: 'gj', cXi: 'xi', cJi: 'ji' };
-function pingForm(p, c) {
-  cEdit = c || null; cPid = p.id;
-  $('cTitle').textContent = (c ? '改点评 · ' : '点评 · ') + p.name;
-  $('cWho').value = (c && c.who) || (S.comments.some(x => x.pid === p.id) ? '' : '自断');
-  Object.keys(C_F).forEach(id => { $(id).value = (c && c[C_F[id]]) || ''; });
-  $('cZ').value = (c && c.zong) || '';
-  $('cDel').hidden = !c;
-  cNew = []; drawNew();
-  modal('cModal', true);
-  setTimeout(() => $('cWho').focus(), 60);
-}
-$('cForm').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const rec = Object.assign(cEdit ? TC.strip(cEdit) : { op: 'c', id: TC.uid(), made: Date.now() }, { op: 'c', t: Date.now(), pid: cPid, who: $('cWho').value.trim(), zong: $('cZ').value.trim() });
-  Object.keys(C_F).forEach(id => { const v = $(id).value.trim(); if (v) rec[C_F[id]] = v; else delete rec[C_F[id]]; });
-  if (!TC.PING.some(f => rec[f.k]) && !rec.zong && !rec.who) { toast('至少写上是谁的点评'); return; }
-  modal('cModal', false);
-  await write([rec].concat(cNew.filter(f => f.text.trim() || f.li.trim()).map((f, i) => featRec(rec, f, i, rec.t))));
-});
-$('cDel').onclick = () => {
-  const L = cEdit ? S.feats.filter(f => f.cid === cEdit.id) : [], t = Date.now();
-  if (!cEdit || !confirm(`删去这份点评${L.length ? `和名下 ${L.length} 条特征` : ''}？`)) return;
-  modal('cModal', false);
-  write([cEdit].concat(L).map(o => ({ op: 'x', id: o.id, t: t })));
-};
-
-/* —— 原局特征 —— */
-let fEdit = null, fOf = null;
-function featForm(c, f, li) {
-  fEdit = f || null; fOf = c;
-  const d = (f && f.dim) || '', own = d && !TC.DIMS.includes(d);
-  chips($('fDims'), 'fd', TC.DIMS.map(x => [x, x]), own ? [] : [d], 'radio');
-  $('fDim').value = own ? d : '';
-  $('fDims').querySelectorAll('input').forEach(i => i.onchange = () => { $('fDim').value = ''; });
-  $('fX').value = (f && f.text) || ''; $('fLi').value = (f && f.li) || '';
-  chips($('fTags'), 'fg', TC.TAGS.map(t => [t.k, t.n]), f ? f.tags || [] : pageTags(), 'checkbox');
-  $('fTitle').textContent = f ? '改这条特征' : '记一条原局特征';
-  $('fDel').hidden = !f;
-  modal('fModal', true);
-  setTimeout(() => $(li ? 'fLi' : 'fX').focus(), 60);
-}
-$('fDim').oninput = () => { if ($('fDim').value.trim()) $('fDims').querySelectorAll('input').forEach(i => { i.checked = false; }); };
-$('fForm').addEventListener('submit', ev => {
-  ev.preventDefault();
-  const text = $('fX').value.trim(), li = $('fLi').value.trim();
-  if (!text && !li) { toast('象与理至少写一样'); $('fX').focus(); return; }
-  const rec = Object.assign(fEdit ? TC.strip(fEdit) : { id: TC.uid() }, { op: 'e', t: Date.now(), pid: fOf.pid, cid: fOf.id, kind: 'yj', scope: 'yj', at: '', dim: $('fDim').value.trim() || picked($('fDims')), text: text, li: li, tags: [...$('fTags').querySelectorAll('input:checked')].map(i => i.value) });
-  if (fEdit) rec.made = fEdit.made || fEdit._t0;
-  modal('fModal', false);
-  write([rec]);
-});
-$('fDel').onclick = () => {
-  if (!fEdit || !confirm('删去这条特征？')) return;
-  modal('fModal', false);
-  write([{ op: 'x', id: fEdit.id, t: Date.now() }]);
 };
 
 /* —— 原始拆盘草稿 —— */
@@ -577,10 +594,9 @@ function drawSplit(i, k, pos) {
     (ping ? `<input type="text" data-k="lab" list="sDims" maxlength="40" placeholder="标签" aria-label="标签" value="${esc(p.lab)}">`
       : `<select data-k="lab" aria-label="领域">${opt('', '领域', !p.lab)}${TC.LEI.map(x => opt(x.k, x.n, x.k === p.lab)).join('')}</select><select data-k="jx" aria-label="吉凶">${jxOpts(p.jx)}</select>`) +
     `<span class="sp"></span>${n ? '<button type="button" data-s="up">并到上一条</button>' : ''}</div>
-    <textarea data-k="text" class="li" aria-label="${ping ? '象' : '事'}" placeholder="${ping ? '象' : '事'}">${esc(p.text)}</textarea>
-    <div class="sp-a"><button type="button" data-s="cut">从光标处断开</button><button type="button" data-s="li">光标后归到理</button></div>
-    <textarea data-k="li" class="li dim" aria-label="理" placeholder="理（可空）">${esc(p.li)}</textarea></section>`).join('') + (ping ? `<datalist id="sDims">${TC.DIMS.map(x => `<option value="${x}">`).join('')}</datalist>` : '');
-  sayMiss();
+    <div class="wr"><textarea data-k="text" aria-label="${ping ? '象' : '事'}" placeholder="${ping ? '象' : '事'}">${esc(p.text)}</textarea><textarea data-k="li" class="li" aria-label="理法" placeholder="理法">${esc(p.li)}</textarea></div>
+    <div class="sp-a"><button type="button" data-s="cut">从光标处断开</button><button type="button" data-s="li">光标后归到理法</button></div></section>`).join('') + (ping ? `<datalist id="sDims">${TC.DIMS.map(x => `<option value="${x}">`).join('')}</datalist>` : '');
+  sayMiss(); growAll($('sList'));
   if (i != null) { const t = $('sList').querySelector(`[data-n="${i}"] [data-k="${k || 'text'}"]`); if (t) { t.focus(); if (pos != null) t.setSelectionRange(pos, pos); } }
 }
 $('sList').addEventListener('input', ev => {
@@ -645,11 +661,14 @@ function placeAt(w, C, dyNow) {
   }
   return { scope: 'ln', at: String(y), warn: warn };
 }
-function pasteForm(p, tags) {
+// c：从哪份点评上点进来的，原局特征先归它
+let dC = null;
+function pasteForm(p, tags, c) {
   if (!p) { MB.noPerson(); return; }
-  dP = p; dR = null;
-  ['eModal', 'cModal'].forEach(id => modal(id, false));
-  $('dTitle').textContent = '整段贴入 · ' + p.name;
+  dP = p; dR = null; dC = c || null;
+  if (!tags && c && c.tag) tags = [c.tag];
+  modal('eModal', false);
+  $('dTitle').textContent = '整段导入 · ' + p.name;
   $('dSrc').value = '';
   dTags = tags && tags.length ? tags : pageTags();
   stepD(false);
@@ -683,15 +702,17 @@ function readDraft() {
   });
   const ping = TC.PING.filter(k => R.ping[k.k]), zong = R.ping.zong || '';
   if (!L.length && !ping.length && !zong) { $('dSay').textContent = dup ? `这 ${dup} 条簿上都有了` : '没认出条目'; return; }
-  dR = { items: L, ping: R.ping, skip: R.skip, dup: dup };
+  dR = { items: L, ping: R.ping, skip: R.skip, dup: dup, tag: main[0] };
   const cs = S.comments.filter(c => c.pid === dP.id);
   // 总纲各盘各写：已有的那份写过别的总纲，就另起一份
-  const at = zong ? cs.findIndex(c => !c.zong || c.zong === zong) : cs.length ? 0 : -1;
+  const free = c => !zong || !c.zong || c.zong === zong, mine = c => dC ? c.id === dC.id : sysOf(c) === main[0];
+  let at = cs.findIndex(c => mine(c) && free(c));
+  if (at < 0 && !dC) at = cs.findIndex(c => !c.zong && !TC.PING.some(k => c[k.k]) && free(c));
   $('dOfL').hidden = !L.some(r => r.yj) && !ping.length && !zong;
   $('dZL').hidden = !zong; $('dZ').value = zong;
   chips($('dTags'), 'dt', TC.TAGS.map(t => [t.k, t.n]), main, 'checkbox');
-  $('dOf').innerHTML = cs.map((c, i) => opt(c.id, c.who || '点评', i === at)).join('') + opt('', '新的一份', at < 0);
-  $('dWho').value = cs.length ? '自断 · ' + TC.TAG_N[main[0]] : '自断';
+  $('dOf').innerHTML = cs.map((c, i) => opt(c.id, `${c.who || '点评'} · ${TC.TAG_N[sysOf(c)]}`, i === at)).join('') + opt('', '新的一份', at < 0);
+  $('dWho').value = (dC && nC === dC && dC.who) || '自断';
   $('dOf').onchange = () => { $('dWhoL').hidden = !!$('dOf').value; };
   $('dOf').onchange();
   stepD(true); drawDraft();
@@ -706,10 +727,10 @@ function drawDraft() {
     return hd + `<section class="sp-i" data-n="${n}"><div class="sp-h"><b>${n + 1}</b><input type="text" data-k="lab" maxlength="40" placeholder="${r.yj ? '标签' : '领域'}" aria-label="标签" value="${esc(r.lab)}">` +
       (r.yj ? '' : `<select data-k="lei" aria-label="统计归到">${opt('', '不分领域', !r.lei)}${TC.LEI.map(x => opt(x.k, x.n, x.k === r.lei)).join('')}</select><select data-k="jx" aria-label="吉凶">${jxOpts(r.jx)}</select><select data-k="kind" aria-label="记什么">${opt('jie', '实事', r.kind === 'jie')}${opt('yu', '推演', r.kind === 'yu')}</select>`) +
       `<span class="sp-t" role="group" aria-label="用哪家看的">${TC.TAGS.map(t => `<button type="button" data-tg="${t.k}" aria-pressed="${r.tags.includes(t.k)}">${t.n}</button>`).join('')}</span>` + (!r.yj && r.kind === 'jie' && !r.W.scope && cards.length ? `<select data-k="fid" aria-label="印证哪张特征卡">${opt('', '不挂特征卡', !r.fid)}${cards.map(([k, n]) => opt(k, '印证「' + n + '」', k === r.fid)).join('')}</select>` : '') +
-      `<span class="sp"></span><button type="button" data-del>不要这条</button></div>${!r.yj && r.W.warn ? `<p class="sp-w">${esc(r.W.warn)}</p>` : ''}
-      <textarea data-k="text" class="li" aria-label="${r.yj ? '象' : '事或断'}" placeholder="${r.yj ? '象' : '事、断'}">${esc(r.text)}</textarea><textarea data-k="li" class="li dim" aria-label="理" placeholder="理（可空）">${esc(r.li)}</textarea>${r.vnote ? `<textarea data-k="vnote" class="li dim" aria-label="验">${esc(r.vnote)}</textarea>` : ''}</section>`;
+      `<span class="sp"></span><button type="button" class="x" data-del aria-label="去掉这条" title="去掉这条">×</button></div>${!r.yj && r.W.warn ? `<p class="sp-w">${esc(r.W.warn)}</p>` : ''}
+      <div class="wr"><textarea data-k="text" aria-label="${r.yj ? '象' : '事或断语'}" placeholder="${r.yj ? '象' : '事'}">${esc(r.text)}</textarea><textarea data-k="li" class="li" aria-label="理法" placeholder="理法">${esc(r.li)}</textarea>${r.vnote ? `<textarea data-k="vnote" class="yan" aria-label="实况">${esc(r.vnote)}</textarea>` : ''}</div></section>`;
   }).join('');
-  sayDraft();
+  sayDraft(); growAll($('dList'));
 }
 function sayDraft() {
   $('dSay').textContent = `共 ${dR.items.length} 条` + (dR.dup ? `，另有 ${dR.dup} 条簿上已有，没再收` : '');
@@ -742,7 +763,8 @@ $('dForm').addEventListener('submit', ev => {
   const t = Date.now(), ops = [], idOf = {}, zong = $('dZ').value.trim();
   const L = dR.items.filter(r => r.text.trim() || r.li.trim() || (r.vnote || '').trim()), yj = L.filter(r => r.yj), pk = TC.PING.filter(k => dR.ping[k.k]);
   if (yj.length || pk.length || zong) {
-    const old = S.byId[$('dOf').value], c = old ? TC.strip(old) : { op: 'c', id: TC.uid(), made: t, pid: dP.id, who: $('dWho').value.trim() || '自断' };
+    const old = S.byId[$('dOf').value], c = old ? TC.strip(old) : { op: 'c', id: TC.uid(), made: t, pid: dP.id, tag: dR.tag, who: $('dWho').value.trim() || '自断' };
+    if (dC && nC === dC) nC = null;
     let touched = !old;
     pk.forEach(k => {      // 那份点评上已写了别的，不盖掉，另记成一条特征
       const v = dR.ping[k.k];
@@ -763,7 +785,6 @@ $('dForm').addEventListener('submit', ev => {
   write(ops);
 });
 $('ePaste').onclick = () => pasteForm(MB.personOf($('ePid').value), [...$('eTags').querySelectorAll('input:checked')].map(i => i.value));
-$('cPaste').onclick = () => pasteForm(MB.personOf(cPid));
 
 /* ================ 盘旁簿记 ================ */
 const POS = 'mingbu.bookpos', FOLD = 'mingbu.bookfold';
@@ -785,7 +806,7 @@ function listHTML(p, f) {
   const mine = S.entries.filter(e => e.pid === p.id), C = chartOf(p.birth), by = C ? C.std.y : null;
   const yearOf = e => e.scope === 'dy' ? (TC.parseAt(e.at) || {}).y : (TC.flowOf(e) || {}).y;
   const asc = (a, b) => (yearOf(a) || 0) - (yearOf(b) || 0) || TC.byAt(a, b);
-  let html = S.comments.filter(c => c.pid === p.id).map(c => `<div class="mb-pc">${pingHTML(c)}</div>`).join('');
+  let html = MB.comments(p.id).map(c => `<div class="mb-pc">${pingHTML(c)}</div>`).join('');
   const segs = C ? (C.yun.start.y > by ? [{ kid: true, startYear: by, endYear: C.yun.start.y - 1 }] : []).concat(C.yun.dayun) : [];
   const left = new Set(mine);
   segs.forEach(d => {
@@ -833,7 +854,8 @@ MB.mount = function (el, o) {
   let was = '';
   const birth = () => o.birth ? o.birth() : window.Fabao && Fabao.birth.page();
   function draw() {
-    const b = birth(), f = focusOf();
+    if (MB.hold(box)) return;
+    const b = birth(), f = focusOf(), un = ST.unsent();
     box.hidden = !b || !b.when;
     if (box.hidden) return;
     const typing = box.querySelector('.mb-add input');
@@ -843,12 +865,12 @@ MB.mount = function (el, o) {
     const moved = p && p.birth.when !== b.when ? `簿上生辰作 ${p.birth.when.replace('T', ' ')}` : '';
     box.innerHTML = `<div class="mb-h"><h3>命簿 · <b>${esc(p ? p.name : b.name || '未名')}</b></h3><small>${p ? n + ' 笔' : '不在簿上'}${moved ? ' · ' + esc(moved) : ''}</small><span class="sp"></span>
       ${p ? `<button type="button" class="fb-btn primary" data-jot>＋ 记一笔</button><button type="button" class="fb-btn" data-ping>＋ 点评</button><a class="fb-btn ghost" href="/tongcan/?pid=${encodeURIComponent(p.id)}">翻簿</a>` : ''}
-      ${p && !fold ? liBtn() : ''}${o.up ? `<button type="button" class="fb-btn ghost" data-pos>${lsGet(POS) === 'up' ? '移到盘下' : '移到盘上'}</button>` : ''}<button type="button" class="fb-btn ghost" data-fold aria-expanded="${!fold}">${fold ? '展开' : '收起'}</button></div>` +
+      ${un ? `<button type="button" class="fb-btn ghost" data-mb="resend">未送 ${un}</button>` : ''}${p && !fold ? liBtn() : ''}${o.up ? `<button type="button" class="fb-btn ghost" data-pos>${lsGet(POS) === 'up' ? '移到盘下' : '移到盘上'}</button>` : ''}<button type="button" class="fb-btn ghost" data-fold aria-expanded="${!fold}">${fold ? '展开' : '收起'}</button></div>` +
       (fold ? '' : p ? `<div class="mb-b">${listHTML(p, f) || '<p class="mb-em">还没有记录</p>'}</div>${draftHTML(p.id, tagsOf(o).length === 1 ? tagsOf(o)[0] : '', tagsOf(o).length === 1 && tagsOf(o)[0] === 'xingpan' ? 'xingpan' : '')}`
         : `<form class="mb-add"><input type="text" maxlength="24" aria-label="名字" placeholder="叫什么" value="${esc(b.name || '')}" data-k="${esc(b.when)}"><button class="fb-btn">添进命簿</button></form>`);
     const on = (s, fn) => { const x = box.querySelector(s); if (x) x.onclick = fn; };
     on('[data-jot]', () => MB.jot(o));
-    on('[data-ping]', () => pingForm(p, null));
+    on('[data-ping]', () => { pingForm(p, null); });
     on('[data-fold]', () => { lsSet(FOLD, fold ? '0' : '1'); draws.forEach(d => d()); });
     on('[data-pos]', () => { lsSet(POS, lsGet(POS) === 'up' ? 'down' : 'up'); place(); draw(); box.scrollIntoView({ block: 'nearest' }); });
     const add = box.querySelector('.mb-add');

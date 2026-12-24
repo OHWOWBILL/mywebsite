@@ -31,43 +31,107 @@
 .it-f button:hover, .pg-add:hover { color: var(--jin); }
 .mb-noli .it-r.li, .mb-noli .it-f .addli { display: none; }
 .it-fb { display: grid; gap: 6px; padding: 4px 0; }
-.it-fb textarea { width: 100%; min-height: 60px; resize: vertical; padding: 8px 10px; font-size: 14px; line-height: 1.7; background: var(--bg-3); color: var(--fg); border: 1px solid var(--zi-2); border-radius: var(--r-sm); }
 .it-fb > div { display: flex; gap: 6px; justify-content: flex-end; }
 .it-fb .fb-btn { padding: 3px 12px; font-size: 13px; }
-.pg-h { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; font-size: 14px; line-height: 1.8; color: var(--fg); cursor: pointer; overflow-wrap: anywhere; }
-.pg-h b { font-family: var(--font-title); font-weight: 600; font-size: 14px; letter-spacing: .15em; color: var(--jin); }
-.pg-h i { font-style: normal; font-size: 12.5px; color: var(--muted); margin-right: 6px; }
 .pg-add { padding: 4px 0; justify-self: start; text-align: left; }
 .tc-np { font-size: 11.5px; color: var(--jin); letter-spacing: .1em; }
-/* —— 表单（弹层） —— */
-.tc-form { width: min(560px, 100%); align-items: stretch; gap: 10px; }
+/* —— 表单与就地写的格子：不画框，用深浅分区；正在写的那一格才浮出一线 —— */
+.sp { flex: 1; }
+.lk, .x { padding: 0; border: 0; background: none; color: var(--muted); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .08em; }
+.lk:hover, .x:hover { color: var(--fg); }
+.x { min-width: 24px; min-height: 24px; font-size: 16px; line-height: 1; color: var(--faint); }
+/* 分段开关、小标签：选中只换底色 */
+.sg { display: inline-flex; flex-wrap: nowrap; padding: 2px; border-radius: var(--r-sm); background: var(--bg-3); }
+.tg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.sg label, .sg button, .tg label, .tg button { position: relative; padding: 3px 10px; border: 0; border-radius: calc(var(--r-sm) - 1px); background: none; color: var(--muted); font-family: var(--font-title); font-size: 13px; line-height: 1.6; letter-spacing: .06em; white-space: nowrap; cursor: pointer; }
+.tg label, .tg button { background: var(--bg-3); }
+.sg label:hover, .sg button:hover, .tg label:hover, .tg button:hover { color: var(--fg); }
+.sg input, .tg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.sg label:has(input:checked), .sg button[aria-pressed=true], .tg label:has(input:checked), .tg button[aria-pressed=true] { background: color-mix(in oklab, var(--zi) 42%, var(--bg-3)); color: var(--fg); }
+.tg.jx label:has([value=ji]:checked), .tg.jx [data-j=ji][aria-pressed=true] { background: color-mix(in oklab, var(--lv) 30%, var(--bg-3)); color: var(--lv); }
+.tg.jx label:has([value=xiong]:checked), .tg.jx [data-j=xiong][aria-pressed=true] { background: color-mix(in oklab, var(--zhu) 28%, var(--bg-3)); color: var(--zhu); }
+.sg label:has(input:focus-visible), .tg label:has(input:focus-visible) { outline: 2px solid var(--zi-2); outline-offset: 1px; }
+
+.tc-form { width: min(560px, 100%); align-items: stretch; gap: 12px; }
 .tc-form h2 { text-align: center; }
 .tc-form [hidden] { display: none !important; }
-.tc-form input:not([type=checkbox]):not([type=radio]), .tc-form textarea, .tc-form select { background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); padding: 8px 10px; font-size: 14px; min-width: 0; }
-.tc-form input:focus, .tc-form textarea:focus, .tc-form select:focus { outline: none; border-color: var(--zi-2); }
-.tc-form label.f { display: grid; gap: 5px; font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .15em; }
-.tc-form textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+.tc-form input:not([type=checkbox]):not([type=radio]), .tc-form textarea, .tc-form select, .it-fb textarea, .it-fb input, .tc-note textarea, .tc-note .ed select { background: var(--bg-3); color: var(--fg); border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 10px; font-size: 14px; min-width: 0; color-scheme: dark; }
+.tc-form input:focus, .tc-form textarea:focus, .tc-form select:focus, .it-fb textarea:focus, .it-fb input:focus, .tc-note textarea:focus { outline: none; border-color: color-mix(in oklab, var(--zi-2) 45%, transparent); }
+.tc-form textarea, .it-fb textarea, .tc-note textarea { width: 100%; resize: none; field-sizing: content; min-height: 3.6em; line-height: 1.75; }
+.tc-form ::placeholder, .it-fb ::placeholder, .tc-note ::placeholder { color: var(--faint); opacity: 1; }
+.tc-form label.f { display: grid; gap: 5px; font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .12em; }
+.tc-form div.f { display: grid; gap: 6px; justify-items: start; }
 .tc-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tc-form .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tc-form .chips label { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--fg-2); cursor: pointer; }
-.tc-form .chips label:has(input:checked) { border-color: var(--zi); background: rgba(122, 91, 192, .2); color: var(--fg); }
-.tc-form .chips input { accent-color: var(--zi); }
-.tc-form .row { display: flex; gap: 6px; align-items: center; }
-.tc-form .row input { flex: 1; min-width: 0; }
-.tc-form div.f { display: grid; gap: 6px; }
-.tc-form .when { flex-wrap: wrap; }
-.tc-form .when input { flex: 1 1 130px; }
-.tc-form input, .tc-form select { color-scheme: dark; }
-.tc-form #eSay { text-align: left; color: var(--jin); }
-.tc-form #eSay:empty { display: none; }
-.tc-form .ctx { font-size: 12.5px; color: var(--faint); padding: 8px 10px; background: var(--bg-3); border-radius: var(--r-sm); overflow-wrap: anywhere; }
-.tc-form .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+.tc-form .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .tc-form .acts .del, .tc-form .acts .lead { margin-right: auto; }
 .tc-form .acts .del { color: var(--zhu); }
 
+/* 事与理法同在一块纸上：上面写事，下面紫线缩进写理法 */
+.wr { display: grid; padding: 6px 4px 10px; border-radius: var(--r-sm); background: var(--bg-3); }
+.wr:focus-within { box-shadow: inset 2px 0 0 var(--zi); }
+.tc-form .wr textarea, .tc-note .wr textarea { background: none; border: 0; border-radius: 0; padding: 6px 12px; min-height: 2.9em; }
+.tc-form .wr textarea.li, .tc-note .wr textarea.li, .tc-form .wr textarea.yan { width: calc(100% - 24px); margin: 6px 12px 0; padding: 2px 0 2px 12px; border-left: 2px solid color-mix(in oklab, var(--zi) 70%, transparent); font-size: 13.5px; color: var(--fg-2); min-height: 1.9em; }
+.tc-form .wr textarea.yan { border-left-color: var(--jin); }
+
+/* 记一笔 */
+.ef { width: min(660px, 100%); }
+.ef-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tc-form .who { background: none; padding: 4px 4px 4px 0; font-family: var(--font-title); font-size: 17px; max-width: 12em; }
+.ef-at { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.tc-form .ef-at input[type=text], .tc-form .ef-at select, .tc-form .cap { padding: 4px 8px; font-size: 13.5px; }
+.tc-form .ef-at input[type=text] { width: 10.5em; }
+#eSay { font-size: 12.5px; color: var(--jin); }
+#eSay:empty { display: none; }
+.ef .shi { font-size: 16px; }
+.tc-form .ef .shi, .tc-form.ef .wr .shi { min-height: 6.4em; }
+.cal { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--muted); }
+.cal:hover { color: var(--fg); }
+.cal svg { width: 16px; height: 16px; }
+.tc-form .cal input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; pointer-events: none; }
+.tc-form .ctx { font-size: 12.5px; color: var(--faint); overflow-wrap: anywhere; }
+
+/* 点评：活页 */
+.ce { display: block; min-width: 1em; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; border-radius: var(--r-xs); cursor: text; }
+.ce:empty::before { content: attr(data-ph); color: var(--faint); }
+.ce:focus { background: color-mix(in oklab, var(--zi) 14%, transparent); }
+.pg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.pg-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.pg-who { font-family: var(--font-title); font-size: 15px; letter-spacing: .12em; color: var(--jin); }
+.pg-top .sg button { padding: 1px 9px; font-size: 12.5px; }
+.pg-p { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: baseline; font-size: 14px; line-height: 1.8; }
+.pp { display: inline-flex; gap: 7px; align-items: baseline; max-width: 100%; cursor: text; }
+.pp i { flex: none; font-style: normal; font-size: 12.5px; color: var(--muted); }
+.pp .ce { min-width: 1.2em; }
+.pp.em i { color: var(--faint); }
+.pp.em .ce::before { content: none; }
+.pp.em .ce:not(:focus):empty { min-width: 0; width: 0; }
+.pg-z { font-size: 14.5px; line-height: 1.9; color: var(--fg); padding: 2px 0; min-height: 1.9em; }
+.pg-s { justify-self: start; }
+.pg-m { display: flex; align-items: center; padding-top: 10px; border-top: 1px solid var(--rule); }
+.pg-m b { font-family: var(--font-title); font-weight: 600; font-size: 13px; letter-spacing: .15em; color: var(--muted); }
+.fc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 9px 14px 8px; border-radius: var(--r-sm); background: rgba(255, 255, 255, .028); }
+.fc.act { background: rgba(255, 255, 255, .045); }
+.fc-h { display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.fc-l { font-family: var(--font-title); font-size: 13px; letter-spacing: .06em; color: var(--zi-2); }
+.fc-l::before { content: '# '; color: var(--faint); }
+.fc-l:empty::before { content: '# ' attr(data-ph); }
+.fc-x { font-size: 15px; line-height: 1.8; color: var(--fg); }
+.fc-li { font-size: 13.5px; line-height: 1.8; color: var(--muted); padding-left: 12px; border-left: 2px solid color-mix(in oklab, var(--zi) 70%, transparent); }
+.fc-f { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.fc-f button { padding: 0; border: 0; background: none; color: var(--faint); font-family: var(--font-title); font-size: 12.5px; letter-spacing: .06em; }
+.fc-f button:hover { color: var(--fg); }
+.fc-t { display: inline-flex; gap: 10px; }
+.fc-t button[aria-pressed=true] { color: var(--jin); }
+.fc-d button { padding: 1px 9px; font-size: 12.5px; }
+.fc-d[hidden], .fc:not(.act) .fc-d { display: none; }
+@media (hover: hover) {      /* 不在这张卡上时，只留选中的体系 */
+  .fc:not(:hover, .act) .x { opacity: 0; }
+  .fc:not(:hover, .act) .fc-t button[aria-pressed=false] { display: none; }
+}
+.mb-noli .fc-li { display: none; }
+
 .tc-jx { font-family: var(--font-title); }
 .tc-jx.ping { color: var(--muted); } .tc-jx.ji { color: var(--lv); } .tc-jx.xiong { color: var(--zhu); }
-@media (max-width: 760px) { .tc-form .two { grid-template-columns: 1fr; } }
 
 /* —— 盘旁簿记 —— */
 .mb { margin: 14px 0; padding: 12px 14px; display: grid; gap: 8px; border-left: 3px solid var(--jin); }
@@ -86,23 +150,18 @@
 .mb-dy.on::after { content: '此运'; margin-left: 8px; font-size: 12px; color: var(--zi-2); }
 .mb-b > .it { margin-top: 2px; }
 .mb-pc { padding: 8px 12px; border-radius: var(--r-sm); background: var(--bg-3); }
-.mb-pc .it { background: none; }
 .mb-em { font-size: 13.5px; color: var(--muted); }
 .mb-add { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13.5px; color: var(--muted); }
 .mb-add input { width: 9em; padding: 5px 9px; font-size: 14px; background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); }
-.tc-form textarea.shi { min-height: 76px; }
-.tc-form textarea.li { min-height: 60px; }
-.tc-form textarea.dim { color: var(--fg-2); font-size: 13.5px; }
 /* —— 拆成几条 —— */
 .sp-form { width: min(680px, 100%); }
-#sList, #dList, #cFeats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-#cFeats:not(:has(section)) { display: none; }
+#sList, #dList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 #dSrc { min-height: min(52vh, 420px); }
 #dView { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 #dForm .acts { position: sticky; bottom: -16px; margin: 0 0 -16px; padding: 10px 0 16px; background: inherit; }
 #dForm .sp-h input { flex: 0 1 19em; }
 #dList .mb-dy { font-weight: 400; margin: 0; }
-#dList .pg-h { cursor: default; }
+#dList .pg-h { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; cursor: default; }
 #dSay { text-align: left; }
 .sp-t { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
 .sp-t button[aria-pressed=false] { color: var(--faint); }
@@ -110,7 +169,7 @@
 .tc-form .sp-h select { max-width: 15em; }
 .it-r.pf { grid-template-columns: max-content minmax(0, 1fr); }
 .it-r.pf > b { font-family: var(--font-mark); }
-.it-fb input { justify-self: start; padding: 5px 9px; font-size: 13.5px; color-scheme: dark; background: var(--bg-3); color: var(--fg); border: 1px solid var(--rule-2); border-radius: var(--r-sm); }
+.it-fb input { justify-self: start; }
 .dr { display: grid; gap: 6px; }
 .dr:empty { display: none; }
 .dr summary, details.dr > summary { cursor: pointer; font-family: var(--font-title); font-size: 13px; letter-spacing: .1em; color: var(--muted); padding: 4px 0; }
@@ -129,3 +188,11 @@
 .sp-h button:hover, .sp-a button:hover { color: var(--fg); }
 #sMiss { text-align: left; }
 #sMiss.bad { color: var(--zhu); }
+@media (max-width: 760px) {
+  .pg-top { gap: 6px 8px; }
+  .pg-top .sg button { padding: 3px 6px; letter-spacing: 0; }
+  .pg-top .lk { letter-spacing: 0; }
+  .tc-form .two { grid-template-columns: 1fr; }
+  .tc-form input:not([type=checkbox]):not([type=radio]), .tc-form textarea, .tc-form select { font-size: 16px; }      /* 小于 16px 时 iOS 会自己放大页面 */
+  .sg label, .sg button, .tg label, .tg button { padding: 5px 9px; }
+}
