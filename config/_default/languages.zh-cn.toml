@@ -12,8 +12,6 @@ title = "潜蛟阁"
 
 [params.author]
   name = "潜蛟子"
-  headline = "只手攀南斗，翻身倚北辰"
-  bio = "举头天外望，无我这般人。"
   links = [
     { x-twitter = "https://x.com/ohwowbill" },
     { instagram = "https://www.instagram.com/ohwowbill" },

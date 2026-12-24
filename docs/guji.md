@@ -1,13 +1,15 @@
 # 汲玄楼 · 古籍区
 
-网址：`/guji/`（书柜）→ `/guji/<书>/`（导读 + 分卷目录 + 书内搜索）→ `/guji/<书>/<篇号>/`（阅读器）。
+网址：`/guji/`（书柜）→ `/guji/<书>/`（书内搜索 + 分卷目录 + 导读）→ `/guji/<书>/<篇号>/`（阅读器）。
+只有一部书时，`/guji/` 直接转到那部书；添了第二部，自动变回书柜。
 
 ## 文件
 
 | 用途 | 位置 |
 | --- | --- |
 | 正文（逐段） | `data/guji/<书>.json` |
-| 书页：导读正文、各卷提要（front matter `juan`） | `content/guji/<书>/_index.md` |
+| 书页：导读正文、各卷提要（front matter `juan`，接在导读之后）、能对着练手的法宝（`yan`，接在目录之后） | `content/guji/<书>/_index.md` |
+| `/guji/` 这一页：书柜，或只有一部书时的跳转 | `content/_content.gotmpl`，按 `data/guji/` 里有几部书来定 |
 | 逐篇页登记（内容适配器） | `content/guji/<书>/_content.gotmpl` |
 | 模板 | `layouts/guji/shelf.html`、`book.html`、`pian.html` |
 | 脚本（字号、竖排、续读、搜索、段号） | `assets/js/qj/guji.js`，只在古籍区挂 |
@@ -44,6 +46,6 @@ guji:
 
 1. 生成 `data/guji/<书>.json`。
 2. 建 `content/guji/<书>/_index.md`（`layout: book`、`book: <书>`、`spine`、`byline`、`juan`……）和 `_content.gotmpl`（照抄星平会海那份改书名）。
-3. 书柜自动多一函。
+3. `/guji/` 自动变回书柜，两函并列。
 
-站内搜索（寻）只收逐篇页的篇名与简介；全文搜索在书页与阅读器的「目」里，取 `guji/<书>.<指纹>.json`。
+站内搜索只收逐篇页的篇名与简介；全文搜索在书页与阅读器的「目」里，取 `guji/<书>.<指纹>.json`。

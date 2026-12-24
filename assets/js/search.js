@@ -292,7 +292,7 @@ function executeQuery(term) {
       resultsHTML +=
         '<li><a class="qj-q-item" ' + link + ' tabindex="0">' +
         '<span class="qj-q-t">' + hl(it.title) + "</span>" +
-        '<span class="qj-q-m">' + esc(it.section) + (it.date ? " · " + esc(it.date) : "") + "</span>" +
+        '<span class="qj-q-m">' + esc(it.section) + "</span>" +
         (summary ? '<span class="qj-q-s">' + hl(summary) + "</span>" : "") +
         "</a></li>";
     });

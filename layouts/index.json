@@ -15,9 +15,6 @@
     "permalink" .RelPermalink
     "externalUrl" .Params.externalUrl
     "type" .Type -}}
-  {{- if .Date -}}
-    {{- $row = merge $row (dict "date" (.Date | time.Format (.Site.Language.Params.dateFormat | default ":date_long"))) -}}
-  {{- end -}}
   {{- $index = $index | append $row -}}
 {{- end -}}
 {{- range partial "qj-fabao-pages.html" . -}}
