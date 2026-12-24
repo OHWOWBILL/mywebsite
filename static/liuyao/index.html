@@ -88,7 +88,7 @@
 .ly-sy.shi { border-color: var(--zi-2); color: var(--zi-2); }
 
 /* 用、原、忌、仇：金只点用神 */
-.yong .ly-role { color: var(--jin); } .yuan .ly-role { color: var(--lv); } .ji .ly-role { color: var(--zhu); } .chou .ly-role { color: var(--wx-tu); }
+.yong > :is(dt, .ly-role) { color: var(--jin); } .yuan > :is(dt, .ly-role) { color: var(--lv); } .ji > :is(dt, .ly-role) { color: var(--zhu); } .chou > :is(dt, .ly-role) { color: var(--wx-tu); }
 .ly-r.yong { background: rgba(217, 174, 78, .07); }
 .ly-yong { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--faint); }
 #shu { margin-left: auto; text-align: right; }
@@ -162,6 +162,7 @@
 .ly-note select { flex: 1 1 8em; }
 .ly-ops { gap: 0; margin-left: -14px; }
 
+@media (min-width: 861px) { .ly-shen, .ly-role, .ly-pos, .ly-ben, .ly-r > .ly-qz { margin-bottom: 3px; } }
 @media (min-width: 1081px) {
   .fb-side > .s-zhu { height: 92px; }
   .fb-side > .ly-ws { padding-top: 0; border-top: 0; }
@@ -226,6 +227,12 @@
   .ly-acts { width: 100%; }
   #tossBtn { flex: 1 1 0; min-width: 7em; min-height: 44px; }
   .ly-acts .ghost { padding: 0 8px; }
+}
+@media (max-width: 350px) {
+  .ly { --cols: 28px 62px minmax(0, 1.4fr) 34px 62px minmax(0, 1fr); --cut: 8px; }
+  .ly-qz em { display: none; }
+  .ly-ri { gap: 0 6px; }
+  .ly .fb-ph .fb-btn { padding: 0 9px; }
 }
   </style>
 </head>
@@ -581,10 +588,10 @@ function renderYong() {
     return a.concat(b).join('、') || '<span class="fine">不现</span>';
   };
   c.innerHTML = `<dl class="fb-dl">
-      <div class="yong"><dt class="ly-role">用神</dt><dd><b>${r.yong}</b>（${WX[r.yongWx]}） ${where(r.yong)}</dd></div>
-      <div class="yuan"><dt class="ly-role">原神</dt><dd><b>${r.yuan}</b> ${where(r.yuan)}</dd></div>
-      <div class="ji"><dt class="ly-role">忌神</dt><dd><b>${r.ji}</b> ${where(r.ji)}</dd></div>
-      <div class="chou"><dt class="ly-role">仇神</dt><dd><b>${r.chou}</b> ${where(r.chou)}</dd></div>
+      <div class="yong"><dt>用神</dt><dd><b>${r.yong}</b>（${WX[r.yongWx]}） ${where(r.yong)}</dd></div>
+      <div class="yuan"><dt>原神</dt><dd><b>${r.yuan}</b> ${where(r.yuan)}</dd></div>
+      <div class="ji"><dt>忌神</dt><dd><b>${r.ji}</b> ${where(r.ji)}</dd></div>
+      <div class="chou"><dt>仇神</dt><dd><b>${r.chou}</b> ${where(r.chou)}</dd></div>
     </dl>`;
 }
 $('yongSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; yong = yong === b.dataset.v ? '' : b.dataset.v; if (G) { renderRows(); renderYong(); writeURL(); } };
