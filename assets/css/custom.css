@@ -858,7 +858,8 @@ main > header h1 {
 #single_header h1 { font-size: 1.75rem; line-height: 1.5; }
 #single_header h1:not(.sr-only) { margin: 0; }
 .qj-post #single_header { margin-bottom: 1.4rem; }
-.article-content > :first-child { margin-top: 0; }
+.prose .article-content > :first-child,
+.prose .article-content > :first-child img { margin-top: 0; }
 
 /* 文末一行：日期，回「文」 */
 .qj-end {
