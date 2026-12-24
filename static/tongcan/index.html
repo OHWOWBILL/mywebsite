@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=11">
-  <link rel="stylesheet" href="/tongcan/pan.css?v=4">
+  <link rel="stylesheet" href="/tongcan/pan.css?v=5">
   <style>
     .tc-lock { max-width: 340px; margin: 18px auto 6px; text-align: center; display: grid; gap: 10px; justify-items: center; }
     .tc-lock .fb-seal { width: 52px; height: 52px; font-size: 30px; background: var(--zhu); transform: rotate(-8deg); }
@@ -111,10 +111,8 @@
     .tc-addln { padding: 0; border: 0; background: none; color: var(--faint); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; justify-self: start; }
     .tc-addln:hover { color: var(--jin); }
 
-    .tc-ping { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .tc-pc { padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
-    .tc-pc.add { place-content: center; text-align: center; color: var(--faint); font-family: var(--font-title); letter-spacing: .2em; min-height: 120px; border-style: dashed; }
-    .tc-pc.add:hover { color: var(--jin); }
+    .tc-ping { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+    .tc-pc { padding: 14px 18px 16px; align-self: start; }
 
     @media (max-width: 760px) {
       .tc-grid { grid-template-columns: 1fr; }
@@ -206,14 +204,14 @@
       <label class="f">性别<select id="pG"><option value="1">男</option><option value="0">女</option></select></label>
     </div>
     <div class="two">
-      <label class="f">出生地<input type="text" id="pC" maxlength="24" placeholder="城市（可空）"></label>
-      <label class="f">卒<input type="text" id="pGone" placeholder="已故则填日子（可空）" inputmode="numeric"></label>
+      <label class="f">出生地<input type="text" id="pC" maxlength="24" placeholder="城市"></label>
+      <label class="f">卒<input type="text" id="pGone" placeholder="已故者填日期" inputmode="numeric"></label>
     </div>
     <p class="fb-fine" id="pGeo"></p>
-    <label class="f">按语<textarea id="pX" style="min-height:70px" placeholder="此人大略"></textarea></label>
+    <label class="f">按语<textarea id="pX"></textarea></label>
     <div class="acts">
       <button class="fb-btn ghost del" type="button" id="pDel" hidden>删去此人</button>
-      <button class="fb-btn ghost" type="button" data-close>不添了</button>
+      <button class="fb-btn ghost" type="button" data-close>取消</button>
       <button class="fb-btn primary" id="pGo">入 簿</button>
     </div>
   </form>
@@ -223,9 +221,9 @@
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
-<script src="/tongcan/tongcan.js?v=7"></script>
-<script src="/fabao/fabao.js?v=27"></script>
-<script src="/tongcan/pan.js?v=5"></script>
-<script src="/tongcan/app.js?v=6"></script>
+<script src="/tongcan/tongcan.js?v=8"></script>
+<script src="/fabao/fabao.js?v=28"></script>
+<script src="/tongcan/pan.js?v=6"></script>
+<script src="/tongcan/app.js?v=7"></script>
 </body>
 </html>

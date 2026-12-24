@@ -115,16 +115,10 @@
     .tc-note { margin: -2px 0 4px calc(3.2em + 8px); padding: 9px 12px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid var(--rule); font-size: 14px; line-height: 1.8; color: var(--fg-2); display: grid; gap: 4px; }
     .tc-note .add { justify-self: start; padding: 0; border: 0; background: none; color: var(--faint); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; }
     .tc-note .add:hover { color: var(--jin); }
-    .tc-note textarea { width: 100%; min-height: 62px; resize: vertical; line-height: 1.7; font-size: 14px; }
     .tc-note .it { background: none; padding: 2px 0 2px 10px; }
-    .tc-note .ed select { padding: 2px 8px; font-size: 13px; }
-    .tc-note .ed button.j.on.m { background: var(--zi); border-color: var(--zi); color: #fff; }
+    .tc-note .ed select { padding: 3px 8px; font-size: 13px; }
     .tc-note .ed { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .tc-note .ed .sp { flex: 1; }
-    .tc-note .ed button.j { padding: 2px 10px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: none; color: var(--muted); font-family: var(--font-title); font-size: 13px; }
-    .tc-note .ed button.j.on.ji { background: var(--lv); border-color: var(--lv); color: #10150f; }
-    .tc-note .ed button.j.on.ping { background: var(--rule-2); color: var(--fg); }
-    .tc-note .ed button.j.on.xiong { background: var(--zhu); border-color: var(--zhu); color: #1a0f0c; }
     @media (max-width: 640px) { .tc-note { margin-left: 0; } }
     .bz-yrow { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; align-items: center; }
     .bz-yrow > small { font-family: var(--font-title); font-size: 12px; color: var(--muted); letter-spacing: .2em; }
@@ -613,7 +607,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=27"></script>
+<script src="/fabao/fabao.js?v=28"></script>
 <script>
 (function () {
 'use strict';
@@ -1729,13 +1723,12 @@ function openNote(el, P, scope, o) {
   if (!P) { MB.jot({ tool: 'bazi', tags: ['bazi'] }); return; }      // 人还不在簿上：先在盘旁簿记里添
   const n = new Date(), past = o.end < `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`;
   tcEdit = { tag: scope + o.W.at, pid: P.id, jx: '', kind: past ? 'jie' : 'yu' };
-  el.innerHTML = `<textarea data-k="text" aria-label="事" placeholder="${esc(o.label)}：发生了什么，或断定会发生什么"></textarea>
-    <textarea data-k="li" aria-label="理" placeholder="理：干支作用、十神、神煞、宫位（可空）"></textarea>
-    <div class="ed"><button type="button" class="j m" data-m="jie">实事</button><button type="button" class="j m" data-m="yu">推演</button><button type="button" class="j ji" data-j="ji">吉</button><button type="button" class="j ping" data-j="ping">平</button><button type="button" class="j xiong" data-j="xiong">凶</button>
-    <select aria-label="领域"><option value="">领域</option>${TC.LEI.map(x => `<option value="${x.k}">${x.n}</option>`).join('')}</select><span class="sp"></span>
-    <button type="button" class="fb-btn ghost" data-no>不记了</button><button type="button" class="fb-btn primary" data-go>入簿</button></div>`;
+  el.innerHTML = `<div class="wr"><textarea data-k="text" aria-label="事" placeholder="${esc(o.label)}"></textarea><textarea data-k="li" class="li" aria-label="理法" placeholder="理法"></textarea></div>
+    <div class="ed"><span class="sg" role="group" aria-label="类型"><button type="button" data-m="jie">实事</button><button type="button" data-m="yu">推演</button></span><select aria-label="领域"><option value="">领域</option>${TC.LEI.map(x => `<option value="${x.k}">${x.n}</option>`).join('')}</select>
+    <span class="tg jx" role="group" aria-label="吉凶">${Object.keys(TC.JX).map(k => `<button type="button" data-j="${k}">${TC.JX[k]}</button>`).join('')}</span><span class="sp"></span>
+    <button type="button" class="fb-btn ghost" data-no>取消</button><button type="button" class="fb-btn primary" data-go>入簿</button></div>`;
   const tx = el.querySelector('[data-k="text"]'), li = el.querySelector('[data-k="li"]');
-  const mark = () => { el.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === tcEdit.kind)); el.querySelectorAll('[data-j]').forEach(x => x.classList.toggle('on', x.dataset.j === tcEdit.jx)); };
+  const mark = () => { el.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === tcEdit.kind)); el.querySelectorAll('[data-j]').forEach(x => x.setAttribute('aria-pressed', x.dataset.j === tcEdit.jx)); };
   mark(); tx.focus();
   el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { tcEdit.kind = b.dataset.m; mark(); });
   el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { tcEdit.jx = tcEdit.jx === b.dataset.j ? '' : b.dataset.j; mark(); });

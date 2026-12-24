@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-cc92b11a9a0b';
+const V = 'fb-23caa8a242ea';
 const PRE = [
   '/bazi/',
   '/beipai/',
@@ -53,7 +53,7 @@ const PRE = [
   '/fabao/cidian.js?v=1',
   '/fabao/cities.js?v=2',
   '/fabao/fabao.css?v=11',
-  '/fabao/fabao.js?v=27',
+  '/fabao/fabao.js?v=28',
   '/fabao/jiaoshi.js?v=2',
   '/fabao/jieqi-se.js?v=1',
   '/fabao/kyureki.js?v=1',
@@ -129,10 +129,10 @@ const PRE = [
   '/tianci/tianci.js?v=2',
   '/tianci/zi.json',
   '/tizhi/tizhi.js?v=1',
-  '/tongcan/app.js?v=6',
-  '/tongcan/pan.css?v=4',
-  '/tongcan/pan.js?v=5',
-  '/tongcan/tongcan.js?v=7',
+  '/tongcan/app.js?v=7',
+  '/tongcan/pan.css?v=5',
+  '/tongcan/pan.js?v=6',
+  '/tongcan/tongcan.js?v=8',
   '/xingming/data/kangxi.js?v=1',
   '/xingming/data/st.js?v=1',
   '/xingming/xingming.js?v=1',

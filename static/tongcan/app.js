@@ -12,7 +12,7 @@ const LOCK_SRC = '/xingpan/dupan.json';
 const ST = MB.store;
 let S = ST.S;
 const view = { pid: '', kind: '', tag: '', q: '', rq: '', tab: 'dz' };
-ST.on(s => { S = s; if (!$('book').hidden) render(); });
+ST.on((s, soft) => { S = s; if (!soft && !$('book').hidden) render(); });
 
 /* ================ 开簿 ================ */
 async function fetchJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('fetch'); return r.json(); }
@@ -52,10 +52,10 @@ function renderPend() {
   const pend = ST.pending(), names = Object.keys(pend);
   $('pend').hidden = !names.length;
   if (!names.length) return;
-  const waiting = names.filter(n => pend[n].sent).length;
+  const waiting = names.filter(n => pend[n].sent).length, un = ST.unsent();
   $('pend').innerHTML = `<span>本机有 <b>${names.length}</b> 笔未入命簿${waiting ? `（${waiting} 笔已送出，等站点重建）` : ''}</span>` +
-    `<button class="fb-btn" type="button" id="pendGo">再送</button><button class="fb-btn ghost" type="button" id="pendCp">复制密文</button>`;
-  $('pendGo').onclick = () => ST.resend();
+    (un ? '<button class="fb-btn" type="button" id="pendGo">送出</button>' : '') + `<button class="fb-btn ghost" type="button" id="pendCp">复制密文</button>`;
+  if (un) $('pendGo').onclick = () => ST.resend();
   $('pendCp').onclick = () => navigator.clipboard.writeText(ST.pendingText()).then(() => toast('已复制：每段一行文件名，下一行内容'), () => toast('复制没成'));
 }
 
@@ -111,7 +111,7 @@ function renderPerson() {
     (pz ? `<div class="tc-pz">${pz}</div>` : '') +
     (p.note ? `<div class="tc-pnote">${esc(p.note)}</div>` : '') +
     `<div class="tc-links">${has ? ['bazi', 'ziwei', 'qizheng', 'xingpan'].map(t => `<button class="fb-btn" type="button" data-open="${t}">${TOOL_N[t]}</button>`).join('') : ''}` +
-    `<button class="fb-btn primary" type="button" data-add>＋ 记一笔</button><button class="fb-btn" type="button" data-paste>整段贴入</button><button class="fb-btn ghost" type="button" data-edit>改</button></div>`;
+    `<button class="fb-btn primary" type="button" data-add>＋ 记一笔</button><button class="fb-btn" type="button" data-paste>整段导入</button><button class="fb-btn ghost" type="button" data-edit>改</button></div>`;
   $('person').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openIn(b.dataset.open, p));
   $('person').querySelector('[data-add]').onclick = () => entryForm(null, { pid: p.id });
   $('person').querySelector('[data-paste]').onclick = () => MB.paste(p);
@@ -219,8 +219,8 @@ function renderDZ(p) {
 
 /* —— 点评：几份并排，名下一条条原局特征 —— */
 function renderPing(p) {
-  $('list').innerHTML = `<div class="tc-ping">${S.comments.filter(c => c.pid === p.id).map(c => `<article class="fb-card tc-pc">${MB.pingCard(c, view.tag)}</article>`).join('')}<button type="button" class="fb-card tc-pc add" id="cAdd">＋ 添一份点评</button></div>${MB.drafts(p.id, view.tag, view.tag || 'xingpan')}`;
-  $('cAdd').onclick = () => pingForm(p, null);
+  $('list').innerHTML = `<div class="tc-ping">${MB.comments(p.id, view.tag).map(c => `<article class="fb-card tc-pc">${MB.pingCard(c, view.tag)}</article>`).join('')}</div><button type="button" class="pg-add" id="cAdd">＋ 添一份点评</button>${MB.drafts(p.id, view.tag, view.tag || 'xingpan')}`;
+  $('cAdd').onclick = () => pingForm(p, null, view.tag);
 }
 /* —— 应验：哪家技法在哪个领域准 —— */
 function renderStat() {
@@ -244,6 +244,7 @@ function renderBar() {
   $('liBtn').innerHTML = MB.liBtn();
 }
 function renderMain() {
+  if (MB.hold($('list'))) return;      // 正在点评上写字，放下笔再画
   const p = personOf(view.pid);
   if (!p || view.tab === 'all') renderList();
   else if (view.tab === 'ping') renderPing(p);
