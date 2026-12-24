@@ -1,92 +1,26 @@
-# -- Main Menu --
-# 导航用中文单字（见视觉基调「阁内」规则），全名放在 title 里，悬停可见。
-# 站名「ohwowbill 潜蛟阁」本身就是回首页的入口，所以不再单列「潜蛟阁」。
-
-[[main]]
-  name = "文"
-  title = "万法归一 · 全部文章"
-  pageRef = "posts"
-  weight = 10
-
-[[main]]
-  name = "庭"
-  title = "五术门庭 · 山医命卜相"
-  pageRef = "wushu"
-  weight = 15
-
-[[main]]
-  name = "籍"
-  title = "汲玄楼 · 古籍书柜"
-  pageRef = "guji"
-  weight = 17
+# 主导航：术、籍、文、人四个单字，全名放在 title 里，悬停可见；旁边的搜索图标在模板里。
+# 模板：layouts/partials/header/basic.html。站名本身就是回首页的入口，不另列。
 
 [[main]]
   name = "术"
   title = "法宝库 · 自制术数工具"
   url = "/tools/"
+  weight = 10
+
+[[main]]
+  name = "籍"
+  title = "汲玄楼 · 古籍"
+  pageRef = "guji"
   weight = 20
 
 [[main]]
-  name = "寻"
-  title = "寻物 · 站内搜索"
-  pageRef = "seek"
+  name = "文"
+  title = "万法归一 · 全部文章"
+  pageRef = "posts"
   weight = 30
 
 [[main]]
   name = "人"
   title = "阁主何人"
-  pageRef = "about"
-  weight = 40
-
-[[main]]
-  name = "往"
-  title = "去处 · 各平台"
-  pageRef = "links"
-  weight = 50
-
-[[main]]
-  identifier = "x"
-  title = "X · @ohwowbill"
-  pre = "x-twitter"
-  url = "https://x.com/ohwowbill"
-  weight = 90
-
-[[main]]
-  identifier = "instagram"
-  title = "Instagram · @ohwowbill"
-  pre = "instagram"
-  url = "https://www.instagram.com/ohwowbill"
-  weight = 100
-
-# -- Footer Menu --
-# 页脚只给「万法归一」的分区入口，与归档页同一套口径。
-
-[[footer]]
-  name = "万法归一"
-  pageRef = "posts"
-  weight = 10
-
-[[footer]]
-  name = "五术门庭"
-  pageRef = "wushu"
-  weight = 15
-
-[[footer]]
-  name = "汲玄楼"
-  pageRef = "guji"
-  weight = 17
-
-[[footer]]
-  name = "法宝库"
-  url = "/tools/"
-  weight = 20
-
-[[footer]]
-  name = "寻物"
-  pageRef = "seek"
-  weight = 30
-
-[[footer]]
-  name = "阁主何人"
   pageRef = "about"
   weight = 40

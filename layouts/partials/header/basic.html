@@ -1,87 +1,21 @@
-<div class="main-menu flex items-center w-full gap-2 p-1 pl-0">
-  {{ if .Site.Params.Logo }}
-    {{ $logo := resources.Get .Site.Params.Logo }}
-    {{ if $logo }}
-      <div>
-        <a href="{{ "" | relLangURL }}" class="flex">
-          <span class="sr-only">{{ .Site.Title | markdownify }}</span>
-          {{ if eq $logo.MediaType.SubType "svg" }}
-            <span class="logo object-scale-down object-left nozoom">
-              {{ $logo.Content | safeHTML }}
-            </span>
-          {{ else }}
-            <img
-              src="{{ $logo.RelPermalink }}"
-              width="{{ div $logo.Width 2 }}"
-              height="{{ div $logo.Height 2 }}"
-              class="logo max-h-20 max-w-20 object-scale-down object-left nozoom"
-              alt="">
-          {{ end }}
-        </a>
-      </div>
-    {{ end }}
-  {{ end }}
-  {{- /* 本站改动（覆盖主题同名 partial，Blowfish v3.9.0）：
-         站名改为「蛟标记 + 拉丁字标 ohwowbill + 潜蛟阁」，其余照抄主题。 */}}
-  <a href="{{ "" | relLangURL }}" class="qj-brand" aria-label="{{ .Site.Title }} · 首页">
+{{- /* 覆盖主题同名 partial（Blowfish v3.9.0），整份自写：
+       左边站名「蛟标记 + ohwowbill + 潜蛟阁」，右边四个单字（config/_default/menus.zh-cn.toml）和搜索图标。
+       手机与桌面同一排，不设菜单层，所以主题的 desktop-menu、mobile-menu 都不用。
+       人在哪一区（含区内各页），那个字就加 .active（下划线是主题的样式）。
+       菜单项若指到跳转页（front matter 有 jump），直接写终点，少跳一次。 */ -}}
+{{- $here := .RelPermalink -}}
+<div class="main-menu flex items-center w-full">
+  <a href="{{ "" | relLangURL }}" class="qj-brand" aria-label="{{ site.Title }} · 首页">
     <span class="qj-brand-mark">{{ partial "qj-mark.html" . }}</span>
-    <span class="qj-brand-lat">ohwowbill</span>
-    <span class="qj-brand-zh">{{ .Site.Title }}</span>
+    <span class="qj-brand-lat{{ if .IsHome }} active{{ end }}">ohwowbill</span>
+    <span class="qj-brand-zh{{ if .IsHome }} active{{ end }}">{{ site.Title }}</span>
   </a>
-  <div class="flex items-center ms-auto">
-    <div class="hidden md:flex">
-      {{ partial "header/components/desktop-menu.html" . }}
-    </div>
-    <div class="flex md:hidden">
-      {{ partial "header/components/mobile-menu.html" . }}
-    </div>
-  </div>
-</div>
-
-{{ if .Site.Menus.subnavigation }}
-  <nav id="main-menu" aria-label="{{ i18n "nav.main_menu" }}">
-    <div
-      class="main-menu flex pb-3 flex-col items-end justify-between md:justify-start space-x-3 {{ if .Site.Params.Logo }}
-        -mt-[15px]
-      {{ end }}">
-      <div class="hidden md:flex items-center space-x-5">
-        {{ range .Site.Menus.subnavigation }}
-          <a
-            href="{{ .URL }}"
-            {{ if or (strings.HasPrefix .URL "http:" ) (strings.HasPrefix .URL "https:" ) }}
-              target="_blank"
-            {{ end }}
-            class="flex items-center bf-icon-color-hover">
-            {{ if .Pre }}
-              <span {{ if and .Pre .Name }}class="mr-1"{{ end }}>
-                {{ partial "icon.html" .Pre }}
-              </span>
-            {{ end }}
-            <span class="text-xs font-light" title="{{ .Title }}">
-              {{ .Name | markdownify }}
-            </span>
-          </a>
-        {{ end }}
-      </div>
-    </div>
+  <nav aria-label="{{ i18n "nav.main_menu" }}" class="qj-nav">
+    {{- range site.Menus.main }}
+    {{- $url := .URL }}{{ with .Page }}{{ with .Params.jump }}{{ $url = . }}{{ end }}{{ end }}
+    {{- $on := hasPrefix $here .URL }}
+    <a href="{{ $url }}" title="{{ .Title }}"{{ if $on }} aria-current="{{ cond (eq $here $url) "page" "true" }}"{{ end }}><span class="qj-nav-t{{ if $on }} active{{ end }}">{{ .Name }}</span></a>
+    {{- end }}
+    <button type="button" id="search-button" aria-label="{{ i18n "search.open_button_title" }}" title="{{ i18n "search.open_button_title" }}">{{ partial "icon.html" "search" }}</button>
   </nav>
-{{ end }}
-
-{{ if .Site.Params.highlightCurrentMenuArea }}
-  <script>
-    (function () {
-      var mainmenu = document.querySelector(".main-menu");
-      if (!mainmenu) return;
-
-      var path = window.location.pathname;
-      var links = mainmenu.querySelectorAll('a[href="' + path + '"]');
-
-      links.forEach(function (link) {
-        var targets = link.querySelectorAll("span");
-        targets.forEach(function (el) {
-          el.classList.add("active");
-        });
-      });
-    })();
-  </script>
-{{ end }}
+</div>

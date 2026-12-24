@@ -48,20 +48,20 @@
     {{- else if eq $pian.slug "056" }}{{- $ylQuery = "exp=tongguan" }}
     {{- end }}
     {{- with $ylQuery }}
-    <a class="gj-tool gj-tool-yanli" href="/yanli/?{{ . }}&amp;from={{ $.RelPermalink }}" title="切入七政四余观象演理台，抬头实景验证本篇理法">抬头观象</a>
+    <a class="gj-tool gj-tool-yan" href="/yanli/?{{ . }}&amp;from={{ $.RelPermalink }}" title="对着天星盘看本篇">演理台</a>
     {{- end }}
-    {{- $xpUrl := "" }}{{- $xpLabel := "交互演道" }}
-    {{- if eq $pian.slug "057" }}{{- $xpUrl = "tab=surgery&case=star" }}{{- $xpLabel = "阵法演练" }}
-    {{- else if and (ge $n 118) (le $n 135) }}{{- $xpUrl = "tab=surgery" }}{{- $xpLabel = "破格手术" }}
-    {{- else if or (and (ge $n 13) (le $n 16)) (eq $pian.slug "090") (eq $pian.slug "091") }}{{- $xpUrl = "tab=limit" }}{{- $xpLabel = "倒限排雷" }}
-    {{- else if or (eq $pian.slug "029") (eq $pian.slug "047") (eq $pian.slug "099") (and (ge $n 101) (le $n 114)) }}{{- $xpUrl = "tab=detective" }}{{- $xpLabel = "残盘破案" }}
-    {{- else if or (eq $pian.slug "019") (eq $pian.slug "020") (eq $pian.slug "087") (eq $pian.slug "089") }}{{- $xpUrl = "tab=court" }}{{- $xpLabel = "诸家公堂" }}
-    {{- else if or (eq $pian.slug "030") (eq $pian.slug "053") (eq $pian.slug "116") }}{{- $xpUrl = "tab=mirror" }}{{- $xpLabel = "双镜对照" }}
+    {{- $xpUrl := "" }}
+    {{- if eq $pian.slug "057" }}{{- $xpUrl = "tab=surgery&case=star" }}
+    {{- else if and (ge $n 118) (le $n 135) }}{{- $xpUrl = "tab=surgery" }}
+    {{- else if or (and (ge $n 13) (le $n 16)) (eq $pian.slug "090") (eq $pian.slug "091") }}{{- $xpUrl = "tab=limit" }}
+    {{- else if or (eq $pian.slug "029") (eq $pian.slug "047") (eq $pian.slug "099") (and (ge $n 101) (le $n 114)) }}{{- $xpUrl = "tab=detective" }}
+    {{- else if or (eq $pian.slug "019") (eq $pian.slug "020") (eq $pian.slug "087") (eq $pian.slug "089") }}{{- $xpUrl = "tab=court" }}
+    {{- else if or (eq $pian.slug "030") (eq $pian.slug "053") (eq $pian.slug "116") }}{{- $xpUrl = "tab=mirror" }}
     {{- end }}
     {{- with $xpUrl }}
-    <a class="gj-tool gj-tool-yanli" href="/xingping/?{{ . }}&amp;from={{ $.RelPermalink }}" title="切入《星平会海》交互演道台">{{ $xpLabel }}</a>
+    <a class="gj-tool gj-tool-yan" href="/xingping/?{{ . }}&amp;from={{ $.RelPermalink }}" title="对着八字盘练本篇">演道台</a>
     {{- end }}
-    <button type="button" class="gj-tool" data-gj="huozi" aria-pressed="true" title="开关活字术语伴读与力学图谱">活</button>
+    <button type="button" class="gj-tool" data-gj="huozi" aria-pressed="true" title="术语小注">活</button>
   {{- end }}
   <button type="button" class="gj-tool" data-gj="mulu" aria-expanded="false" aria-controls="gj-drawer" title="目录与搜索">目</button>
   <button type="button" class="gj-tool" data-gj="smaller" title="字小些" aria-label="字小些">小</button>

@@ -1,0 +1,43 @@
+{{ define "main" }}
+{{- /* ===========================================================
+     文章页 · 整份自写，不随主题
+     标题之下就是正文；文末依次是本系列目录、相关法宝（写了才有），
+     末行只有日期和回「文」（回到这篇所在的分区）。
+     front matter 可写：
+       vertical: true          词作竖排（没有横竖开关）；正文自己写了题目（# 开头）的，横排的标题只留给读屏
+       showHero: true          题图，用主题的 hero/basic.html
+       series、series_order    见 partials/qj-series.html
+       fabao: ["/ziwu/"]       见 partials/qj-fabao-links.html
+     =========================================================== */ -}}
+{{- $sec := partial "qj-section.html" .Params.categories -}}
+<article class="qj-post">
+  {{- if .Params.showHero }}
+  {{ partial "hero/basic.html" . }}
+  {{- end }}
+  <header id="single_header" class="max-w-prose">
+    <h1{{ if and .Params.vertical (hasPrefix (strings.TrimSpace .RawContent) "# ") }} class="sr-only"{{ end }}>{{ .Title | emojify }}</h1>
+    {{ partial "meta/edit.html" . }}
+  </header>
+  <section class="flex flex-col max-w-full prose dark:prose-invert lg:flex-row">
+    {{- /* 目录：三条以上才列。桌面在右边，手机收成一行 */ -}}
+    {{- if gt (len (findRE `<li` .TableOfContents)) 2 }}
+    <div class="order-first lg:ms-auto px-0 lg:order-last lg:ps-8 lg:max-w-2xs">
+      <div class="toc ps-5 print:hidden lg:sticky lg:top-[140px]">
+        {{ partial "toc.html" . }}
+      </div>
+    </div>
+    {{- end }}
+    <div class="min-w-0 min-h-0 max-w-fit">
+      <div class="article-content max-w-prose{{ if .Params.vertical }} qj-vert{{ end }}">
+        {{ .Content }}
+      </div>
+      {{ partial "qj-series.html" . }}
+      {{ partial "qj-fabao-links.html" . }}
+      <p class="qj-end not-prose">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006年1月2日" }}</time>
+        <a href="{{ $sec.href }}" title="万法归一 · {{ $sec.name }}">回「文」</a>
+      </p>
+    </div>
+  </section>
+</article>
+{{ end }}
