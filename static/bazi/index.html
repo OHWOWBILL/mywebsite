@@ -41,14 +41,11 @@
     .bz-chips button.wide { font-size: 14px; font-weight: 400; color: var(--muted); }
 
     /* —— 版面：左边一叶盘，右边旁注 —— */
-    .bz-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px 24px; align-items: start; }
-    .bz-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
-    .bz-main > [data-book]:empty { display: none; }
 
     /* 盘：外粗内细的版框，四柱、神煞、运年同一排行名、同一条竖线 */
-    .bz-pan { --lab: 48px; padding: 6px 16px 4px; border: 2px solid var(--rule-2); border-radius: var(--r-xs); box-shadow: inset 0 0 0 2px var(--bg-2), inset 0 0 0 3px var(--rule); font-family: var(--font-title); }
+    .bz-pan { --lab: 48px; }
     .bz-pan .fb-ph { margin-bottom: 2px; }
-    .bz-pan .fb-pf { margin-top: 2px; margin-bottom: 0; }
+    .bz-pan .fb-pf { margin-top: 2px; }
     .bz-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; white-space: nowrap; overflow: hidden; }
     .bz-title h2 { font-weight: 600; font-size: 16px; }
     .bz-title small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
@@ -129,17 +126,9 @@
     .rt-合, .rt-会 { --tc: var(--lv); } .rt-冲 { --tc: var(--zhu); } .rt-刑 { --tc: var(--wx-tu); } .rt-害, .rt-破 { --tc: var(--muted); }
 
     /* —— 旁注：不画框，段与段之间一条细线 —— */
-    .bz-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; font-size: 14px; line-height: 22px; color: var(--fg-2); }
-    .bz-side > section + section { padding-top: 10px; border-top: 1px solid var(--rule); }
-    .bz-side h3, .bz-card h3, .bz-found h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-bottom: 4px; font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; color: var(--fg); }
-    .bz-side h3 small, .bz-card h3 small, .bz-found h3 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
-    .bz-side .fb-key { letter-spacing: 0; }
+    .bz-card h3, .bz-found h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-bottom: 4px; font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; color: var(--fg); }
+    .bz-card h3 small, .bz-found h3 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
     .bz-card { padding: 16px; }
-    .bz-dl > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); }
-    .bz-dl dt { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
-    .bz-dl dd b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
-    .bz-dl .fine { font-size: 12px; color: var(--muted); }
-    .bz-dl > .two { grid-template-columns: 40px minmax(0, 1fr) 40px minmax(0, 1fr); }
     .bz-none { font-size: 14px; color: var(--faint); }
     /* 五行带十神：一行一属，行底那道线的长短就是力量 */
     .bz-wx .r { position: relative; display: grid; grid-template-columns: 24px 22px 62px 1fr 1fr; align-items: baseline; padding-bottom: 2px; border-bottom: 1px solid var(--rule); line-height: 25px; font-family: var(--font-title); }
@@ -152,7 +141,7 @@
     .bz-wx .ss.zero { color: var(--faint); }
     .bz-wx .ss i, .bz-dot { display: inline-block; width: 6px; height: 6px; margin-left: 3px; border-radius: 50%; background: var(--zi-2); vertical-align: 1px; }
     .bz-wx .ss i.c, .bz-dot.c { background: none; box-shadow: inset 0 0 0 1px var(--zi-2); }
-    .bz-side .fb-fine { margin-top: 8px; }
+    .fb-side .fb-fine { margin-top: 8px; }
 
     /* 批注（命簿）：选着的运、年、月、日，各自名下 */
     .bz-notes:not(:has(.tc-note:not([hidden]))) { display: none; }
@@ -326,9 +315,6 @@
     }
 
     @media (max-width: 1080px) {      /* 放不下旁注：挪到盘下面 */
-      .bz-wrap { grid-template-columns: minmax(0, 1fr); }
-      .bz-main, .bz-side { display: contents; }
-      .bz-wrap > *, .bz-main > *, .bz-side > * { order: 3; }
       [data-book="up"] { order: 0; } .bz-pan, .bz-notes { order: 1; } [data-book="down"] { order: 2; } #tyCard, #bhMore, #dupan, #dpOut { order: 4; }
     }
     @media (max-width: 860px) {
@@ -338,8 +324,7 @@
       .bz-slot { flex: 1 1 0; width: auto; min-height: 40px; }
       .bz-found { margin-bottom: 12px; }
 
-      .bz-wrap { gap: 16px; }
-      .bz-pan { --lab: 30px; padding: 4px 8px; }
+      .bz-pan { --lab: 30px; }
       .bz-pan .fb-ph { flex-wrap: wrap; }
       .bz-title { display: none; }      /* 手机上收起的那一行已写着是谁、哪一刻 */
       .bz-t th, .bz-t td, .bz-g { font-size: 12px; line-height: 20px; }
@@ -413,10 +398,10 @@
 
   <section class="fb-card bz-found" id="foundCard" hidden aria-live="polite"></section>
 
-  <div class="bz-wrap">
-    <div class="bz-main">
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
       <div data-book="up"></div>
-      <section class="fb-card bz-pan" aria-label="命盘">
+      <section class="fb-card fb-pan bz-pan" aria-label="命盘">
         <div class="fb-ph">
           <span class="fb-step" id="shiStep" data-unit="时辰"></span>
           <div class="bz-title" id="panTitle"></div>
@@ -459,7 +444,7 @@
       </section>
       <div class="dp owner-only" id="dpOut"></div>
     </div>
-    <aside class="bz-side" aria-label="旁注">
+    <aside class="fb-side" aria-label="旁注">
       <section id="infoCard" aria-label="命主"></section>
       <section><h3>五行十神<small id="wxNote"></small></h3><div class="bz-wx" id="wxBox"></div><p class="fb-fine"><i class="bz-dot"></i> 天干　<i class="bz-dot c"></i> 藏干　力量按天干一、藏干 0.6 / 0.3 / 0.1</p></section>
       <section class="bz-notes"><h3>批注</h3><div class="tc-note" id="dyNote" hidden></div><div class="tc-note" id="lnNote" hidden></div><div class="tc-note" id="lyNote" hidden></div><div class="tc-note" id="lrNote" hidden></div></section>
@@ -1099,7 +1084,7 @@ function renderInfo() {
   const row = (k, v, fine) => `<div><dt>${k}</dt><dd>${v}${fine ? `<br><span class="fine">${fine}</span>` : ''}</dd></div>`;
   $('infoCard').innerHTML = `
     <p class="fb-key"><span class="jin">${GAN[dg]}${dw}</span>生于${ZHI[P[1].zhi]}月，${ws === '旺' ? '当令而旺' : ws === '相' ? '得月令之生而相' : ws === '休' ? '泄气于月令而休' : ws === '囚' ? '克月令而囚' : '受月令之克而死'}</p>
-    <dl class="bz-dl">` +
+    <dl class="fb-dl">` +
     row('农历', `${lu ? `${lu.y} 年${L.text(lu)}` : '—'}　属${B.SX[P[0].zhi]}`) +
     (C.input.dst ? row('标准时', B.fmtF(C.std)) : '') +
     (C.solar ? row('真时', B.fmtF(C.clock), `经度时差 ${sg(C.solar.lonFix)} 分，均时差 ${sg(C.solar.eot)} 分`) : '') +
