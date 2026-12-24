@@ -37,8 +37,10 @@
 .hp-ppl{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none} .hp-ppl::-webkit-scrollbar{display:none}
 .hp-b .fb-birth{padding:12px}
 .hp-b .fb-birth input[type=text]{flex:0 1 9em;width:auto;min-width:0}
-.hp-b .fb-birth input[type=time]{width:auto} .hp-b .fb-birth .qj-cq{flex:1 1 72px;min-width:0} .hp-b .fb-birth .qj-cq input{width:100%}
-.hp-b .fb-birth .place{flex:1 1 92px;min-width:0;width:auto}
+.hp-g{display:contents}
+.hp-b .fb-birth input[type=date]{width:124px} .hp-b .fb-birth input[type=time]{width:118px}
+.hp-b .fb-birth .qj-cq{flex:1 1 76px;min-width:0} .hp-b .fb-birth .qj-cq input{width:100%;padding:0 8px 0 10px}
+.hp-b .fb-birth .place{flex:2 1 104px;min-width:0;width:auto}
 .hp-note{font-size:12px;color:var(--fg-2)}
 
 /* 盘 */
@@ -57,7 +59,8 @@
 /* 两造四柱：日柱铺一道底，两人的日干日支上下相对 */
 .hp-gz{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));text-align:center}
 .hp-gz small{font-size:12px;line-height:22px;color:var(--faint)}
-.hp-gz .n{align-self:center;min-width:0;padding-right:8px;text-align:left;font-size:14px;line-height:20px;color:var(--fg);overflow-wrap:anywhere} .hp-gz .n small{display:block;line-height:18px}
+.hp-gz .n{align-self:center;min-width:0;padding-right:8px;text-align:left;font-size:14px;line-height:20px;color:var(--fg)} .hp-gz .n small{display:block;line-height:18px}
+.hp-gz .n span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .hp-gz .p{padding:6px 0;border-top:1px solid var(--rule);font-size:28px;font-weight:600;line-height:36px} .hp-gz .n{border-top:0}
 .hp-gz .p i{display:block;font-style:normal;color:var(--wc)}
 .hp-gz .p.nt{display:grid;place-content:center;font-size:14px;font-weight:400;color:var(--faint)}
@@ -73,8 +76,8 @@
 .hp-wx .v small{margin-left:2px;font-size:12px;font-weight:400}
 
 /* 星盘 */
-.hp-signs{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));font-family:var(--font-title);line-height:24px}
-.hp-signs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hp-signs .nm{padding-right:8px;font-size:12px;color:var(--faint)}
+.hp-signs{display:grid;grid-template-columns:64px repeat(3,auto);gap:0 8px;font-family:var(--font-title);line-height:24px}
+.hp-signs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hp-signs .nm{font-size:12px;color:var(--faint)}
 .hp-signs .g{color:var(--zi-2)} .hp-signs .no{color:var(--faint)}
 .hp-ah,.hp-asp{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 44px 56px;align-items:baseline;font-family:var(--font-title);line-height:24px}
 .hp-ah{font-size:12px;line-height:20px;color:var(--faint)}
@@ -86,17 +89,25 @@
 .hp-asp[hidden]{display:none}
 .hp-more{margin-left:-14px}
 .hp-none{font-size:14px;color:var(--faint)}
+.hp-pan~.fb-more .m span::after,.hp-pan~.fb-more .v span::after{content:"。"}
 .hp-bk:empty{display:none}
 
 @media (max-width:1080px){
   .fb-leaf{grid-template-columns:minmax(0,1fr)}
   .hp-pan{order:1} .hp-o2{order:2}
+  .hp-g{display:flex;flex:1 0 100%;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}      /* 卡窄了：时一行、地一行 */
+  .hp-b .fb-birth input[type=date],.hp-b .fb-birth input[type=time]{flex:1 1 8em}
+}
+@media (min-width:861px) and (max-width:1080px){
+  .fb-leaf:not(.none){grid-template:auto auto 1fr/repeat(2,minmax(0,1fr))} .hp-pan,.fb-leaf .fb-more,.hp-bk{grid-column:1/-1}
+  .hp-o2:nth-of-type(2){grid-column:2;grid-row:2/span 2} .fb-side>.hp-o2:nth-of-type(2){padding-top:0;border-top:0}
 }
 @media (max-width:860px){
   .hp-two{grid-template-columns:minmax(0,1fr);margin-bottom:4px} .hp-b .fb-sum{margin-bottom:8px}
   .hp-b:not(.open) .hp-body{display:none} .hp-b .fb-sum small{margin-right:8px;font-size:12px;color:var(--faint)}
-  .hp-hd h2{display:none} .hp-hd:not(:has(button)){display:none} .hp-hd button{min-height:40px}
-  .hp-b .fb-birth input[type=text],.hp-b .fb-birth input[type=date],.hp-b .fb-birth input[type=time]{flex:1 1 8em}
+  .hp-hd h2,#slotA .hp-hd,.hp-hd:not(:has(button:not([hidden]))){display:none} .hp-hd button{min-height:40px}      /* 本人的人名一排就在上面命部条里，手机上不重摆 */
+  .hp-b .fb-birth input[type=text]{flex:1 1 8em}
+  .hp-b .fb-birth .when input[type=number],.hp-b .fb-birth .when select{flex:1 1 76px;width:auto;min-width:0} .hp-b .when .fb-note{flex:1 1 8em} .hp-b .when .fb-note:empty{display:none}
   .hp-pan .fb-ph{margin-bottom:4px} .hp-swap{height:40px}
   .hp-in{grid-template-columns:minmax(0,1fr)} .hp-gz,.hp-wx{grid-template-columns:56px repeat(4,minmax(0,1fr))} .hp-wx{grid-template-columns:56px repeat(5,minmax(0,1fr))}
   #bzRows{margin-top:8px;border-top:1px solid var(--rule)}
@@ -124,11 +135,15 @@
             <input type="text" id="a-nameIn" placeholder="姓名" maxlength="24" autocomplete="off" aria-label="本人姓名">
           </div>
           <div class="fb-row">
-            <span class="when" id="a-solarRow"><input type="date" id="a-whenIn" min="1900-01-01" max="2100-12-31" aria-label="本人出生日期（出生地）"></span>
-            <span class="when" id="a-lunarRow" hidden></span>
-            <input type="time" id="a-timeIn" title="出生地钟表时间，不知可空" aria-label="本人出生时间（出生地钟表时间，不知可空）">
-            <select class="place" id="a-cityIn" aria-label="本人出生地"></select>
-            <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="a-dstIn"><span>夏令时</span></label>
+            <span class="hp-g">
+              <span class="when" id="a-solarRow"><input type="date" id="a-whenIn" min="1900-01-01" max="2100-12-31" aria-label="本人出生日期（出生地）"></span>
+              <span class="when" id="a-lunarRow" hidden></span>
+              <input type="time" id="a-timeIn" title="出生地钟表时间，不知可空" aria-label="本人出生时间（出生地钟表时间，不知可空）">
+            </span>
+            <span class="hp-g">
+              <select class="place" id="a-cityIn" aria-label="本人出生地"></select>
+              <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="a-dstIn"><span>夏令时</span></label>
+            </span>
           </div>
           <p class="hp-note" id="a-note" hidden></p>
         </div>
@@ -146,11 +161,15 @@
             <input type="text" id="b-nameIn" placeholder="姓名" maxlength="24" autocomplete="off" aria-label="对方姓名">
           </div>
           <div class="fb-row">
-            <span class="when" id="b-solarRow"><input type="date" id="b-whenIn" min="1900-01-01" max="2100-12-31" aria-label="对方出生日期（出生地）"></span>
-            <span class="when" id="b-lunarRow" hidden></span>
-            <input type="time" id="b-timeIn" title="出生地钟表时间，不知可空" aria-label="对方出生时间（出生地钟表时间，不知可空）">
-            <select class="place" id="b-cityIn" aria-label="对方出生地"></select>
-            <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="b-dstIn"><span>夏令时</span></label>
+            <span class="hp-g">
+              <span class="when" id="b-solarRow"><input type="date" id="b-whenIn" min="1900-01-01" max="2100-12-31" aria-label="对方出生日期（出生地）"></span>
+              <span class="when" id="b-lunarRow" hidden></span>
+              <input type="time" id="b-timeIn" title="出生地钟表时间，不知可空" aria-label="对方出生时间（出生地钟表时间，不知可空）">
+            </span>
+            <span class="hp-g">
+              <select class="place" id="b-cityIn" aria-label="对方出生地"></select>
+              <label class="fb-chip" title="出生时当地正行夏令时，钟表比标准时快一小时"><input type="checkbox" id="b-dstIn"><span>夏令时</span></label>
+            </span>
           </div>
           <p class="hp-note" id="b-note" hidden></p>
         </div>
@@ -317,7 +336,8 @@ function fill(r) {
   inp(r, 'genderIn').value = (b ? b.male !== false : r === 'A' || inp('A', 'genderIn').value === '0') ? '1' : '0';
   inp(r, 'nameIn').value = (b && b.name) || '';
   inp(r, 'dstIn').checked = !!(b && b.dst);
-  own.hidden = !b || !!p; own.textContent = b && !p ? placeLabel(b) : '';
+  own.hidden = !b || !!p; own.textContent = !b || p ? '' : b.lon != null ? (b.lon >= 0 ? '东经 ' : '西经 ') + +Math.abs(b.lon).toFixed(1) : placeLabel(b);
+  city.title = b && !p ? placeLabel(b) : '';
   city.value = p ? p.name : b ? '' : defaultCity(r);
   NL[r].sync(); syncDst(r);
 }
@@ -388,7 +408,7 @@ function chips(r) {
 // 手机上的一行摘要
 function sum(r) {
   const b = of(r);
-  inp(r, 'sum').firstChild.innerHTML = `<small>${ROLE[r]}</small>` + (b ? esc([b.name, b.male === false ? '坤造' : '乾造', isNT(b) ? b.when.slice(0, 10) + ' 时辰不详' : b.when.replace('T', ' '), (placeOf(b) || { name: '' }).name].filter(Boolean).join(' ')) : '未填');
+  inp(r, 'sum').firstChild.innerHTML = `<small>${ROLE[r]}</small>` + (b ? esc([b.name && b.name.length > 9 ? b.name.slice(0, 8) + '…' : b.name, b.male === false ? '坤造' : '乾造', isNT(b) ? b.when.slice(0, 10) + ' 时辰不详' : b.when.replace('T', ' '), (placeOf(b) || { name: '' }).name].filter(Boolean).join(' ')) : '未填');
 }
 function open(r, on) {
   $('slot' + r).classList.toggle('open', on);
@@ -483,7 +503,7 @@ $('shareBtn').onclick = () => {
 function renderGz() {
   const [na, nb] = labels();
   $('gz').innerHTML = '<span></span>' + ['年', '月', '日', '时'].map((l, i) => `<small${i === 2 ? ' class="d"' : ''}>${l}</small>`).join('') +
-    [[na, PA], [nb, PB]].map(([n, P]) => `<span class="n">${esc(n)}<small>${P.male ? '乾造' : '坤造'}</small></span>` + P.pillars.map((p, i) => i === 3 && P.noTime ? '<span class="p nt">不详</span>'
+    [[na, PA], [nb, PB]].map(([n, P]) => `<span class="n"><span>${esc(n)}</span><small>${P.male ? '乾造' : '坤造'}</small></span>` + P.pillars.map((p, i) => i === 3 && P.noTime ? '<span class="p nt">不详</span>'
       : `<span class="p${i === 2 ? ' d' : ''}"><i class="wx-${BZ.GAN_WX[p.gan]}">${p.name[0]}</i><i class="wx-${BZ.ZHI_WX[p.zhi]}">${p.name[1]}</i></span>`).join('')).join('');
 }
 function renderBazi() {
@@ -547,7 +567,12 @@ document.body.classList.add('has-fold');
 open('A', !A); open('B', !!A && !B);
 refill();
 // 命部条上（或别的标签页）换了人：本人跟着换；命簿开了，名单添上簿中的人
-document.addEventListener('fabao:person', () => { A = someone(F.birth.load()); refill(); });
+document.addEventListener('fabao:person', () => {
+  const was = A;
+  A = someone(F.birth.load());
+  if (A && !was) { open('A', false); if (!B) open('B', true); }
+  refill();
+});
 document.addEventListener('fabao:people', () => { chips('A'); chips('B'); });
 // 两人各自在簿中的记录
 F.book().then(MB => { if (MB) { MB.mount($('bookA'), { birth: () => A }); MB.mount($('bookB'), { birth: () => B }); } });
