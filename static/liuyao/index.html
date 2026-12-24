@@ -37,7 +37,7 @@
 
 /* ---------- 盘：一行一爻，右边旁注的旺衰与它同高 ---------- */
 .fb-leaf { --p: 46px; --nm: 52px; }
-.ly { --bar: #A7A1B6; --h: 13px; --cut: 24px; --mk: 13px; --cols: 40px 92px 16px 100px minmax(0, 1.45fr) 52px 100px minmax(0, 1fr); --gap: 12px; }
+.ly { --bar: #A7A1B6; --h: 13px; --cut: 24px; --mk: 13px; --cols: 40px 86px 14px 110px minmax(0, 1.45fr) 52px 100px minmax(0, 1fr); --gap: 12px; }
 .ly-body { position: relative; }
 .ly-heads, .ly-r { display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); align-items: center; }
 .ly-heads { height: var(--nm); align-items: baseline; align-content: center; }
@@ -69,6 +69,8 @@
 .ly-r.mv .ly-qz.v { color: var(--fg-2); }
 .ly-r.mv .ly-qz.v b { font-weight: 600; font-size: 20px; color: var(--wc); }
 .ly-ben { display: flex; align-items: baseline; }
+.ly-shen, .ly-role, .ly-pos, .ly-qz, .ly-qz b, .ly-qz em { line-height: 1; }
+.ly-shen::before, .ly-role::before, .ly-pos::before, .ly-qz::before { content: "\200b"; font-size: 20px; line-height: 28px; }      /* 各格字号不同，垫一个空字，基线才齐 */
 .ly-ben > small { margin-left: 4px; font-size: 12px; color: var(--zi-2); }
 
 .ly-yb { display: block; width: 100%; padding: 0; border-radius: var(--r-xs); }
@@ -81,7 +83,7 @@
 .yang .mk { border: 2px solid currentColor; border-radius: 50%; }
 .yin .mk::before, .yin .mk::after { content: ""; position: absolute; left: calc(50% - 1px); top: -1px; bottom: -1px; width: 2px; background: currentColor; transform: rotate(45deg); }
 .yin .mk::after { transform: rotate(-45deg); }
-.ly-sy { justify-self: end; }
+.ly-sy { margin-left: 14px; }
 .ly-sy.shi, .ly-sy.ying { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--muted); border-radius: 50%; font-size: 12px; line-height: 1; color: var(--fg-2); }
 .ly-sy.shi { border-color: var(--zi-2); color: var(--zi-2); }
 
@@ -93,9 +95,9 @@
 
 /* 手动：盘就是输入 */
 .manual .ly-r { cursor: pointer; user-select: none; -webkit-user-select: none; }
-.manual .ly-yb { padding: 10px 8px; margin: 0 -8px; width: calc(100% + 16px); background: var(--bg-3); }
+.manual .ly-yb { padding: 10px 8px; margin: 0 -8px; width: calc(100% + 16px); background: var(--bg-4); }
 .manual .mk { left: calc(100% + 14px); }
-@media (hover: hover) { .manual .ly-r:hover .ly-yb { background: var(--bg-4); } }
+@media (hover: hover) { .manual .ly-r:hover .ly-yb { background: var(--rule-2); } }
 
 /* ---------- 摇卦：空六位在左，三枚钱在右，摇一爻长一爻 ---------- */
 .bare .ly-yao { color: var(--rule-2); opacity: .5; }
@@ -127,11 +129,14 @@
 .ly-coins.hold .ly-coin:nth-child(3) .bd { animation-delay: -.09s; }
 @keyframes lyHold { from { translate: -3px 1px; rotate: -7deg; } to { translate: 3px -4px; rotate: 7deg; } }
 .ly-said { min-height: 32px; margin: 8px 0 12px; font-size: 14px; line-height: 32px; color: var(--fg-2); }
+.ly-said:empty::before { content: "按住摇，松手落"; color: var(--faint); }
+.busy .ly-said:empty::before { content: ""; }
 .ly-said b { margin-left: 8px; font-size: 20px; font-weight: 600; }
 .ly-said .mv { color: var(--zhu); }
 .ly-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 #tossBtn { min-width: 9em; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #shakeBtn.on { color: var(--fg); background: var(--rule-2); }
+@media (prefers-reduced-motion: reduce) { .ly-coins.hold .bd, .grow .ly-yao { animation: none !important; } }
 
 /* ---------- 卦爻辞 ---------- */
 .ly-ci { padding: 0 16px 16px; }
@@ -158,7 +163,7 @@
 .ly-ops { gap: 0; margin-left: -14px; }
 
 @media (min-width: 1081px) {
-  .fb-side > .s-zhu { height: 88px; }
+  .fb-side > .s-zhu { height: 92px; }
   .fb-side > .ly-ws { padding-top: 0; border-top: 0; }
   .ly-ws h3 { display: none; }
 }
@@ -176,9 +181,10 @@
   .ly-now #modeSeg { flex: 1 1 100%; }
   .ly-now #whenIn { flex: 1 1 60%; width: auto; }
   .ly-now input[type=number] { flex: 1 1 0; width: 0; }
-  .fb-leaf { --p: 44px; }
+  .fb-leaf { --p: 42px; }
   .ly { --h: 9px; --cut: 12px; --mk: 10px; --gap: 5px; --cols: 28px 76px minmax(0, 1.4fr) 36px 76px minmax(0, 1fr); }
-  .ly .fb-ph { gap: 0 4px; margin-bottom: 2px; }
+  .ly { padding-top: 8px; }
+  .ly .fb-ph { gap: 0 4px; margin-bottom: 2px; min-height: 40px; }
   .ly-ri { gap: 0 10px; font-size: 16px; }
   .ly-ri i { margin-right: 3px; }
   .ly-heads { height: auto; padding: 2px 0 4px; }
@@ -195,7 +201,10 @@
   .ly-qz b, .ly-r.mv .ly-qz.v b { margin: 0 1px 0 2px; font-size: 16px; }
   .ly-qz.v b { font-size: 14px; }
   .mk { left: calc(100% + 4px); }
+  .ly-sy { margin-left: 11px; }
   .ly-sy.shi, .ly-sy.ying { width: 18px; height: 18px; }
+  .ly-shen::before, .ly-role::before, .ly-pos::before, .ly-qz::before { font-size: 16px; line-height: 22px; }
+  .ly-role::before { font-size: 12px; line-height: 13px; }
   .ly-ben > small { display: none; }
   /* 伏神、用原忌仇落在这一爻的第二行 */
   .ly-fu, .ly-role { position: absolute; bottom: 0; font-size: 12px; line-height: 13px; }
@@ -203,7 +212,8 @@
   .ly-role { left: 8px; }
   .ly-fu:not(:empty)::before { content: "伏"; margin-right: 2px; color: var(--faint); }
   .ly-fu small { display: inline; margin-left: 4px; line-height: 13px; }
-  .ly-yong { gap: 8px; }
+  .ly-yong { gap: 8px; margin-top: 6px; }
+  .ly .fb-pf { margin-top: 2px; }
   .ly-yong .fb-seg { flex: 1; }
   .ly-yong .fb-seg button { padding: 0; }
   #shu { order: -1; flex-basis: 100%; margin: 0 0 4px 14px; text-align: left; }
@@ -214,7 +224,8 @@
   .bare .ly-heads { display: none; }
   .ly-toss { position: static; width: auto; margin-top: 8px; padding: 16px 0 12px; border-top: 1px solid var(--rule); }
   .ly-acts { width: 100%; }
-  #tossBtn { flex: 1 1 50%; min-height: 44px; }
+  #tossBtn { flex: 1 1 0; min-width: 7em; min-height: 44px; }
+  .ly-acts .ghost { padding: 0 8px; }
 }
   </style>
 </head>
@@ -252,7 +263,7 @@
             <div class="ly-coins" id="coins" aria-hidden="true"></div>
             <p class="ly-said" id="said" aria-live="polite"></p>
             <div class="ly-acts">
-              <button type="button" class="fb-btn" id="tossBtn" title="按住摇，松手落">摇第一爻</button>
+              <button type="button" class="fb-btn" id="tossBtn">摇第一爻</button>
               <button type="button" class="fb-btn ghost" id="tossAll">一气摇完</button>
               <button type="button" class="fb-btn ghost" id="shakeBtn" aria-pressed="false" title="晃一下手机摇一爻" hidden>摇一摇</button>
             </div>
@@ -271,7 +282,7 @@
 
     <aside class="fb-side" aria-label="旁注">
       <section class="s-zhu"><div class="ly-zhu" id="pillars"></div></section>
-      <section class="ly-ws" id="wsBox" hidden data-gloss></section>
+      <section class="ly-ws" id="wsBox" hidden></section>
       <section id="yongCard" hidden data-gloss></section>
       <section id="infoCard" hidden data-gloss></section>
       <section class="ly-note">
@@ -338,7 +349,8 @@ function setMode(v) {
   if (nums.length < 6) nums = [];      // 摇到一半换法，摇了的作罢
   if (v === 'manual' && !nums.length) { nums = [7, 7, 7, 7, 7, 7]; by = 'manual'; }
   if (v === 'time' && !nums.length) castTime(); else paint();
-  if (!nums.length) F.openFold(v !== 'toss');
+  // 手机上：摇卦、手动在盘上动手，输入区收起；报数要先填数，展开
+  if (v === 'manual' || (v === 'toss' && !G)) F.openFold(false); else if (v === 'num' && !G) F.openFold(true);
 }
 $('modeSeg').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.v); };
 
@@ -366,17 +378,17 @@ const label = r => { coins.forEach((c, i) => { c.lastElementChild.textContent = 
 async function throwOne(ms) {
   if (busy || mode !== 'toss' || nums.length >= 6) return;
   if (!nums.length && !whenSet) { nowIn(); paint(); }      // 没指定时间的，取动手摇的这一刻
-  busy = true; const me = run, r = rand3(), n = r[0] + r[1] + r[2], v = 6 + n;
+  busy = true; $('tossBox').classList.add('busy'); const me = run, r = rand3(), n = r[0] + r[1] + r[2], v = 6 + n;
   label(null); $('said').textContent = '';
   if (!calm) { coins.forEach((c, i) => fly(i, r[i], ms)); }
   lay(r);
-  await sleep(calm ? 0 : ms);
+  await sleep(calm ? 0 : ms); $('tossBox').classList.remove('busy');
   if (me !== run) { busy = false; return; }
   label(r);
   nums.push(v); grown = nums.length - 1; by = 'toss';
   settling = nums.length === 6 && !calm;
   paint();
-  $('said').innerHTML = `${POS[grown]}爻 ${['三字', '一背二字', '二背一字', '三背'][n]}<b class="${v % 3 ? '' : 'mv'}">${VAL[v]}</b>`;
+  $('said').innerHTML = `${POS[nums.length - 1]}爻 ${['三字', '一背二字', '二背一字', '三背'][n]}<b class="${v % 3 ? '' : 'mv'}">${VAL[v]}</b>`;
   if (settling) { await sleep(700); if (me === run) { settling = false; paint(); } }
   busy = false;
 }
@@ -505,7 +517,7 @@ const nameHTML = n => n[1] === '为' ? `${n[0]}<small class="af">${n.slice(1)}</
 function tagOf(ch) { return ch ? `<span class="ly-tag ${ch === '六冲' ? 'chong' : 'he'}">${ch}</span>` : ''; }
 function renderHeads() {
   const B = G.ben, V = G.bian, at = g => `<p>${g.palace}宫${WX[g.palaceWx]} · ${g.genName}</p>`;
-  $('heads').innerHTML = `<small>六神</small><small>伏神</small>
+  $('heads').innerHTML = `<small>六神</small><small>${G.fu.length ? '伏神' : ''}</small>
     <div class="ben"><h2>${nameHTML(B.name)}${tagOf(G.ch)}${G.ch && G.chBian ? `<span class="ly-tag">${G.ch.slice(1)}变${G.chBian.slice(1)}</span>` : ''}</h2>${at(B)}</div>
     <div class="bn">${V ? `<h2><small>之 </small>${nameHTML(V.name)}${tagOf(G.chBian)}</h2>${at(V)}` : '<h2 class="jing">静卦</h2>'}</div>`;
 }
@@ -550,8 +562,7 @@ function renderInfo() {
   const s = G.guaShen, d = G.day;
   $('wsBox').innerHTML = '<h3>旺衰</h3>' + (d ? `<div>${UP.map(i => { const y = G.ben.yao[i]; return `<div class="r"><i>${POS[i]}爻</i><span class="z">${ZHI[y.zhi]}${WX[y.wx]}</span>${marksHTML(y)}</div>`; }).join('')}</div>` : '');
   $('infoCard').innerHTML = `<dl class="fb-dl">
-      ${d ? `<div><dt>节气</dt><dd><b>${day.w.c.jie.prev.n}</b>后，月令${WX[LY.ZHI_WX[d.monthZhi]]}</dd></div>` : ''}
-      <div id="fuDl"><dt>伏神</dt><dd>${G.fu.length ? G.fu.map(f => `${f.qin}${ZHI[f.zhi]}${WX[f.wx]}伏${POS[f.pos - 1]}爻 <span class="fine">${f.rel || ''}</span>`).join('<br>') : '<span class="fine">六亲俱全，无伏</span>'}</dd></div>
+      ${d ? `<div><dt>节气</dt><dd><b>${day.w.c.jie.prev.n}</b>后，${ZHI[d.monthZhi]}${WX[LY.ZHI_WX[d.monthZhi]]}当令</dd></div>` : ''}
       <div id="shenDl"><dt>卦身</dt><dd><b>${ZHI[s.zhi]}</b> <span class="fine">${s.at.length ? '在' + s.at.map(p => POS[p - 1]).join('、') + '爻' : '不上卦'}</span></dd></div>
       <div id="huDl"><dt>互卦</dt><dd><b>${G.hu.name}</b> <span class="fine">${G.hu.palace}宫</span></dd></div>
     </dl>`;
