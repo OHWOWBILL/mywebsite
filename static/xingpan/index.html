@@ -24,7 +24,7 @@
 /* 占星 · 一叶盘（外框见 /fabao/fabao.css） */
 /* 小行星与莉莉丝的符号（⚳⚴⚵⚶⚷⚸）很多手机字体里没有，自带六个字形（取自 DejaVu Sans） */
 @font-face{font-family:"XP Glyph";src:url("/xingpan/glyph.woff2?v=1") format("woff2");unicode-range:U+26B3-26B8;font-display:swap}
-:root{--el-fire:#E07A62;--el-earth:#C9A578;--el-air:#8FB0D8;--el-water:#7FA3D6;--glyph:"XP Glyph","Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols","Symbola",serif}
+:root{--el-fire:#E07A62;--el-earth:#C9A578;--el-air:#8FB0D8;--el-water:#7FA3D6;--glyph:"XP Glyph","Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols","DejaVu Sans","Symbola",serif}
 .el-0{--ec:var(--el-fire)} .el-1{--ec:var(--el-earth)} .el-2{--ec:var(--el-air)} .el-3{--ec:var(--el-water)}
 .g,.sgn{font-family:var(--glyph);font-weight:400;line-height:1}
 .g{margin-right:4px;font-size:16px;color:var(--fg)}
@@ -50,7 +50,7 @@
 .xp-pan .fb-key{margin:4px 0 8px}
 .xp-pan .fb-key small{font-size:14px;letter-spacing:0;color:var(--muted)}
 .xp-wheel{max-width:clamp(440px,100vh - 384px,640px);margin:0 auto}
-.xp-wheel svg{display:block;width:100%;height:auto}
+.xp-wheel svg{display:block;width:100%;height:auto;overflow:visible}
 .xp-wheel .ring{fill:none;stroke:var(--rule-2);stroke-width:1}
 .xp-wheel .seg,.xp-wheel .cusp{stroke:var(--rule-2);stroke-width:1}
 .xp-wheel .signbg{opacity:.1}
