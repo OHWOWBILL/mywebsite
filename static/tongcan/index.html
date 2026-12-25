@@ -5,189 +5,245 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#17131F" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>命簿 · 潜蛟阁法宝库</title>
+  <title>禁制 · 潜蛟阁</title>
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
-  <link rel="stylesheet" href="/tongcan/pan.css?v=5">
+  <link rel="stylesheet" href="/tongcan/pan.css?v=6">
   <style>
-    .tc-lock { max-width: 340px; margin: 18px auto 6px; text-align: center; display: grid; gap: 10px; justify-items: center; }
-    .tc-lock .fb-seal { width: 52px; height: 52px; font-size: 30px; background: var(--zhu); transform: rotate(-8deg); }
-    .tc-lock-t { font-family: var(--font-title); font-size: 17px; letter-spacing: .12em; }
-    .tc-lock-t .jin { color: var(--jin); }
-    .tc-lock input[type=password] { width: 100%; text-align: center; font-size: 16px; letter-spacing: .3em; padding: 10px 12px; }
-    .tc-lock .fb-btn { width: 100%; }
-    .tc-msg { min-height: 1.4em; font-size: 13px; color: var(--zhu); }
-    .tc-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    /* 锁屏：样子同 scripts/lock/template.html。没解过禁制时（body.shut）家族条不出、当前项不亮，也不写这一页叫什么 */
+    .tc-lock { min-height: calc(100vh - var(--top-h) - 160px); width: min(300px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: center; justify-items: center; text-align: center; }
+    .tc-lock .fb-seal { width: 52px; height: 52px; font-size: 28px; background: var(--zhu); transform: rotate(-6deg); }
+    .tc-lock h2 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; }
+    .tc-lock .row { display: flex; gap: 8px; width: 100%; }
+    .tc-lock input[type=password] { flex: 1; width: 0; text-align: center; font-size: 16px; min-height: 40px; }
+    .tc-lock .fb-btn { min-width: 64px; min-height: 40px; }
+    #msg { min-height: 24px; font-size: 14px; color: var(--zhu); }
+    .shut .fb-bar { display: none; }
+    .shut .fb-tab.on, .shut .fb-dock .fb-tab.on svg { color: var(--muted); }
+    .shut .fb-tabs .fb-tab.on::after { display: none; }
+    @media (max-width: 860px) { .shut.has-fam .fb-top { display: flex; } }
 
-    /* —— 簿面 —— */
-    .tc-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 12px 14px; }
-    .tc-bar .grow { flex: 1 1 180px; min-width: 0; }
-    .tc-bar input[type=search] { width: 100%; }
-    .tc-bar .fb-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-    .tc-bar .fb-seg::-webkit-scrollbar { display: none; }
-    .tc-bar .fb-seg button { padding: 5px 12px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
-    .tc-sum { font-size: 12.5px; color: var(--faint); letter-spacing: .06em; }
-    .tc-sum b { color: var(--fg-2); font-weight: 600; }
-    .tc-pend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; border: 1px dashed var(--jin); border-radius: var(--r); font-size: 13px; color: var(--fg-2); }
-    .tc-pend b { color: var(--jin); }
+    .fb-ppl { display: none; }      /* 选人只在名录里选，条上不再列一遍 */
 
-    .tc-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
-    .tc-roster { padding: 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(var(--top-h) + 10px); max-height: calc(100vh - var(--top-h) - 30px); overflow: auto; }
-    .tc-roster h3 { font-family: var(--font-title); font-size: 13px; letter-spacing: .25em; color: var(--muted); padding: 4px 8px 8px; font-weight: 600; }
-    .tc-roster input { margin: 0 0 6px; font-size: 13px; padding: 6px 10px; }
-    .tc-who { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; padding: 7px 10px; border-radius: var(--r-sm); border: 1px solid transparent; background: none; color: var(--fg-2); font-family: var(--font-title); font-size: 14.5px; letter-spacing: .08em; }
-    .tc-who:hover { background: var(--bg-3); color: var(--fg); }
-    .tc-who.on { background: var(--bg-3); border-color: var(--zi); color: var(--fg); }
+    /* —— 簿面：上面一行检索，左名录，右边是这个人（或众人）的记录；都不画框，靠细线与留白分段 —— */
+    #book { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px 32px; align-items: start; }
+    .tc-top { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .tc-bar { display: flex; align-items: center; gap: 8px; }
+    .tc-bar input[type=search] { flex: 1 1 120px; width: 0; }
+    .tc-filt { display: flex; gap: 8px; }
+    .tc-filt button { padding: 0 11px; }
+    .tc-bar .fb-btn.ghost { padding: 0 10px; }
+    .tc-bar [aria-expanded=true] { background: var(--bg-3); color: var(--fg); }
+    .tc-pend { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 8px 16px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 14px; color: var(--fg-2); }
+    .tc-pend b { color: var(--fg); }
+
+    .tc-roster { position: sticky; top: calc(var(--top-h) + 16px); max-height: calc(100vh - var(--top-h) - 32px); overflow: auto; scrollbar-width: thin; padding-right: 16px; border-right: 1px solid var(--rule); min-height: 320px; }
+    .tc-roster h3 { display: flex; align-items: baseline; gap: 10px; padding: 0 12px 8px; font-family: var(--font-title); font-size: 16px; font-weight: 600; letter-spacing: .08em; color: var(--fg); }
+    .tc-roster h3 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+    .tc-roster #rq { width: 100%; margin-bottom: 8px; padding: 2px 12px; min-height: 32px; }
+    .tc-find { display: none; }
+    .tc-who { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 0 12px; border-radius: var(--r-xs); text-align: left; color: var(--fg-2); font-family: var(--font-title); font-size: 14px; }
+    .tc-who:hover { color: var(--fg); background: var(--bg-2); }
+    .tc-who.on { color: var(--fg); background: var(--bg-3); box-shadow: inset 2px 0 0 var(--zi-2); }
     .tc-who .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tc-who .r { font-size: 11.5px; color: var(--faint); letter-spacing: .05em; white-space: nowrap; }
-    .tc-who .c { font-family: var(--font-mark); font-size: 11.5px; color: var(--faint); }
+    .tc-who .r, .tc-who .c { font-size: 12px; color: var(--faint); white-space: nowrap; }
+    .tc-who .c { min-width: 1.2em; text-align: right; }
     .tc-who.gone .n { color: var(--muted); }
-    .tc-who.gone .n::after { content: '卒'; margin-left: 6px; font-size: 11px; color: var(--faint); border: 1px solid var(--rule-2); border-radius: var(--r-xs); padding: 0 3px; }
+    .tc-who.gone .n::after { content: "卒"; margin-left: 6px; font-size: 12px; color: var(--faint); }
 
-    .tc-person { padding: 14px 16px; display: grid; gap: 8px; }
-    .tc-person-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-    .tc-person-h b { font-family: var(--font-title); font-size: 21px; font-weight: 600; letter-spacing: .15em; color: var(--fg); }
-    .tc-person-h span { font-size: 13px; color: var(--muted); letter-spacing: .06em; }
-    .tc-pz { font-family: var(--font-title); font-size: 15px; letter-spacing: .25em; color: var(--jin); }
-    .tc-pnote { font-size: 13.5px; color: var(--fg-2); white-space: pre-wrap; line-height: 1.8; }
-    .tc-links { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tc-links .fb-btn { padding: 4px 12px; font-size: 13px; text-decoration: none; }
+    /* 人：姓名、生辰、四柱、按语；去别处看此人、导入、改，都是字 */
+    .tc-person { display: grid; gap: 4px; margin-bottom: 12px; }
+    .tc-person-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+    .tc-person-h b { font-family: var(--font-title); font-size: 20px; font-weight: 600; letter-spacing: .08em; color: var(--fg); }
+    .tc-person-h span { font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+    .tc-links { display: flex; align-items: center; margin: 0 -10px 0 auto; }
+    .tc-links button { min-height: 32px; padding: 0 10px; color: var(--muted); font-family: var(--font-title); font-size: 14px; white-space: nowrap; transition: color .16s; }
+    .tc-links button:hover { color: var(--fg); }
+    .tc-links i { width: 1px; height: 14px; margin: 0 6px; background: var(--rule-2); }
+    .tc-pz { display: flex; gap: 14px; font-family: var(--font-title); font-weight: 600; font-size: 20px; line-height: 1.6; }
+    .wx-0 { color: var(--wx-mu); } .wx-1 { color: var(--wx-huo); } .wx-2 { color: var(--wx-tu); } .wx-3 { color: var(--wx-jin); } .wx-4 { color: var(--wx-shui); }
+    .tc-pnote { font-size: 14px; color: var(--fg-2); white-space: pre-wrap; line-height: 1.75; }
+    .tc-ptabs { display: flex; gap: 24px; margin-bottom: 20px; border-bottom: 1px solid var(--rule); }
+    .tc-ptabs button { position: relative; min-height: 40px; font-family: var(--font-title); font-size: 16px; letter-spacing: .08em; color: var(--muted); }
+    .tc-ptabs button:hover { color: var(--fg); }
+    .tc-ptabs button.on { color: var(--fg); font-weight: 600; }
+    .tc-ptabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--zi-2); }
 
-    .tc-list { display: flex; flex-direction: column; gap: 10px; }
-    .tc-yr { font-family: var(--font-title); font-size: 13px; letter-spacing: .3em; color: var(--faint); padding: 6px 2px 0; }
-    .tc-at { font-family: var(--font-mark); font-size: 13px; color: var(--fg-2); letter-spacing: .03em; }
-    .tc-gz { font-family: var(--font-title); font-size: 12.5px; color: var(--muted); letter-spacing: .12em; }
-    .tc-e-who { font-size: 12.5px; color: var(--zi-2); background: none; border: 0; padding: 0; letter-spacing: .08em; }
-    .tc-e-who:hover { text-decoration: underline; }
-    .tc-tag { padding: 0 7px; border: 1px solid var(--rule-2); border-radius: var(--r-xs); color: var(--muted); letter-spacing: .1em; }
-    .tc-chart { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--rule-2); }
+    .tc-list { display: flex; flex-direction: column; gap: 18px; }
+    .tc-yr { padding-bottom: 4px; border-bottom: 1px solid var(--rule); font-family: var(--font-title); font-size: 16px; font-weight: 600; letter-spacing: .08em; color: var(--fg); }
+    .it + .tc-yr { margin-top: 10px; }
+    .tc-gz { font-family: var(--font-title); }
+    .tc-e-who { color: var(--zi-2); font-family: var(--font-title); }
+    .tc-e-who:hover { color: var(--fg); }
+    .tc-chart { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule-2); }
     .tc-chart:hover { color: var(--fg); }
 
-    .tc-set { padding: 14px 16px; display: grid; gap: 12px; }
-    .tc-set h3 { font-family: var(--font-title); font-size: 15px; letter-spacing: .2em; font-weight: 600; }
+    .tc-set, .tc-stat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+    .tc-set h3, .tc-stat h3 { font-family: var(--font-title); font-size: 16px; font-weight: 600; letter-spacing: .08em; }
     .tc-set .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .tc-set .row input { flex: 1 1 220px; min-width: 0; font-family: var(--font-mark); font-size: 13px; }
-    .tc-set p { font-size: 13px; color: var(--muted); line-height: 1.8; }
-
-    .tc-stat { padding: 14px 16px; display: grid; gap: 8px; }
-    .tc-stat h3 { font-family: var(--font-title); font-size: 15px; letter-spacing: .2em; font-weight: 600; }
-    .tc-stat p { font-size: 13px; color: var(--muted); }
+    .tc-set .row input { flex: 1 1 220px; }
+    .tc-set p, .tc-stat p { font-size: 14px; color: var(--muted); }
+    .tc-set p + .row { margin-bottom: 8px; }
     .tc-sw { overflow-x: auto; }
-    .tc-stat table { border-collapse: collapse; font-size: 13.5px; }
-    .tc-stat th { font-family: var(--font-title); font-weight: 400; color: var(--muted); letter-spacing: .1em; }
-    .tc-stat th, .tc-stat td { padding: 6px 16px 6px 0; text-align: left; border-bottom: 1px dashed var(--rule-2); white-space: nowrap; }
-    .tc-stat td b { color: var(--jin); font-weight: 600; margin-right: 6px; }
+    .tc-stat table { border-collapse: collapse; font-size: 14px; }
+    .tc-stat th { font-family: var(--font-title); font-weight: 400; color: var(--muted); }
+    .tc-stat th, .tc-stat td { padding: 6px 24px 6px 0; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+    .tc-stat td b { font-weight: 600; margin-right: 6px; color: var(--fg); }
     .tc-stat td small { color: var(--faint); font-size: 12px; }
     .tc-stat td.em { color: var(--faint); }
 
-    /* —— 一人一页：断事笔记 / 点评 / 全部 —— */
-    .tc-ptabs { display: flex; justify-content: center; gap: 36px; padding: 6px 0 2px; }
-    .tc-ptabs button { background: none; border: 0; padding: 6px 2px 10px; font-family: var(--font-title); font-size: 17px; font-weight: 600; letter-spacing: .15em; color: var(--faint); position: relative; }
-    .tc-ptabs button.on { color: var(--fg); }
-    .tc-ptabs button.on::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 22px; height: 4px; margin-left: -11px; border-radius: 2px; background: var(--jin); }
+    /* 断事笔记：一步大运一段，运下面挂流年；金只点眼下这一步运与今年 */
+    .tc-tl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .tc-dy { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-left: 24px; }
+    .tc-dy::before { content: ""; position: absolute; left: 4px; top: 20px; bottom: -36px; width: 1px; background: var(--rule); }
+    .tc-dy:last-child::before { bottom: 0; }
+    .tc-dot { position: absolute; left: 0; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--rule-2); box-shadow: 0 0 0 4px var(--bg); }
+    .tc-dyh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .tc-dyh h4, .tc-yn h5 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-family: var(--font-title); font-weight: 600; color: var(--fg); }
+    .tc-dyh h4 { font-size: 16px; letter-spacing: .08em; }
+    .tc-yn h5 { font-size: 14px; }
+    .tc-dyh h4 small, .tc-yn h5 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+    .now > h4, .now > h5 { color: var(--jin); }
+    .now > .tc-dot { background: var(--jin); }
+    .tc-yn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-left: 20px; }
+    .tc-yn > .tc-dot { left: 1px; top: 9px; width: 5px; height: 5px; box-shadow: none; }
+    .tc-yn.bare { padding-left: 0; }      /* 没有生辰的人不分大运，年份顶格 */
+    .tc-adds { display: flex; gap: 16px; }
+    .tc-years { display: flex; flex-wrap: wrap; gap: 0 2px; margin-left: 12px; }
+    .tc-years button { min-width: 42px; padding: 4px 0; border-radius: var(--r-xs); color: var(--faint); font-family: var(--font-title); font-size: 12px; line-height: 1.45; }
+    .tc-years button:hover { color: var(--fg); background: var(--bg-3); }
+    .tc-years button.has { color: var(--fg); font-weight: 600; }
+    .tc-years button.now { color: var(--jin); }
+    .tc-addln { justify-self: start; min-height: 22px; color: var(--faint); font-family: var(--font-title); font-size: 12px; }
+    .tc-addln:hover { color: var(--zi-2); }
 
-    .tc-tl { position: relative; display: grid; gap: 18px; padding: 4px 0 4px 0; }
-    .tc-dy { position: relative; padding-left: 26px; display: grid; gap: 12px; }
-    .tc-dy::before { content: ''; position: absolute; left: 6px; top: 18px; bottom: -18px; border-left: 1px dashed var(--rule-2); }
-    .tc-dy:last-child::before { bottom: 8px; }
-    .tc-dot { position: absolute; left: 0; top: 13px; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 2px solid var(--jin); box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 6px var(--jin); }
-    .tc-dyh { padding: 12px 16px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--rule); display: grid; gap: 6px; }
-    .tc-dyh.now { border-color: color-mix(in oklab, var(--jin) 45%, var(--rule)); }
-    .tc-dyh h4 { font-family: var(--font-title); font-weight: 600; font-size: 18px; letter-spacing: .1em; color: var(--jin); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-    .tc-dyh h4 small { font-family: var(--font-mark); font-weight: 400; font-size: 12px; color: var(--faint); letter-spacing: .04em; }
-    .tc-yn { position: relative; padding-left: 26px; display: grid; gap: 4px; }
-    .tc-yn::before { content: ''; position: absolute; left: -20px; top: 14px; width: 30px; border-top: 1px dashed var(--rule-2); }
-    .tc-yn .tc-dot { left: 8px; top: 8px; width: 11px; height: 11px; box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 5px var(--jin); }
-    .tc-yn h5 { font-family: var(--font-title); font-weight: 600; font-size: 17px; letter-spacing: .1em; color: var(--jin); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-    .tc-yn h5 small { font-family: var(--font-mark); font-weight: 400; font-size: 12px; color: var(--faint); letter-spacing: .03em; }
-    .tc-adds { display: flex; gap: 18px; }
-    .tc-years { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 26px; }
-    .tc-years button { padding: 2px 8px; border: 1px solid var(--rule); border-radius: var(--r-xs); background: none; color: var(--faint); font-size: 12px; font-family: var(--font-title); letter-spacing: .05em; }
-    .tc-years button:hover { color: var(--fg); border-color: var(--zi-2); }
-    .tc-years button.has { color: var(--jin); border-color: color-mix(in oklab, var(--jin) 40%, var(--rule)); }
-    .tc-years button.now { box-shadow: inset 0 -2px 0 var(--zi-2); }
-    .tc-addln { padding: 0; border: 0; background: none; color: var(--faint); font-family: var(--font-title); font-size: 13px; letter-spacing: .12em; justify-self: start; }
-    .tc-addln:hover { color: var(--jin); }
+    /* 点评：几份并排，各一块底色，里面只有细线 */
+    .tc-ping { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
+    .tc-pc { align-self: start; padding: 14px 18px 16px; border-radius: var(--r); background: var(--bg-2); }
 
-    .tc-ping { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; }
-    .tc-pc { padding: 14px 18px 16px; align-self: start; }
-
-    @media (max-width: 760px) {
-      .tc-grid { grid-template-columns: 1fr; }
-      .tc-roster { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 4px; }
-      .tc-roster h3, .tc-roster input { width: 100%; }
-      .tc-who { width: auto; padding: 5px 10px; border-color: var(--rule-2); font-size: 13.5px; }
+    @media (max-width: 1100px) and (min-width: 861px) {
+      .tc-bar { flex-wrap: wrap; }
+      .tc-bar input[type=search] { flex-basis: 220px; }
+      #addP { margin-left: auto; }      /* 折成两行时，添人、记一笔靠右 */
+    }
+    @media (max-width: 860px) {
+      #book { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      /* 名录成一行，左右滑；「找人」收成一枚图标，点开就在行首 */
+      .tc-roster { position: static; order: -1; min-height: 0; max-height: none; display: flex; align-items: center; gap: 4px; margin: -4px -16px 0; padding: 0 0 0 16px; border: 0; overflow: hidden; }
+      .tc-roster h3, .tc-roster #rq { display: none; }
+      .tc-roster.find #rq { display: block; flex: 0 0 8em; width: 8em; margin: 0; }
+      .tc-names { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-right: 16px; }
+      .tc-names::-webkit-scrollbar { display: none; }
+      .tc-find { display: grid; place-items: center; flex: none; width: 36px; height: 40px; margin-left: -10px; color: var(--muted); }
+      .tc-find svg { width: 18px; height: 18px; }
+      .tc-find[aria-expanded=true] { color: var(--zi-2); }
+      .tc-who { flex: none; width: auto; min-height: 40px; gap: 5px; border-radius: var(--r-sm); }
+      .tc-who.on { background: var(--bg-4); box-shadow: none; }
       .tc-who .r { display: none; }
+      .tc-who .c { min-width: 0; }
+      .tc-who .c:empty { display: none; }
+
+      /* 检索：搜与记一行，两排筛选并成一行可滑，其余一行 */
+      .tc-top { gap: 12px; }
+      .tc-bar { flex-wrap: wrap; }
+      .tc-bar input[type=search] { order: 1; flex: 1 1 8em; }
+      #addE { order: 2; }
+      .tc-filt { order: 3; flex: 0 0 calc(100% + 32px); margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+      .tc-filt::-webkit-scrollbar { display: none; }
+      .tc-filt .fb-seg { flex: none; }
+      .tc-filt button { min-height: 36px; }
+      .tc-bar > * { order: 4; }
+      #statBtn { margin-left: -10px; }
+      #addP { margin-left: auto; }
+
+      .tc-links { flex: 1 0 100%; margin: 0 -10px; }
+      .tc-links button { min-height: 40px; }
+      .tc-person { margin-bottom: 4px; }
+      .tc-ptabs { margin-bottom: 16px; }
+      .tc-dy { padding-left: 18px; }
+      .tc-yn { padding-left: 14px; }
+      .tc-years { display: grid; grid-template-columns: repeat(5, 1fr); margin-left: 0; }
+      .tc-years button { min-height: 44px; }
+      .tc-addln { min-height: 32px; }
+      .tc-ping { gap: 12px; }
+      .tc-pc { margin: 0 -8px; padding: 10px 12px 12px; }
     }
   </style>
 </head>
-<body data-tool="tongcan">
+<body data-tool="tongcan" class="shut">
 <main class="fb-main">
   <header class="fb-head">
-    <div class="fb-seal" aria-hidden="true">簿</div>
-    <div>
-      <h1 class="fb-title">命簿</h1>
-      <p class="fb-sub">一人一页 · 一事一笔</p>
-    </div>
+    <div class="fb-seal" aria-hidden="true">禁</div>
+    <div><h1 class="fb-title">禁制</h1></div>
   </header>
+  <script>
+    // 解过禁制的设备才亮出这一页的名字。家族条照题头的印来排，所以要赶在 fabao.js 前头；当场解开的由 app.js 再调一次
+    function mbName(on) {
+      document.title = on ? '命簿 · 潜蛟阁法宝库' : '禁制 · 潜蛟阁';
+      document.querySelector('.fb-title').textContent = on ? '命簿' : '禁制';
+      document.querySelectorAll('.fb-head .fb-seal, .fb-bar .fb-seal').forEach(function (x) { x.textContent = on ? '簿' : '禁'; });
+      document.body.classList.toggle('shut', !on);
+    }
+    try { if (localStorage.getItem('lock_key_mingbu')) mbName(true); } catch (e) { /* 无痕模式 */ }
+  </script>
 
   <form class="tc-lock" id="lock" autocomplete="off" hidden>
     <div class="fb-seal" aria-hidden="true">禁</div>
-    <p class="tc-lock-t">此簿被阁主下了<span class="jin">禁制</span></p>
-    <input type="password" id="pw" placeholder="解禁口诀" aria-label="解禁口诀">
-    <label class="tc-chk"><input type="checkbox" id="keep" checked> 此设备记住</label>
-    <button class="fb-btn primary" id="go">解 禁</button>
-    <p class="tc-msg" id="msg" role="status"></p>
+    <h2>此处被阁主下了禁制</h2>
+    <div class="row"><input type="password" id="pw" placeholder="口诀" aria-label="口诀"><button class="fb-btn primary" id="go">解</button></div>
+    <label class="fb-chip"><input type="checkbox" id="keep" checked><span>此设备记住</span></label>
+    <p id="msg" role="status"></p>
   </form>
   <p class="fb-empty" id="opening" hidden>开簿中…</p>
 
   <div id="book" hidden>
-    <section class="fb-card tc-bar" aria-label="检索">
-      <div class="grow"><input type="search" id="q" placeholder="搜人名、事、理" aria-label="搜索"></div>
-      <div class="fb-seg" id="kindSeg" role="group" aria-label="类别"></div>
-      <div class="fb-seg" id="tagSeg" role="group" aria-label="各家"></div>
-      <button class="fb-btn primary" type="button" id="addE">＋ 记一笔</button>
-      <button class="fb-btn" type="button" id="addP">＋ 添一人</button>
-      <span id="liBtn"></span>
-      <button class="fb-btn ghost" type="button" id="statBtn" aria-expanded="false">应验</button>
-      <button class="fb-btn ghost" type="button" id="setBtn" aria-expanded="false">簿务</button>
-      <span class="tc-sum" id="sum"></span>
-    </section>
+    <div class="tc-top">
+      <section class="tc-bar" aria-label="检索">
+        <input type="search" id="q" placeholder="搜人名、事、理" aria-label="搜索">
+        <div class="tc-filt"><div class="fb-seg" id="kindSeg" role="group" aria-label="类别"></div><div class="fb-seg" id="tagSeg" role="group" aria-label="各家"></div></div>
+        <button class="fb-btn ghost" type="button" id="statBtn" aria-expanded="false">应验</button>
+        <button class="fb-btn ghost" type="button" id="liBtn" data-mb="hideli">隐藏理法</button>
+        <button class="fb-btn ghost" type="button" id="setBtn" aria-expanded="false">簿务</button>
+        <button class="fb-btn ghost" type="button" id="addP">＋ 添一人</button>
+        <button class="fb-btn primary" type="button" id="addE">＋ 记一笔</button>
+      </section>
 
-    <section class="tc-pend" id="pend" hidden></section>
+      <section class="tc-pend" id="pend" hidden></section>
 
-    <section class="fb-card tc-stat" id="stat" hidden aria-label="应验"></section>
+      <section class="fb-card tc-stat" id="stat" hidden aria-label="应验"></section>
 
-    <section class="fb-card tc-set" id="set" hidden aria-label="簿务">
-      <h3>入簿</h3>
-      <p id="tokSt"></p>
-      <div class="row">
-        <input type="password" id="tok" placeholder="GitHub 钥匙（fine-grained token，只给 mywebsite 的 Contents 读写）" aria-label="GitHub 钥匙" autocomplete="off">
-        <button class="fb-btn" type="button" id="tokSave">此设备记住</button>
-        <button class="fb-btn ghost" type="button" id="tokDel">忘掉</button>
-      </div>
-      <h3>旧记</h3>
-      <p id="migSt"></p>
-      <div class="row">
-        <button class="fb-btn" type="button" id="migGo">迁入本机旧记</button>
-        <button class="fb-btn" type="button" id="dump">导出明文备份</button>
-        <button class="fb-btn ghost" type="button" id="forget">此设备锁上</button>
-      </div>
-    </section>
+      <section class="fb-card tc-set" id="set" hidden aria-label="簿务">
+        <h3>入簿</h3>
+        <p id="tokSt"></p>
+        <div class="row">
+          <input type="password" id="tok" placeholder="GitHub 钥匙（fine-grained token，只给 mywebsite 的 Contents 读写）" aria-label="GitHub 钥匙" autocomplete="off">
+          <button class="fb-btn" type="button" id="tokSave">此设备记住</button>
+          <button class="fb-btn ghost" type="button" id="tokDel">忘掉</button>
+        </div>
+        <h3>旧记</h3>
+        <p id="migSt"></p>
+        <div class="row">
+          <button class="fb-btn" type="button" id="migGo">迁入本机旧记</button>
+          <button class="fb-btn" type="button" id="dump">导出明文备份</button>
+          <button class="fb-btn ghost" type="button" id="forget">此设备锁上</button>
+        </div>
+      </section>
+    </div>
 
-    <div class="tc-grid">
-      <aside class="fb-card tc-roster" id="roster" aria-label="人"></aside>
-      <div>
-        <section class="fb-card tc-person" id="person" hidden></section>
-        <nav class="tc-ptabs" id="ptabs" hidden aria-label="此人"></nav>
-        <div class="tc-list" id="list" aria-live="polite"></div>
-      </div>
+    <aside class="tc-roster" id="roster" aria-label="名录">
+      <h3>名录<small id="sum"></small></h3>
+      <button type="button" class="tc-find" id="rqBtn" aria-label="找人" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <input type="search" id="rq" placeholder="找人" aria-label="找人" hidden>
+      <div class="tc-names" id="names"></div>
+    </aside>
+    <div class="tc-page">
+      <section class="tc-person" id="person" hidden></section>
+      <nav class="tc-ptabs" id="ptabs" hidden aria-label="此人"></nav>
+      <div class="tc-list" id="list" aria-live="polite"></div>
     </div>
   </div>
-
-  <p class="fb-foot">潜蛟阁 · 法宝库</p>
 
 </main>
 
@@ -222,8 +278,8 @@
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/tongcan/tongcan.js?v=8"></script>
-<script src="/fabao/fabao.js?v=31"></script>
-<script src="/tongcan/pan.js?v=6"></script>
-<script src="/tongcan/app.js?v=7"></script>
+<script src="/fabao/fabao.js?v=32"></script>
+<script src="/tongcan/pan.js?v=7"></script>
+<script src="/tongcan/app.js?v=8"></script>
 </body>
 </html>

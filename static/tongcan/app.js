@@ -1,13 +1,14 @@
 /* 命簿（页面）。引擎、簿的取解与落笔在 tongcan.js（window.TC）；记一笔、点评两张表单与各盘共用，在 pan.js（window.MB）。 */
 (function () {
 'use strict';
-const { $, esc, toast, pad, NOW_Y, TOOL_N, chartOf, pillarsOf, gzAt, modal, bindModal, atInput, nowAt } = MB;
+const { $, esc, toast, pad, NOW_Y, TOOL_N, chartOf, gzAt, modal, bindModal, atInput, nowAt } = MB;
 const entryForm = MB.entry, pingForm = MB.ping;
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* 无痕模式 */ } };
 const lsJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 
 const LOCK_SRC = '/xingpan/dupan.json';
+const GAN_WX = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4], ZHI_WX = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];      // 四柱着色：木火土金水
 
 const ST = MB.store;
 let S = ST.S;
@@ -16,8 +17,16 @@ ST.on((s, soft) => { S = s; if (!soft && !$('book').hidden) render(); });
 
 /* ================ 开簿 ================ */
 async function fetchJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('fetch'); return r.json(); }
+// 亮出（或收起）这一页的名字：印、题头、标签页标题、家族条里的那一格。不记住口诀的设备也当场亮，不必刷新
+function showName(on) {
+  mbName(on);
+  if (on) document.documentElement.classList.add('is-owner');
+  const t = document.querySelector('.fb-fam .seg a.on'), g = t && t.parentElement;
+  if (on && t) g.scrollLeft = t.offsetLeft - g.offsetLeft - (g.clientWidth - t.offsetWidth) / 2;
+}
 async function openBook() {
   $('lock').hidden = true; $('opening').hidden = false;
+  showName(true);
   await ST.load();
   if (ST.offline && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) toast('命簿没取到，先显示本机未入簿的几笔');
   if (ST.bad) toast(ST.bad + ' 份解不开（钥匙不同？）');
@@ -30,6 +39,7 @@ async function openBook() {
 async function boot() {
   try { if (await ST.useSaved()) { await openBook(); return; } } catch (e) { /* 再输口诀 */ }
   $('lock').hidden = false; $('opening').hidden = true;
+  showName(false);
   setTimeout(() => $('pw').focus(), 50);
 }
 $('lock').addEventListener('submit', async e => {
@@ -83,18 +93,25 @@ const matchBirth = b => TC.matchBirth(S.people, b);
 
 /* ================ 画 ================ */
 function renderRoster() {
-  const c = {};
+  const many = S.people.length > 8;
+  $('sum').textContent = `${S.people.length} 人 · ${S.entries.length} 笔`;
+  $('rq').hidden = $('rqBtn').hidden = !many;
+  if (!many) { view.rq = ''; $('rq').value = ''; }
+  const c = {}, rq = view.rq.trim();
   S.entries.forEach(e => { c[e.pid] = (c[e.pid] || 0) + 1; });
-  const rq = view.rq.trim();
-  const list = S.people.filter(p => !rq || (p.name + (p.rel || '')).includes(rq));
-  $('roster').innerHTML = `<h3>名录 · ${S.people.length}</h3>` +
-    (S.people.length > 8 ? `<input type="search" id="rq" placeholder="找人" value="${esc(view.rq)}" aria-label="找人">` : '') +
-    `<button type="button" class="tc-who${view.pid ? '' : ' on'}" data-pid=""><span class="n">众人</span><span class="c">${S.entries.length}</span></button>` +
-    list.map(p => `<button type="button" class="tc-who${view.pid === p.id ? ' on' : ''}${p.gone ? ' gone' : ''}" data-pid="${esc(p.id)}" title="${esc(birthLine(p.birth))}"><span class="n">${esc(p.name)}</span><span class="r">${esc(p.rel || '')}</span><span class="c">${c[p.id] || ''}</span></button>`).join('');
-  $('roster').querySelectorAll('[data-pid]').forEach(b => b.onclick = () => { pick(b.dataset.pid); window.scrollTo({ top: $('book').offsetTop - 60, behavior: 'smooth' }); });
-  const rqIn = $('rq');
-  if (rqIn) rqIn.oninput = () => { view.rq = rqIn.value; const pos = rqIn.selectionStart; renderRoster(); const n = $('rq'); n.focus(); n.setSelectionRange(pos, pos); };
+  const who = (id, name, rel, n, cls, title) => `<button type="button" class="tc-who${view.pid === id ? ' on' : ''}${cls}" data-pid="${esc(id)}"${title ? ` title="${esc(title)}"` : ''}${view.pid === id ? ' aria-current="true"' : ''}><span class="n">${esc(name)}</span><span class="r">${esc(rel)}</span><span class="c">${n || ''}</span></button>`;
+  $('names').innerHTML = who('', '众人', '', S.entries.length, '') +
+    S.people.filter(p => !rq || (p.name + (p.rel || '')).includes(rq)).map(p => who(p.id, p.name, p.rel || '', c[p.id], p.gone ? ' gone' : '', birthLine(p.birth))).join('');
+  $('names').querySelectorAll('[data-pid]').forEach(b => b.onclick = () => { pick(b.dataset.pid); window.scrollTo({ top: $('book').offsetTop - 60, behavior: 'smooth' }); });
+  const on = $('names').querySelector('.on'), g = $('names');      // 手机上名字排成一行：翻到的那位滚进来
+  if (on && g.scrollWidth > g.clientWidth) g.scrollLeft = on.offsetLeft - g.offsetLeft - (g.clientWidth - on.offsetWidth) / 2;
 }
+$('rq').addEventListener('input', () => { view.rq = $('rq').value; renderRoster(); });
+$('rqBtn').onclick = () => {
+  const on = $('roster').classList.toggle('find');
+  $('rqBtn').setAttribute('aria-expanded', on);
+  if (on) $('rq').focus(); else { view.rq = $('rq').value = ''; renderRoster(); }
+};
 // 翻到某人：他有生辰，就也成为命部当前的人，去八字、七政各件都是他
 function pick(pid) {
   view.pid = pid;
@@ -106,14 +123,12 @@ function renderPerson() {
   const p = personOf(view.pid);
   $('person').hidden = $('ptabs').hidden = !p;
   if (!p) return;
-  const pz = pillarsOf(p.birth), has = p.birth && p.birth.when;
-  $('person').innerHTML = `<div class="tc-person-h"><b>${esc(p.name)}</b>${p.rel ? `<span>${esc(p.rel)}</span>` : ''}<span>${esc(birthLine(p.birth))}</span>${p.gone ? `<span>卒 ${esc(TC.fmtAt(p.gone) || p.gone)}</span>` : ''}${pending(p) ? '<span class="tc-np">未入簿</span>' : ''}</div>` +
-    (pz ? `<div class="tc-pz">${pz}</div>` : '') +
-    (p.note ? `<div class="tc-pnote">${esc(p.note)}</div>` : '') +
-    `<div class="tc-links">${has ? ['bazi', 'ziwei', 'qizheng', 'xingpan'].map(t => `<button class="fb-btn" type="button" data-open="${t}">${TOOL_N[t]}</button>`).join('') : ''}` +
-    `<button class="fb-btn primary" type="button" data-add>＋ 记一笔</button><button class="fb-btn" type="button" data-paste>整段导入</button><button class="fb-btn ghost" type="button" data-edit>改</button></div>`;
+  const C = chartOf(p.birth), has = p.birth && p.birth.when;
+  $('person').innerHTML = `<div class="tc-person-h"><b>${esc(p.name)}</b>${p.rel ? `<span>${esc(p.rel)}</span>` : ''}<span>${esc(birthLine(p.birth))}</span>${p.gone ? `<span>卒 ${esc(TC.fmtAt(p.gone) || p.gone)}</span>` : ''}${pending(p) ? '<span class="tc-np">未入簿</span>' : ''}` +
+    `<div class="tc-links">${has ? ['bazi', 'ziwei', 'qizheng', 'xingpan'].map(t => `<button type="button" data-open="${t}">${TOOL_N[t]}</button>`).join('') + '<i></i>' : ''}<button type="button" data-paste>整段导入</button><button type="button" data-edit>改</button></div></div>` +
+    (C ? `<div class="tc-pz" aria-label="四柱">${C.pillars.map(x => `<span><span class="wx-${GAN_WX[x.gan]}">${x.name[0]}</span><span class="wx-${ZHI_WX[x.zhi]}">${x.name[1]}</span></span>`).join('')}</div>` : '') +
+    (p.note ? `<div class="tc-pnote">${esc(p.note)}</div>` : '');
   $('person').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openIn(b.dataset.open, p));
-  $('person').querySelector('[data-add]').onclick = () => entryForm(null, { pid: p.id });
   $('person').querySelector('[data-paste]').onclick = () => MB.paste(p);
   $('person').querySelector('[data-edit]').onclick = () => personForm(p);
   const T = [['dz', '断事笔记'], ['ping', '点评'], ['all', '全部记录']];
@@ -164,7 +179,7 @@ function fineLab(e) {
   return TC.flowLabel(e) || TC.fmtAt(e.at).slice(5) + ' ' + gzAt(e.at).split(' ').slice(p.d ? 2 : 1).join(' ');
 }
 function yearNode(p, y, L, age) {
-  return `<div class="tc-yn"><span class="tc-dot"></span>
+  return `<div class="tc-yn${y === NOW_Y ? ' now' : ''}"><span class="tc-dot"></span>
     <h5>${y}年 ${BZ.gzName(BZ.yearGZ(y))}<small>${age != null ? age + ' 岁' : ''}</small></h5>
     ${L.map(e => MB.item(e, { when: esc(fineLab(e)) })).join('')}
     <div class="tc-adds"><button type="button" class="tc-addln" data-ln="${y}">＋ 记一事</button><button type="button" class="tc-addln" data-ly="${y}">＋ 流月、流日</button></div>
@@ -192,7 +207,7 @@ function renderDZ(p) {
       const has = years.some(y => byYear[y]) || dyN[d.startYear];
       if (!has && !now) return;          // 没记过的大运不铺开，只留当下这一步
       const dn = (dyN[d.startYear] || []).sort(TC.byAt);
-      html += `<section class="tc-dy"><span class="tc-dot"></span>
+      html += `<section class="tc-dy${now ? ' now' : ''}"><span class="tc-dot"></span>
         <div class="tc-dyh${now ? ' now' : ''}"><h4>${d.startYear}年 ${d.kid ? '童限' : d.name + '大运'}<small>${d.startYear}–${d.endYear} · ${d.startYear - by + 1}–${d.endYear - by + 1} 岁</small></h4>
           ${dn.map(e => MB.item(e)).join('')}
           ${d.kid ? '' : `<button type="button" class="tc-addln" data-dy="${d.startYear}|${d.name}">${dn.length ? '＋ 再记这步大运' : '＋ 记这步大运'}</button>`}
@@ -205,7 +220,7 @@ function renderDZ(p) {
     if (before.length) html = `<section class="tc-dy"><span class="tc-dot"></span><div class="tc-dyh"><h4>生前</h4></div>${before.map(y => yearNode(p, y, byYear[y], null)).join('')}</section>` + html;
   } else {
     Object.keys(byYear).map(Number).sort((a, b) => a - b).forEach(y => {
-      html += `<section class="tc-dy"><span class="tc-dot"></span>${yearNode(p, y, byYear[y], null).replace('class="tc-yn"', 'class="tc-yn" style="padding-left:0"').replace('<span class="tc-dot"></span>', '')}</section>`;
+      html += `<section class="tc-dy"><span class="tc-dot"></span>${yearNode(p, y, byYear[y], null).replace('class="tc-yn', 'class="tc-yn bare').replace('<span class="tc-dot"></span>', '')}</section>`;
     });
     if (!html) html = '<p class="fb-empty">此人没有生辰，排不出大运<br>记的事按年份排在这里</p>';
   }
@@ -219,7 +234,7 @@ function renderDZ(p) {
 
 /* —— 点评：几份并排，名下一条条原局特征 —— */
 function renderPing(p) {
-  $('list').innerHTML = `<div class="tc-ping">${MB.comments(p.id, view.tag).map(c => `<article class="fb-card tc-pc">${MB.pingCard(c, view.tag)}</article>`).join('')}</div><button type="button" class="pg-add" id="cAdd">＋ 添一份点评</button>${MB.drafts(p.id, view.tag, view.tag || 'xingpan')}`;
+  $('list').innerHTML = `<div class="tc-ping">${MB.comments(p.id, view.tag).map(c => `<article class="tc-pc">${MB.pingCard(c, view.tag)}</article>`).join('')}</div><button type="button" class="pg-add" id="cAdd">＋ 添一份点评</button>${MB.drafts(p.id, view.tag, view.tag || 'xingpan')}`;
   $('cAdd').onclick = () => pingForm(p, null, view.tag);
 }
 /* —— 应验：哪家技法在哪个领域准 —— */
@@ -240,8 +255,7 @@ function renderBar() {
   $('tagSeg').innerHTML = [['', '各家']].concat(TC.TAGS.map(t => [t.k, t.n])).map(([k, n]) => `<button type="button" class="${view.tag === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('');
   $('kindSeg').querySelectorAll('button').forEach(b => b.onclick = () => { view.kind = b.dataset.k; render(); });
   $('tagSeg').querySelectorAll('button').forEach(b => b.onclick = () => { view.tag = b.dataset.t; render(); });
-  $('sum').innerHTML = `<b>${S.people.length}</b> 人 · <b>${S.entries.length}</b> 笔`;
-  $('liBtn').innerHTML = MB.liBtn();
+  $('liBtn').textContent = MB.liText();
 }
 function renderMain() {
   if (MB.hold($('list'))) return;      // 正在点评上写字，放下笔再画

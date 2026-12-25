@@ -230,12 +230,23 @@
     .bh-th p > i { flex: 0 0 3.6em; font-style: normal; font-family: var(--font-title); font-size: 12px; line-height: 24px; color: var(--faint); }
 
     /* —— 读盘（只在解过禁制的设备上露面） —— */
-    .bz-dupan-h { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .bz-dupan-h h3 { margin: 0; }
-    .bz-dupan .fb-key small { font-size: 14px; color: var(--muted); }
+    .bz-dupan { padding: 8px 0 0; }
+    .bz-dupan-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+    .bz-dupan-h h3 { font-family: var(--font-title); font-weight: 600; font-size: 20px; letter-spacing: .08em; }
+    .bz-dupan-h .fb-btn { margin-left: auto; }
+    #dpKey { font-family: var(--font-title); font-size: 14px; color: var(--fg-2); }
+    #dpKey b { font-weight: 600; color: var(--fg); }
+    #dpKey small { margin-left: 8px; font-size: 12px; color: var(--muted); }
     .dp-lock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .dp-lock input[type=password] { flex: 0 1 320px; min-width: 0; }
     .dp-msg { font-size: 14px; color: var(--zhu); }
     #dpOut:empty { display: none; }
+    /* 正文由解开的脚本自己画，这里只管四样：行宽、三级标题、卡里不再套卡、金字换成紫（金留给盘） */
+    #dpOut { --jin: var(--zi-2); }
+    #dpOut :is(p, li, dd, blockquote) { max-width: 760px; }
+    #dpOut :is(h2, h3, h4, h5) { font-family: var(--font-title); font-weight: 600; font-size: 14px; letter-spacing: .08em; }
+    #dpOut h2 { font-size: 20px; } #dpOut h3 { font-size: 16px; }
+    #dpOut .fb-card .fb-card { padding: 12px 0 0; border-width: 1px 0 0; border-radius: 0; background: none; }
 
     /* —— 秘传：十二宫环盘（纸本） —— */
     .mc { --pp: #EFE7D4; --pp-2: #E6DCC4; --ink: #2B2620; --ink-2: #5A5146; --lan: #2F4C8A; --zhu-i: #A23A2E; --ln: #BFB197;
@@ -350,7 +361,8 @@
       .ty-track { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .ty-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       #board > .mc { margin: 0 -8px 8px; }
-      .dp-lock input[type=password] { flex: 1 1 100%; }
+      .bz-dupan-h #dpKey { order: 1; flex: 1 0 100%; }
+      .dp-lock input[type=password] { flex: 1 1 0; }
     }
   </style>
 </head>
@@ -431,15 +443,15 @@
       <div data-book="down"></div>
       <details class="fb-card fb-more" data-keep="bh" id="bhMore" hidden><summary>白话</summary><div class="bh" id="bhCard"></div></details>
       <details class="fb-card fb-more" data-keep="bz-ty" id="tyCard"><summary>推演工作台<small id="tyNow"></small></summary><div class="ty-body" id="tyBody"></div></details>
-      <section class="fb-card bz-card bz-dupan owner-only" id="dupan" aria-label="读盘">
+      <section class="bz-dupan owner-only" id="dupan" aria-label="读盘">
         <div class="bz-dupan-h">
           <h3>读盘</h3>
+          <p id="dpKey" hidden></p>
           <button class="fb-btn ghost" type="button" id="dpCopy" hidden>复制读盘笔记</button>
         </div>
-        <p class="fb-key" id="dpKey" hidden></p>
         <form class="dp-lock" id="dpLock" autocomplete="off" hidden>
           <input type="password" id="dpPw" placeholder="口诀" aria-label="解禁口诀">
-          <button class="fb-btn" id="dpGo">解禁</button>
+          <button class="fb-btn" id="dpGo">解</button>
           <label class="fb-chip"><input type="checkbox" id="dpKeep" checked><span>此设备记住</span></label>
           <p class="dp-msg" id="dpMsg" role="status"></p>
         </form>
@@ -461,7 +473,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=31"></script>
+<script src="/fabao/fabao.js?v=32"></script>
 <script>
 (function () {
 'use strict';

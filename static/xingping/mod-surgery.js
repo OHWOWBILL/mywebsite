@@ -1,387 +1,256 @@
 /* =========================================================
-   模块一：破格与救应 · 外科手术台 & 星命阵法台（mod-surgery.js）
+   一 · 成败救应（mod-surgery.js）
+   子平六格：放一个字看格怎么破，再放一个字看救不救得回来。
+   星入宫四题：把星挪到各宫，看虚实夹拱。
+   对错问 XP_ENGINE，话都在 XP_DATA。
    ========================================================= */
 (function (root) {
   'use strict';
+  var D = root.XP_DATA, ENG = root.XP_ENGINE, U = root.XP_UI, QZ = root.QZ, esc = U.esc;
+  var HD = ['年柱', '月柱', '日柱', '时柱'];
 
-  var DATA = root.XP_DATA;
-  var ENG = root.XP_ENGINE;
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return i; return -1; }
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
+  function mount(box, ctx) {
+    var S = { star: false, i: 0, put: null, save: null, seen: false, pos: {}, sel: null };
 
-  function refHtml(ref) {
-    if (!ref) return '';
-    return '<div class="xp-ref-box">' +
-      '<q>「' + esc(ref.quote) + '」</q>' +
-      '<div class="xp-ref-meta"><span>《星平会海》· ' + esc(ref.title) + '（' + esc(ref.id) + '）</span>' +
-      '<a href="/guji/xing-ping-hui-hai/' + esc(ref.slug) + '/#' + esc(ref.id) + '" target="_blank" rel="noopener">直达原文 →</a></div>' +
-      '</div>';
-  }
-
-  function wxOfGan(g) { return ENG.GAN_WX[g] || '土'; }
-  function wxOfZhi(z) { return ENG.ZHI_WX[z] || '土'; }
-
-  function renderForceSvg(caseDef, state, evalRes) {
-    var dm = caseDef.dayMaster;
-    var core = caseDef.pillars[caseDef.corePos];
-    var findC = function (id) {
-      for (var i = 0; i < caseDef.candidates.length; i++) if (caseDef.candidates[i].id === id) return caseDef.candidates[i];
-      return null;
-    };
-    var bCand = findC(state.breakId);
-    var rCand = findC(state.rescueId);
-    var dmColor = ENG.WX_COLOR[wxOfGan(dm)] || '#A994E0';
-    var coreColor = ENG.WX_COLOR[wxOfGan(core.gan)] || '#D9AE4E';
-    var broken = evalRes.status === 'broken';
-    var rescued = evalRes.status === 'rescued';
-
-    var out = '<svg viewBox="0 0 520 190" role="img" aria-label="五行力场连线图">';
-    out += '<defs>' +
-      '<marker id="sgArrGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#D9AE4E"/></marker>' +
-      '<marker id="sgArrBad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#E07A62"/></marker>' +
-      '<marker id="sgArrGood" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8DBF97"/></marker>' +
-      '</defs>';
-
-    // 基础线：提纲 -> 日主
-    var baseDash = broken ? '5 4' : '';
-    var baseCol = broken ? '#6E5F7A' : '#D9AE4E';
-    out += '<line x1="170" y1="96" x2="338" y2="96" stroke="' + baseCol + '" stroke-width="2.5" stroke-dasharray="' + baseDash + '" marker-end="url(#sgArrGold)" opacity="' + (broken ? '.55' : '.95') + '"/>';
-    out += '<text x="254" y="84" text-anchor="middle" fill="' + baseCol + '" font-size="12" font-family="Noto Serif SC,serif">' + (rescued ? '复清护局' : broken ? '提纲受损' : '提纲立格') + '</text>';
-
-    // 破局节点
-    if (bCand) {
-      var bCol = caseDef.breakIds.indexOf(bCand.id) >= 0 ? '#E07A62' : '#A994E0';
-      out += '<line x1="140" y1="42" x2="140" y2="66" stroke="' + bCol + '" stroke-width="2.5" marker-end="url(#' + (caseDef.breakIds.indexOf(bCand.id) >= 0 ? 'sgArrBad' : 'sgArrGold') + ')"/>';
-      out += '<rect x="86" y="10" width="108" height="32" rx="16" fill="rgba(224,122,98,.16)" stroke="' + bCol + '" stroke-width="1.5"/>';
-      out += '<text x="140" y="31" text-anchor="middle" fill="#EDEBF2" font-size="13" font-family="Noto Serif SC,serif">' + esc(bCand.label + '·' + bCand.tag) + '</text>';
-    } else {
-      out += '<rect x="86" y="10" width="108" height="32" rx="16" fill="none" stroke="#3E3452" stroke-dasharray="4 3"/>';
-      out += '<text x="140" y="30" text-anchor="middle" fill="#9089A0" font-size="11.5">待投破局之字</text>';
-    }
-
-    // 救应节点
-    if (rCand) {
-      var rCol = rescued ? '#8DBF97' : '#E07A62';
-      out += '<path d="M 380 42 Q 300 8 202 24" fill="none" stroke="' + rCol + '" stroke-width="2.5" marker-end="url(#' + (rescued ? 'sgArrGood' : 'sgArrBad') + ')"/>';
-      out += '<rect x="326" y="10" width="108" height="32" rx="16" fill="' + (rescued ? 'rgba(141,191,151,.18)' : 'rgba(224,122,98,.14)') + '" stroke="' + rCol + '" stroke-width="1.5"/>';
-      out += '<text x="380" y="31" text-anchor="middle" fill="#EDEBF2" font-size="13" font-family="Noto Serif SC,serif">' + esc(rCand.label + '·' + rCand.tag) + '</text>';
-      if (rescued) {
-        out += '<text x="268" y="18" text-anchor="middle" fill="#8DBF97" font-size="11.5">制伏 / 通关救应</text>';
+    function enter(star, i) {
+      S.star = star; S.i = i; S.put = S.save = null; S.seen = false;
+      if (star) {
+        var t = D.SURGERY_STAR_TASKS[i];
+        S.pos = {}; t.stars.forEach(function (s) { S.pos[s.id] = s.zhi; });
+        S.sel = t.stars[0].id;
       }
-    } else if (state.breakId && caseDef.breakIds.indexOf(state.breakId) >= 0) {
-      out += '<rect x="326" y="10" width="108" height="32" rx="16" fill="none" stroke="#8DBF97" stroke-dasharray="4 3"/>';
-      out += '<text x="380" y="30" text-anchor="middle" fill="#8DBF97" font-size="11.5">待投救应之字</text>';
+    }
+    var b = find(D.SURGERY_BAZI, ctx.caseId), st = find(D.SURGERY_STAR_TASKS, ctx.caseId);
+    if (st >= 0 || ctx.caseId === 'star') enter(true, Math.max(0, st)); else enter(false, Math.max(0, b));
+
+    function cases() {
+      var did = ctx.getDone('surgery');
+      return '<div class="xp-cases"><div class="grp">' + U.tabs(D.SURGERY_BAZI.map(function (c, i) {
+        return { k: i, t: c.pattern, on: !S.star && i === S.i, done: did.indexOf('bz:' + c.id) >= 0 };
+      }), 'data-bz') + '</div><div class="grp"><small>星入宫</small>' + U.tabs(D.SURGERY_STAR_TASKS.map(function (t, i) {
+        return { k: i, t: t.title, on: S.star && i === S.i, done: did.indexOf('st:' + t.id) >= 0 };
+      }), 'data-st') + '</div></div>';
     }
 
-    // 提纲核心球
-    out += '<circle cx="140" cy="108" r="36" fill="#241D31" stroke="' + coreColor + '" stroke-width="' + (broken ? '1.5' : '2.5') + '"/>';
-    out += '<text x="140" y="105" text-anchor="middle" fill="' + coreColor + '" font-size="19" font-weight="700" font-family="Noto Serif SC,serif">' + esc(core.gan + core.zhi) + '</text>';
-    out += '<text x="140" y="124" text-anchor="middle" fill="#CFCAD9" font-size="11">' + esc(core.role) + '</text>';
+    /* —— 子平六格 —— */
+    function bazi() {
+      var c = D.SURGERY_BAZI[S.i], day = c.dayMaster;
+      var get = function (id) { return id ? c.candidates[find(c.candidates, id)] : null; };
+      var put = get(S.put), save = get(S.save), hit = put && c.breakIds.indexOf(put.id) >= 0;
+      var ok = ENG.evalBaziSurgery(c, { breakId: S.put, rescueId: S.save }).status === 'rescued';
+      if (ok) { S.seen = true; ctx.markDone('surgery', 'bz:' + c.id); }
+      var M = c.marks || ['破', '不破'];
 
-    // 日主球
-    out += '<circle cx="380" cy="108" r="36" fill="#241D31" stroke="' + dmColor + '" stroke-width="2.5"/>';
-    out += '<text x="380" y="105" text-anchor="middle" fill="' + dmColor + '" font-size="19" font-weight="700" font-family="Noto Serif SC,serif">' + esc(dm) + '日</text>';
-    out += '<text x="380" y="124" text-anchor="middle" fill="#CFCAD9" font-size="11">我身立极</text>';
+      var cols = c.pillars.map(function (p, i) { return { hd: HD[i], gz: p.gan + p.zhi, role: esc(p.role), isDay: i === 2 }; });
+      cols.push({ hd: '添', gz: put && put.label, cls: 'x0' + (put ? ' off' : ' now'), attr: put ? ' data-off="put" title="拿掉"' : '' });
+      cols.push({ hd: '再添', gz: save && save.label, cls: save ? 'off' : hit ? 'now' : '', attr: save ? ' data-off="save" title="拿掉"' : '' });
 
-    // 底部结论带
-    var pillBg = rescued ? 'rgba(141,191,151,.15)' : broken ? 'rgba(224,122,98,.16)' : 'rgba(122,91,192,.15)';
-    var pillFg = rescued ? '#8DBF97' : broken ? '#E07A62' : '#D9AE4E';
-    out += '<rect x="110" y="156" width="300" height="24" rx="12" fill="' + pillBg + '"/>';
-    out += '<text x="260" y="172" text-anchor="middle" fill="' + pillFg + '" font-size="12" font-family="Noto Serif SC,serif">' + esc(evalRes.label) + '（稳度 ' + evalRes.score + '）</text>';
+      var name = function (x) { return U.gz(x.label); };
+      var put1 = function (w, x) { return '<span>' + w + ' ' + name(x) + ' ' + esc(x.tag) + '</span>'; };
+      var side;
+      if (!put) {
+        side = U.head(c.marks ? '纯一' : '成格') + U.sec('理', U.para(c.stand));
+      } else if (!save) {
+        side = U.head(hit ? (c.marks ? '混杂' : '破格') : M[1], put1('添', put)) + U.sec('理', U.para(c.put[put.id].t));
+        if (hit) {
+          side += U.sec('原文', U.cite(c.refs[c.proof.put[0]], c.proof.put[1])) +
+            U.opts(c.candidates.filter(function (x) { return x !== put; }).map(function (x) {
+              return { n: name(x), sub: x.tag, mark: M[c.breakIds.indexOf(x.id) >= 0 ? 0 : 1], t: c.put[x.id].t };
+            }));
+        }
+      } else {
+        var says = c.save[put.id], good = c.rescueByBreak[put.id];
+        side = U.head(ok ? '有救' : '救不回', put1('添', put) + put1('再添', save)) + U.sec('理', U.para(says[save.id].t));
+        if (ok) side += U.sec('原文', U.cite(c.refs[c.proof.save[0]], c.proof.save[1]));
+        if (S.seen) {
+          side += U.opts(c.candidates.filter(function (x) { return x !== put && x !== save; }).map(function (x) {
+            return { n: name(x), sub: x.tag, mark: good.indexOf(x.id) >= 0 ? '有救' : '救不回', t: says[x.id].t };
+          }));
+        }
+      }
 
-    out += '</svg>';
-    return out;
-  }
+      box.innerHTML = cases() + U.lead(c.refs[c.lead[0]], c.lead[1]) +
+        '<div class="xp-ws"><section class="xp-pan">' +
+        '<div class="xp-ph"><h2>' + esc(c.pattern) + '</h2><small>' + esc(c.subtitle) + '</small>' + (put ? '<button type="button" class="xp-link end" data-off="put">重来</button>' : '') + '</div>' +
+        U.pillars(cols, { day: day }) + '<div class="xp-arcs"></div>' +
+        '<p class="xp-ask">' + (hit ? '再放哪个字救得回来？' : esc(c.ask || '放哪个字会破？')) + '</p>' +
+        '<div class="xp-tiles">' + c.candidates.map(function (x) {
+          var on = x === put || x === save;
+          return '<button type="button" class="xp-tile' + (on ? ' on' : '') + '" data-pick="' + x.id + '" aria-pressed="' + on + '">' + U.gz(x.label) + '<small>' + esc(x.tag) + '</small></button>';
+        }).join('') + '</div></section><aside class="xp-side" aria-live="polite">' + side + '</aside></div>';
 
-  function renderStarWheel(task, placements, selectedStarId, evalRes) {
-    var cx = 220, cy = 220, rOut = 188, rIn = 118, rMid = 153;
-    var palaces = DATA.STAR_PALACES;
-    var ming = task.mingZhi;
-    var left = (ming + 11) % 12, right = (ming + 1) % 12;
-    var tri1 = (ming + 4) % 12, tri2 = (ming + 8) % 12;
-    var opp = (ming + 6) % 12;
-
-    var posOf = function (zhi, r) {
-      var ang = ((zhi - 6) * 30 - 90) * Math.PI / 180;
-      return { x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
-    };
-
-    var svg = '<svg class="st-wheel-svg" viewBox="0 0 440 440" role="img" aria-label="十二宫虚实夹拱沙盘">';
-    palaces.forEach(function (p) {
-      var a1 = ((p.zhi - 6) * 30 - 105) * Math.PI / 180;
-      var a2 = ((p.zhi - 6) * 30 - 75) * Math.PI / 180;
-      var x1 = cx + Math.cos(a1) * rOut, y1 = cy + Math.sin(a1) * rOut;
-      var x2 = cx + Math.cos(a2) * rOut, y2 = cy + Math.sin(a2) * rOut;
-      var x3 = cx + Math.cos(a2) * rIn, y3 = cy + Math.sin(a2) * rIn;
-      var x4 = cx + Math.cos(a1) * rIn, y4 = cy + Math.sin(a1) * rIn;
-
-      var isMing = p.zhi === ming;
-      var isTri = p.zhi === tri1 || p.zhi === tri2;
-      var isClamp = p.zhi === left || p.zhi === right;
-      var fill = isMing ? 'rgba(217,174,78,.18)'
-        : isTri ? 'rgba(141,191,151,.10)'
-        : isClamp ? 'rgba(169,148,224,.10)'
-        : p.strong ? '#1F192B' : '#15111D';
-      var stroke = isMing ? '#D9AE4E' : '#3A304D';
-
-      var d = 'M ' + x1 + ' ' + y1 + ' A ' + rOut + ' ' + rOut + ' 0 0 1 ' + x2 + ' ' + y2 +
-        ' L ' + x3 + ' ' + y3 + ' A ' + rIn + ' ' + rIn + ' 0 0 0 ' + x4 + ' ' + y4 + ' Z';
-      svg += '<g class="st-palace-hit" data-st-zhi="' + p.zhi + '">';
-      svg += '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isMing ? 2 : 1) + '"/>';
-
-      var lp = posOf(p.zhi, rMid);
-      var roleTag = isMing ? '命' : (p.zhi === left || p.zhi === right) ? '夹' : isTri ? '拱' : p.zhi === opp ? '冲' : '';
-      svg += '<text x="' + lp.x + '" y="' + (lp.y - 8) + '" text-anchor="middle" dominant-baseline="central" fill="' + (isMing ? '#D9AE4E' : p.strong ? '#EDEBF2' : '#8C84A0') + '" font-size="13.5" font-family="Noto Serif SC,serif" font-weight="600">' + esc(p.name) + (roleTag ? '·' + roleTag : '') + '</text>';
-      svg += '<text x="' + lp.x + '" y="' + (lp.y + 9) + '" text-anchor="middle" dominant-baseline="central" fill="#9089A0" font-size="10.5">' + esc(p.house) + (p.strong ? '强' : '弱') + '</text>';
-      svg += '</g>';
-    });
-
-    // 内部连线（夹 / 拱 / 冲）
-    var mp = posOf(ming, rIn - 6);
-    evalRes.rays.forEach(function (ray) {
-      var fp = posOf(ray.from, rIn - 6);
-      var col = ray.tone === 'gold' ? '#D9AE4E' : ray.tone === 'good' ? '#8DBF97' : '#E07A62';
-      var dash = ray.type === 'clamp' ? '4 3' : '';
-      svg += '<line x1="' + fp.x + '" y1="' + fp.y + '" x2="' + mp.x + '" y2="' + mp.y + '" stroke="' + col + '" stroke-width="2.2" stroke-dasharray="' + dash + '" opacity=".85"/>';
-    });
-
-    // 中心总览
-    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rIn - 28) + '" fill="#191423" stroke="#30283F"/>';
-    svg += '<text x="' + cx + '" y="' + (cy - 10) + '" text-anchor="middle" fill="#D9AE4E" font-family="Archivo,sans-serif" font-size="30" font-weight="700">' + evalRes.score + '</text>';
-    svg += '<text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" fill="#A39DB0" font-size="11.5" font-family="Noto Serif SC,serif">阵法势能分</text>';
-
-    // 绘制各星曜徽章
-    var byZhi = {};
-    placements.forEach(function (s) {
-      (byZhi[s.zhi] = byZhi[s.zhi] || []).push(s);
-    });
-    Object.keys(byZhi).forEach(function (zKey) {
-      var z = +zKey;
-      var list = byZhi[z];
-      list.forEach(function (s, idx) {
-        var offsetR = rIn - 12 - idx * 24;
-        var pt = posOf(z, offsetR);
-        var isSel = s.id === selectedStarId;
-        var col = s.kind === 'benign' ? '#8DBF97' : '#E07A62';
-        svg += '<g style="pointer-events:none">';
-        svg += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="' + (isSel ? 13 : 11) + '" fill="#241D31" stroke="' + (isSel ? '#D9AE4E' : col) + '" stroke-width="' + (isSel ? 2.5 : 1.6) + '"/>';
-        svg += '<text x="' + pt.x + '" y="' + pt.y + '" text-anchor="middle" dominant-baseline="central" fill="' + col + '" font-size="11.5" font-weight="700" font-family="Noto Serif SC,serif">' + esc(s.n[0]) + '</text>';
-        svg += '</g>';
-      });
-    });
-
-    svg += '</svg>';
-    return svg;
-  }
-
-  var SurgeryMod = {
-    mount: function (container, ctx) {
-      var state = {
-        mode: ctx.caseId === 'star' ? 'star' : 'bazi',
-        baziIdx: 0,
-        breakId: null,
-        rescueId: null,
-        starIdx: 0,
-        starPos: {},
-        selectedStarId: null
+      var L = c.base.map(function (l) { return l.slice(0, 3); });
+      if (put) c.put[put.id].l.forEach(function (l) { L.push([l[0], l[1], l[2], l[3], ok && l[3] < 0]); });
+      if (save) L = L.concat(c.save[put.id][save.id].l);
+      drawArcs(L);
+    }
+    function drawArcs(L) {
+      var host = box.querySelector('.xp-arcs');
+      draw = function () {
+        var x0 = host.getBoundingClientRect().left;
+        U.arcs(host, L, function (i) { var r = box.querySelector('[data-col="' + i + '"]').getBoundingClientRect(); return r.left + r.width / 2 - x0; }, { h: 104 });
       };
-
-      // 初始化星曜位置
-      function initStarTask(idx) {
-        state.starIdx = idx;
-        var t = DATA.SURGERY_STAR_TASKS[idx];
-        state.starPos = {};
-        t.stars.forEach(function (s) { state.starPos[s.id] = s.zhi; });
-        state.selectedStarId = t.stars[0].id;
-      }
-      initStarTask(0);
-
-      function render() {
-        var html = '<div class="xp-subtabs">' +
-          '<button type="button" class="xp-pill' + (state.mode === 'bazi' ? ' on' : '') + '" data-sg-mode="bazi">子平 · 破格与救应（6 关）</button>' +
-          '<button type="button" class="xp-pill' + (state.mode === 'star' ? ' on' : '') + '" data-sg-mode="star">星命 · 一综星机虚实夹拱（4 关）</button>' +
-          '</div>';
-
-        if (state.mode === 'bazi') {
-          var c = DATA.SURGERY_BAZI[state.baziIdx];
-          var evalRes = ENG.evalBaziSurgery(c, { breakId: state.breakId, rescueId: state.rescueId });
-          var doneList = ctx.getDone('surgery');
-
-          html += '<div class="xp-subtabs">';
-          DATA.SURGERY_BAZI.forEach(function (item, i) {
-            var isDone = doneList.indexOf('bz:' + item.id) >= 0;
-            html += '<button type="button" class="xp-pill' + (i === state.baziIdx ? ' on' : '') + (isDone ? ' done' : '') + '" data-sg-bazi="' + i + '">' + esc(item.pattern) + '</button>';
-          });
-          html += '</div>';
-
-          html += '<div class="xp-grid-2">';
-          // 左栏：四柱 + 力场 SVG
-          html += '<section class="xp-card">' +
-            '<div class="xp-card-hd"><h2>' + esc(c.name) + '</h2><span class="xp-status ' + evalRes.status + '">' + esc(evalRes.label) + '</span></div>' +
-            '<p class="xp-muted" style="margin-bottom:10px">' + esc(c.subtitle) + '</p>' +
-            '<div class="sg-pillars">';
-          c.pillars.forEach(function (p, i) {
-            html += '<div class="sg-pillar' + (i === c.corePos ? ' is-core' : '') + (i === 2 ? ' is-dm' : '') + '">' +
-              '<div class="sg-pos">' + esc(p.pos) + '柱</div>' +
-              '<div class="sg-gz"><span class="wx-' + wxOfGan(p.gan) + '">' + esc(p.gan) + '</span><span class="wx-' + wxOfZhi(p.zhi) + '">' + esc(p.zhi) + '</span></div>' +
-              '<div class="sg-role">' + esc(p.role) + '</div></div>';
-          });
-          html += '</div>';
-
-          var findC = function (id) {
-            for (var i = 0; i < c.candidates.length; i++) if (c.candidates[i].id === id) return c.candidates[i];
-            return null;
-          };
-          var bc = findC(state.breakId), rc = findC(state.rescueId);
-          var isBreakHit = state.breakId && c.breakIds.indexOf(state.breakId) >= 0;
-          html += '<div class="sg-slots">' +
-            '<div class="sg-slot ' + (isBreakHit ? 'filled-bad' : bc ? 'filled-mid' : '') + '"><small>第一步 · 破局投放</small><strong>' + (bc ? esc(bc.label + '（' + bc.tag + '）') : '尚未投放') + '</strong></div>' +
-            '<div class="sg-slot ' + (evalRes.status === 'rescued' ? 'filled-good' : rc ? 'filled-bad' : '') + '"><small>第二步 · 救应投放</small><strong>' + (rc ? esc(rc.label + '（' + rc.tag + '）') : '等待破局后开启') + '</strong></div>' +
-            '</div>';
-
-          html += '<div class="sg-svg-wrap">' + renderForceSvg(c, state, evalRes) + '</div>';
-          var barCol = evalRes.status === 'rescued' ? 'var(--lv)' : evalRes.status === 'broken' ? 'var(--zhu)' : 'var(--jin)';
-          html += '<div class="sg-score-bar"><div class="sg-score-fill" style="width:' + evalRes.score + '%;background:' + barCol + '"></div></div>';
-          html += '</section>';
-
-          // 右栏：任务与候选项 + 后置古文印证
-          html += '<section class="xp-card">' +
-            '<div class="xp-card-hd"><h3>' + (evalRes.phase === 'break' ? '阶段一 · 先当破局者' : evalRes.phase === 'rescue' ? '阶段二 · 再当救兵' : '已通关 · 原文印证') + '</h3>' +
-            '<button type="button" class="xp-btn" data-sg-reset="1" style="padding:4px 10px;font-size:12px">重置本关</button></div>';
-          html += '<p style="font-size:14px;color:var(--fg-2)">' + esc(evalRes.phase === 'break' ? c.breakGoal : c.rescueGoal) + '</p>';
-
-          html += '<div class="sg-cands">';
-          c.candidates.forEach(function (cand) {
-            var cls = '';
-            if (cand.id === state.breakId) cls = isBreakHit ? ' on-bad' : ' on-mid';
-            if (cand.id === state.rescueId) cls = evalRes.status === 'rescued' ? ' on-good' : ' on-bad';
-            html += '<button type="button" class="sg-cand' + cls + '" data-sg-pick="' + esc(cand.id) + '">' +
-              '<div class="sg-cand-top"><b class="wx-' + esc(cand.wx) + '">' + esc(cand.label) + '</b><em>' + esc(cand.tag) + '</em></div>' +
-              '<p>' + esc(cand.desc) + '</p></button>';
-          });
-          html += '</div>';
-
-          var fbCls = evalRes.status === 'rescued' ? 'ok' : evalRes.status === 'broken' ? 'bad' : 'info';
-          html += '<div class="xp-feedback ' + fbCls + '">' + esc(evalRes.reason) + '</div>';
-
-          // 关键设计：古文后置！只有在成功破局或救应后才弹出原句印证
-          if (evalRes.status === 'broken' || evalRes.status === 'rescued') {
-            c.refs.forEach(function (r) { html += refHtml(r); });
-          } else {
-            html += '<p class="xp-muted" style="margin-top:14px">提示：先亲手把格局打坏再救活，对应《星平会海》原句会在印证瞬间浮现。</p>';
-          }
-
-          if (evalRes.status === 'rescued' && state.baziIdx < DATA.SURGERY_BAZI.length - 1) {
-            html += '<div style="margin-top:14px"><button type="button" class="xp-btn xp-btn-main" data-sg-next="1">进入下一关 →</button></div>';
-          }
-          html += '</section></div>';
-        } else {
-          // —— 星命：一综星机 ——
-          var t = DATA.SURGERY_STAR_TASKS[state.starIdx];
-          var placements = t.stars.map(function (s) {
-            return Object.assign({}, s, { zhi: state.starPos[s.id] });
-          });
-          var sRes = ENG.evalStarFormation(t.mingZhi, placements);
-          var passed = t.check(sRes);
-          if (passed) ctx.markDone('surgery', 'st:' + t.id);
-          var sDone = ctx.getDone('surgery');
-
-          html += '<div class="xp-subtabs">';
-          DATA.SURGERY_STAR_TASKS.forEach(function (item, i) {
-            html += '<button type="button" class="xp-pill' + (i === state.starIdx ? ' on' : '') + (sDone.indexOf('st:' + item.id) >= 0 ? ' done' : '') + '" data-st-task="' + i + '">' + esc(item.title) + '</button>';
-          });
-          html += '</div>';
-
-          html += '<div class="xp-grid-2">';
-          html += '<section class="xp-card st-wheel-wrap">' + renderStarWheel(t, placements, state.selectedStarId, sRes) +
-            '<p class="xp-muted">先在右侧选中一颗星曜，再点击圆环上任意宫位挪动它。</p></section>';
-
-          html += '<section class="xp-card">' +
-            '<div class="xp-card-hd"><h2>' + esc(t.title) + '</h2><span class="xp-status ' + (passed ? 'rescued' : 'formed') + '">' + (passed ? '阵法已成' : '演练中') + '</span></div>' +
-            '<p style="font-size:14px;color:var(--fg-2);margin-bottom:12px">' + esc(t.goal) + '</p>' +
-            '<div class="st-star-picker">';
-          t.stars.forEach(function (s) {
-            var zName = DATA.STAR_PALACES[state.starPos[s.id]].name;
-            html += '<button type="button" class="xp-pill' + (state.selectedStarId === s.id ? ' on' : '') + '" data-st-sel="' + esc(s.id) + '">' + esc(s.n) + ' · 今在' + zName + '宫</button>';
-          });
-          html += '</div>';
-          html += '<div class="xp-feedback ' + (passed ? 'ok' : 'info') + '" style="margin-top:12px">' + esc(sRes.summary) + '</div>';
-          if (sRes.notes.length) {
-            html += '<ul class="st-note-list">' + sRes.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
-          }
-          if (passed) {
-            html += refHtml(t.ref);
-            if (state.starIdx < DATA.SURGERY_STAR_TASKS.length - 1) {
-              html += '<div style="margin-top:12px"><button type="button" class="xp-btn xp-btn-main" data-st-next="1">下一阵法 →</button></div>';
-            }
-          }
-          html += '</section></div>';
-        }
-
-        container.innerHTML = html;
-      }
-
-      function onClick(ev) {
-        var btn = ev.target.closest('button, [data-st-zhi]');
-        if (!btn) return;
-        if (btn.dataset.sgMode) {
-          state.mode = btn.dataset.sgMode;
-          render();
-        } else if (btn.dataset.sgBazi != null) {
-          state.baziIdx = +btn.dataset.sgBazi;
-          state.breakId = null; state.rescueId = null;
-          render();
-        } else if (btn.dataset.sgReset) {
-          state.breakId = null; state.rescueId = null;
-          render();
-        } else if (btn.dataset.sgNext) {
-          if (state.baziIdx < DATA.SURGERY_BAZI.length - 1) {
-            state.baziIdx++; state.breakId = null; state.rescueId = null;
-            render();
-          }
-        } else if (btn.dataset.sgPick) {
-          var c = DATA.SURGERY_BAZI[state.baziIdx];
-          var pid = btn.dataset.sgPick;
-          var breakHit = state.breakId && c.breakIds.indexOf(state.breakId) >= 0;
-          if (!breakHit) {
-            state.breakId = pid;
-            state.rescueId = null;
-          } else {
-            if (pid === state.breakId) { state.breakId = null; state.rescueId = null; }
-            else {
-              state.rescueId = pid;
-              var r = ENG.evalBaziSurgery(c, { breakId: state.breakId, rescueId: state.rescueId });
-              if (r.status === 'rescued') ctx.markDone('surgery', 'bz:' + c.id);
-            }
-          }
-          render();
-        } else if (btn.dataset.stTask != null) {
-          initStarTask(+btn.dataset.stTask);
-          render();
-        } else if (btn.dataset.stSel) {
-          state.selectedStarId = btn.dataset.stSel;
-          render();
-        } else if (btn.dataset.stZhi != null && state.selectedStarId) {
-          state.starPos[state.selectedStarId] = +btn.dataset.stZhi;
-          render();
-        } else if (btn.dataset.stNext) {
-          if (state.starIdx < DATA.SURGERY_STAR_TASKS.length - 1) {
-            initStarTask(state.starIdx + 1);
-            render();
-          }
-        }
-      }
-
-      container.addEventListener('click', onClick);
-      render();
-      return function unmount() { container.removeEventListener('click', onClick); };
+      draw();
     }
-  };
+    var draw = null;
+
+    /* —— 星入宫 —— */
+    function starSay(s, z, t, all) {
+      var P = D.STAR_PALACES[z], d = (z - t.mingZhi + 12) % 12, where = P.name + '宫' + P.house + '，' + P.tier;
+      var home = QZ.LORD[z] === s.id;
+      if (s.kind === 'benign') {
+        var both = all.filter(function (x) { return x.kind === 'benign' && x.id !== s.id; }).map(function (x) { return (S.pos[x.id] - t.mingZhi + 12) % 12; });
+        if (d === 0) return '坐在命宫，强宫得力，这是实守。' + (home ? '寅宫本属木，木来又是归垣。' : '');
+        if (d === 1 || d === 11) return where + '。紧挨着命宫，夹住一边' + (both.indexOf(12 - d) >= 0 ? '，另一边也有星，夹成了。' : '，另一边还空着。');
+        if (d === 4 || d === 8) return where + '。与寅三合，从三方照命' + (both.indexOf(12 - d) >= 0 ? '，两方都有星，拱成了。' : '，拱住一方。');
+        if (d === 6) return where + '。正对命宫，从对宫照过来。';
+        return where + '。' + (P.strong ? '力用得足，却照不到命宫。' : '弱宫里有力使不出，也照不到命宫。') + (home ? '倒是归垣。' : '');
+      }
+      if (d === 0) return '占着命宫，又是强宫，煞坐实了。';
+      if (d === 4 || d === 8) return where + '。与寅三合，煞照得进命宫。';
+      if (d === 6) return where + '。正冲命宫。';
+      return where + '。' + (P.strong ? '离了命宫，却占着强宫，煞得了力。' : '落在弱宫，又不照命，有力使不出。');
+    }
+    function stars() {
+      var t = D.SURGERY_STAR_TASKS[S.i], ming = t.mingZhi;
+      var all = t.stars.map(function (s) { return { id: s.id, n: s.n, kind: s.kind, zhi: S.pos[s.id] }; });
+      var done = t.check(ENG.evalStarFormation(ming, all));
+      if (done) ctx.markDone('surgery', 'st:' + t.id);
+
+      var at = {}, xy = {}, lines = '', over = '';
+      t.stars.forEach(function (s) { (at[S.pos[s.id]] = at[S.pos[s.id]] || []).push(s.id); });
+      t.stars.forEach(function (s) {
+        var g = at[S.pos[s.id]], k = g.indexOf(s.id) - (g.length - 1) / 2;
+        xy[s.id] = U.pt(94, U.zhiDeg(S.pos[s.id]) + k * 22);
+      });
+      t.stars.forEach(function (s) {
+        var d = (S.pos[s.id] - ming + 12) % 12, w = { 1: '夹', 11: '夹', 4: '拱', 8: '拱', 6: s.kind === 'benign' ? '照' : '冲' }[d];
+        if (!w || (s.kind !== 'benign' && w === '夹')) return;
+        if (s.kind !== 'benign' && w === '拱') w = '照';
+        var a = xy[s.id], e = U.pt(118, U.zhiDeg(ming)), m = [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2], cls = s.kind === 'benign' ? 'good' : 'bad';
+        lines += '<path class="ln ' + cls + '" d="M' + a + 'L' + e + '"/>' + U.txt(m, w, 'lt ' + cls);
+      });
+      t.stars.forEach(function (s) {
+        over += U.star(xy[s.id], s.n, s.wx, { cls: 'drag' + (S.sel === s.id ? ' on' : ''), hit: 24, attr: ' data-star="' + s.id + '" tabindex="0" role="button" aria-label="' + s.n + '，在' + D.STAR_PALACES[S.pos[s.id]].name + '宫"' });
+      });
+
+      box.innerHTML = cases() + U.lead(t.ref, t.lead) +
+        '<div class="xp-ws"><section class="xp-pan">' +
+        '<div class="xp-ph"><h2>命立寅宫</h2><small>铺底的是强宫</small><button type="button" class="xp-link end" data-again="1">重来</button></div>' +
+        U.disc({
+          label: '命立寅宫的十二宫',
+          cell: function (z) {
+            var P = D.STAR_PALACES[z];
+            return { name: P.name, sub: P.house, cls: 'pick' + (z === ming ? ' ming' : P.strong ? ' strong' : ''), tcls: z === ming ? 'ming' : P.strong ? '' : 'weak' };
+          },
+          over: lines + over
+        }) +
+        '<p class="xp-ask">' + esc(t.ask) + '</p>' +
+        '<div class="xp-tiles few" style="--n:' + t.stars.length + '">' + t.stars.map(function (s) {
+          return '<button type="button" class="xp-tile' + (S.sel === s.id ? ' on' : '') + '" data-sel="' + s.id + '" aria-pressed="' + (S.sel === s.id) + '"><b class="wx-' + s.wx + '">' + s.n + '</b><small>' + s.tag + ' · 在' + D.STAR_PALACES[S.pos[s.id]].name + '</small></button>';
+        }).join('') + '</div></section><aside class="xp-side" aria-live="polite">' +
+        (done ? U.head(esc(t.done)) : U.head('未成', '', true)) +
+        t.stars.map(function (s) { return U.sec('<b class="wx-' + s.wx + '">' + s.n + '</b>', U.para(starSay(s, S.pos[s.id], t, t.stars))); }).join('') +
+        (done ? U.sec('理', U.para(t.why)) + U.sec('原文', U.cite(t.ref)) : '') + '</aside></div>';
+    }
+
+    function render() { draw = null; U.redraw(box, S.star ? stars : bazi); }
+    function go(star, i) { enter(star, i); ctx.setCase((star ? D.SURGERY_STAR_TASKS : D.SURGERY_BAZI)[i].id); render(); }
+
+    /* 拖星：按住挪到别的宫，松手落下；没挪动就算选中。选中以后点宫也落得下去 */
+    var drag = null;
+    function svgPos(ev) {
+      var svg = box.querySelector('.xp-disc'), r = svg.getBoundingClientRect();
+      return [2 + (ev.clientX - r.left) * 356 / r.width, 2 + (ev.clientY - r.top) * 356 / r.height];
+    }
+    function zhiAt(p) {
+      var dx = p[0] - 180, dy = p[1] - 180;
+      if (dx * dx + dy * dy < 900) return -1;
+      return ((Math.round((Math.atan2(dy, dx) * 180 / Math.PI + 90) / 30) + 6) % 12 + 12) % 12;
+    }
+    function onDown(ev) {
+      var g = ev.target.closest && ev.target.closest('[data-star]');
+      if (!g) return;
+      ev.preventDefault();
+      drag = { id: g.dataset.star, g: g, p: svgPos(ev), z: -1, moved: false };
+      g.setPointerCapture(ev.pointerId);
+    }
+    function onMove(ev) {
+      if (!drag) return;
+      var p = svgPos(ev);
+      if (!drag.moved && Math.abs(p[0] - drag.p[0]) + Math.abs(p[1] - drag.p[1]) < 6) return;
+      drag.moved = true;
+      drag.g.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')');
+      var z = zhiAt(p);
+      if (z !== drag.z) {
+        drag.z = z;
+        box.querySelectorAll('.gs.over').forEach(function (e) { e.classList.remove('over'); });
+        var e = z >= 0 && box.querySelector('.gs[data-zhi="' + z + '"]');
+        if (e) e.classList.add('over');
+      }
+    }
+    function onUp() {
+      if (!drag) return;
+      var d = drag; drag = null;
+      S.sel = d.id;
+      if (d.moved && d.z >= 0) S.pos[d.id] = d.z;
+      render();
+      if (d.moved) U.peek(box);
+    }
+    function onKey(ev) {
+      var g = ev.target.closest && ev.target.closest('[data-star]');
+      if (!g || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
+      ev.preventDefault();
+      S.sel = g.dataset.star; S.pos[S.sel] = (S.pos[S.sel] + (ev.key === 'ArrowRight' ? 1 : 11)) % 12;
+      render();
+      box.querySelector('[data-star="' + S.sel + '"]').focus();
+    }
+
+    function onClick(ev) {
+      var e = ev.target.closest('[data-bz],[data-st],[data-off],[data-pick],[data-again],[data-sel],.gs[data-zhi]');
+      if (!e) return;
+      var k = e.dataset;
+      if (k.bz != null) return go(false, +k.bz);
+      if (k.st != null) return go(true, +k.st);
+      if (k.again) enter(true, S.i);
+      else if (k.sel) S.sel = k.sel;
+      else if (k.zhi != null) S.pos[S.sel] = +k.zhi;
+      else if (k.off === 'put') { S.put = S.save = null; S.seen = false; }
+      else if (k.off === 'save') S.save = null;
+      else if (k.pick) {
+        var c = D.SURGERY_BAZI[S.i], hit = c.breakIds.indexOf(S.put) >= 0;
+        if (k.pick === S.put) { S.put = S.save = null; S.seen = false; }
+        else if (k.pick === S.save) S.save = null;
+        else if (hit) S.save = k.pick;
+        else S.put = k.pick;
+      }
+      render();
+      if (k.pick || k.zhi != null) U.peek(box);
+    }
+    function onResize() { if (draw) draw(); }
+
+    box.addEventListener('click', onClick);
+    box.addEventListener('pointerdown', onDown);
+    box.addEventListener('pointermove', onMove);
+    box.addEventListener('pointerup', onUp);
+    box.addEventListener('pointercancel', onUp);
+    box.addEventListener('keydown', onKey);
+    root.addEventListener('resize', onResize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
+    render();
+    return function () {
+      box.removeEventListener('click', onClick);
+      box.removeEventListener('pointerdown', onDown);
+      box.removeEventListener('pointermove', onMove);
+      box.removeEventListener('pointerup', onUp);
+      box.removeEventListener('pointercancel', onUp);
+      box.removeEventListener('keydown', onKey);
+      root.removeEventListener('resize', onResize);
+    };
+  }
 
   root.XP_MODS = root.XP_MODS || {};
-  root.XP_MODS.surgery = SurgeryMod;
+  root.XP_MODS.surgery = { mount: mount };
 })(this);

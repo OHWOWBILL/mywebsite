@@ -8,10 +8,9 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-908051927f49';
+const V = 'fb-ef2e07b3732a';
 const PRE = [
   '/bazi/',
-  '/beipai/',
   '/changsheng/',
   '/dayan/',
   '/hecan/',
@@ -49,11 +48,11 @@ const PRE = [
   '/bazi/tuiyan.js?v=2',
   '/dayan/dayan.js?v=1',
   '/fabao/app.webmanifest',
-  '/fabao/backup.js?v=1',
+  '/fabao/backup.js?v=2',
   '/fabao/cidian.js?v=1',
   '/fabao/cities.js?v=2',
   '/fabao/fabao.css?v=13',
-  '/fabao/fabao.js?v=31',
+  '/fabao/fabao.js?v=32',
   '/fabao/jiaoshi.js?v=3',
   '/fabao/jieqi-se.js?v=1',
   '/fabao/kyureki.js?v=1',
@@ -130,9 +129,9 @@ const PRE = [
   '/tianci/tianci.js?v=2',
   '/tianci/zi.json',
   '/tizhi/tizhi.js?v=1',
-  '/tongcan/app.js?v=7',
-  '/tongcan/pan.css?v=5',
-  '/tongcan/pan.js?v=6',
+  '/tongcan/app.js?v=8',
+  '/tongcan/pan.css?v=6',
+  '/tongcan/pan.js?v=7',
   '/tongcan/tongcan.js?v=8',
   '/xingming/data/kangxi.js?v=1',
   '/xingming/data/st.js?v=1',

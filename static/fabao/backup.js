@@ -8,8 +8,9 @@
 (function () {
   'use strict';
   const F = window.Fabao, APP = 'ohwowbill-fabao', PEOPLE = 'mingbu.people.v1';
-  // 不带走的：解禁口令（lock_key_*）、阁主模式、本标签页的小记号
-  const SKIP = /^(lock_key_|qj-owner$|qj-ge|qj-noscroll|qj-opened)/;
+  // 不带走的：解禁口令（lock_key_*）、命簿存进仓库用的 GitHub 钥匙（tongcan.gh.*）、阁主模式、本标签页的小记号。
+  // 存档会经过聊天、网盘和二维码，钥匙混在里面等于交出去；换了设备，到命簿「簿务」里再填一次
+  const SKIP = /^(lock_key_|tongcan\.gh\.|qj-owner$|qj-ge|qj-noscroll|qj-opened)/;
   const KEY_OK = /^[A-Za-z][\w.\-]{0,63}$/;
   const QR_MAX = 1800;   // # 后面超过这么多字，二维码太密，手机屏上扫不出来
 

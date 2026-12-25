@@ -376,14 +376,9 @@ check(
 // 六、HTML <script> 加载依赖顺序与静态资源磁盘存在性校验
 // =========================================================
 const STATIC_DIR = path.join(__dirname, '..', '..', 'static');
-const REQUIRED_ORDER = [
-  '/xingpan/xingpan.js',
-  '/qizheng/qizheng.js',
-  '/qizheng/qz-engine.js',
-  '/qizheng/qz-lexicon.js',
-  '/qizheng/qz-perspective.js'
-];
-function auditHtmlAssets(relHtmlPath, extraOrderPairs) {
+const ENGINE_ORDER = ['/xingpan/xingpan.js', '/qizheng/qizheng.js', '/qizheng/qz-engine.js'];
+const LENS_ORDER = ENGINE_ORDER.concat('/qizheng/qz-lexicon.js', '/qizheng/qz-perspective.js');
+function auditHtmlAssets(relHtmlPath, order, sheet, extraOrderPairs) {
   const htmlPath = path.join(STATIC_DIR, relHtmlPath);
   const html = fs.readFileSync(htmlPath, 'utf8');
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
@@ -391,27 +386,30 @@ function auditHtmlAssets(relHtmlPath, extraOrderPairs) {
     ...[...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/g)].map(m => m[1].split('?')[0]),
     ...[...html.matchAll(/<link\b[^>]*\bhref="([^"]+)"[^>]*\brel="stylesheet"/g)].map(m => m[1].split('?')[0])
   ];
-  const indices = REQUIRED_ORDER.map(p => scripts.indexOf(p));
+  const indices = order.map(p => scripts.indexOf(p));
   const orderOk = indices.every(i => i >= 0) && indices.every((idx, k) => k === 0 || indices[k - 1] < idx);
   const extraOk = (extraOrderPairs || []).every(([a, b]) => {
     const ia = scripts.indexOf(a), ib = scripts.indexOf(b);
     return ia >= 0 && ib >= 0 && ia < ib;
   });
-  check(orderOk && extraOk, `${relHtmlPath} <script> 严格按依赖顺序加载（xingpan→qizheng→qz-engine→qz-lexicon→qz-perspective）`);
+  check(orderOk && extraOk, `${relHtmlPath} <script> 严格按依赖顺序加载（${order.map(p => path.basename(p, '.js')).join('→')}）`);
 
   const targetAssets = [...new Set(scripts.concat(styles))].filter(u =>
     u.startsWith('/qizheng/') || u.startsWith('/yanli/') || u.startsWith('/xingpan/') || u.startsWith('/fabao/') || u.startsWith('/bazi/') || u.startsWith('/qimen/')
   );
   const missing = targetAssets.filter(u => !fs.existsSync(path.join(STATIC_DIR, u)));
-  check(missing.length === 0 && targetAssets.some(u => u === '/qizheng/qz-perspective.css'),
+  check(missing.length === 0 && targetAssets.includes(sheet),
     `${relHtmlPath} 所引用的本地脚本与样式文件全部存在于磁盘`,
     missing.length ? `(缺失: ${missing.join(', ')})` : `(${targetAssets.length} 件全齐)`);
 }
-auditHtmlAssets('qizheng/index.html');
-auditHtmlAssets('yanli/index.html', [
+auditHtmlAssets('qizheng/index.html', LENS_ORDER, '/qizheng/qz-perspective.css');
+// 演理台只用引擎，理法透视那三份不必下载
+auditHtmlAssets('yanli/index.html', ENGINE_ORDER, '/yanli/yanli.css', [
   ['/qizheng/qz-engine.js', '/yanli/natal-engine.js'],
-  ['/qizheng/qz-perspective.js', '/yanli/blind-probe.js'],
-  ['/qizheng/qz-perspective.js', '/yanli/retrospect.js']
+  ['/yanli/natal-engine.js', '/yanli/blind-probe.js'],
+  ['/yanli/qizheng-logic.js', '/yanli/blind-probe.js'],
+  ['/yanli/blind-probe.js', '/yanli/retrospect.js'],
+  ['/yanli/blind-probe.js', '/yanli/sandbox.js']
 ]);
 
 // —— 四柱按哪种时间：只听八字页那个真太阳时开关（网址 sun=1），没写按关算 ——

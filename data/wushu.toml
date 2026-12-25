@@ -121,8 +121,4 @@
   name = "观形"
   blurb = "面相、手相"
   categories = ["相"]
-  [[door.tools]]
-    seal = "禁"
-    name = "相部"
-    href = "/xiangbu/"
-    desc = "韦千里相法读书卡、流年速查与字相九宫，持诀者可开"
+  # 上锁的不列在这里：路人看不到，也就不必知道
