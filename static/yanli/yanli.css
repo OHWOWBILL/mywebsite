@@ -303,7 +303,7 @@ b { font-weight: 600; }
 
 /* 分段：选一个，照全站 */
 .yl-seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--bg-3); border-radius: var(--r-sm); }
-.yl-seg button { position: relative; min-width: 40px; min-height: 36px; padding: 0 14px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; transition: color .16s, background-color .16s; }
+.yl-seg button { position: relative; min-height: 36px; padding: 0 14px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; color: var(--muted); white-space: nowrap; transition: color .16s, background-color .16s; }
 .yl-seg button::after { content: ""; position: absolute; inset: -2px 0; }   /* 好点：连框一共四十高 */
 .yl-seg button:hover { color: var(--fg); }
 .yl-seg button.on { background: var(--rule-2); color: var(--fg); }
@@ -404,6 +404,7 @@ b { font-weight: 600; }
 .yl-tiny + .yl-sec { margin-top: 12px; }
 .yl-link.in { min-height: 40px; padding: 0 4px; margin: 0; }
 .yl-say { margin-top: 8px; }
+.yl-say + .yl-memo { margin-top: 12px; }
 .yl-say .x { color: var(--fg-2); }
 .deduce .yl-note > .yl-seg + .yl-head { margin-top: 12px; }
 
@@ -475,7 +476,7 @@ b { font-weight: 600; }
   .deduce .yl-stage { position: static; }   /* 断年、证事先选年，再看盘 */
   .deduce .yl-disc, .deduce.sky-collapsed .yl-disc { max-width: 100%; }
   .yl-head { margin-top: 0; }
-  .yl-seg { display: flex; } .yl-seg button { flex: 1; min-height: 40px; padding: 0 4px; }
+  .yl-seg { display: flex; } .yl-seg button { flex: 1 1 auto; min-height: 40px; padding: 0 8px; }
   .yl-birth-line { flex-wrap: wrap; padding: 8px 0; min-height: 44px; }
   .yl-birth-line .more { display: none; }
   .yl-birth-form .qj-cq, .yl-birth-form select { flex: 1 1 9em; }

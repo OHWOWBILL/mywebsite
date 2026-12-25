@@ -150,7 +150,7 @@
         ${row('行年', ev.base.xiaoxian.house, function (c) { return c.base.xiaoxian.house; })}
         ${row('大限', ev.base.daxian.house, function (c) { return c.base.daxian.house; })}
         ${row('恩星', ev.base.hasEnRescue ? '有' : '没有', function (c) { return c.base.hasEnRescue ? '有' : '没有'; })}
-        ${row('最重', m ? peaks(ev.monthly) : '—', function (c) { return peaks(c.monthly); })}</tbody></table>` +
+        ${row('最重', m ? peaks(ev.monthly) : '—', function (c) { return peaks(c.monthly); })}</tbody></table>` + `<div class="yl-say">${U.quote(U.SRC.liunian)}</div>` +
         (ahead ? '' : `<div class="yl-memo"><div class="yl-row"><div class="yl-seg">${Object.keys(CALIB).map(function (k) { return `<button type="button" data-calib="${k}" class="${rec.verdict === k ? 'on' : ''}" aria-pressed="${rec.verdict === k}">${CALIB[k]}</button>`; }).join('')}</div></div>
           <textarea rows="2" data-cal-note aria-label="几年对下来怎么看" placeholder="几年对下来，写一句">${esc(rec.note || '')}</textarea><small>只存在这台设备上</small></div>`), 'wide');
     }
