@@ -1,0 +1,111 @@
+/* =========================================================
+   星平演道台 · 五个模块共用的小件（xp-ui.js）
+   引文、小题标签、四柱表、柱下的生克弧线。只管画，不管对错。
+   ========================================================= */
+(function (root) {
+  'use strict';
+  var ENG = root.XP_ENGINE, BZ = root.BZ;
+  var BOOK = '/guji/xing-ping-hui-hai/';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function wxG(g) { return ENG.GAN_WX[g] || '土'; }
+  function wxZ(z) { return ENG.ZHI_WX[z] || '土'; }
+  function gan(g) { return '<b class="wx-' + wxG(g) + '">' + esc(g) + '</b>'; }
+  function gz(s) { return '<b class="wx-' + wxG(s[0]) + '">' + esc(s[0]) + '</b><b class="wx-' + wxZ(s[1]) + '">' + esc(s[1]) + '</b>'; }
+
+  /* 原文：楷体一句，后面是出处，点出处到古籍页那一段 */
+  function src(ref) {
+    return '<a class="xp-src" href="' + BOOK + esc(ref.slug) + '/#' + esc(ref.id) + '" target="_blank" rel="noopener">' + esc(ref.title) + '</a>';
+  }
+  function quote(ref, text) {
+    var t = text || ref.quote;
+    if (!/[。？！]$/.test(t)) t += '。';
+    return '<q>' + esc(t) + '</q>' + src(ref);
+  }
+  function lead(ref, text) { return '<blockquote class="xp-lead">' + quote(ref, text) + '</blockquote>'; }
+  function cite(ref, text) { return '<blockquote class="xp-cite">' + quote(ref, text) + '</blockquote>'; }
+
+  /* 小题：一排文字标签，当前的下面一条细线，做过的旁边一个小圆点 */
+  function tabs(items, attr) {
+    return '<div class="xp-tabs" role="tablist">' + items.map(function (it) {
+      return '<button type="button" role="tab" aria-selected="' + !!it.on + '" class="' + (it.on ? 'on' : '') + (it.done ? ' did' : '') + '" ' + attr + '="' + esc(it.k) + '">' + esc(it.t) + '</button>';
+    }).join('') + '</div>';
+  }
+  function seg(items, attr) {
+    return '<div class="xp-seg">' + items.map(function (it) {
+      return '<button type="button" class="' + (it.on ? 'on' : '') + '" aria-pressed="' + !!it.on + '" ' + attr + '="' + esc(it.k) + '">' + esc(it.t) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* 十神、藏干照八字引擎算，不手写 */
+  function ss(dayGan, g) {
+    if (!dayGan || !g) return '';
+    var n = BZ.shishen(BZ.GAN.indexOf(dayGan), BZ.GAN.indexOf(g));
+    return n === '七杀' ? '七煞' : n;
+  }
+  function cang(z) { return BZ.CANG[BZ.ZHI.indexOf(z)].map(function (i) { return BZ.GAN[i]; }); }
+  function cangHtml(z) { return cang(z).map(function (g) { return '<span class="wx-' + wxG(g) + '">' + g + '</span>'; }).join(''); }
+
+  /* 四柱表。cols: [{hd, gz, role, cls, ss, blank, text}]，rows 挑要哪几行：ss 十神、cg 藏干、role 注 */
+  function pillars(cols, o) {
+    o = o || {};
+    var rows = o.rows || { ss: 1, cg: 1, role: 1 };
+    var h = '<div class="xp-gz' + (o.cls ? ' ' + o.cls : '') + '" style="--n:' + cols.length + '">';
+    if (o.lab !== false) {
+      h += '<div class="c lab"><i>&nbsp;</i>' + (rows.ss ? '<i>十神</i>' : '') + '<i class="g">天干</i><i class="g">地支</i>' + (rows.cg ? '<i>藏干</i>' : '') + (rows.role ? '<i class="r"></i>' : '') + '</div>';
+    }
+    cols.forEach(function (c, i) {
+      var has = c.gz && c.gz.length === 2, day = has && c.isDay;
+      h += '<div class="c' + (c.cls ? ' ' + c.cls : '') + (c.isDay ? ' day' : '') + (has ? '' : ' blank') + '"' + (c.attr || '') + ' data-col="' + i + '">' +
+        '<i>' + (c.hd || '&nbsp;') + '</i>' +
+        (rows.ss ? '<i class="s">' + (day ? '日主' : has ? esc(c.ss || ss(o.day, c.gz[0])) : '&nbsp;') + '</i>' : '') +
+        '<i class="g">' + (has ? '<b class="wx-' + wxG(c.gz[0]) + '">' + esc(c.gz[0]) + '</b>' : '') + '</i>' +
+        '<i class="g">' + (has ? '<b class="wx-' + wxZ(c.gz[1]) + '">' + esc(c.gz[1]) + '</b>' : '') + '</i>' +
+        (rows.cg ? '<i class="k">' + (has ? cangHtml(c.gz[1]) : '&nbsp;') + '</i>' : '') +
+        (rows.role ? '<i class="r">' + (c.role || '&nbsp;') + '</i>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+
+  /* 柱下的弧线：照各柱真实位置画，字才不会被缩小。links: [从, 到, 字, 好坏] */
+  var NS = 'http://www.w3.org/2000/svg';
+  function arcs(host, links, colX, opt) {
+    opt = opt || {};
+    var W = host.clientWidth, step = opt.step || 16, base = opt.base || 22, H = opt.h || 92;
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('role', 'img');
+    // 同一柱上几条线的端点左右错开，去得远的在外
+    var ends = {};
+    links.forEach(function (l, k) {
+      [[l[0], l[1]], [l[1], l[0]]].forEach(function (p) { (ends[p[0]] = ends[p[0]] || []).push({ k: k, to: p[1] }); });
+    });
+    var off = {};
+    Object.keys(ends).forEach(function (c) {
+      var L = ends[c].slice().sort(function (a, b) {
+        var da = a.to - c, db = b.to - c, sa = da < 0 ? -1 : 1, sb = db < 0 ? -1 : 1;
+        return sa !== sb ? sa - sb : sa < 0 ? da - db : da - db;
+      });
+      L.forEach(function (e, i) { off[c + ':' + e.k] = (i - (L.length - 1) / 2) * 12; });
+    });
+    var h = '';
+    links.forEach(function (l, k) {
+      var x1 = colX(l[0]) + off[l[0] + ':' + k], x2 = colX(l[1]) + off[l[1] + ':' + k];
+      var span = Math.abs(l[1] - l[0]), d = base + (span - 1) * step;
+      var cls = l[4] ? 'cut' : l[3] > 0 ? 'good' : l[3] < 0 ? 'bad' : l[3] === 0 ? 'mid' : 'base';
+      var c = d * 1.333, mx = (x1 + x2) / 2;
+      h += '<g class="' + cls + '"><path d="M' + x1 + ' 4C' + x1 + ' ' + (c + 4) + ' ' + x2 + ' ' + (c + 4) + ' ' + x2 + ' 9"/>' +
+        '<path class="tip" d="M' + (x2 - 4) + ' 10L' + x2 + ' 3L' + (x2 + 4) + ' 10Z"/>' +
+        '<rect x="' + (mx - 10) + '" y="' + (d - 6) + '" width="20" height="20"/>' +
+        '<text x="' + mx + '" y="' + (d + 5) + '" text-anchor="middle" dominant-baseline="central">' + esc(l[2]) + '</text></g>';
+    });
+    svg.innerHTML = h;
+    host.replaceChildren(svg);
+  }
+
+  root.XP_UI = { esc: esc, gan: gan, gz: gz, wxG: wxG, wxZ: wxZ, src: src, quote: quote, lead: lead, cite: cite, tabs: tabs, seg: seg, ss: ss, cang: cang, pillars: pillars, arcs: arcs };
+})(this);
