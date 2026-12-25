@@ -52,7 +52,7 @@
   function cangHtml(z, lit) { return cang(z).map(function (g) { return '<span class="wx-' + wxG(g) + (lit && lit.indexOf(g) >= 0 ? ' lit' : '') + '">' + g + '</span>'; }).join(''); }
 
   /* 四柱表。cols: [{hd, gz, role, cls, ss, lit, litk}]，rows 挑要哪几行：ss 十神、cg 藏干、role 注。
-     lit 含 g 点亮天干，含 z 点亮地支；litk 是要点亮的藏干 */
+     lit 含 g 点亮天干，含 z 点亮地支；litk 是要点亮的藏干；raw 是自己写的 [十神, 天干, 地支, 藏干] */
   function pillars(cols, o) {
     o = o || {};
     var rows = o.rows || { ss: 1, cg: 1, role: 1 };
@@ -61,6 +61,11 @@
       h += '<div class="c lab"><i>&nbsp;</i>' + (rows.ss ? '<i>十神</i>' : '') + '<i class="g">天干</i><i class="g">地支</i>' + (rows.cg ? '<i>藏干</i>' : '') + (rows.role ? '<i class="r"></i>' : '') + '</div>';
     }
     cols.forEach(function (c, i) {
+      if (c.raw) {
+        h += '<div class="c' + (c.cls ? ' ' + c.cls : '') + '" data-col="' + i + '"><i>' + c.hd + '</i>' + (rows.ss ? '<i class="s">' + (c.raw[0] || '&nbsp;') + '</i>' : '') +
+          '<i class="g">' + c.raw[1] + '</i><i class="g">' + c.raw[2] + '</i>' + (rows.cg ? '<i class="k">' + c.raw[3] + '</i>' : '') + (rows.role ? '<i class="r">' + (c.role || '&nbsp;') + '</i>' : '') + '</div>';
+        return;
+      }
       var has = c.gz && c.gz.length === 2, day = has && c.isDay;
       h += '<div class="c' + (c.cls ? ' ' + c.cls : '') + (c.isDay ? ' day' : '') + (has ? '' : ' blank') + '"' + (c.attr || '') + ' data-col="' + i + '">' +
         '<i>' + (c.hd || '&nbsp;') + '</i>' +
@@ -116,8 +121,8 @@
   function sec(name, html) { return '<section class="xp-sec"><h3>' + name + '</h3><div>' + html + '</div></section>'; }
   function para(t) { return '<p>' + esc(t) + '</p>'; }
   /* 各差在哪：rows [{n, sub, mark, t}] */
-  function opts(rows) {
-    return '<div class="xp-opts">' + rows.map(function (r) {
+  function opts(rows, cls) {
+    return '<div class="xp-opts' + (cls ? ' ' + cls : '') + '">' + rows.map(function (r) {
       return '<div><span class="n">' + r.n + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span><p>' + (r.mark ? '<b>' + esc(r.mark) + '</b>' : '') + esc(r.t) + '</p></div>';
     }).join('') + '</div>';
   }

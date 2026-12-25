@@ -49,11 +49,11 @@
       }
       SC.forEach(function (s) { if (s.xiu !== null) { var m = U.lonDeg(st[s.xiu]) - tl.widths[s.xiu] / 2, d = U.pt(176, m); h += '<circle class="xian" cx="' + d[0] + '" cy="' + d[1] + '" r="2.6"/>'; } });
       var a = U.lonDeg(p.lon);
-      o += '<path class="nd" d="M' + U.pt(44, a) + 'L' + U.pt(62, a) + 'M' + U.pt(138, a) + 'L' + U.pt(176, a) + '"/>';
+      o += '<path class="nd" d="M' + U.pt(96, a) + 'L' + U.pt(87, a - 3.6) + 'L' + U.pt(87, a + 3.6) + 'Z"/>';
       if (put) {
         put.stars.forEach(function (s, k) {
           var same = put.stars.filter(function (x) { return x[1] === s[1]; }), j = same.indexOf(s) - (same.length - 1) / 2;
-          o += U.star(U.pt(80, U.lonDeg(st[s[1]]) - tl.widths[s[1]] / 2 + j * 20), s[0], WXS[s[0]], { r: 13 });
+          o += U.star(U.pt(70, U.lonDeg(st[s[1]]) - tl.widths[s[1]] / 2 + j * 22), s[0], WXS[s[0]], { r: 13 });
         });
       }
       o += U.txt([180, 180], S.age + ' 岁', 'big');
@@ -77,7 +77,7 @@
       });
       for (var y = 0; y <= 80; y += 10) h += '<text class="yr" x="' + xOf(y, W).toFixed(1) + '" y="76">' + y + '</text>';
       var x0 = xOf(S.age, W);
-      host.querySelector('svg').outerHTML = '<svg width="' + W + '" height="84" aria-hidden="true">' + h + '<path class="nd" d="M' + x0 + ' 0V38"/></svg>';
+      host.querySelector('svg').outerHTML = '<svg width="' + W + '" height="84" aria-hidden="true">' + h + '<path class="nd" d="M' + x0 + ' 26V38"/></svg>';
       host.querySelectorAll('[data-sc]').forEach(function (b) { b.style.left = xOf(SC[+b.dataset.sc].age, W) + 'px'; b.classList.toggle('on', +b.dataset.sc === S.sc); });
     }
 
@@ -113,24 +113,24 @@
         var pick = function (L, id) { return L.filter(function (x) { return x.id === id; })[0]; };
         var hz = pick(sc.hazards, sc.correctHazard), my = pick(sc.hazards, ans.h), ok = ENG.evalLimitMine(sc, ans.h, ans.r);
         side = U.head(esc(hz.label), ok.hazardOk ? '' : '<span>选了' + esc(my.label) + '</span>') + U.sec('理', U.para(hz.why)) +
-          U.opts(sc.hazards.filter(function (x) { return x !== hz; }).map(function (x) { return { n: '不是', mark: x.label, t: x.why }; }));
+          U.opts(sc.hazards.filter(function (x) { return x !== hz; }).map(function (x) { return { n: esc(x.label), t: x.why }; }), 'wide');
         if (ans.r) {
           var rs = pick(sc.rescues, sc.correctRescue), no = sc.rescues.filter(function (x) { return x !== rs; })[0];
-          side += U.sec('解', '<p><b>' + esc(rs.label) + '</b></p>' + U.para(rs.why) + '<p><small>不是「' + esc(no.label) + '」：' + esc(no.why) + '</small></p>') + U.sec('原文', U.cite(sc.ref));
+          side += U.sec('断', '<p><b>' + esc(rs.label) + '。</b>' + esc(rs.why) + '</p><p class="s"><b>' + esc(no.label) + '？</b>' + esc(no.why) + '</p>') + U.sec('原文', U.cite(sc.ref));
         }
       } else {
         var lk = likes(p);
-        side = U.head(S.age + ' 岁，行到' + name, '', true) + (sc && sc.xiu === null ? '' : rows(lk)) +
-          (sc ? '' : U.sec('理', U.para(p.lord === 'ri' ? '限行日度，怕木气藏在度里。' : '限行' + p.wx + '度，见' + GROUP[pickWx(lk, '恩')] + '是恩，见' + GROUP[pickWx(lk, '难')] + '是难；难星到了，要有' + GROUP[pickWx(lk, '用')] + '来制。') + U.para('宿有宽窄，走的年数就不一样：井宿三十度走近七年，觜宿一度只三个月。')));
+        side = U.head(S.age + ' 岁，' + (sc && sc.xiu === null ? sc.title : '行到' + name), '', true) +
+          (sc && sc.xiu === null ? '' : rows(sc ? lk.slice(0, 2) : lk)) +      // 险处没答之前，只说恩难，不说怎么制
+          (sc ? '' : U.sec('理', U.para('宿有宽窄，走的年数就不一样：井宿三十度走近七年，觜宿一度只三个月。') + U.para('限主见恩则顺，见难则险；难星到了，看度内有没有制它的。')));
       }
       q('.xp-side').innerHTML = side;
       box.querySelectorAll('[data-case]').forEach(function (b) { var on = +b.dataset.case === S.sc; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.classList.toggle('did', ctx.getDone('limit').indexOf(SC[+b.dataset.case].id) >= 0); });
     }
-    function pickWx(L, k) { return L.filter(function (r) { return r[0] === k; })[0][1][0]; }
 
     box.innerHTML = '<div class="xp-cases">' + U.tabs(SC.map(function (s, i) { return { k: i, t: s.title }; }), 'data-case') + '</div>' + U.lead(D.LIMIT_LEAD.ref, D.LIMIT_LEAD.text) +
       '<div class="xp-ws"><section class="xp-pan"><div class="lm"><div class="lm-ring"></div><div class="lm-facts"></div>' +
-      '<div class="lm-line"><div class="lm-marks">' + '</div><div class="lm-axis">' + SC.map(function (s, i) { return '<button type="button" data-sc="' + i + '">' + esc(s.mark) + '</button>'; }).join('') +
+      '<div class="lm-line"><div class="lm-axis">' + SC.map(function (s, i) { return '<button type="button" data-sc="' + i + '">' + esc(s.mark) + '</button>'; }).join('') +
       '<svg></svg><input type="range" class="xp-range" id="lmAge" min="0" max="80" step="1" value="' + S.age + '" aria-label="岁数"></div></div>' +
       '<div class="lm-q"></div></div></section><aside class="xp-side" aria-live="polite"></aside></div>';
     paint();
