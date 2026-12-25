@@ -23,10 +23,11 @@
 
     /* 四柱之间的冲与合，照八字引擎列 */
     function rels(p) {
+      var seen = {};
       return BZ.relations(p.map(function (g, i) { return { label: HD[i], gan: BZ.GAN.indexOf(g[0]), zhi: BZ.ZHI.indexOf(g[1]) }; }))
         .filter(function (r) { return /[冲合会]/.test(r.type); })
         .map(function (r) { return r.text.replace(/[年月日时][干支]/g, '').replace(/[、 ]/g, '').replace(/（.*?）/, ''); })
-        .filter(function (t, i, L) { return L.indexOf(t) === i; });
+        .filter(function (t) { var k = t.split('').sort().join(''); return seen[k] ? false : (seen[k] = true); });
     }
     function plate(o) {
       if (o.stars) {

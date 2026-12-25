@@ -1,257 +1,163 @@
 /* =========================================================
-   模块四：行限心电图 & 倒限排雷器（mod-limit.js）
-   直观看懂「二十八宿宽度不等 → 行限节奏不等」+ 5 关倒限排雷实战
+   四 · 行限（mod-limit.js）
+   一只环：外圈二十八宿照实宽，里圈十二宫；一条零到八十岁的轴。
+   拖到哪一岁，环上就指到哪一宿、哪一宫；走到险处，问是哪一种、怎么解。
+   宿的宽窄问 XP_ENGINE.computeXiuTimeline；岁差取成书的明万历间，
+   这样宿与宫对得上书里说的（氐在卯、星在午、参在申、女在子）。
    ========================================================= */
 (function (root) {
   'use strict';
-  var DATA = root.XP_DATA;
-  var ENG = root.XP_ENGINE;
+  var D = root.XP_DATA, ENG = root.XP_ENGINE, U = root.XP_UI, QZ = root.QZ, esc = U.esc;
+  var EPOCH = Date.UTC(1600, 0, 1, 12);
+  var GROUP = { '木': '木、气', '火': '火、罗', '土': '土、计', '金': '金', '水': '水、孛' };
+  /* 险处的原局：[星, 落在哪一宿]，tag 写在限宫边上 */
+  var PUT = {
+    lim_chandu: { stars: [['土', 0], ['木', 9], ['金', 2]] },
+    lim_sharen: { stars: [['木', 24], ['气', 24]], tag: '刃' },
+    lim_yunu: { stars: [['孛', 20]] },
+    lim_gongdu: { stars: [['木', 9], ['气', 9]] }
+  };
+  var WXS = { '木': '木', '气': '木', '火': '火', '土': '土', '金': '金', '水': '水', '孛': '水' };
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
+  function mount(box, ctx) {
+    var tl = ENG.computeXiuTimeline(EPOCH, D.LIMIT_START), SC = D.LIMIT_SCENARIOS;
+    var S = { age: SC[0].age, sc: 0, ans: {} };
+    SC.forEach(function (s, i) { if (s.id === ctx.caseId) { S.sc = i; S.age = s.age; } });
 
-  function refHtml(ref) {
-    if (!ref) return '';
-    return '<div class="xp-ref-box">' +
-      '<q>「' + esc(ref.quote) + '」</q>' +
-      '<div class="xp-ref-meta"><span>《星平会海》· ' + esc(ref.title) + '（' + esc(ref.id) + '）</span>' +
-      '<a href="/guji/xing-ping-hui-hai/' + esc(ref.slug) + '/#' + esc(ref.id) + '" target="_blank" rel="noopener">直达原文 →</a></div>' +
-      '</div>';
-  }
-
-  function renderXiuRing(tl, activeSeg) {
-    var cx = 145, cy = 145, rOut = 128, rIn = 84;
-    var svg = '<svg class="lm-ring-svg" viewBox="0 0 290 290" role="img" aria-label="二十八宿真实宽度圆环">';
-    var aCursor = -Math.PI / 2;
-    tl.segments.forEach(function (seg) {
-      var sweep = (seg.widthDeg / tl.totalDeg) * Math.PI * 2;
-      var a1 = aCursor, a2 = aCursor + sweep;
-      var large = sweep > Math.PI ? 1 : 0;
-      var x1 = cx + Math.cos(a1) * rOut, y1 = cy + Math.sin(a1) * rOut;
-      var x2 = cx + Math.cos(a2) * rOut, y2 = cy + Math.sin(a2) * rOut;
-      var x3 = cx + Math.cos(a2) * rIn, y3 = cy + Math.sin(a2) * rIn;
-      var x4 = cx + Math.cos(a1) * rIn, y4 = cy + Math.sin(a1) * rIn;
-      var isAct = activeSeg && seg.xiuIdx === activeSeg.xiuIdx;
-      var col = ENG.WX_COLOR[seg.wx] || '#A994E0';
-      var d = 'M ' + x1 + ' ' + y1 + ' A ' + rOut + ' ' + rOut + ' 0 ' + large + ' 1 ' + x2 + ' ' + y2 +
-        ' L ' + x3 + ' ' + y3 + ' A ' + rIn + ' ' + rIn + ' 0 ' + large + ' 0 ' + x4 + ' ' + y4 + ' Z';
-      svg += '<path d="' + d + '" fill="' + col + '" fill-opacity="' + (isAct ? '0.68' : '0.22') + '" stroke="' + (isAct ? '#D9AE4E' : '#17131F') + '" stroke-width="' + (isAct ? '2' : '1') + '"/>';
-      if (seg.widthDeg >= 10) {
-        var am = (a1 + a2) / 2;
-        var lx = cx + Math.cos(am) * ((rOut + rIn) / 2);
-        var ly = cy + Math.sin(am) * ((rOut + rIn) / 2);
-        svg += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" dominant-baseline="central" fill="' + (isAct ? '#17131F' : '#EDEBF2') + '" font-size="10.5" font-weight="600" font-family="Noto Serif SC,serif">' + esc(seg.name) + '</text>';
-      }
-      aCursor = a2;
-    });
-    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rIn - 8) + '" fill="#1A1424" stroke="#30283F"/>';
-    if (activeSeg) {
-      svg += '<text x="' + cx + '" y="' + (cy - 18) + '" text-anchor="middle" fill="#D9AE4E" font-size="20" font-weight="700" font-family="Noto Serif SC,serif">' + esc(activeSeg.name) + '宿</text>';
-      svg += '<text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" fill="#EDEBF2" font-size="12">' + esc(activeSeg.full) + '</text>';
-      svg += '<text x="' + cx + '" y="' + (cy + 26) + '" text-anchor="middle" fill="#A39DB0" font-size="11">宽 ' + activeSeg.widthDeg.toFixed(1) + '° · 约 ' + activeSeg.spanYears.toFixed(1) + ' 年</text>';
+    function segAt(a) {
+      for (var i = 0; i < tl.segments.length; i++) if (a < tl.segments[i].endAge) return tl.segments[i];
+      return tl.segments[27];
     }
-    svg += '</svg>';
-    return svg;
-  }
-
-  function renderEcgSvg(tl, age, scenarios, activeMineIdx, doneList) {
-    var W = 680, H = 175, padL = 26, padR = 16;
-    var spanW = W - padL - padR;
-    var xOfAge = function (a) { return padL + (a / 80) * spanW; };
-
-    var svg = '<svg class="lm-ecg-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="0至80岁行限心电图">';
-    // 底格
-    for (var yr = 0; yr <= 80; yr += 10) {
-      var gx = xOfAge(yr);
-      svg += '<line x1="' + gx + '" y1="22" x2="' + gx + '" y2="144" stroke="#282038" stroke-dasharray="3 3"/>';
-      svg += '<text x="' + gx + '" y="162" text-anchor="middle" fill="#9089A0" font-size="10.5">' + yr + '岁</text>';
+    /* 这一岁在哪：宿、入宿几度、宫 */
+    function at(a) {
+      var g = segAt(a), f = Math.min(1, Math.max(0, (a - g.startAge) / g.spanYears)), deg = g.widthDeg * (1 - f);
+      var lon = (g.startDeg + deg) % 360, zhi = ((10 - Math.floor(lon / 30)) % 12 + 12) % 12, lord = QZ.XIU[g.xiuIdx].lord;
+      return { g: g, i: g.xiuIdx, n: g.name, deg: Math.floor(deg), lon: lon, zhi: zhi, lord: lord, wx: QZ.STAR[lord].wx, s: QZ.STAR[lord].s, gong: QZ.STAR[QZ.LORD[zhi]] };
     }
-    // 宿宽彩带
-    tl.segments.forEach(function (seg) {
-      var sx = xOfAge(seg.startAge), sw = Math.max(1, xOfAge(seg.endAge) - sx);
-      var col = ENG.WX_COLOR[seg.wx] || '#A994E0';
-      var isAct = age >= seg.startAge && age <= seg.endAge;
-      svg += '<rect x="' + sx + '" y="122" width="' + sw + '" height="16" fill="' + col + '" fill-opacity="' + (isAct ? '.75' : '.25') + '" stroke="#130F1A" stroke-width="0.6"/>';
-      if (sw >= 22) {
-        svg += '<text x="' + (sx + sw / 2) + '" y="133.5" text-anchor="middle" fill="' + (isAct ? '#130F1A' : '#EDEBF2') + '" font-size="9.5" font-family="Noto Serif SC,serif">' + esc(seg.name) + '</text>';
-      }
-    });
+    function scAt(a) {
+      var i = segAt(a).xiuIdx;
+      for (var k = 0; k < SC.length; k++) if (SC[k].xiu === null ? SC[k].age === a : SC[k].xiu === i) return k;
+      return -1;
+    }
 
-    // 心电波形（平缓推进 + 5 处倒限高压峰）
-    var pts = [];
-    for (var a = 0; a <= 80; a += 1) {
-      var y = 84 + Math.sin(a * 0.45) * 6;
-      scenarios.forEach(function (sc) {
-        var dist = Math.abs(a - sc.age);
-        if (dist <= 2) {
-          y -= (dist === 0 ? 48 : dist === 1 ? 24 : 8);
+    function ring(p) {
+      var h = '', o = '', st = tl.starts, sc = SC[S.sc], put = sc && PUT[sc.id];
+      for (var i = 0; i < 28; i++) {
+        var a2 = U.lonDeg(st[i]), w = tl.widths[i], on = i === p.i;
+        h += '<path class="xs' + (on ? ' on' : '') + '" d="' + U.band(138, 176, a2 - w, a2) + '"/>';
+        if (w > 4) h += U.txt(U.pt(157, a2 - w / 2), QZ.XIU[i].n, 'xn' + (on ? ' on' : ''));
+      }
+      SC.forEach(function (s) { if (s.xiu !== null) { var m = U.lonDeg(st[s.xiu]) - tl.widths[s.xiu] / 2, d = U.pt(176, m); h += '<circle class="xian" cx="' + d[0] + '" cy="' + d[1] + '" r="2.6"/>'; } });
+      var a = U.lonDeg(p.lon);
+      o += '<path class="nd" d="M' + U.pt(44, a) + 'L' + U.pt(62, a) + 'M' + U.pt(138, a) + 'L' + U.pt(176, a) + '"/>';
+      if (put) {
+        put.stars.forEach(function (s, k) {
+          var same = put.stars.filter(function (x) { return x[1] === s[1]; }), j = same.indexOf(s) - (same.length - 1) / 2;
+          o += U.star(U.pt(80, U.lonDeg(st[s[1]]) - tl.widths[s[1]] / 2 + j * 20), s[0], WXS[s[0]], { r: 13 });
+        });
+      }
+      o += U.txt([180, 180], S.age + ' 岁', 'big');
+      return U.disc({
+        r1: 98, r2: 138, label: '限度环，' + S.age + ' 岁行到' + p.n + '宿', under: h, over: o,
+        cell: function (z) {
+          var on = z === p.zhi;
+          return { name: QZ.ZHI[z], sub: QZ.STAR[QZ.LORD[z]].s + (on && put && put.tag ? '·' + put.tag : ''), cls: on ? 'ming' : '', tcls: on ? 'ming' : '' };
         }
       });
-      pts.push(xOfAge(a).toFixed(1) + ',' + y.toFixed(1));
     }
-    svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#8DBF97" stroke-width="2" stroke-linejoin="round"/>';
 
-    // 5 处倒限排雷节点
-    scenarios.forEach(function (sc, i) {
-      var mx = xOfAge(sc.age);
-      var isDone = doneList.indexOf(sc.id) >= 0;
-      var isSel = i === activeMineIdx;
-      var col = isDone ? '#8DBF97' : '#E07A62';
-      svg += '<g style="cursor:pointer" data-lm-mine="' + i + '">';
-      svg += '<circle cx="' + mx + '" cy="36" r="' + (isSel ? 12 : 9) + '" fill="' + (isDone ? 'rgba(141,191,151,.25)' : 'rgba(224,122,98,.25)') + '" stroke="' + (isSel ? '#D9AE4E' : col) + '" stroke-width="' + (isSel ? 2.2 : 1.4) + '"/>';
-      svg += '<text x="' + mx + '" y="36" text-anchor="middle" dominant-baseline="central" fill="#EDEBF2" font-size="10" font-weight="700">' + (isDone ? '✓' : (i + 1)) + '</text>';
-      svg += '</g>';
-    });
+    /* 轴：按版心实宽画，字不缩；两头各让出半个滑块 */
+    function xOf(a, W) { return 9 + (W - 18) * a / 80; }
+    function axis() {
+      var host = box.querySelector('.lm-axis'), W = host.clientWidth, cur = at(S.age).i, h = '';
+      tl.segments.forEach(function (g) {
+        var x = xOf(g.startAge, W), w = xOf(g.endAge, W) - x;
+        h += '<rect class="sg' + (g.xiuIdx === cur ? ' on' : '') + '" x="' + x.toFixed(1) + '" y="0.5" width="' + w.toFixed(1) + '" height="25"/>';
+        if (w >= 12) h += '<text class="' + (g.xiuIdx === cur ? 'on' : '') + '" x="' + (x + w / 2).toFixed(1) + '" y="13">' + g.name + '</text>';
+      });
+      for (var y = 0; y <= 80; y += 10) h += '<text class="yr" x="' + xOf(y, W).toFixed(1) + '" y="76">' + y + '</text>';
+      var x0 = xOf(S.age, W);
+      host.querySelector('svg').outerHTML = '<svg width="' + W + '" height="84" aria-hidden="true">' + h + '<path class="nd" d="M' + x0 + ' 0V38"/></svg>';
+      host.querySelectorAll('[data-sc]').forEach(function (b) { b.style.left = xOf(SC[+b.dataset.sc].age, W) + 'px'; b.classList.toggle('on', +b.dataset.sc === S.sc); });
+    }
 
-    // 年龄游标线
-    var cx = xOfAge(age);
-    svg += '<line x1="' + cx + '" y1="16" x2="' + cx + '" y2="145" stroke="#D9AE4E" stroke-width="2"/>';
-    svg += '<polygon points="' + (cx - 5) + ',14 ' + (cx + 5) + ',14 ' + cx + ',22" fill="#D9AE4E"/>';
-    svg += '</svg>';
-    return svg;
+    /* 度主喜忌：日度照书上「木气乃土日之杀」，不按五行推 */
+    function likes(p) {
+      if (p.lord === 'ri') return [['难', '木、气', '书上说木气乃土日之杀']];
+      var G = ENG.wxRel, L = ['木', '火', '土', '金', '水'], f = function (r) { return L.filter(function (x) { return G(x, p.wx) === r; })[0]; };
+      var nan = f('ke'), en = f('gen'), yong = L.filter(function (x) { return G(x, nan) === 'ke'; })[0], chou = L.filter(function (x) { return G(x, nan) === 'gen'; })[0];
+      return [['恩', GROUP[en], en + '生' + p.wx], ['难', GROUP[nan], nan + '克' + p.wx], ['用', GROUP[yong], '制得住' + nan], ['仇', GROUP[chou], '反去生' + nan]];
+    }
+    function rows(L) {
+      return '<dl class="lm-dl">' + L.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</dd></div>'; }).join('') + '</dl>';
+    }
+    function yearText(y) { var m = Math.round(y * 12), a = Math.floor(m / 12), b = m % 12; return (a ? a + ' 年' : '') + (b ? (a ? '零 ' : '') + b + ' 个月' : ''); }
+
+    function paint() {
+      var p = at(S.age), sc = SC[S.sc], q = function (s) { return box.querySelector(s); }, ans = sc && (S.ans[sc.id] = S.ans[sc.id] || {});
+      q('.lm-ring').innerHTML = ring(p);
+      axis();
+      var name = p.n + p.s + '度';
+      q('.lm-facts').innerHTML = '<h2>' + (sc && sc.xiu === null ? sc.title : name) + '</h2>' + rows(sc ? sc.facts : [
+        ['限度', p.n + (p.deg ? QZ.cnNum(p.deg) : '初') + '度，' + p.s + '为度主'], ['限宫', QZ.ZHI[p.zhi] + '，' + p.gong.s + '为宫主'],
+        ['宿宽', p.g.widthDeg.toFixed(1) + '°，走 ' + yearText(p.g.spanYears)]
+      ]);
+      q('.lm-q').innerHTML = !sc ? '' : '<p class="xp-ask">' + esc(sc.question1) + '</p><div class="lm-opt">' + sc.hazards.map(function (h) {
+        return '<button type="button" data-h="' + h.id + '" aria-pressed="' + (ans.h === h.id) + '"' + (ans.h === h.id ? ' class="on"' : '') + '>' + esc(h.label) + '</button>';
+      }).join('') + '</div>' + (ans.h ? '<p class="xp-ask">' + esc(sc.question2) + '</p><div class="lm-opt two">' + sc.rescues.map(function (r) {
+        return '<button type="button" data-r="' + r.id + '" aria-pressed="' + (ans.r === r.id) + '"' + (ans.r === r.id ? ' class="on"' : '') + '>' + esc(r.label) + '</button>';
+      }).join('') + '</div>' : '');
+
+      var side;
+      if (sc && ans.h) {
+        var pick = function (L, id) { return L.filter(function (x) { return x.id === id; })[0]; };
+        var hz = pick(sc.hazards, sc.correctHazard), my = pick(sc.hazards, ans.h), ok = ENG.evalLimitMine(sc, ans.h, ans.r);
+        side = U.head(esc(hz.label), ok.hazardOk ? '' : '<span>选了' + esc(my.label) + '</span>') + U.sec('理', U.para(hz.why)) +
+          U.opts(sc.hazards.filter(function (x) { return x !== hz; }).map(function (x) { return { n: '不是', mark: x.label, t: x.why }; }));
+        if (ans.r) {
+          var rs = pick(sc.rescues, sc.correctRescue), no = sc.rescues.filter(function (x) { return x !== rs; })[0];
+          side += U.sec('解', '<p><b>' + esc(rs.label) + '</b></p>' + U.para(rs.why) + '<p><small>不是「' + esc(no.label) + '」：' + esc(no.why) + '</small></p>') + U.sec('原文', U.cite(sc.ref));
+        }
+      } else {
+        var lk = likes(p);
+        side = U.head(S.age + ' 岁，行到' + name, '', true) + (sc && sc.xiu === null ? '' : rows(lk)) +
+          (sc ? '' : U.sec('理', U.para(p.lord === 'ri' ? '限行日度，怕木气藏在度里。' : '限行' + p.wx + '度，见' + GROUP[pickWx(lk, '恩')] + '是恩，见' + GROUP[pickWx(lk, '难')] + '是难；难星到了，要有' + GROUP[pickWx(lk, '用')] + '来制。') + U.para('宿有宽窄，走的年数就不一样：井宿三十度走近七年，觜宿一度只三个月。')));
+      }
+      q('.xp-side').innerHTML = side;
+      box.querySelectorAll('[data-case]').forEach(function (b) { var on = +b.dataset.case === S.sc; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.classList.toggle('did', ctx.getDone('limit').indexOf(SC[+b.dataset.case].id) >= 0); });
+    }
+    function pickWx(L, k) { return L.filter(function (r) { return r[0] === k; })[0][1][0]; }
+
+    box.innerHTML = '<div class="xp-cases">' + U.tabs(SC.map(function (s, i) { return { k: i, t: s.title }; }), 'data-case') + '</div>' + U.lead(D.LIMIT_LEAD.ref, D.LIMIT_LEAD.text) +
+      '<div class="xp-ws"><section class="xp-pan"><div class="lm"><div class="lm-ring"></div><div class="lm-facts"></div>' +
+      '<div class="lm-line"><div class="lm-marks">' + '</div><div class="lm-axis">' + SC.map(function (s, i) { return '<button type="button" data-sc="' + i + '">' + esc(s.mark) + '</button>'; }).join('') +
+      '<svg></svg><input type="range" class="xp-range" id="lmAge" min="0" max="80" step="1" value="' + S.age + '" aria-label="岁数"></div></div>' +
+      '<div class="lm-q"></div></div></section><aside class="xp-side" aria-live="polite"></aside></div>';
+    paint();
+
+    function go(i) { S.sc = i; S.age = SC[i].age; box.querySelector('#lmAge').value = S.age; ctx.setCase(SC[i].id); paint(); }
+    function onClick(ev) {
+      var e = ev.target.closest('[data-case],[data-sc],[data-h],[data-r]');
+      if (!e) return;
+      var k = e.dataset, sc = SC[S.sc];
+      if (k.case != null) return go(+k.case);
+      if (k.sc != null) return go(+k.sc);
+      if (k.h) S.ans[sc.id].h = k.h;
+      if (k.r) { S.ans[sc.id].r = k.r; ctx.markDone('limit', sc.id); }
+      paint();
+    }
+    function onInput(ev) { if (ev.target.id === 'lmAge') { S.age = +ev.target.value; S.sc = scAt(S.age); paint(); } }
+    function onResize() { axis(); }
+    box.addEventListener('click', onClick);
+    box.addEventListener('input', onInput);
+    root.addEventListener('resize', onResize);
+    return function () {
+      box.removeEventListener('click', onClick);
+      box.removeEventListener('input', onInput);
+      root.removeEventListener('resize', onResize);
+    };
   }
 
-  var LimitMod = {
-    mount: function (container, ctx) {
-      var tl = ENG.computeXiuTimeline(Date.UTC(2000, 0, 1, 12), 21); // 自井宿附近展开对比极明显
-      var state = {
-        age: 34,
-        mineIdx: 0,
-        selHazard: null,
-        selRescue: null,
-        submitted: false
-      };
-
-      function segAtAge(age) {
-        for (var i = 0; i < tl.segments.length; i++) {
-          var s = tl.segments[i];
-          if (age >= s.startAge && age <= s.endAge) return s;
-        }
-        return tl.segments[tl.segments.length - 1];
-      }
-
-      function render() {
-        var seg = segAtAge(state.age);
-        var sc = DATA.LIMIT_SCENARIOS[state.mineIdx];
-        var doneList = ctx.getDone('limit');
-        var evalRes = state.submitted ? ENG.evalLimitMine(sc, state.selHazard, state.selRescue) : null;
-
-        var html = '<section class="xp-card" style="margin-bottom:16px">' +
-          '<div class="xp-card-hd"><h2>二十八宿真实宽度 ↔ 0–80 岁行限心电图</h2><span class="xp-muted">拖动年龄看为何不按宫平分</span></div>' +
-          '<div class="lm-top-grid">' +
-          '<div id="lmRingWrap">' + renderXiuRing(tl, seg) + '</div>' +
-          '<div>' +
-          '<div class="lm-ecg-wrap" id="lmEcgWrap">' + renderEcgSvg(tl, state.age, DATA.LIMIT_SCENARIOS, state.mineIdx, doneList) + '</div>' +
-          '<div class="lm-age-readout">当前年龄：<strong id="lmAgeNum">' + state.age + '</strong> 岁 · 所行：<b style="color:var(--jin)" id="lmSegText">' + esc(seg.full) + '</b>（宿宽 <span id="lmSegDeg">' + seg.widthDeg.toFixed(1) + '°</span>，占约 <span id="lmSegSpan">' + seg.spanYears.toFixed(1) + '</span> 年）</div>' +
-          '<input type="range" id="lmAgeRange" min="0" max="80" step="1" value="' + state.age + '" style="width:100%;accent-color:var(--jin)">' +
-          '<p class="xp-muted" style="margin-top:6px">井宿极宽（约 33°）走得漫长，觜宿极窄（约 1°）一晃而过。点击心电图上方 1–5 号红点即可排雷。</p>' +
-          '</div></div></section>';
-
-        // 排雷面板
-        html += '<section class="xp-card">' +
-          '<div class="xp-card-hd"><h3>倒限排雷实战 · ' + esc(sc.title) + '</h3><span class="xp-status formed">' + esc(sc.system) + ' · ' + sc.age + ' 岁高压峰</span></div>' +
-          '<div class="lm-mine-btns">';
-        DATA.LIMIT_SCENARIOS.forEach(function (item, i) {
-          html += '<button type="button" class="xp-pill' + (i === state.mineIdx ? ' on' : '') + (doneList.indexOf(item.id) >= 0 ? ' done' : '') + '" data-lm-mine="' + i + '">' + (i + 1) + ' · ' + esc(item.xiu) + '</button>';
-        });
-        html += '</div>';
-
-        html += '<div class="ct-scenario" style="margin-bottom:12px"><strong style="color:var(--jin)">' + esc(sc.palace + ' / ' + sc.xiu) + '：</strong>' + esc(sc.setup) + '</div>';
-
-        html += '<div class="lm-q-group"><h4>第一步 · ' + esc(sc.question1) + '</h4><div class="lm-opts">';
-        sc.hazards.forEach(function (h) {
-          var cls = 'lm-opt';
-          if (state.submitted) {
-            if (h.id === sc.correctHazard) cls += ' ok';
-            else if (h.id === state.selHazard) cls += ' bad';
-          } else if (h.id === state.selHazard) cls += ' on';
-          html += '<button type="button" class="' + cls + '" data-lm-h="' + esc(h.id) + '">' + esc(h.label) + '</button>';
-        });
-        html += '</div></div>';
-
-        html += '<div class="lm-q-group"><h4>第二步 · ' + esc(sc.question2) + '</h4><div class="lm-opts">';
-        sc.rescues.forEach(function (r) {
-          var cls = 'lm-opt';
-          if (state.submitted) {
-            if (r.id === sc.correctRescue) cls += ' ok';
-            else if (r.id === state.selRescue) cls += ' bad';
-          } else if (r.id === state.selRescue) cls += ' on';
-          html += '<button type="button" class="' + cls + '" data-lm-r="' + esc(r.id) + '">' + esc(r.label) + '</button>';
-        });
-        html += '</div></div>';
-
-        html += '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-          '<button type="button" class="xp-btn xp-btn-main" data-lm-submit="1"' + (!state.selHazard || !state.selRescue || state.submitted ? ' disabled' : '') + '>提交排雷</button>' +
-          (state.submitted && state.mineIdx < DATA.LIMIT_SCENARIOS.length - 1 ? '<button type="button" class="xp-btn xp-btn-gold" data-lm-next="1">下一高压峰 →</button>' : '') +
-          '</div>';
-
-        if (evalRes) {
-          html += '<div class="xp-feedback ' + (evalRes.allOk ? 'ok' : 'bad') + '">' +
-            (evalRes.allOk ? '排雷成功！' : '部分有误（病因' + (evalRes.hazardOk ? '✓' : '✗') + ' / 救应' + (evalRes.rescueOk ? '✓' : '✗') + '）。') +
-            esc(evalRes.explain) + '</div>';
-          html += refHtml(evalRes.ref);
-        }
-
-        html += '</section>';
-        container.innerHTML = html;
-      }
-
-      function onClick(ev) {
-        var el = ev.target.closest('[data-lm-mine],[data-lm-h],[data-lm-r],[data-lm-submit],[data-lm-next]');
-        if (!el) return;
-        if (el.dataset.lmMine != null) {
-          state.mineIdx = +el.dataset.lmMine;
-          state.age = DATA.LIMIT_SCENARIOS[state.mineIdx].age;
-          state.selHazard = null; state.selRescue = null; state.submitted = false;
-          render();
-        } else if (el.dataset.lmH && !state.submitted) {
-          state.selHazard = el.dataset.lmH; render();
-        } else if (el.dataset.lmR && !state.submitted) {
-          state.selRescue = el.dataset.lmR; render();
-        } else if (el.dataset.lmSubmit) {
-          state.submitted = true;
-          var sc = DATA.LIMIT_SCENARIOS[state.mineIdx];
-          if (ENG.evalLimitMine(sc, state.selHazard, state.selRescue).allOk) ctx.markDone('limit', sc.id);
-          render();
-        } else if (el.dataset.lmNext) {
-          if (state.mineIdx < DATA.LIMIT_SCENARIOS.length - 1) {
-            state.mineIdx++;
-            state.age = DATA.LIMIT_SCENARIOS[state.mineIdx].age;
-            state.selHazard = null; state.selRescue = null; state.submitted = false;
-            render();
-          }
-        }
-      }
-
-      function onInput(ev) {
-        if (ev.target.id === 'lmAgeRange') {
-          state.age = parseInt(ev.target.value, 10) || 0;
-          var seg = segAtAge(state.age);
-          var doneList = ctx.getDone('limit');
-          var ring = container.querySelector('#lmRingWrap');
-          var ecg = container.querySelector('#lmEcgWrap');
-          if (ring) ring.innerHTML = renderXiuRing(tl, seg);
-          if (ecg) ecg.innerHTML = renderEcgSvg(tl, state.age, DATA.LIMIT_SCENARIOS, state.mineIdx, doneList);
-          var num = container.querySelector('#lmAgeNum'); if (num) num.textContent = state.age;
-          var st = container.querySelector('#lmSegText'); if (st) st.textContent = seg.full;
-          var sd = container.querySelector('#lmSegDeg'); if (sd) sd.textContent = seg.widthDeg.toFixed(1) + '°';
-          var ss = container.querySelector('#lmSegSpan'); if (ss) ss.textContent = seg.spanYears.toFixed(1);
-        }
-      }
-
-      container.addEventListener('click', onClick);
-      container.addEventListener('input', onInput);
-      render();
-      return function unmount() {
-        container.removeEventListener('click', onClick);
-        container.removeEventListener('input', onInput);
-      };
-    }
-  };
-
   root.XP_MODS = root.XP_MODS || {};
-  root.XP_MODS.limit = LimitMod;
+  root.XP_MODS.limit = { mount: mount };
 })(this);
