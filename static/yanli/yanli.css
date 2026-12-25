@@ -471,10 +471,10 @@ b { font-weight: 600; }
   .yl-exp-tab { min-height: 44px; padding: 0 8px; font-size: 14px; letter-spacing: 0; }
   .yl-exp-tab.on::after { left: 8px; right: 8px; bottom: 4px; }
   .yl-ws { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .yl-disc { max-width: 100%; }
+  .yl-disc { max-width: min(100%, 480px); }   /* 平板竖着看，盘不撑满，底下的话露得出来 */
   .yl-side { display: contents; }
   .deduce .yl-stage { position: static; }   /* 断年、证事先选年，再看盘 */
-  .deduce .yl-disc, .deduce.sky-collapsed .yl-disc { max-width: 100%; }
+  .deduce .yl-disc, .deduce.sky-collapsed .yl-disc { max-width: min(100%, 480px); }
   .yl-head { margin-top: 0; }
   .yl-seg { display: flex; } .yl-seg button { flex: 1 1 auto; min-height: 40px; padding: 0 8px; }
   .yl-birth-line { flex-wrap: wrap; padding: 8px 0; min-height: 44px; }
