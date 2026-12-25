@@ -207,7 +207,6 @@ b { font-weight: 600; }
 }
 .yl-paper input:not([type=range]):focus, .yl-paper select:focus, .yl-paper textarea:focus { outline: none; border-color: var(--zi-2); }
 .yl-paper input[type=datetime-local] { font-family: var(--font-title); }
-.yl-paper select { font-family: var(--font-sys); }
 .yl-paper textarea { display: block; width: 100%; min-height: 72px; padding: 8px 10px; font-family: var(--font-body); font-size: 16px; line-height: 1.7; resize: vertical; }
 .yl-paper ::placeholder { color: var(--faint); }
 
@@ -269,8 +268,17 @@ b { font-weight: 600; }
 .yl-disc .st.sm .g { font-size: 16px; }
 .yl-disc .st.old .g { font-weight: 400; }
 .yl-disc .st.key circle.body { stroke: var(--jin); }
+.yl-disc .st.dim { opacity: .42; }
+.yl-disc .st.dim .g { font-weight: 400; }
 .yl-disc .st.pick { cursor: pointer; }
-.yl-disc .st.pick:hover circle.body { stroke: var(--zi-2); }
+.yl-disc .st.pick circle.body { stroke: var(--zi-2); stroke-opacity: .55; }
+.yl-disc .st.pick:hover circle.body, .yl-disc .st.at circle.body { stroke: var(--zi-2); stroke-opacity: 1; }
+.yl-disc .st.no circle.body { stroke: var(--rule-2); stroke-opacity: 1; stroke-dasharray: 3 3; }
+.yl-disc .st.is-en circle.body { stroke: var(--lv); stroke-opacity: 1; }
+.yl-disc .st.is-nan circle.body { stroke: var(--zhu); stroke-opacity: 1; }
+.yl-disc .st.is-no circle.body { stroke: var(--muted); stroke-opacity: 1; }
+.yl-disc .st .sup { font-size: 12px; fill: var(--muted); }
+.yl-disc .own { fill: none; stroke: var(--jin); stroke-width: 1; opacity: .7; }
 .yl-disc .st .hit { fill: transparent; stroke: none; }
 .yl-disc .st .halo { fill: none; stroke: var(--zi-2); stroke-width: 1; opacity: .5; }
 .yl-disc .st:focus { outline: none; }
@@ -329,51 +337,79 @@ b { font-weight: 600; }
 .yl-sec p.s { font-family: var(--font-title); font-size: 14px; line-height: 22px; color: var(--muted); }
 .yl-sec p a { text-decoration: none; }
 .yl-sec p a:hover { color: var(--fg); }
-.yl-sec .en { color: var(--lv); } .yl-sec .nan { color: var(--zhu); }
 
-/* 六 断年、证事的点选 ---------------------------------------- */
-/* 年份：两行小字一格，横着排，手机上横滑 */
-.yl-years { display: flex; align-items: stretch; gap: 4px; }
-.yl-years > button { min-height: 48px; padding: 4px 12px; border-radius: var(--r-sm); font-family: var(--font-title); font-size: 16px; line-height: 20px; color: var(--fg-2); text-align: center; }
-.yl-years > button small { display: block; font-size: 12px; color: var(--muted); }
+/* 六 断年、证事 -------------------------------------------- */
+/* 年份横贯一排，下面左盘右栏；右栏长，盘跟着停在天幕底下 */
+.deduce .yl-side { display: contents; }
+.deduce .yl-ctrl { grid-column: 1 / -1; order: -1; min-width: 0; }
+.deduce .yl-ws { row-gap: 12px; }
+.deduce .yl-stage { position: sticky; top: calc(var(--sky-h) + 12px); }
+.deduce.sky-collapsed .yl-stage { top: calc(var(--top-h) + 16px); }
+.deduce .yl-disc { max-width: min(600px, max(360px, calc(100vh - var(--sky-h) - 136px))); }
+.deduce.sky-collapsed .yl-disc { max-width: min(600px, calc(100vh - 184px)); }
+.deduce .yl-note { min-width: 0; }
+
+.yl-years { position: relative; display: flex; align-items: stretch; margin: 0 -8px; }
+.yl-years > button { position: relative; flex: 1 1 0; min-width: 48px; min-height: 52px; padding: 4px 4px 10px; border-radius: var(--r-sm); font-family: var(--font-title); font-size: 14px; line-height: 20px; color: var(--fg-2); text-align: center; transition: color .16s, background-color .16s; }
+.yl-years > button small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
 .yl-years > button:hover { background: var(--bg-3); }
-.yl-years > button.on { background: var(--rule-2); color: var(--fg); }
-.yl-years > button.on small { color: var(--fg-2); }
-.yl-years .bar { width: 1px; margin: 8px 8px; background: var(--rule-2); }
-.yl-years select { margin-left: auto; }
+.yl-years > button.on { background: var(--bg-4); color: var(--fg); font-weight: 600; }
+.yl-years > button.on small { color: var(--fg-2); font-weight: 400; }
+.yl-years > button.dot::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--zi-2); }
+.yl-years .bar { flex: none; width: 1px; margin: 10px 8px; background: var(--rule-2); }
 
-.yl-steps { display: flex; margin: 8px 0 0 -12px; font-family: var(--font-title); }
-.yl-steps button { position: relative; min-height: 44px; padding: 0 12px; font-size: 14px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+/* 下拉不露原生的框 */
+.yl-paper select {
+  -webkit-appearance: none; appearance: none; padding-right: 28px; font-family: var(--font-title); cursor: pointer;
+  background: var(--bg-4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23A39DB0' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+.yl-years select { flex: none; width: 92px; margin-left: 12px; align-self: center; background-color: transparent; color: var(--muted); }
+.yl-years select:hover, .yl-years select.on { color: var(--fg); }
+.yl-years select.on { background-color: var(--bg-4); }
+
+.yl-steps { display: flex; margin: 0 0 4px -12px; font-family: var(--font-title); }
+.yl-steps button { position: relative; min-height: 44px; padding: 0 12px; font-size: 14px; letter-spacing: .08em; color: var(--fg-2); white-space: nowrap; transition: color .16s; }
 .yl-steps button:hover { color: var(--fg); }
-.yl-steps button.on { color: var(--fg); }
+.yl-steps button:disabled { color: var(--faint); cursor: default; }
+.yl-steps button.on { color: var(--fg); font-weight: 600; }
 .yl-steps button.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 2px; background: var(--zi-2); }
+.yl-steps + .yl-head { margin-top: 4px; }
 
-.yl-ask { font-size: 16px; line-height: 27px; color: var(--fg); }
+.yl-ask { margin-top: 12px; font-size: 16px; line-height: 27px; color: var(--fg); }
+.yl-ask + .yl-sec, .yl-rows + .yl-sec, .yl-next + .yl-sec, .yl-key + .yl-sec, .yl-mon + .yl-sec { margin-top: 12px; }
 
-/* 一颗星一行：名字、位置在左，扶 / 克 / 都不是在右 */
-.yl-rows { display: grid; }
+/* 一颗星一行：名字、宫位在左，扶 / 克 / 都不是在右 */
+.yl-rows { display: grid; margin-top: 4px; }
 .yl-rows > * { display: flex; align-items: center; gap: 4px 12px; width: 100%; min-height: 48px; padding: 4px 0; text-align: left; border-top: 1px solid var(--rule); }
 .yl-rows > *:first-child { border-top: 0; }
-.yl-rows .nm { font-family: var(--font-title); font-size: 16px; }
+.yl-rows .nm { font-family: var(--font-title); font-size: 16px; transition: color .16s; }
 .yl-rows .ps { font-family: var(--font-title); font-size: 14px; color: var(--muted); }
-.yl-rows .rt { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--font-title); font-size: 14px; white-space: nowrap; }
-.yl-rows button.row { cursor: pointer; }
-.yl-rows button.row:hover .nm { color: var(--zi-2); }
-.yl-rows .on > .nm, .yl-rows .on .nm { color: var(--fg); font-weight: 600; }
-.yl-rows .en { color: var(--lv); } .yl-rows .nan { color: var(--zhu); } .yl-rows .dong { color: var(--muted); }
+.yl-rows .rt { margin-left: auto; display: flex; align-items: center; gap: 4px; font-family: var(--font-title); font-size: 14px; white-space: nowrap; }
+.yl-rows > [data-row], .yl-rows button.row { cursor: pointer; }
+.yl-rows > *:hover .nm { color: var(--zi-2); }
+.yl-rows .on .nm { font-weight: 600; }
 .yl-rows small { font-size: 12px; color: var(--faint); }
+.yl-pick { min-width: 44px; min-height: 40px; padding: 0 10px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg-2); transition: color .16s, background-color .16s; }
+.yl-pick:hover { background: var(--rule-2); color: var(--fg); }
+.en { color: var(--lv); } .nan { color: var(--zhu); } .dong { color: var(--muted); }
+
+.yl-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 0; }
+.yl-next p { font-size: 16px; line-height: 27px; }
 
 /* 十二个月：先只有月名，点了才起柱 */
-.yl-mon { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 2px; }
-.yl-mon button { position: relative; display: grid; grid-template-rows: 56px auto auto; justify-items: center; padding: 0 0 6px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; line-height: 18px; color: var(--muted); }
+.yl-mon { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 8px; }
+.yl-mon button { display: grid; align-content: end; justify-items: center; min-height: 48px; padding: 4px 0 6px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; line-height: 20px; color: var(--fg-2); transition: color .16s, background-color .16s; }
 .yl-mon button small { font-size: 12px; line-height: 16px; color: var(--faint); }
 .yl-mon button:hover { background: var(--bg-3); color: var(--fg); }
 .yl-mon button.on { background: var(--bg-4); color: var(--fg); }
-.yl-mon .col { align-self: end; display: flex; flex-direction: column; justify-content: flex-end; width: 10px; }
-.yl-mon .col i { display: block; width: 100%; }
-.yl-mon .col .e { background: var(--lv); } .yl-mon .col .n { background: var(--zhu); } .yl-mon .col .d { background: var(--rule-2); }
-.yl-mon button.top { color: var(--fg); }
-.yl-mon button.top::before { content: "重"; position: absolute; left: 0; right: 0; font-size: 12px; line-height: 16px; text-align: center; color: var(--fg); }
+.yl-mon .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; }
+.yl-mon.open .col { height: 68px; margin-bottom: 4px; }
+.yl-mon .col em { font-style: normal; font-size: 12px; line-height: 18px; color: var(--faint); }
+.yl-mon .top .col em { color: var(--fg); }
+.yl-mon .col i { display: block; width: 10px; }
+.yl-mon .col .e, .yl-key .e { background: var(--lv); } .yl-mon .col .n, .yl-key .n { background: var(--zhu); } .yl-mon .col .d, .yl-key .d { background: var(--faint); }
+.yl-key { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--muted); }
+.yl-key i { width: 8px; height: 8px; } .yl-key i + i, .yl-key i:not(:first-child) { margin-left: 10px; }
 
 .yl-tab2 { width: 100%; border-collapse: collapse; font-family: var(--font-title); font-size: 14px; line-height: 22px; }
 .yl-tab2 th { font-weight: 400; color: var(--muted); text-align: left; padding: 6px 12px 6px 0; white-space: nowrap; }
@@ -382,12 +418,16 @@ b { font-weight: 600; }
 .yl-tab2 tbody th { border-top: 1px solid var(--rule); }
 
 .yl-memo { display: grid; gap: 8px; }
-.yl-memo small, .yl-list small { font-family: var(--font-title); font-size: 12px; color: var(--faint); }
-.yl-list { margin-top: 4px; }
-.yl-list > summary { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; list-style: none; font-family: var(--font-title); font-size: 14px; color: var(--zi-2); }
+.yl-memo small, .yl-list small { font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--faint); }
+.yl-list { border-top: 1px solid var(--rule); }
+.yl-list > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+.yl-list > summary:hover { color: var(--fg); }
 .yl-list > summary::-webkit-details-marker { display: none; }
-.yl-list li { list-style: none; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 14px; line-height: 22px; color: var(--fg-2); }
-.yl-list li b { font-family: var(--font-title); color: var(--fg); }
+.yl-list li { list-style: none; border-top: 1px solid var(--rule); }
+.yl-list li button { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 40px; padding: 8px 0; text-align: left; font-size: 14px; line-height: 22px; color: var(--fg-2); }
+.yl-list li button:hover { color: var(--fg); }
+.yl-list li b { flex: none; font-family: var(--font-title); color: var(--fg); }
+.yl-list li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 七 手机 -------------------------------------------------- */
 @media (max-width: 1080px) {
@@ -414,7 +454,8 @@ b { font-weight: 600; }
   .yl-ws { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .yl-disc { max-width: 100%; }
   .yl-side { display: contents; }
-  .deduce .yl-ctrl { order: -1; }          /* 断年、证事先选年，再看盘 */
+  .deduce .yl-stage { position: static; }   /* 断年、证事先选年，再看盘 */
+  .deduce .yl-disc, .deduce.sky-collapsed .yl-disc { max-width: 100%; }
   .yl-head { margin-top: 0; }
   .yl-seg { display: flex; } .yl-seg button { flex: 1; min-height: 40px; padding: 0 4px; }
   .yl-birth-line { flex-wrap: wrap; padding: 8px 0; min-height: 44px; }
@@ -425,9 +466,13 @@ b { font-weight: 600; }
   .yl-paper input:not([type=checkbox]):not([type=range]), .yl-paper select, .yl-paper textarea { font-size: 16px; }
   .yl-sec { grid-template-columns: 40px minmax(0, 1fr); }
   .yl-sec.wide { grid-template-columns: minmax(0, 1fr); }
-  .yl-years { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .yl-years { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
   .yl-years::-webkit-scrollbar { display: none; }
-  .yl-years > * { flex-shrink: 0; }
-  .yl-years .bar { margin: 8px 4px; }
+  .yl-years > button { flex: none; min-width: 52px; }
+  .yl-years select { width: 96px; }
+  .yl-steps { margin-left: -8px; }
+  .yl-steps button { padding: 0 8px; }
+  .yl-steps button.on::after { left: 8px; right: 8px; }
+  .yl-mon { margin: 8px -8px 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
