@@ -200,7 +200,7 @@ check(
   ylStripHtml.includes('data-blind-month="3"') && !ylStripHtml.includes('qzp-mo-star-dot') &&
   ylTiYongHtml.includes('qzp-tiyong') && ylTiYongHtml.includes('一对一') &&
   ylPolarHtml.includes('id="blindPolarityBox"') && ylPolarHtml.includes('qzp-polar-row'),
-  'QZ_PERSPECTIVE 共用构件（月条/体用卡/极性尺）向 /yanli/ 委托渲染完整兼容'
+  'QZ_PERSPECTIVE 共用构件（月条/体用卡/极性尺）接得住同一份数据（/yanli/ 已不引它）'
 );
 
 // 11. 断年、证事：数与改版前逐字相同；页面上说的话与引擎判的一致；原文照录不走样
