@@ -129,12 +129,12 @@
           month(ev, s, m, L, H, ahead) + (t ? pair(chart, ev, s, t, m, cur, ahead) : '');
       }
       var rec = U.load(LS_PREREG)[preKey(chart, s)];
-      if (ahead || rec) body += U.memo({ when: `${S.year} 年${s.month && !ev.lowSignal ? ' ' + s.month + ' 月' : ''}${ev.domain.name}上`, ahead: true, rec: rec, draft: s.draft });
+      if (ahead || rec) { var w = `${S.year} 年${s.month && !ev.lowSignal ? ' ' + s.month + ' 月' : ''}`; body += U.memo({ when: w + ev.domain.name + '上', title: w + ' · ' + ev.domain.name, ahead: true, rec: rec, draft: s.draft }); }
       return seg + head + body + U.ledger(records(chart));
     }
     function month(ev, s, m, L, H, ahead) {
       var mo = ev.monthly, say = m && U.monthSay(mo, m, L, H);
-      return U.sec('月', `<p>${m ? '最重在 ' + U.names(U.top(mo)) : ahead ? '会应在哪个月？' : '那件事出在哪个月？'}</p>` + U.months(mo, s.month, !!m) + (m ? `<div class="yl-say">${say.li}<p class="x">${say.xiang}</p></div>` : ''), 'wide');
+      return U.sec('月', `<p>${m ? U.heavy(mo) : ahead ? '会应在哪个月？' : '那件事出在哪个月？'}</p>` + U.months(mo, s.month, !!m) + (m ? `<div class="yl-say">${say.li}<p class="x">${say.xiang}</p></div>` : ''), 'wide');
     }
     /* 换几年再对一对 */
     function pair(chart, ev, s, t, m, cur, ahead) {

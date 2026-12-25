@@ -158,9 +158,9 @@
   };
   /* 怎么来、怎么去，看来的那颗是什么 */
   var HOW = {
-    en: { '木': '一添就旺', '火': '忙过一场才落下来', '土': '慢，是实的', '金': '细，但不断', '水': '不声不响，自己往上长' },
-    nan: { '火': '来得急，退得也快', '水': '不声不响，慢慢渗', '木': '一点点占进来，压下去又弹回来', '金': '一刀两断，干脆', '土': '压着不动，日子一长就埋下去了' },
-    dong: { '木': '往外伸', '火': '说来就来', '土': '来得慢，去得也慢', '金': '定下来就不改', '水': '来来回回' }
+    en: { '木': '一添就旺', '火': '忙过一场才落下来', '土': '慢，但实在', '金': '一点一点，不断线', '水': '不声不响，自己往上长' },
+    nan: { '火': '来得急，退得也快', '水': '不声不响，慢慢渗', '木': '一点点占进来，压下去又弹回来', '金': '一下子的事，过了也就过了', '土': '慢，也沉，要熬一阵' },
+    dong: { '木': '慢慢展开', '火': '说来就来', '土': '来得慢，去得也慢', '金': '说定就定', '水': '来来回回' }
   };
   /* 来的星与宫主：en 生它、nan 克它、bi 同类、xie 它去生、cai 它去克 */
   function role(lordWx, wx) {
@@ -306,6 +306,7 @@
     return mo.months.filter(function (m) { return m.activityScore === lo; });
   }
   function names(list) { return list.map(function (m) { return m.month; }).join('、') + ' 月'; }
+  function heavy(mo) { var P = top(mo); return P.length ? `最重在 ${P[0].month} 月${P[1] ? `，其次 ${P[1].month} 月` : ''}` : '十二个月都轻'; }
 
   /* ---- 十二个月：先只有月名，点了才起柱 ---- */
   function months(mo, sel, open) {
@@ -322,10 +323,13 @@
 
   /* 这个月谁来了：太阳过宫、流年的星合冲。一件一句，末了一字是扶、克、动 */
   var ZQ = ['大寒', '冬至', '小雪', '霜降', '秋分', '处暑', '大暑', '夏至', '小满', '谷雨', '春分', '雨水'];   // 交这个中气，太阳进这一宫
-  function event(e, lord, house) {
-    var kind = e.cat === 'en' ? 'en' : e.cat === 'nan' ? 'nan' : 'dong', r = U.role(lord.wx, e.starWx), sun = e.starId === 'ri', palace = /:palace$/.test(e.key), Z = ZHI[e.zhi] + '宫';
-    var who = sun ? `太阳过了${ZQ[e.zhi]}，` + (e.zhi === lord.zhi && !palace ? `就在${Z}，` : `走到${Z}，`) : '流年' + QZ.STAR[e.starId].n + (e.isStill ? '停在' : e.isRetro ? '倒行到' : '走到') + Z + '，';
-    if (/:still$/.test(e.key)) return `<p title="动静 ${e.w}">流年${QZ.STAR[e.starId].n}停在${Z}不走。${U.say(lord.wx, e.starWx)}，<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>。</p>`;
+  /* prev：同一颗星这个月已经说过的那一件。还在原宫就说「也」，换了宫就分先后（引擎一个月取两天，五号和十八号） */
+  function event(e, lord, house, prev) {
+    var kind = e.cat === 'en' ? 'en' : e.cat === 'nan' ? 'nan' : 'dong', r = U.role(lord.wx, e.starWx), sun = e.starId === 'ri', palace = /:palace$/.test(e.key), Z = ZHI[e.zhi] + '宫', n = QZ.STAR[e.starId].n;
+    var stay = prev && prev.zhi === e.zhi, later = prev && (mod(e.lon - prev.lon, 360) < 180) !== !!(e.isRetro || e.starId === 'luo' || e.starId === 'ji');
+    var who = stay ? n + '也' : sun ? `太阳过了${ZQ[e.zhi]}，` + (e.zhi === lord.zhi && !palace ? `就在${Z}，` : `走到${Z}，`) :
+      '流年' + n + (prev ? (later ? (e.isRetro ? '随后退进' : '随后进了') : '先前还在') : e.isStill ? '停在' : e.isRetro ? '倒行到' : '走到') + Z + '，';
+    if (/:still$/.test(e.key)) return `<p title="动静 ${e.w}">${stay ? n + '停着不走，又重一层' : `流年${n}停在${Z}不走`}。${U.say(lord.wx, e.starWx)}，<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>。</p>`;
     var to = palace ? (e.isOpp ? '对着' : '照进') + pal(house) : (e.isOpp ? '正对' : '挨着') + lord.n;
     var why = kind === 'nan' && r !== 'nan' ? '火性烈，进宫先按' : (kind === 'dong' && (r === 'en' || r === 'nan') ? '填实这一宫' : U.say(lord.wx, e.starWx)) + '，';
     return `<p title="${e.orb != null ? '相距 ' + e.orb + '°，' : ''}动静 ${e.w}">${who}${to}。${why}<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>${kind === 'nan' && r !== 'nan' ? '看' : ''}。</p>`;
@@ -334,11 +338,10 @@
   /* 一个月的理、象、原文 */
   function monthSay(mo, m, lord, house) {
     var P = top(mo), T = m.tongguan, E = m.events, first = E[0], lv = level(m.activityScore), li = '';
-    if (!P.length) li = `${m.month} 月，轻。这一年十二个月都轻。`;
-    else if (m === P[0]) li = `${m.month} 月，${lv}，一年里最重的就是它。`;
+    if (m === P[0]) li = `${m.month} 月，${lv}${lv === '轻' ? '。一年里最重的也就是它。' : '，一年里最重的就是它。'}`;
     else if (m === P[1]) li = `${m.month} 月，${lv}，只比 ${P[0].month} 月轻。`;
-    else li = `${m.month} 月，${lv}。最重在 ${P[0].month} 月${P[1] ? `，其次 ${P[1].month} 月` : ''}。`;
-    var why = E.length ? E.map(function (e) { return event(e, lord, house); }).join('') : `<p>太阳在${ZHI[m.sunZhi]}宫，流年的星也都不挨着${lord.n}，没人来动它。</p>`;
+    else li = `${m.month} 月，${lv}。`;
+    var seen = {}, why = E.length ? E.map(function (e) { var p = seen[e.starId]; seen[e.starId] = e; return event(e, lord, house, p); }).join('') : `<p>太阳在${ZHI[m.sunZhi]}宫，流年的星也都不挨着${lord.n}，没人来动它。</p>`;
     if (T) { var w = T.chain.split('→'); why += `<p>${T.nanName}来克，${T.enName}在当中接着：${w[0]}生${w[1]}，${w[1]}生${w[2]}，克就缓了一层。</p>`; }
     return {
       li: `<p>${li}</p>` + why,
@@ -350,11 +353,11 @@
   /* ---- 记：过去的年写实际出了什么；往后的先写下，到时再验 ---- */
   var VERDICT = { pending: '还没到', hit: '应了', partial: '应了一半', miss: '没应' };
   function stamp() { var d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
-  /* o：when 「2019 年」；note 旧话；rec 先写下的那条；ahead 是不是往后；draft 没写完的 */
+  /* o：when 「2019 年」；title 小字里的叫法，没给就用 when；note 旧话；rec 先写下的那条；ahead 是不是往后；draft 没写完的 */
   function memo(o) {
     if (o.rec) {
       var v = o.rec.verdict || 'pending';
-      return U.sec('记', `<div class="yl-memo"><p>${esc(o.rec.text)}</p><small>${esc(o.when)}，${esc(o.rec.sealedAt)} 写下</small>
+      return U.sec('记', `<div class="yl-memo"><p>${esc(o.rec.text)}</p><small>${esc(o.title || o.when)}，${esc(o.rec.sealedAt)} 写下</small>
         <div class="yl-row"><div class="yl-seg">${Object.keys(VERDICT).map(function (k) { return `<button type="button" data-verdict="${k}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${VERDICT[k]}</button>`; }).join('')}</div><button type="button" class="yl-link push" data-unseal>撤回重写</button></div>
         <textarea rows="2" data-actual aria-label="到时实际怎样" placeholder="到时实际怎样">${esc(o.rec.actual || '')}</textarea><small data-stat>${o.rec.verifiedAt ? esc(o.rec.verifiedAt) + ' 验过' : '只存在这台设备上'}</small></div>`);
     }
@@ -427,7 +430,7 @@
     svg.addEventListener('keydown', function (e) { var g = e.target.closest('.pick'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fn(g); } });
   }
 
-  Object.assign(U, { pal: pal, CALM: CALM, monthStars: monthStars, lookUp: lookUp, monthSky: monthSky, tapStars: tapStars, disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, months: months, event: event, monthSay: monthSay,
+  Object.assign(U, { pal: pal, CALM: CALM, monthStars: monthStars, lookUp: lookUp, monthSky: monthSky, tapStars: tapStars, disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, heavy: heavy, months: months, event: event, monthSay: monthSay,
     VERDICT: VERDICT, memo: memo, ledger: ledger, bindMemo: bindMemo, backTo: backTo, repaint: repaint });
 })(this);
 
@@ -583,7 +586,7 @@
               U.sec('象', `<p>${LORD[L.id]}。${NOUN[F.house]}这一年照这个样子走。</p>`) + U.sec('原文', U.quote(U.SRC.gongzhu)));
       } else {
         var tp = U.top(mo), lo = U.least(mo), say = m && U.monthSay(mo, m, L, F.house);
-        rows = m ? [['最重', tp[0] ? tp[0].month + ' 月' : '没有']].concat(tp[1] ? [['其次', tp[1].month + ' 月']] : []).concat(lo.length < 7 ? [['最轻', U.names(lo)]] : []) : [['宫主', L.n], ['在', gz(L.zhi)]];
+        rows = m && !tp.length ? [['十二个月', '都轻']] : m ? [['最重', tp[0].month + ' 月']].concat(tp[1] ? [['其次', tp[1].month + ' 月']] : []).concat(lo.length < 7 ? [['最轻', U.names(lo)]] : []) : [['宫主', L.n], ['在', gz(L.zhi)]];
         body = (m ? '' : `<p class="yl-ask">哪个月动得最重？</p>`) + U.months(mo, s.month, !!m) +
           (m ? U.sec('理', say.li) + U.sec('象', `<p>${say.xiang}</p>`) + U.sec('原文', U.quote(say.src)) + memoOf(chart, T, s, cur)
             : U.sec('理', `<p>太阳一个月过一宫。它走到${Z}、对着${Z}，或是碰着${L.n}，那个月就动；流年的星碰上也一样。</p>`) +
