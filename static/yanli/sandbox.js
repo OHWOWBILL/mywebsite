@@ -1,1401 +1,496 @@
 /* =========================================================
-   观象演理台 · Phase 1 反事实沙盘交互控制器
+   观象演理台 · 外框与「拨星」
    ---------------------------------------------------------
-   包含：
-     · 上下分栏拖拽调节与暗红夜视微调态
-     · 跨视口「天人连线」SVG 覆层（60fps 实时追踪天幕星官与案头盘面）
-     · 实验一：通关与「贪生忘克」（五行力学可拖拽沙盘）
-     · 实验二：顺逆伏留与「缠度」联动（二十八宿真实不等宽拖行 + XP 实历留逆轨）
-     · 实验三：晨见夕伏与「晦朔/灼烧」（圆形日晷拨盘 + 真实地平高度与晨昏光影）
+   · 天幕高低、夜视、牵线（盘上一颗星连到天上那颗）
+   · 拨星三题：通关与贪生忘克、顺逆伏留、晨见夕伏
+   · 生辰一句，三个阶段的切换
+   星历与判断都在 qizheng-logic.js / natal-engine.js，这里只管画、只管说。
    ========================================================= */
 (function () {
   'use strict';
 
-  var QZ = window.QZ;
-  var XP = window.XP;
-  var LOGIC = window.QZ_LOGIC;
-  var SKY_DATA = window.QZ_SKY_DATA;
-  var CHANDU = window.QZ_CHANDU_DATA;
-
+  var QZ = window.QZ, XP = window.XP, LOGIC = window.QZ_LOGIC, NATAL = window.QZ_NATAL;
+  var SKY_DATA = window.QZ_SKY_DATA, CHANDU = window.QZ_CHANDU_DATA, CITIES = window.QJ_CITIES, U = window.YL_UI;
   var $ = function (id) { return document.getElementById(id); };
-  var SVG_NS = 'http://www.w3.org/2000/svg';
-  var RAD = Math.PI / 180, DEG = 180 / Math.PI;
-  function mod(a, n) { return ((a % n) + n) % n; }
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function f1(x) { return x.toFixed(1); }
+  var mod = U.mod, clamp = U.clamp, f1 = U.f1, pad2 = U.pad2, esc = U.esc, C = U.C;
+  var STAGE = $('paperStage'), CTRL = $('paperControls'), NOTE = $('paperNote'), CAP = $('skyCaption');
 
-  // 五行色变量名
-  var WX_VAR = { '木': 'var(--wx-mu)', '火': 'var(--wx-huo)', '土': 'var(--wx-tu)', '金': 'var(--wx-jin)', '水': 'var(--wx-shui)' };
-
-  /* ================ 全局状态 ================ */
-  var state = {
-    exp: 'tongguan', // 'tongguan' | 'chandu' | 'chenxi'
-    nightVision: false,
-    hoverTarget: null, // { selector, xiuIdx, planetId, tone }
-
-    // 实验一：通关与贪生忘克
-    exp1: {
-      presetIdx: 0,
-      medInPlace: true,
-      medPos: { x: 210, y: 210 }, // SVG 420x420 内当前拖动坐标
-      dragging: false
-    },
-
-    // 实验二：顺逆伏留与缠度
-    exp2: {
-      starId: 'tu',      // 'tu' | 'huo' | 'mu' | 'yue'
-      progress: 0.42,    // 真实逆行窗口内进度 0..1
-      freeLon: null,     // 手动在宿环拖行时的覆盖黄经；null 表示严格跟踪实历时间轨
-      draggingWheel: false,
-      lastXiu: -1
-    },
-
-    // 实验三：晨见夕伏与灼烧
-    exp3: {
-      planetKey: 'venus', // 'venus' | 'mercury'
-      dayOffset: 0,       // 相对基准日期的天数偏移
-      localHour: 19.35,   // 16.5 (黄昏) .. 32.5 (次日 08:30 晨光)
-      draggingDial: false
-    }
-  };
-
-  /* ================ 初始化天幕引擎 ================ */
-  var skyDome = new window.SkyDome($('skyCanvas'), {
-    data: SKY_DATA,
-    logic: LOGIC,
-    QZ: QZ,
-    onFrame: drawTether
-  });
-
-  /* ================ 顶部导航与展卷回链 ================ */
   var params = new URLSearchParams(location.search);
   var fromUrl = params.get('from');
-  if (fromUrl && fromUrl.charAt(0) === '/') {
-    $('scrollModeLink').href = fromUrl;
-    $('scrollModeLink').textContent = '← 展卷模式';
-  }
-  var initExp = params.get('exp');
-  if (initExp === 'tongguan' || initExp === 'chandu' || initExp === 'chenxi') {
-    state.exp = initExp;
-  }
+  if (!(fromUrl && fromUrl.charAt(0) === '/' && fromUrl.charAt(1) !== '/')) fromUrl = null;
+  var phase = /^(blind|retro)$/.test(params.get('phase')) ? params.get('phase') : 'sandbox';
+  var exp = /^(tongguan|chandu|chenxi)$/.test(params.get('exp')) ? params.get('exp') : 'tongguan';
 
-  /* ================ 暗红夜视微调态 ================ */
+  var skyDome = new window.SkyDome($('skyCanvas'), { data: SKY_DATA, logic: LOGIC, QZ: QZ, onFrame: drawTether });
+
+  /* ================ 顶栏右边三样 ================ */
+  var readLink = $('scrollModeLink');
+  if (fromUrl) { readLink.href = fromUrl; readLink.textContent = '回原文'; }
+  function setRead(href) { if (!fromUrl) readLink.href = '/guji/xing-ping-hui-hai/' + href; }
+
+  var nightVision = false;
   function setNightVision(on) {
-    state.nightVision = !!on;
-    document.body.classList.toggle('night-vision', state.nightVision);
-    $('nvToggle').setAttribute('aria-pressed', state.nightVision ? 'true' : 'false');
-    skyDome.setState({ nightVision: state.nightVision });
-    try { localStorage.setItem('yanli.nv', state.nightVision ? '1' : '0'); } catch (e) {}
+    nightVision = !!on;
+    document.body.classList.toggle('night-vision', nightVision);
+    $('nvToggle').setAttribute('aria-pressed', nightVision);
+    skyDome.setState({ nightVision: nightVision });
+    try { localStorage.setItem('yanli.nv', nightVision ? '1' : '0'); } catch (e) {}
   }
-  $('nvToggle').addEventListener('click', function () { setNightVision(!state.nightVision); });
-  try {
-    if (localStorage.getItem('yanli.nv') === '1') setNightVision(true);
-  } catch (e) {}
+  $('nvToggle').onclick = function () { setNightVision(!nightVision); };
+  try { if (localStorage.getItem('yanli.nv') === '1') setNightVision(true); } catch (e) {}
 
-  /* ================ 天幕穹顶开关（收起后腾出整屏推演空间） ================ */
-  var skyOpen = true;
-  var skyUserPref = {}; // 按阶段记忆用户手动开关：'sandbox' | 'deduce'
-  try { skyUserPref = JSON.parse(localStorage.getItem('yanli.skyPref.v1') || '{}'); } catch (e) { skyUserPref = {}; }
-
-  function applySkyOpen(open) {
+  // 天幕的开合按阶段记：拨星一份，断年、证事一份
+  var skyOpen = true, skyPref = U.load('yanli.skyPref.v1');
+  function applySky(open) {
     skyOpen = !!open;
     document.body.classList.toggle('sky-collapsed', !skyOpen);
-    var btn = $('skyToggle');
-    if (btn) {
-      btn.setAttribute('aria-pressed', skyOpen ? 'true' : 'false');
-      btn.textContent = skyOpen ? '收起天幕' : '抬头观星';
-    }
-    if (skyOpen) {
-      requestAnimationFrame(function () {
-        if (skyDome._resize) skyDome._resize();
-        drawTether();
-      });
-    } else {
-      $('tetherOverlay').innerHTML = '';
-    }
+    $('skyToggle').setAttribute('aria-pressed', skyOpen);
+    $('skyToggle').textContent = skyOpen ? '收天幕' : '看天';
+    if (skyOpen) requestAnimationFrame(function () { if (skyDome._resize) skyDome._resize(); drawTether(); });
+    else drawTether();
   }
+  function skyGroup() { return phase === 'sandbox' ? 'sandbox' : 'deduce'; }
+  $('skyToggle').onclick = function () {
+    skyPref[skyGroup()] = !skyOpen; U.save('yanli.skyPref.v1', skyPref); applySky(!skyOpen);
+  };
 
-  function syncSkyForPhase(phase) {
-    var group = phase === 'sandbox' ? 'sandbox' : 'deduce';
-    if (skyUserPref[group] != null) applySkyOpen(skyUserPref[group]);
-    // 默认：Phase 1 沙盘保留天幕；Phase 2/3 推演默认收起天幕，不遮挡宣纸案头，随时可一键「抬头观星」
-    else applySkyOpen(group === 'sandbox');
-  }
-
-  if ($('skyToggle')) {
-    $('skyToggle').addEventListener('click', function () {
-      var next = !skyOpen;
-      var group = currentPhase === 'sandbox' ? 'sandbox' : 'deduce';
-      skyUserPref[group] = next;
-      try { localStorage.setItem('yanli.skyPref.v1', JSON.stringify(skyUserPref)); } catch (e) {}
-      applySkyOpen(next);
-    });
-  }
-
-  /* ================ 上下分栏拖拽手柄 ================ */
-  (function initSplitter() {
-    var handle = $('splitHandle');
-    var shell = $('ylShell');
-    var skyRatio = window.innerWidth <= 860 ? 35 : 42;
-    var dragging = false;
-
-    function applyRatio(pct) {
-      skyRatio = clamp(pct, 22, 72);
-      document.documentElement.style.setProperty('--sky-ratio', skyRatio.toFixed(2) + '%');
-      drawTether();
-    }
-
-    handle.addEventListener('pointerdown', function (ev) {
-      dragging = true;
-      handle.classList.add('dragging');
-      handle.setPointerCapture(ev.pointerId);
-      ev.preventDefault();
-    });
-    handle.addEventListener('pointermove', function (ev) {
-      if (!dragging) return;
-      var rect = shell.getBoundingClientRect();
-      var pct = ((ev.clientY - rect.top) / rect.height) * 100;
-      applyRatio(pct);
-    });
-    function endDrag() {
-      if (!dragging) return;
-      dragging = false;
-      handle.classList.remove('dragging');
-    }
-    handle.addEventListener('pointerup', endDrag);
-    handle.addEventListener('pointercancel', endDrag);
-    handle.addEventListener('dblclick', function () {
-      applyRatio(window.innerWidth <= 860 ? 35 : 42);
-    });
-    handle.addEventListener('keydown', function (ev) {
-      if (ev.key === 'ArrowUp') { applyRatio(skyRatio - 4); ev.preventDefault(); }
-      else if (ev.key === 'ArrowDown') { applyRatio(skyRatio + 4); ev.preventDefault(); }
+  // 天幕底边上下拖
+  (function () {
+    var bar = $('splitHandle'), root = document.documentElement, on = false;
+    function set(px) { root.style.setProperty('--sky-h', Math.round(clamp(px, 140, innerHeight * .7)) + 'px'); }
+    bar.addEventListener('pointerdown', function (e) { on = true; bar.classList.add('dragging'); bar.setPointerCapture(e.pointerId); e.preventDefault(); });
+    bar.addEventListener('pointermove', function (e) { if (on) set(e.clientY); });
+    function end() { on = false; bar.classList.remove('dragging'); }
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+    bar.addEventListener('dblclick', function () { root.style.removeProperty('--sky-h'); });
+    bar.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowUp' ? -24 : e.key === 'ArrowDown' ? 24 : 0;
+      if (d) { set($('skyPane').offsetHeight + d); e.preventDefault(); }
     });
   })();
 
-  /* ================ 跨视口「天人连线」渲染 ================ */
-  var activeTether = null; // { selector, xiuIdx, planetId, tone }
-
+  /* ================ 牵线：盘上那颗星连到天上那颗 ================ */
+  var tether = null, hover = null, lastTether = '';   // { selector, xiuIdx, planetId }
   function drawTether() {
-    var svg = $('tetherOverlay');
-    if (!skyOpen) {
-      if (svg.childNodes.length) svg.innerHTML = '';
-      return;
+    var d = '', T = hover || tether, a, b;
+    if (skyOpen && T) {
+      var el = STAGE.querySelector(T.selector), r = el && el.getBoundingClientRect();
+      if (r && r.width) a = [r.left + r.width / 2, r.top + r.height / 2];
+      if (T.planetId) b = skyDome.getPlanetAnchor(T.planetId);
+      if ((!b || !b.visible) && T.xiuIdx >= 0) b = skyDome.getXiuAnchor(T.xiuIdx);
+      if (a && b && b.visible && a[1] - b.y > 40 && a[1] > $('skyPane').offsetHeight + 8) {
+        var h = a[1] - b.y;
+        d = `<path d="M${f1(b.x)} ${f1(b.y + 9)}C${f1(b.x)} ${f1(b.y + h * .42)} ${f1(a[0])} ${f1(a[1] - h * .44)} ${f1(a[0])} ${f1(a[1])}"/><circle cx="${f1(b.x)}" cy="${f1(b.y)}" r="8"/>`;
+      }
     }
-    var target = state.hoverTarget || activeTether;
-    if (!target || !target.selector) {
-      if (svg.childNodes.length) svg.innerHTML = '';
-      return;
-    }
-    var el = $('paperStage').querySelector(target.selector);
-    if (!el) {
-      if (svg.childNodes.length) svg.innerHTML = '';
-      return;
-    }
-    var r = el.getBoundingClientRect();
-    var paperRect = $('paperPane').getBoundingClientRect();
-    // 若起点被滚出案头可见区则淡隐，绝不穿帮压过顶栏
-    if (r.width === 0 || r.bottom < paperRect.top + 4 || r.top > paperRect.bottom) {
-      if (svg.childNodes.length) svg.innerHTML = '';
-      return;
-    }
-    var x1 = r.left + r.width / 2;
-    var y1 = r.top + r.height / 2;
-
-    var dst = null;
-    if (target.planetId) dst = skyDome.getPlanetAnchor(target.planetId);
-    if ((!dst || !dst.visible) && target.xiuIdx != null && target.xiuIdx >= 0) {
-      dst = skyDome.getXiuAnchor(target.xiuIdx);
-    }
-    if (!dst || !dst.visible) {
-      if (svg.childNodes.length) svg.innerHTML = '';
-      return;
-    }
-    var x2 = dst.x, y2 = dst.y;
-    var dy = y1 - y2;
-    if (dy < 24) {
-      if (svg.childNodes.length) svg.innerHTML = '';
-      return;
-    }
-
-    var strokeCol = state.nightVision
-      ? (target.tone === 'cinnabar' ? '#E37260' : '#D47E6B')
-      : (target.tone === 'cinnabar' ? '#E07A62' : '#D9AE4E');
-
-    // 平滑 S 型微光引线（中段轻淡如丝，不遮挡阅读与标签）
-    var cx1 = x1;
-    var cy1 = y1 - dy * 0.44;
-    var cx2 = x2;
-    var cy2 = y2 + dy * 0.42;
-    var d = `M ${f1(x1)} ${f1(y1)} C ${f1(cx1)} ${f1(cy1)}, ${f1(cx2)} ${f1(cy2)}, ${f1(x2)} ${f1(y2)}`;
-
-    svg.innerHTML =
-      `<defs>
-        <linearGradient id="ylTetherGrad" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.58"/>
-          <stop offset="45%" stop-color="${strokeCol}" stop-opacity="0.16"/>
-          <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.86"/>
-        </linearGradient>
-      </defs>
-      <path d="${d}" fill="none" stroke="url(#ylTetherGrad)" stroke-width="1.15" stroke-dasharray="3 4"/>
-      <circle cx="${f1(x1)}" cy="${f1(y1)}" r="2.8" fill="${strokeCol}" fill-opacity="0.72"/>
-      <circle cx="${f1(x2)}" cy="${f1(y2)}" r="4.5" fill="none" stroke="${strokeCol}" stroke-width="1.15" stroke-opacity="0.88"/>
-      <circle cx="${f1(x2)}" cy="${f1(y2)}" r="1.8" fill="${strokeCol}"/>`;
+    if (d !== lastTether) { lastTether = d; $('tetherSky').innerHTML = d; $('tetherOverlay').innerHTML = d; }
   }
+  addEventListener('scroll', drawTether, { passive: true });
 
-  $('paperPane').addEventListener('scroll', drawTether, { passive: true });
-
-  /* ================ 通用盘面坐标辅助 ================ */
-  var CX = 210, CY = 210;
-  // 与 static/qizheng/index.html 统一：南上东左（午在上、卯在左、黄经增则逆时针）
-  function wheelAng(lon) { return (270 + lon - 315) * RAD; }
-  function wheelPt(lon, r) {
-    var a = wheelAng(lon);
-    return [CX + r * Math.cos(a), CY - r * Math.sin(a)];
+  // 指着一宿，天上那一宿跟着亮
+  function bindHoverTether(svg) {
+    svg.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch') return;
+      var el = e.target.closest('[data-xiu]'); if (!el) return;
+      hover = { selector: el.dataset.k ? `[data-k="${el.dataset.k}"] .g` : `[data-xiu="${el.dataset.xiu}"]`, xiuIdx: +el.dataset.xiu };
+      skyDome.setState({ hoverXiu: hover.xiuIdx });
+    });
+    svg.addEventListener('pointerout', function (e) {
+      if (!e.target.closest('[data-xiu]')) return;
+      hover = null; skyDome.setState({ hoverXiu: -1 });
+    });
   }
-  function arcPath(a0, a1, r1, r2) {
-    var p0 = wheelPt(a0, r1), p1 = wheelPt(a1, r1), p2 = wheelPt(a1, r2), p3 = wheelPt(a0, r2);
-    var big = mod(a1 - a0, 360) > 180 ? 1 : 0;
-    return `M${f1(p0[0])} ${f1(p0[1])} A${r1} ${r1} 0 ${big} 0 ${f1(p1[0])} ${f1(p1[1])} L${f1(p2[0])} ${f1(p2[1])} A${r2} ${r2} 0 ${big} 1 ${f1(p3[0])} ${f1(p3[1])}Z`;
-  }
-
-  // 把鼠标/触屏客户端坐标转为 SVG viewBox (0..420) 坐标
-  function clientToSVG(svgEl, clientX, clientY) {
-    var r = svgEl.getBoundingClientRect();
-    return {
-      x: ((clientX - r.left) / r.width) * 420,
-      y: ((clientY - r.top) / r.height) * 420
-    };
-  }
+  function onMap() { var m = {}; [].slice.call(arguments).forEach(function (i) { m[i] = true; }); return m; }
+  function press(box, attr, val) { box.querySelectorAll('[' + attr + ']').forEach(function (b) { var on = b.getAttribute(attr) === String(val); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 
   /* =========================================================
-     实验一：通关与「贪生忘克」（五行力学反事实沙盘）
+     一、通关与贪生忘克
+     盘心就是那一宫：克的在左，被克的在右，当中一颗星接着。
+     把当中那颗拖到盘上别的宫去，克就直接落下来；拖回本宫，又接上。
      ========================================================= */
-  var EXP1_UTC = Date.UTC(2026, 5, 15, 12, 0);
-  var EXP1_LAYOUT = {
-    atk: { x: 146, y: 222 },
-    medHome: { x: 210, y: 178 },
-    medOut: { x: 378, y: 42 },   // 置于外环右上角留白处，绝不遮压二十八宿与十二宫文字
-    tgt: { x: 274, y: 222 },
-    palaceCenter: { x: 210, y: 210 },
-    palaceRadius: 96
+  var E1 = { utc: Date.UTC(2026, 5, 15, 12, 0), i: 0, lon: null, pos: null, key: '',
+    r: [200, 172, 138], hub: 98, band: 118, atk: [148, 238], tgt: [272, 238], home: [210, 164] };
+  // 象：物是哪一样看五行，人事看这股克落到谁身上
+  var X1 = {
+    huo_tu_jin: ['炉火本要熔金，先烧成了灰土，土里又养出金来。急着来催的那股劲，先耗在垫底的活上，成品反从这底子里出来。',
+      '熔过了是一滩水、一股毒烟；火候正好，就锻成了器。事来得急，退得也快，成败看金有多厚。'],
+    mu_huo_tu: ['树根本要把土撑裂，先砍下来烧了，灰落回地里，土反而厚了一层。来挤占的那股劲，先烧成了热闹，剩下的都归了本家。',
+      '树根扎进土里，一寸一寸往外撑，地面就裂了。不是一下子的事，是被人慢慢占进来；压下去，它还弹回来。'],
+    jin_shui_mu: ['斧刃本要落在树上，夜里先凝了一层露，露水渗到根底，树又抽出枝来。来裁减的人先松了口，那点余地，正够缓过来。',
+      '斧子落在树上，断口齐整。事情了得干脆：该裁的裁掉，留下的也定了形，再长就不是原来的样子。']
   };
 
-  function getExp1Preset() {
-    return LOGIC.TONGGUAN_PRESETS[state.exp1.presetIdx];
+  function preset1() { return LOGIC.TONGGUAN_PRESETS[E1.i]; }
+  function open1() {
+    var P = preset1(), z = P.focusZhi, R = LOGIC.evalTongguan(P, {}, E1.utc), S = R.stars;
+    E1.lon = P.mediator.lon; E1.pos = E1.home; E1.key = '';
+    STAGE.innerHTML = `<svg class="yl-disc" viewBox="0 0 420 420" role="group" aria-label="${QZ.ZHI[z]}宫三星生克">
+      <g>${U.rings({ utc: E1.utc, r: E1.r, key: z, on: onMap(S[0].xiu.i, S[2].xiu.i) })}</g>
+      <circle class="cr" cx="${C}" cy="${C}" r="${E1.hub}"/>
+      <text class="fine" x="${C}" y="126">${QZ.ZHI[z]}宫 ${QZ.CI[z]}</text>
+      <g id="lk1"></g>
+      ${U.star({ id: S[0].id, x: E1.atk[0], y: E1.atk[1], r: 19, tag: S[0].n, attr: `data-xiu="${S[0].xiu.i}"` })}
+      ${U.star({ id: S[2].id, x: E1.tgt[0], y: E1.tgt[1], r: 19, tag: S[2].n, attr: `data-xiu="${S[2].xiu.i}"` })}
+      ${U.star({ id: S[1].id, x: C, y: C, r: 19, hit: 30, cls: 'key', tag: S[1].n, attr: 'id="med1" tabindex="0" role="button"' })}
+      <text class="tip" x="0" y="410">拖动星曜</text></svg>`;
+    CTRL.innerHTML = `<div class="yl-row"><div class="yl-seg">${LOGIC.TONGGUAN_PRESETS.map(function (p, i) {
+      return `<button type="button" data-p1="${i}" title="${esc(p.name)}">${p.name.split(' ')[0]}</button>`; }).join('')}</div>
+      <button type="button" class="yl-link push" id="mv1"></button></div>`;
+    press(CTRL, 'data-p1', E1.i);
+    CTRL.querySelectorAll('[data-p1]').forEach(function (b) { b.onclick = function () { E1.i = +b.dataset.p1; open1(); }; });
+    var svg = STAGE.firstChild, med = $('med1');
+    function flip() { E1.lon = inHome() ? mod(P.mediator.lon + 90, 360) : P.mediator.lon; E1.pos = null; paint1(); }
+    $('mv1').onclick = flip;
+    med.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { flip(); e.preventDefault(); } };
+    U.draggable(med, svg, {
+      move: function (p) {
+        var dx = p[0] - C, dy = p[1] - C, d = Math.hypot(dx, dy);
+        if (d <= E1.hub + 4) {   // 还在宫里：跟着手走，天上那颗在本宫三十度里挪
+          var k = d > 72 ? 72 / d : 1; E1.pos = [C + dx * k, C + dy * k];
+          E1.lon = clamp(P.mediator.lon - dx * .15, S[1].zhi === z ? gong0(z) + .5 : 0, gong0(z) + 29.5);
+        } else { E1.lon = U.lonAt(p[0], p[1]); E1.pos = U.pt(E1.lon, E1.band); }
+        paint1();
+      },
+      end: function () { if (inHome()) E1.lon = P.mediator.lon; E1.pos = null; paint1(); }
+    });
+    bindHoverTether(svg);
+    paint1();
   }
+  function gong0(z) { return mod(10 - z, 12) * 30; }
+  function inHome() { return QZ.gongOf(E1.lon).zhi === preset1().focusZhi; }
 
-  function renderExp1() {
-    var preset = getExp1Preset();
-    var starts = QZ.xiuStarts(EXP1_UTC);
-    var res = LOGIC.evalTongguan(preset, { inPlace: state.exp1.medInPlace }, EXP1_UTC);
-    var isResolved = res.mode === 'tongguan';
+  function paint1() {
+    var P = preset1(), R = LOGIC.evalTongguan(P, { lon: E1.lon }, E1.utc), ok = R.mode === 'tongguan';
+    var A = R.stars[0], M = R.stars[1], T = R.stars[2], z = P.focusZhi, G = QZ.ZHI[z], svg = STAGE.firstChild;
+    var pos = E1.pos || (ok ? E1.home : U.pt(E1.lon, E1.band));
+    $('med1').setAttribute('transform', `translate(${f1(pos[0])},${f1(pos[1])})`);
+    $('med1').setAttribute('aria-label', ok ? `${M.n}在${G}宫，拖出去通关就断` : `${M.n}在${QZ.ZHI[M.zhi]}宫，拖回${G}宫又通`);
+    $('lk1').innerHTML = ok
+      ? `<path class="gap" d="M${E1.atk[0] + 24} ${E1.atk[1]}H${E1.tgt[0] - 24}"/>` + U.link(E1.atk, pos, 'sheng', '生', { bend: -10 }) + U.link(pos, E1.tgt, 'sheng', '生', { bend: -10 })
+      : `<circle class="gap" cx="${E1.home[0]}" cy="${E1.home[1]}" r="19"/>` + U.link(E1.atk, E1.tgt, 'ke', '克');
+    svg.querySelectorAll('.xs, .xn').forEach(function (el, i) {   // 宿的格与字成对排
+      var x = i >> 1; el.classList.toggle('on', x === A.xiu.i || x === M.xiu.i || x === T.xiu.i);
+    });
 
-    $('modeStamp').textContent = '反事实沙盘态 · 可自由拖拽';
-    $('modeStamp').className = 'yl-mode-stamp counterfactual';
-    if (!fromUrl) $('scrollModeLink').href = '/guji/xing-ping-hui-hai/056/';
-
-    var atk = res.stars[0], med = res.stars[1], tgt = res.stars[2];
-    var mp = state.exp1.medPos;
-    var ap = EXP1_LAYOUT.atk, tp = EXP1_LAYOUT.tgt;
-
-    // SVG 盘面：外环真实二十八宿与十二宫轮廓 + 中央「本宫力学场」
-    var R1 = 186, R2 = 160, R3 = 130, R4 = EXP1_LAYOUT.palaceRadius;
-    var s = '<svg class="yl-disc" id="exp1Svg" viewBox="0 0 420 420" role="img" aria-label="通关与贪生忘克力学沙盘">';
-
-    // 1. 淡淡的二十八宿外环（支持悬停点亮天幕）
-    for (var i = 0; i < 28; i++) {
-      var a0 = starts[i], a1 = starts[(i + 1) % 28], w = mod(a1 - a0, 360);
-      var isStarXiu = (i === atk.xiu.i || i === tgt.xiu.i || (isResolved && i === med.xiu.i));
-      s += `<path class="xiu-seg${isStarXiu ? ' on' : ''}" data-xiu="${i}" d="${arcPath(a0, a0 + w, R1, R2)}"/>`;
-      if (w >= 4.5) {
-        var np = wheelPt(a0 + w / 2, (R1 + R2) / 2);
-        s += `<text class="xiu-name${isStarXiu ? ' on' : ''}" x="${f1(np[0])}" y="${f1(np[1])}">${QZ.XIU[i].n}</text>`;
-      }
-    }
-    s += `<circle class="ring-soft" cx="${CX}" cy="${CY}" r="${R1}"/><circle class="ring" cx="${CX}" cy="${CY}" r="${R2}"/>`;
-
-    // 2. 十二宫环（高亮本局主宫）
-    for (var k = 0; k < 12; k++) {
-      var ga0 = k * 30, zhi = mod(10 - k, 12);
-      var isFocus = zhi === preset.focusZhi;
-      s += `<path class="gong-seg${isFocus ? (isResolved ? ' focus' : ' clash') : ''}" d="${arcPath(ga0, ga0 + 30, R2, R3)}"/>`;
-      var zp = wheelPt(ga0 + 15, (R2 + R3) / 2);
-      s += `<text class="gong-zhi${isFocus ? ' focus' : ''}" x="${f1(zp[0])}" y="${f1(zp[1])}">${QZ.ZHI[zhi]}</text>`;
-    }
-    s += `<circle class="ring" cx="${CX}" cy="${CY}" r="${R3}"/>`;
-
-    // 3. 中央「本宫通关场」边界圆（拖出此圆即离开本宫通关位）
-    var palaceStroke = isResolved ? 'rgba(217,174,78,0.5)' : 'rgba(224,122,98,0.52)';
-    var palaceFill = isResolved ? 'rgba(217,174,78,0.05)' : 'rgba(224,122,98,0.05)';
-    s += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="${palaceFill}" stroke="${palaceStroke}" stroke-width="1.2" stroke-dasharray="5 5"/>`;
-    s += `<text x="${CX}" y="138" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="var(--ink-muted)" letter-spacing="0.14em">${QZ.ZHI[preset.focusZhi]}宫${QZ.CI[preset.focusZhi]} · 受力场</text>`;
-
-    // 宫外暂置区（位于外环右上角清净留白处）
-    if (isResolved) {
-      s += `<circle cx="${EXP1_LAYOUT.medOut.x}" cy="${EXP1_LAYOUT.medOut.y}" r="24" fill="rgba(23,19,31,0.82)" stroke="var(--paper-rule-2)" stroke-dasharray="3 4"/>`;
-      s += `<text x="${EXP1_LAYOUT.medOut.x}" y="${EXP1_LAYOUT.medOut.y + 3}" text-anchor="middle" font-family="var(--font-serif)" font-size="10" fill="var(--ink-faint)">拖出此宫</text>`;
-    }
-
-    // 4. 能量弧线（实时跟随土星位置）
-    s += '<defs>';
-    s += '<marker id="arrGold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--gold)"/></marker>';
-    s += '<marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--cinnabar)"/></marker>';
-    s += '</defs>';
-
-    if (isResolved) {
-      // 柔和的火→土、土→金双相生流动弧线 + 被化解的极淡虚线
-      var m1x = (ap.x + mp.x) / 2 - 12, m1y = (ap.y + mp.y) / 2 - 20;
-      var m2x = (mp.x + tp.x) / 2 + 12, m2y = (mp.y + tp.y) / 2 - 20;
-      s += `<path class="yl-flow-muted" d="M ${f1(ap.x + 22)} ${f1(ap.y + 4)} Q ${CX} ${f1(ap.y + 32)} ${f1(tp.x - 22)} ${f1(tp.y + 4)}"/>`;
-      s += `<path class="yl-flow-sheng" marker-end="url(#arrGold)" d="M ${f1(ap.x + 12)} ${f1(ap.y - 16)} Q ${f1(m1x)} ${f1(m1y)} ${f1(mp.x - 20)} ${f1(mp.y + 6)}"/>`;
-      s += `<path class="yl-flow-sheng" marker-end="url(#arrGold)" d="M ${f1(mp.x + 20)} ${f1(mp.y + 6)} Q ${f1(m2x)} ${f1(m2y)} ${f1(tp.x - 12)} ${f1(tp.y - 16)}"/>`;
-      s += `<text x="${f1(m1x - 4)}" y="${f1(m1y + 6)}" text-anchor="middle" font-family="var(--font-serif)" font-size="11" fill="var(--gold)">${atk.wx}生${med.wx}</text>`;
-      s += `<text x="${f1(m2x + 4)}" y="${f1(m2y + 6)}" text-anchor="middle" font-family="var(--font-serif)" font-size="11" fill="var(--gold)">${med.wx}生${tgt.wx}</text>`;
-      s += `<text x="${CX}" y="${f1(ap.y + 28)}" text-anchor="middle" font-family="var(--font-serif)" font-size="10.5" fill="var(--ink-faint)">贪生忘克 · 冲势转柔</text>`;
-    } else {
-      // 通关断开：暗红朱砂直克光束直劈目标
-      s += `<path class="yl-flow-ke" marker-end="url(#arrRed)" d="M ${f1(ap.x + 24)} ${f1(ap.y)} Q ${CX} ${f1(ap.y - 14)} ${f1(tp.x - 24)} ${f1(tp.y)}"/>`;
-      s += `<text x="${CX}" y="${f1(ap.y - 20)}" text-anchor="middle" font-family="var(--font-serif)" font-size="12" font-weight="600" fill="var(--cinnabar)">${atk.wx}克${tgt.wx} · 直冲无制</text>`;
-    }
-
-    // 5. 三颗星曜印章节点（攻击星、受克星、可拖拽通关星）
-    function drawSealNode(star, x, y, opts) {
-      var col = WX_VAR[star.wx] || 'var(--ink-1)';
-      var stroke = opts.draggable ? 'var(--gold)' : (opts.clashed ? 'var(--cinnabar)' : col);
-      var fill = opts.draggable ? 'rgba(38,31,24,0.95)' : 'rgba(26,22,19,0.94)';
-      var out = `<g class="yl-star-node${opts.draggable ? ' draggable' : ''}" data-tether-id="exp1-${star.id}" data-xiu="${star.xiu.i}" data-role="${star.role}" transform="translate(${f1(x)},${f1(y)})">`;
-      if (opts.draggable) {
-        out += `<circle r="25" fill="none" stroke="${isResolved ? 'var(--gold)' : 'var(--ink-faint)'}" stroke-width="1" stroke-dasharray="3 3" opacity="0.72"/>`;
-      }
-      if (opts.clashed) {
-        out += `<circle r="24" fill="var(--cinnabar-soft)" stroke="var(--cinnabar)" stroke-width="1" opacity="0.8"/>`;
-      }
-      out += `<circle r="19.5" fill="${fill}" stroke="${stroke}" stroke-width="${opts.draggable ? 1.8 : 1.3}"/>`;
-      out += `<text class="yl-star-glyph" fill="${col}" y="-1">${star.s}</text>`;
-      out += `<text class="yl-star-tag" y="31">${opts.sub}</text>`;
-      out += '</g>';
-      return out;
-    }
-
-    s += drawSealNode(atk, ap.x, ap.y, { sub: atk.n + ' · 攻' });
-    s += drawSealNode(tgt, tp.x, tp.y, { sub: tgt.n + (isResolved ? ' · 得生' : ' · 受克'), clashed: !isResolved });
-    s += drawSealNode(med, mp.x, mp.y, { sub: isResolved ? med.n + ' · 拖我离宫' : '已离宫 · 拖回', draggable: true });
-    s += '</svg>';
-
-    $('paperStage').innerHTML = s;
-
-    // 极简控件：一键移离/归位 + 三组经典五行通关局
-    var ctrlHtml = `<div class="yl-ctrl-row">
-      <button type="button" class="yl-chip ${isResolved ? 'danger' : 'on'}" id="exp1ToggleBtn">${isResolved ? '移离' + med.n + '（断通关）' : '拖回' + med.n + '（复通关）'}</button>
-    </div>
-    <div class="yl-ctrl-row">
-      ${LOGIC.TONGGUAN_PRESETS.map(function (p, idx) {
-        return `<button type="button" class="yl-chip${idx === state.exp1.presetIdx ? ' on' : ''}" data-preset="${idx}">${p.name}</button>`;
-      }).join('')}
-    </div>
-    <p class="yl-hint">亲手拖走中间的「${med.n}」移出虚线宫界，观察能量链断开的瞬间。</p>`;
-    $('paperControls').innerHTML = ctrlHtml;
-
-    // 右侧宣纸理法题跋
-    var q = CHANDU.quotes.shengke;
-    $('paperNote').innerHTML = `
-      <div class="yl-verdict-head">
-        <span class="yl-seal ${res.tone}">${res.badge}</span>
-        <h2 class="yl-verdict-title">${res.label}</h2>
-      </div>
-      <div class="yl-readout">
-        <span>主宫<b>${QZ.ZHI[preset.focusZhi]}宫${QZ.CI[preset.focusZhi]}</b></span>
-        <span>格局<b>${isResolved ? atk.wx + '→' + med.wx + '→' + tgt.wx : atk.wx + ' ✕→ ' + tgt.wx}</b></span>
-        <span>对应星宿<b>${QZ.XIU[med.xiu.i].full}宿</b></span>
-      </div>
-      <div class="yl-section">
-        <span class="yl-section-label">理法力学</span>
-        <p class="yl-physics">${res.physics}</p>
-      </div>
-      <div class="yl-section">
-        <span class="yl-section-label">象意留白</span>
-        <p class="yl-imagery">${res.imagery}</p>
-      </div>
-      <div class="yl-guji-block">
-        <div class="yl-guji-head">
-          <span class="yl-guji-src">《星平会海 · ${q.title}》</span>
-          <a class="yl-guji-link" href="/guji/xing-ping-hui-hai/${q.pian}/#${q.anchor}">展卷读原文 ↗</a>
-        </div>
-        <p class="yl-guji-verse">${q.text}</p>
-        <p class="yl-guji-sub">${preset.context}</p>
-      </div>`;
-
-    // 同步上方天幕穹顶（展示三星所在真实二十八宿星官）
-    var hlXius = [atk.xiu.i, tgt.xiu.i];
-    if (isResolved) hlXius.push(med.xiu.i);
-    var skyPlanets = [
-      { id: atk.id, label: atk.s, shortLabel: atk.s, wx: atk.wx, lon: atk.lon, lat: 0, haloScale: isResolved ? 1.0 : 1.35 },
-      { id: tgt.id, label: tgt.s, shortLabel: tgt.s, wx: tgt.wx, lon: tgt.lon, lat: 0, haloScale: 1.0 }
-    ];
-    if (isResolved) {
-      skyPlanets.push({ id: med.id, label: med.s + '（通关）', shortLabel: med.s, wx: med.wx, lon: med.lon, lat: 0, haloScale: 1.3 });
-    }
+    // 天上：当中那颗跟着挪；挪得不远，三颗都留在天幕里，远了就只跟着它
+    var off = LOGIC.wrap180(M.lon - P.mediator.lon), far = Math.abs(off);
     skyDome.setState({
-      mode: 'ecliptic',
-      utc: EXP1_UTC,
-      targetLon: preset.mediator.lon,
-      activeXiu: isResolved ? med.xiu.i : tgt.xiu.i,
-      highlightXius: hlXius,
-      planets: skyPlanets,
-      sun: null
+      mode: 'ecliptic', utc: E1.utc, sun: null, activeXiu: M.xiu.i, highlightXius: [A.xiu.i, M.xiu.i, T.xiu.i],
+      targetLon: mod(P.mediator.lon + (off < 0 ? -1 : 1) * (far <= 90 ? far / 2 : 45 + (far - 90) * 1.5), 360),
+      planets: [A, M, T].map(function (s) { return { id: s.id, label: s.s, wx: s.wx, lon: s.lon, lat: 0, haloScale: s === M || !ok && s === A ? 1.3 : 1 }; })
     });
-    $('skyCaption').innerHTML = `<b>${QZ.XIU[med.xiu.i].full}宿</b> · ${isResolved ? med.n + '居宫通关，天幕星官流转平顺' : med.n + '离宫，' + atk.n + '直克' + tgt.n}`;
+    tether = { selector: '#med1 .g', xiuIdx: M.xiu.i, planetId: M.id };
 
-    // 设置默认「天人连线」：通关时锚定土星，断开时锚定受克之星
-    activeTether = {
-      selector: `[data-tether-id="exp1-${isResolved ? med.id : tgt.id}"]`,
-      xiuIdx: isResolved ? med.xiu.i : tgt.xiu.i,
-      planetId: isResolved ? med.id : tgt.id,
-      tone: isResolved ? 'gold' : 'cinnabar'
-    };
-
-    // 绑定拖拽与点击交互
-    bindExp1Events(preset);
-    drawTether();
-  }
-
-  function bindExp1Events(preset) {
-    var svgEl = $('exp1Svg');
-    var medNode = svgEl.querySelector('[data-role="mediator"]');
-
-    $('exp1ToggleBtn').onclick = function () {
-      state.exp1.medInPlace = !state.exp1.medInPlace;
-      state.exp1.medPos = state.exp1.medInPlace
-        ? { x: EXP1_LAYOUT.medHome.x, y: EXP1_LAYOUT.medHome.y }
-        : { x: EXP1_LAYOUT.medOut.x, y: EXP1_LAYOUT.medOut.y };
-      renderExp1();
-    };
-
-    $('paperControls').querySelectorAll('[data-preset]').forEach(function (btn) {
-      btn.onclick = function () {
-        state.exp1.presetIdx = +btn.dataset.preset;
-        state.exp1.medInPlace = true;
-        state.exp1.medPos = { x: EXP1_LAYOUT.medHome.x, y: EXP1_LAYOUT.medHome.y };
-        renderExp1();
-      };
-    });
-
-    // 直接拖拽土星（通关星）
-    medNode.addEventListener('pointerdown', function (ev) {
-      state.exp1.dragging = true;
-      medNode.setPointerCapture(ev.pointerId);
-      ev.preventDefault();
-    });
-
-    medNode.addEventListener('pointermove', function (ev) {
-      if (!state.exp1.dragging) return;
-      var pt = clientToSVG(svgEl, ev.clientX, ev.clientY);
-      pt.x = clamp(pt.x, 32, 388);
-      pt.y = clamp(pt.y, 32, 388);
-      state.exp1.medPos = pt;
-      var dist = Math.hypot(pt.x - EXP1_LAYOUT.palaceCenter.x, pt.y - EXP1_LAYOUT.palaceCenter.y);
-      var nextInPlace = dist <= EXP1_LAYOUT.palaceRadius - 6;
-      if (nextInPlace !== state.exp1.medInPlace) {
-        state.exp1.medInPlace = nextInPlace;
-      }
-      // 实时重绘 SVG 与状态，无卡顿
-      renderExp1DuringDrag(preset);
-    });
-
-    function stopMedDrag() {
-      if (!state.exp1.dragging) return;
-      state.exp1.dragging = false;
-      // 松手轻吸附到宫内通关位或宫外暂置位，避免盖住文字
-      state.exp1.medPos = state.exp1.medInPlace
-        ? { x: EXP1_LAYOUT.medHome.x, y: EXP1_LAYOUT.medHome.y }
-        : { x: EXP1_LAYOUT.medOut.x, y: EXP1_LAYOUT.medOut.y };
-      renderExp1();
-    }
-    medNode.addEventListener('pointerup', stopMedDrag);
-    medNode.addEventListener('pointercancel', stopMedDrag);
-
-    // 悬停盘面任意星曜或二十八宿，立即更新「天人连线」
-    bindHoverTether(svgEl);
-  }
-
-  // 拖拽中轻量更新（避免重建绑定丢失 pointerCapture）
-  function renderExp1DuringDrag(preset) {
-    var svgEl = $('exp1Svg');
-    if (!svgEl) return;
-    var medNode = svgEl.querySelector('[data-role="mediator"]');
-    var mp = state.exp1.medPos;
-    medNode.setAttribute('transform', `translate(${f1(mp.x)},${f1(mp.y)})`);
-
-    var res = LOGIC.evalTongguan(preset, { inPlace: state.exp1.medInPlace }, EXP1_UTC);
-    var isResolved = res.mode === 'tongguan';
-    var atk = res.stars[0], med = res.stars[1], tgt = res.stars[2];
-    var ap = EXP1_LAYOUT.atk, tp = EXP1_LAYOUT.tgt;
-
-    // 动态重绘能量弧线
-    svgEl.querySelectorAll('.yl-flow-sheng, .yl-flow-ke, .yl-flow-muted').forEach(function (el) { el.remove(); });
-    var ns = SVG_NS;
-    function addPath(cls, d, marker) {
-      var p = document.createElementNS(ns, 'path');
-      p.setAttribute('class', cls);
-      p.setAttribute('d', d);
-      if (marker) p.setAttribute('marker-end', marker);
-      svgEl.insertBefore(p, svgEl.querySelector('.yl-star-node'));
-    }
-    if (isResolved) {
-      var m1x = (ap.x + mp.x) / 2 - 14, m1y = (ap.y + mp.y) / 2 - 22;
-      var m2x = (mp.x + tp.x) / 2 + 14, m2y = (mp.y + tp.y) / 2 - 22;
-      addPath('yl-flow-muted', `M ${f1(ap.x + 22)} ${f1(ap.y + 4)} Q ${CX} ${f1(ap.y + 34)} ${f1(tp.x - 22)} ${f1(tp.y + 4)}`);
-      addPath('yl-flow-sheng', `M ${f1(ap.x + 12)} ${f1(ap.y - 16)} Q ${f1(m1x)} ${f1(m1y)} ${f1(mp.x - 20)} ${f1(mp.y + 6)}`, 'url(#arrGold)');
-      addPath('yl-flow-sheng', `M ${f1(mp.x + 20)} ${f1(mp.y + 6)} Q ${f1(m2x)} ${f1(m2y)} ${f1(tp.x - 12)} ${f1(tp.y - 16)}`, 'url(#arrGold)');
-    } else {
-      addPath('yl-flow-ke', `M ${f1(ap.x + 24)} ${f1(ap.y)} Q ${CX} ${f1(ap.y - 14)} ${f1(tp.x - 24)} ${f1(tp.y)}`, 'url(#arrRed)');
-    }
-
-    // 同步右侧理法与天幕状态
-    var seal = $('paperNote').querySelector('.yl-seal');
-    var title = $('paperNote').querySelector('.yl-verdict-title');
-    var phys = $('paperNote').querySelector('.yl-physics');
-    var img = $('paperNote').querySelector('.yl-imagery');
-    if (seal) { seal.className = 'yl-seal ' + res.tone; seal.textContent = res.badge; }
-    if (title) title.textContent = res.label;
-    if (phys) phys.textContent = res.physics;
-    if (img) img.textContent = res.imagery;
-
-    skyDome.setState({
-      activeXiu: isResolved ? med.xiu.i : tgt.xiu.i,
-      planets: isResolved
-        ? [
-            { id: atk.id, label: atk.s, shortLabel: atk.s, wx: atk.wx, lon: atk.lon, lat: 0, haloScale: 1.0 },
-            { id: med.id, label: med.s + '（通关）', shortLabel: med.s, wx: med.wx, lon: med.lon, lat: 0, haloScale: 1.3 },
-            { id: tgt.id, label: tgt.s, shortLabel: tgt.s, wx: tgt.wx, lon: tgt.lon, lat: 0, haloScale: 1.0 }
-          ]
-        : [
-            { id: atk.id, label: atk.s, shortLabel: atk.s, wx: atk.wx, lon: atk.lon, lat: 0, haloScale: 1.35 },
-            { id: tgt.id, label: tgt.s, shortLabel: tgt.s, wx: tgt.wx, lon: tgt.lon, lat: 0, haloScale: 1.0 }
-          ]
-    });
-    drawTether();
+    var key = [E1.i, ok, M.zhi, M.xiu.i].join();
+    if (key === E1.key) return;
+    E1.key = key;
+    CAP.innerHTML = `${QZ.XIU[M.xiu.i].full} <small>${M.n}在${QZ.ZHI[M.zhi]}宫</small>`;
+    $('mv1').textContent = (ok ? '移走' : '放回') + M.n;
+    var q = U.fromData(CHANDU.quotes.shengke);
+    NOTE.innerHTML = U.head(ok ? '贪生忘克' : A.wx + '克' + T.wx, [['主宫', `${G}宫${QZ.CI[z]}`], ['对应星宿', QZ.XIU[M.xiu.i].full]]) +
+      U.sec('理', ok
+        ? `<p>${A.wx}本克${T.wx}。${M.n}坐在${G}宫当中，${A.wx}先生${M.wx}，${M.wx}再生${T.wx}，克就成了生。</p>`
+        : `<p>${M.n}走到${QZ.ZHI[M.zhi]}宫，${G}宫里${A.wx}与${T.wx}当中空着，${A.wx}径直克${T.wx}。</p>`) +
+      U.sec('象', `<p>${X1[P.id][ok ? 0 : 1]}</p>`) +
+      U.sec('原文', U.quote(q));
   }
 
   /* =========================================================
-     实验二：顺逆伏留与「缠度」联动（严格 XP/QZ 实历）
+     二、顺逆伏留
+     日子拖着走，星照实历走；也可以直接把星拖到别的宿上，看换了主人怎么样。
      ========================================================= */
-  var EXP2_STARS = [
-    { id: 'tu',  name: '土星（留逆典范）' },
-    { id: 'huo', name: '火星' },
-    { id: 'mu',  name: '木星' },
-    { id: 'yue', name: '太阴（速历廿八宿）' }
-  ];
-
-  function getExp2Snapshot() {
-    var starId = state.exp2.starId;
-    var star = QZ.STAR[starId];
-    var win = LOGIC.getRealRetroWindow(starId);
-    var utc = win.start + (win.end - win.start) * state.exp2.progress;
-    var realLon = XP.lonOf(star.src, utc);
-    var speed = XP.speedOf(star.src, utc);
-    var isFree = state.exp2.freeLon != null;
-    var lon = isFree ? state.exp2.freeLon : realLon;
-    var motion = LOGIC.evalMotionState(starId, speed);
-    var chandu = LOGIC.evalChandu(starId, lon, utc);
-    return { starId: starId, star: star, win: win, utc: utc, realLon: realLon, lon: lon, speed: speed, motion: motion, chandu: chandu, isFree: isFree };
-  }
-
-  function renderExp2(fromDrag) {
-    var snap = getExp2Snapshot();
-    var starts = QZ.xiuStarts(snap.utc);
-    var xiuIdx = snap.chandu.xiu.i;
-    var xiuChanged = state.exp2.lastXiu !== xiuIdx;
-    state.exp2.lastXiu = xiuIdx;
-
-    $('modeStamp').textContent = snap.isFree ? '黄道自由拖宿 · 实历宿界' : '真实星历 · XP/QZ 实时推演';
-    $('modeStamp').className = 'yl-mode-stamp' + (snap.isFree ? ' counterfactual' : '');
-    if (!fromUrl) $('scrollModeLink').href = '/guji/xing-ping-hui-hai/023/#' + (snap.chandu.verse ? snap.chandu.verse.id : '');
-
-    // 1. 盘面：真实不等宽二十八宿环 + 十二宫 + 可拖动星曜轨道珠
-    var R1 = 202, R2 = 160, R3 = 122, R4 = 86;
-    var s = '<svg class="yl-disc" id="exp2Svg" viewBox="0 0 420 420" role="img" aria-label="二十八宿缠度与顺逆留守盘">';
-
-    for (var i = 0; i < 28; i++) {
-      var a0 = starts[i], a1 = starts[(i + 1) % 28], w = mod(a1 - a0, 360);
-      var on = i === xiuIdx;
-      s += `<path class="xiu-seg${on ? ' on' : ''}" data-xiu="${i}" d="${arcPath(a0, a0 + w, R1, R2)}"/>`;
-      var mid = a0 + w / 2;
-      var np = wheelPt(mid, w < 3 ? R1 + 9 : (R1 + R2) / 2);
-      s += `<text class="xiu-name${on ? ' on' : ''}" x="${f1(np[0])}" y="${f1(np[1])}">${QZ.XIU[i].n}</text>`;
-    }
-    s += `<circle class="ring" cx="${CX}" cy="${CY}" r="${R1}"/><circle class="ring" cx="${CX}" cy="${CY}" r="${R2}"/>`;
-
-    // 十二宫内环
-    for (var k = 0; k < 12; k++) {
-      var ga0 = k * 30, zhi = mod(10 - k, 12);
-      var isCurG = zhi === snap.chandu.gong.zhi;
-      s += `<path class="gong-seg${isCurG ? ' focus' : ''}" d="${arcPath(ga0, ga0 + 30, R2, R3)}"/>`;
-      var zp = wheelPt(ga0 + 15, (R2 + R3) / 2);
-      s += `<text class="gong-zhi${isCurG ? ' focus' : ''}" x="${f1(zp[0])}" y="${f1(zp[1])}">${QZ.ZHI[zhi]}</text>`;
-    }
-    s += `<circle class="ring-soft" cx="${CX}" cy="${CY}" r="${R3}"/>`;
-
-    // 盘心简净读数（当前宿度 + 行度态）
-    s += `<circle cx="${CX}" cy="${CY}" r="${R4}" fill="var(--paper-elev)" stroke="var(--paper-rule)"/>`;
-    s += `<text x="${CX}" y="${CY - 22}" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="var(--ink-muted)" letter-spacing="0.16em">${snap.chandu.gongName}</text>`;
-    s += `<text x="${CX}" y="${CY + 4}" text-anchor="middle" font-family="var(--font-serif)" font-size="22" font-weight="600" fill="var(--gold)" letter-spacing="0.08em">${snap.chandu.xiuText}</text>`;
-    s += `<text x="${CX}" y="${CY + 28}" text-anchor="middle" font-family="var(--font-serif)" font-size="12" fill="${snap.motion.tone === 'cinnabar' ? 'var(--cinnabar)' : 'var(--ink-2)'}">${snap.motion.name} · ${snap.speed >= 0 ? '+' : ''}${snap.speed.toFixed(3)}°/日</text>`;
-
-    // 黄道指针与可拖拽星曜珠
-    var trackR = (R1 + R2) / 2;
-    var pOut = wheelPt(snap.lon, R1 + 4), pIn = wheelPt(snap.lon, R3);
-    var bp = wheelPt(snap.lon, R2 - 2);
-    var col = WX_VAR[snap.star.wx] || 'var(--gold)';
-    var haloR = 16 * snap.motion.haloScale;
-
-    s += `<line x1="${f1(pOut[0])}" y1="${f1(pOut[1])}" x2="${f1(pIn[0])}" y2="${f1(pIn[1])}" stroke="var(--gold)" stroke-width="1" stroke-opacity="0.55"/>`;
-    s += `<g class="yl-star-node draggable" id="exp2Bead" data-tether-id="exp2-bead" data-xiu="${xiuIdx}" transform="translate(${f1(bp[0])},${f1(bp[1])})">`;
-    // 留守光晕凝聚环
-    s += `<circle r="${f1(haloR)}" fill="${snap.motion.code === 'still' ? 'rgba(217,174,78,0.22)' : 'rgba(169,148,224,0.12)'}" stroke="${snap.motion.code === 'still' ? 'var(--gold)' : 'none'}" stroke-width="1" stroke-dasharray="3 3"/>`;
-    if (snap.motion.code === 'still') {
-      s += `<circle r="${f1(haloR * 0.68)}" fill="none" stroke="var(--gold)" stroke-width="1.2" opacity="0.72"/>`;
-    }
-    s += `<circle r="17" fill="var(--paper-bg)" stroke="${col}" stroke-width="1.8"/>`;
-    s += `<text class="yl-star-glyph" fill="${col}" y="-1">${snap.star.s}</text>`;
-    s += '</g>';
-    s += '</svg>';
-
-    var existingSvg = $('exp2Svg');
-    if (fromDrag && existingSvg) {
-      // 仅更新内部内容，保持 SVG 容器与 pointerCapture 不断
-      var innerStart = s.indexOf('>') + 1;
-      var innerEnd = s.lastIndexOf('</svg>');
-      existingSvg.innerHTML = s.slice(innerStart, innerEnd);
-    } else {
-      $('paperStage').innerHTML = s;
-      bindExp2WheelEvents();
-    }
-
-    // 2. 控件区：选星 + 真实行度时间轨滑块 + 一键跳至留守/逆行
-    var rFrac = snap.win.hasRetro ? (snap.win.rTime - snap.win.start) / (snap.win.end - snap.win.start) : null;
-    var dFrac = snap.win.hasRetro ? (snap.win.dTime - snap.win.start) / (snap.win.end - snap.win.start) : null;
-    var midRetroFrac = snap.win.hasRetro ? (rFrac + dFrac) / 2 : null;
-
-    var ctrlHtml = `<div class="yl-ctrl-row">
-      ${EXP2_STARS.map(function (st) {
-        return `<button type="button" class="yl-chip${st.id === state.exp2.starId ? ' on' : ''}" data-star="${st.id}">${st.name}</button>`;
-      }).join('')}
-    </div>
-    <div class="yl-slider-box">
-      <div class="yl-slider-head">
-        <span>${snap.win.hasRetro ? '实历行度轨（顺 → 留 → 逆 → 留 → 顺）' : '实历恒星月轨（遍历二十八宿）'}</span>
-        <b>${LOGIC.fmtUTCDate(snap.utc, 8)}</b>
-      </div>
-      <input type="range" class="yl-range" id="exp2Slider" min="0" max="1000" value="${Math.round(state.exp2.progress * 1000)}" aria-label="拨动星曜实历行度时间">
-      <div class="yl-slider-marks">
-        <span>${LOGIC.fmtUTCDate(snap.win.start, 8)}</span>
-        ${snap.win.hasRetro ? '<span>留逆 · 逆行 · 留顺</span>' : '<span>一月二十八宿</span>'}
-        <span>${LOGIC.fmtUTCDate(snap.win.end, 8)}</span>
-      </div>
-    </div>
-    <div class="yl-ctrl-row">
-      ${snap.win.hasRetro ? `
-        <button type="button" class="yl-chip" data-jump="0.08">顺行</button>
-        <button type="button" class="yl-chip${snap.motion.code === 'still' && state.exp2.progress < midRetroFrac ? ' on' : ''}" data-jump="${rFrac.toFixed(4)}">留守（转逆）</button>
-        <button type="button" class="yl-chip${snap.motion.code === 'retro' ? ' on' : ''}" data-jump="${midRetroFrac.toFixed(4)}">逆行中段</button>
-        <button type="button" class="yl-chip${snap.motion.code === 'still' && state.exp2.progress >= midRetroFrac ? ' on' : ''}" data-jump="${dFrac.toFixed(4)}">留守（转顺）</button>
-      ` : ''}
-      ${snap.isFree ? '<button type="button" class="yl-chip on" id="exp2ResetReal">回归实历位置</button>' : ''}
-    </div>
-    <p class="yl-hint">可直接沿外圈二十八宿拖动「${snap.star.s}」跨宿观象，或拨动下方实历轨体验「留守」光晕凝聚。</p>`;
-
-    if (!fromDrag) {
-      $('paperControls').innerHTML = ctrlHtml;
-      bindExp2ControlEvents();
-    } else {
-      var resetBtn = $('exp2ResetReal');
-      if (snap.isFree && !resetBtn) {
-        $('paperControls').innerHTML = ctrlHtml;
-        bindExp2ControlEvents();
-      }
-    }
-
-    // 3. 右侧宣纸理法 + 《星曜缠度歌》墨迹浮现
-    var vObj = snap.chandu.verse;
-    var clQ = CHANDU.quotes.chiliu;
-    var noteHtml = `
-      <div class="yl-verdict-head">
-        <span class="yl-seal ${snap.motion.tone}">${snap.motion.name}</span>
-        <h2 class="yl-verdict-title">${snap.star.n}缠${snap.chandu.xiuInfo.full}宿 · ${snap.chandu.xiuText}</h2>
-      </div>
-      <div class="yl-readout">
-        <span>黄经<b>${snap.lon.toFixed(2)}°</b></span>
-        <span>宿宽<b>${snap.chandu.xiu.width.toFixed(1)}°</b></span>
-        <span>日行<b>${snap.speed >= 0 ? '+' : ''}${snap.speed.toFixed(4)}°/日</b></span>
-        <span>入宫<b>${snap.chandu.gongName}${snap.chandu.yuan ? '（入垣）' : ''}</b></span>
-      </div>
-      <div class="yl-section">
-        <span class="yl-section-label">行度力学 · ${snap.motion.name}</span>
-        <p class="yl-physics">${snap.motion.physics} ${snap.chandu.relText}。</p>
-      </div>
-      <div class="yl-section">
-        <span class="yl-section-label">象意留白</span>
-        <p class="yl-imagery">${snap.motion.imagery}</p>
-      </div>
-      <div class="yl-guji-block${xiuChanged ? ' ink-fade' : ''}">
-        <div class="yl-guji-head">
-          <span class="yl-guji-src">《星平会海 · 星曜缠度歌》${vObj && vObj.tag ? ' · ' + vObj.tag : ''}</span>
-          <a class="yl-guji-link" href="/guji/xing-ping-hui-hai/023/${vObj ? '#' + vObj.id : ''}">展卷读此段 ↗</a>
-        </div>
-        <p class="yl-guji-verse">${vObj ? esc(vObj.v) : '此宿缠度请参《星曜缠度歌》原篇。'}</p>
-        <p class="yl-guji-sub">〔迟留总诀〕${clQ.zongjue} <a href="/guji/xing-ping-hui-hai/${clQ.pian}/#${clQ.zongjueAnchor}">见卷四 ↗</a></p>
-      </div>`;
-    $('paperNote').innerHTML = noteHtml;
-
-    // 4. 同步天幕穹顶（自动平移居中到当前二十八宿，留守时显著放大星曜光晕）
-    skyDome.setState({
-      mode: 'ecliptic',
-      utc: snap.utc,
-      targetLon: snap.lon,
-      activeXiu: xiuIdx,
-      highlightXius: [xiuIdx],
-      planets: [{
-        id: snap.starId,
-        label: snap.star.n + (snap.motion.code === 'still' ? ' · 留守' : snap.motion.code === 'retro' ? ' · 逆' : ''),
-        wx: snap.star.wx,
-        lon: snap.lon,
-        lat: 0,
-        haloScale: snap.motion.haloScale
-      }],
-      sun: null
-    });
-    $('skyCaption').innerHTML = `<b>${snap.chandu.xiuInfo.full}宿</b>（距星 ${SKY_DATA.mansions[xiuIdx].juName}） · ${snap.star.n}${snap.chandu.xiuText} · ${snap.motion.name}`;
-
-    activeTether = {
-      selector: '[data-tether-id="exp2-bead"]',
-      xiuIdx: xiuIdx,
-      planetId: snap.starId,
-      tone: snap.motion.tone === 'cinnabar' ? 'cinnabar' : 'gold'
-    };
-    drawTether();
-  }
-
-  function bindExp2WheelEvents() {
-    var svgEl = $('exp2Svg');
-    if (!svgEl) return;
-
-    function lonFromPointer(ev) {
-      var pt = clientToSVG(svgEl, ev.clientX, ev.clientY);
-      var dx = pt.x - CX, dy = CY - pt.y;
-      var rad = Math.atan2(dy, dx);
-      return mod(rad * DEG + 45, 360);
-    }
-
-    svgEl.addEventListener('pointerdown', function (ev) {
-      var pt = clientToSVG(svgEl, ev.clientX, ev.clientY);
-      var dist = Math.hypot(pt.x - CX, pt.y - CY);
-      if (dist < 108 || dist > 212) return;
-      state.exp2.draggingWheel = true;
-      state.exp2.freeLon = lonFromPointer(ev);
-      svgEl.setPointerCapture(ev.pointerId);
-      ev.preventDefault();
-      renderExp2(true);
-    });
-    svgEl.addEventListener('pointermove', function (ev) {
-      if (!state.exp2.draggingWheel) return;
-      state.exp2.freeLon = lonFromPointer(ev);
-      renderExp2(true);
-    });
-    function stopWheelDrag() {
-      if (!state.exp2.draggingWheel) return;
-      state.exp2.draggingWheel = false;
-      renderExp2(false);
-    }
-    svgEl.addEventListener('pointerup', stopWheelDrag);
-    svgEl.addEventListener('pointercancel', stopWheelDrag);
-
-    bindHoverTether(svgEl);
-  }
-
-  function bindExp2ControlEvents() {
-    $('paperControls').querySelectorAll('[data-star]').forEach(function (btn) {
-      btn.onclick = function () {
-        state.exp2.starId = btn.dataset.star;
-        state.exp2.freeLon = null;
-        state.exp2.progress = state.exp2.starId === 'yue' ? 0.15 : 0.42;
-        state.exp2.lastXiu = -1;
-        renderExp2(false);
-      };
-    });
-    var slider = $('exp2Slider');
-    if (slider) {
-      slider.oninput = function () {
-        state.exp2.freeLon = null;
-        state.exp2.progress = Number(slider.value) / 1000;
-        renderExp2(false);
-      };
-    }
-    $('paperControls').querySelectorAll('[data-jump]').forEach(function (btn) {
-      btn.onclick = function () {
-        state.exp2.freeLon = null;
-        state.exp2.progress = clamp(parseFloat(btn.dataset.jump), 0, 1);
-        renderExp2(false);
-      };
-    });
-    var resetBtn = $('exp2ResetReal');
-    if (resetBtn) {
-      resetBtn.onclick = function () {
-        state.exp2.freeLon = null;
-        renderExp2(false);
-      };
-    }
-  }
-
-  /* =========================================================
-     实验三：晨见夕伏与「晦朔/灼烧」（日晷拨盘 + 真实太阳高度）
-     ========================================================= */
-  var DIAL_MIN_H = 16.5; // 16:30 傍晚
-  var DIAL_MAX_H = 32.5; // 次日 08:30 晨光
-
-  function hourToDialAngle(h) {
-    // 16.5 -> 200° (左偏下黄昏) 经 24.5 -> 90° (正下子夜) 到 32.5 -> -20° (右偏下黎明)
-    var frac = clamp((h - DIAL_MIN_H) / (DIAL_MAX_H - DIAL_MIN_H), 0, 1);
-    return (215 - frac * 250) * RAD;
-  }
-  function dialPt(angleRad, r) {
-    return [CX + r * Math.cos(angleRad), CY - r * Math.sin(angleRad)];
-  }
-  function dialArcPath(h0, h1, r) {
-    var a0 = hourToDialAngle(h0), a1 = hourToDialAngle(h1);
-    var p0 = dialPt(a0, r), p1 = dialPt(a1, r);
-    var sweep = Math.abs(h1 - h0) / (DIAL_MAX_H - DIAL_MIN_H) * 250 > 180 ? 1 : 0;
-    return `M ${f1(p0[0])} ${f1(p0[1])} A ${r} ${r} 0 ${sweep} 1 ${f1(p1[0])} ${f1(p1[1])}`;
-  }
-
-  function renderExp3(fromDrag) {
-    var obs = { lat: 39.9, lon: 116.4, tz: 8, name: '北京' };
-    var ev = LOGIC.evalVisibility(state.exp3.planetKey, state.exp3.dayOffset, state.exp3.localHour, obs);
-    var pInfo = ev.preset;
-    var timeStr = LOGIC.fmtLocalTime(state.exp3.localHour);
-
-    $('modeStamp').textContent = `真实星历 · ${obs.name}地平实算`;
-    $('modeStamp').className = 'yl-mode-stamp';
-    if (!fromUrl) $('scrollModeLink').href = '/guji/xing-ping-hui-hai/055/';
-
-    // 圆形日晷时间拨盘 SVG
-    var R_DIAL = 158;
-    var curAng = hourToDialAngle(state.exp3.localHour);
-    var hp = dialPt(curAng, R_DIAL);
-
-    var s = '<svg class="yl-disc" id="exp3Svg" viewBox="0 0 420 420" role="img" aria-label="黄昏至黎明圆形日晷拨盘">';
-    // 外晷刻度盘
-    s += `<circle cx="${CX}" cy="${CY}" r="186" fill="none" stroke="var(--paper-rule)" stroke-width="0.8"/>`;
-    s += `<circle cx="${CX}" cy="${CY}" r="${R_DIAL}" fill="none" stroke="var(--paper-rule-2)" stroke-width="1" stroke-dasharray="2 5"/>`;
-
-    // 分段暮光/深夜/破晓轨道弧
-    s += `<path d="${dialArcPath(16.5, 20.5, R_DIAL)}" fill="none" stroke="rgba(224,122,98,0.48)" stroke-width="7" stroke-linecap="round"/>`;
-    s += `<path d="${dialArcPath(20.5, 28.0, R_DIAL)}" fill="none" stroke="rgba(122,91,192,0.38)" stroke-width="7"/>`;
-    s += `<path d="${dialArcPath(28.0, 32.5, R_DIAL)}" fill="none" stroke="rgba(217,174,78,0.48)" stroke-width="7" stroke-linecap="round"/>`;
-
-    // 刻度与时辰标注
-    var marks = [
-      { h: 17, t: '黄昏 17:00' }, { h: 19, t: '19:00' }, { h: 21, t: '21:00' },
-      { h: 24, t: '子夜 00:00' }, { h: 27, t: '03:00' }, { h: 29, t: '05:00' }, { h: 31.5, t: '黎明 07:30' }
-    ];
-    marks.forEach(function (mk) {
-      var a = hourToDialAngle(mk.h);
-      var t0 = dialPt(a, R_DIAL - 8), t1 = dialPt(a, R_DIAL + 8), lp = dialPt(a, R_DIAL + 28);
-      s += `<line x1="${f1(t0[0])}" y1="${f1(t0[1])}" x2="${f1(t1[0])}" y2="${f1(t1[1])}" stroke="var(--paper-rule-2)" stroke-width="1"/>`;
-      s += `<text x="${f1(lp[0])}" y="${f1(lp[1])}" text-anchor="middle" dominant-baseline="central" font-family="var(--font-serif)" font-size="10.5" fill="var(--ink-muted)">${mk.t}</text>`;
-    });
-
-    // 日晷指针（晷针）
-    s += `<line x1="${CX}" y1="${CY}" x2="${f1(hp[0])}" y2="${f1(hp[1])}" stroke="var(--zi-2)" stroke-width="1.4" stroke-opacity="0.72"/>`;
-
-    // 盘心：时刻 + 古籍伏见印章 + 地平高度简示
-    s += `<circle cx="${CX}" cy="${CY}" r="96" fill="var(--paper-elev)" stroke="var(--paper-rule-2)"/>`;
-    s += `<text x="${CX}" y="${CY - 38}" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="var(--ink-muted)" letter-spacing="0.16em">${ev.skyPhase}</text>`;
-    s += `<text x="${CX}" y="${CY - 4}" text-anchor="middle" font-family="var(--font-num)" font-size="30" font-weight="600" fill="var(--ink-1)" letter-spacing="0.06em">${timeStr}</text>`;
-    s += `<text x="${CX}" y="${CY + 25}" text-anchor="middle" font-family="var(--font-serif)" font-size="13.5" font-weight="600" fill="${ev.classical.tone === 'cinnabar' ? 'var(--cinnabar)' : 'var(--gold)'}">${ev.classical.badge} · 距日 ${ev.elong.toFixed(1)}°</text>`;
-    s += `<text x="${CX}" y="${CY + 48}" text-anchor="middle" font-family="var(--font-serif)" font-size="11" fill="var(--ink-muted)">日高 ${ev.sun.alt.toFixed(1)}° · 星高 ${ev.planet.alt.toFixed(1)}°</text>`;
-
-    // 晷环底部微型「日-星角距」方位示意节点（作为天人连线起点）
-    var pNodeX = CX + clamp(ev.dLon, -45, 45) * 1.45;
-    var pNodeY = 336;
-    var pCol = WX_VAR[QZ.STAR[pInfo.id].wx];
-    s += `<line x1="${CX - 76}" y1="${pNodeY}" x2="${CX + 76}" y2="${pNodeY}" stroke="var(--paper-rule)" stroke-dasharray="2 3"/>`;
-    s += `<circle cx="${CX}" cy="${pNodeY}" r="7" fill="rgba(217,174,78,0.22)" stroke="var(--gold)" stroke-width="1.2"/>`;
-    s += `<text x="${CX}" y="${pNodeY + 18}" text-anchor="middle" font-family="var(--font-serif)" font-size="10" fill="var(--ink-faint)">日</text>`;
-    s += `<g class="yl-star-node" data-tether-id="exp3-planet" data-xiu="${ev.planet.xiu.i}" transform="translate(${f1(pNodeX)},${f1(pNodeY)})">`;
-    s += `<circle r="11" fill="var(--paper-bg)" stroke="${pCol}" stroke-width="1.4" opacity="${(0.35 + ev.visScore * 0.65).toFixed(2)}"/>`;
-    s += `<text class="yl-star-glyph" font-size="12" fill="${pCol}" y="-0.5">${QZ.STAR[pInfo.id].s}</text>`;
-    s += '</g>';
-
-    // 可拖拽日晷时间把柄
-    s += `<g class="yl-star-node draggable" id="exp3Handle" transform="translate(${f1(hp[0])},${f1(hp[1])})">`;
-    s += `<circle r="21" fill="rgba(122,91,192,0.22)"/>`;
-    s += `<circle r="13" fill="var(--paper-elev)" stroke="var(--zi-2)" stroke-width="2"/>`;
-    s += `<circle r="4" fill="var(--zi-2)"/>`;
-    s += '</g>';
-    s += '</svg>';
-
-    var existingDial = $('exp3Svg');
-    if (fromDrag && existingDial) {
-      var dStart = s.indexOf('>') + 1;
-      var dEnd = s.lastIndexOf('</svg>');
-      existingDial.innerHTML = s.slice(dStart, dEnd);
-    } else {
-      $('paperStage').innerHTML = s;
-      bindExp3DialEvents();
-    }
-
-    // 控件：切金星/水星 + 2026 实历日期滑块（改变真实日距角）+ 快捷天象节点
-    var presetsJump = state.exp3.planetKey === 'venus'
-      ? [
-          { label: '东大距 · 夕见', day: 0, hour: 19.45 },
-          { label: '下合 · 灼烧伏日', day: 70, hour: 17.8 },
-          { label: '晨见 · 启明映日', day: 100, hour: 29.8 }
-        ]
-      : [
-          { label: '东大距 · 夕见', day: 0, hour: 20.15 },
-          { label: '下合 · 灼烧伏日', day: 28, hour: 19.6 },
-          { label: '西大距 · 晨见', day: 48, hour: 28.4 }
-        ];
-
-    if (!fromDrag) {
-      $('paperControls').innerHTML = `
-        <div class="yl-ctrl-row">
-          <button type="button" class="yl-chip${state.exp3.planetKey === 'venus' ? ' on' : ''}" data-pkey="venus">金星（太白）</button>
-          <button type="button" class="yl-chip${state.exp3.planetKey === 'mercury' ? ' on' : ''}" data-pkey="mercury">水星（辰星）</button>
-        </div>
-        <div class="yl-slider-box">
-          <div class="yl-slider-head">
-            <span>实历日期（调节星日角距）</span>
-            <b>${LOGIC.fmtUTCDate(ev.utc, obs.tz)} · 距日 ${ev.elong.toFixed(1)}°</b>
-          </div>
-          <input type="range" class="yl-range" id="exp3DateSlider" min="${pInfo.dayMin}" max="${pInfo.dayMax}" step="1" value="${state.exp3.dayOffset}" aria-label="调节实历日期">
-          <div class="yl-slider-marks">
-            <span>东大距（夕见）</span><span>下合（伏日灼烧）</span><span>西大距（晨见）</span>
-          </div>
-        </div>
-        <div class="yl-ctrl-row">
-          ${presetsJump.map(function (j) {
-            return `<button type="button" class="yl-chip" data-jday="${j.day}" data-jhour="${j.hour}">${j.label}</button>`;
-          }).join('')}
-        </div>
-        <p class="yl-hint">拨动上方日晷指针从黄昏经子夜至黎明，抬头看星体如何在日光余晖中隐没或跃出地平。</p>`;
-      bindExp3ControlEvents();
-    } else {
-      var headBold = $('paperControls').querySelector('.yl-slider-head b');
-      if (headBold) headBold.textContent = `${LOGIC.fmtUTCDate(ev.utc, obs.tz)} · 距日 ${ev.elong.toFixed(1)}°`;
-    }
-
-    // 右侧宣纸理法题跋
-    var cxQ = CHANDU.quotes.chenxi;
-    $('paperNote').innerHTML = `
-      <div class="yl-verdict-head">
-        <span class="yl-seal ${ev.classical.tone}">${ev.classical.badge}</span>
-        <h2 class="yl-verdict-title">${ev.classical.name}</h2>
-      </div>
-      <div class="yl-readout">
-        <span>${pInfo.name.slice(0, 2)}宿度<b>${ev.planet.xiuText}</b></span>
-        <span>太阳宿度<b>${ev.sun.xiuText}</b></span>
-        <span>此刻肉眼可见<b>${Math.round(ev.visScore * 100)}%</b></span>
-      </div>
-      <div class="yl-section">
-        <span class="yl-section-label">此刻天象 · ${timeStr}（${obs.name}）</span>
-        <p class="yl-physics">${ev.momentNote}</p>
-      </div>
-      <div class="yl-section">
-        <span class="yl-section-label">伏见理法</span>
-        <p class="yl-physics">${ev.classical.physics}</p>
-      </div>
-      <div class="yl-section">
-        <span class="yl-section-label">象意留白</span>
-        <p class="yl-imagery">${ev.classical.imagery}</p>
-      </div>
-      <div class="yl-guji-block">
-        <div class="yl-guji-head">
-          <span class="yl-guji-src">《星平会海 · ${cxQ.title}》</span>
-          <a class="yl-guji-link" href="/guji/xing-ping-hui-hai/${cxQ.pian}/#${cxQ.anchor}">展卷读原文 ↗</a>
-        </div>
-        <p class="yl-guji-verse">${cxQ.text}</p>
-        <p class="yl-guji-sub">${pInfo.note}</p>
-      </div>`;
-
-    // 同步天幕穹顶进入「地平观象模式」
-    // 视野方位角智能朝向：黄昏朝西（跟踪日落方位），子夜朝南，黎明朝东（跟踪日出方位）
-    var targetAz;
-    if (state.exp3.localHour < 21.5) targetAz = ev.sun.az;
-    else if (state.exp3.localHour > 26.5) targetAz = ev.sun.az;
-    else targetAz = 180;
-
-    skyDome.setState({
-      mode: 'horizon',
-      utc: ev.utc,
-      obs: obs,
-      targetAz: targetAz,
-      activeXiu: ev.planet.xiu.i,
-      highlightXius: [ev.planet.xiu.i, ev.sun.xiu.i],
-      sun: ev.sun,
-      planets: [{
-        id: pInfo.id,
-        label: pInfo.name.slice(0, 2) + (ev.visScore > 0.15 ? '' : '（隐）'),
-        wx: QZ.STAR[pInfo.id].wx,
-        az: ev.planet.az,
-        alt: ev.planet.alt,
-        opacity: ev.planet.alt > -0.5 ? Math.max(0.08, ev.visScore) : 0,
-        haloScale: 0.9 + ev.visScore * 0.45,
-        coreR: pInfo.id === 'jin' ? 4.2 : 3.2
-      }]
-    });
-
-    $('skyCaption').innerHTML = `<b>${ev.skyPhase}</b> · ${obs.name} ${timeStr} · 太阳高度 ${ev.sun.alt.toFixed(1)}° · ${pInfo.name.slice(0, 2)}高度 ${ev.planet.alt.toFixed(1)}°`;
-
-    activeTether = {
-      selector: '[data-tether-id="exp3-planet"]',
-      xiuIdx: ev.planet.xiu.i,
-      planetId: ev.visScore > 0.12 ? pInfo.id : null,
-      tone: ev.classical.tone === 'cinnabar' ? 'cinnabar' : 'gold'
-    };
-    drawTether();
-  }
-
-  function bindExp3DialEvents() {
-    var svgEl = $('exp3Svg');
-    if (!svgEl) return;
-
-    function hourFromPointer(ev) {
-      var pt = clientToSVG(svgEl, ev.clientX, ev.clientY);
-      var dx = pt.x - CX, dy = CY - pt.y;
-      var deg = Math.atan2(dy, dx) * DEG; // -180..180
-      // dial angle spans 215° (left dusk) clockwise through 90° (top) to -35° (right dawn)
-      var rel = mod(215 - deg, 360);
-      if (rel > 305) rel = 0; // 左下死区夹紧到黄昏起点
-      var frac = clamp(rel / 250, 0, 1);
-      return DIAL_MIN_H + frac * (DIAL_MAX_H - DIAL_MIN_H);
-    }
-
-    svgEl.addEventListener('pointerdown', function (ev) {
-      var pt = clientToSVG(svgEl, ev.clientX, ev.clientY);
-      var dist = Math.hypot(pt.x - CX, pt.y - CY);
-      if (dist < 105 || dist > 205) return;
-      state.exp3.draggingDial = true;
-      state.exp3.localHour = hourFromPointer(ev);
-      svgEl.setPointerCapture(ev.pointerId);
-      ev.preventDefault();
-      renderExp3(true);
-    });
-    svgEl.addEventListener('pointermove', function (ev) {
-      if (!state.exp3.draggingDial) return;
-      state.exp3.localHour = hourFromPointer(ev);
-      renderExp3(true);
-    });
-    function stopDialDrag() {
-      if (!state.exp3.draggingDial) return;
-      state.exp3.draggingDial = false;
-      renderExp3(false);
-    }
-    svgEl.addEventListener('pointerup', stopDialDrag);
-    svgEl.addEventListener('pointercancel', stopDialDrag);
-
-    bindHoverTether(svgEl);
-  }
-
-  function bindExp3ControlEvents() {
-    $('paperControls').querySelectorAll('[data-pkey]').forEach(function (btn) {
-      btn.onclick = function () {
-        state.exp3.planetKey = btn.dataset.pkey;
-        state.exp3.dayOffset = 0;
-        state.exp3.localHour = state.exp3.planetKey === 'venus' ? 19.45 : 20.15;
-        renderExp3(false);
-      };
-    });
-    var ds = $('exp3DateSlider');
-    if (ds) {
-      ds.oninput = function () {
-        state.exp3.dayOffset = Number(ds.value);
-        renderExp3(false);
-      };
-    }
-    $('paperControls').querySelectorAll('[data-jday]').forEach(function (btn) {
-      btn.onclick = function () {
-        state.exp3.dayOffset = Number(btn.dataset.jday);
-        state.exp3.localHour = Number(btn.dataset.jhour);
-        renderExp3(false);
-      };
-    });
-  }
-
-  /* ================ 通用悬停联动「天人连线」 ================ */
-  function bindHoverTether(svgEl) {
-    svgEl.querySelectorAll('[data-xiu]').forEach(function (el) {
-      el.addEventListener('pointerenter', function () {
-        var idx = +el.dataset.xiu;
-        var tid = el.dataset.tetherId;
-        state.hoverTarget = {
-          selector: tid ? `[data-tether-id="${tid}"]` : `[data-xiu="${idx}"]`,
-          xiuIdx: idx,
-          tone: 'gold'
-        };
-        skyDome.setState({ hoverXiu: idx });
-        drawTether();
-      });
-      el.addEventListener('pointerleave', function () {
-        state.hoverTarget = null;
-        skyDome.setState({ hoverXiu: -1 });
-        drawTether();
-      });
-    });
-  }
-
-  /* =========================================================
-     三阶切换（Phase 1 反事实沙盘 / Phase 2 以盘盲推 / Phase 3 以事溯盘）
-     与 Phase 2 / 3 共用真实生辰栏
-     ========================================================= */
-  var NATAL = window.QZ_NATAL;
-  var CITIES = window.QJ_CITIES;
-  var currentPhase = 'sandbox'; // 'sandbox' | 'blind' | 'retro'
-  var initPhase = params.get('phase');
-  if (initPhase === 'blind' || initPhase === 'retro' || initPhase === 'sandbox') {
-    currentPhase = initPhase;
-  }
-
-  var CURRENT_YEAR = Math.max(2026, new Date().getFullYear());
-  var birthState = {
-    profile: null,
-    chart: null,
-    scan: null,
-    futureScan: null,
-    formOpen: false
+  var E2 = { id: 'tu', t: .42, free: null, key: '', r: [200, 168, 132], bead: 110, hub: 82 };
+  var E2_STARS = ['tu', 'huo', 'mu', 'yue'];
+  var X2 = {
+    tu: { direct: '牛车走在田埂上，一步是一步。事照旧例办，急不来。', fast: '冻土开了，车走得比平日顺。积了许久的事，这一阵能往前挪几格。',
+      slow: '车轮陷进泥里，一圈转得比一圈慢。手上的事越办越沉。', still: '碾盘停在一处，底下的谷子越碾越细。事压在一个地方，不散。', retro: '填好的土又挖开重夯。旧账、旧屋、旧约，要翻出来再办一回。' },
+    huo: { direct: '火顺着柴走，烧到哪里亮到哪里。事来得快，过得也快。', fast: '风助着火，一下就过了山头。当天的事当天见分晓。',
+      slow: '柴湿，烟比火大。催得急，动得慢，人先躁了。', still: '灶火对着一处烧，锅底先红，再烧就穿。急事都堆在这一处。', retro: '火往回卷，烧过的地方又冒烟。以为过去的那场气，又回头了。' },
+    mu: { direct: '枝条顺着春天往外伸，一天一寸。该长的事，自己会长。', fast: '一场雨后拔节，夜里听得见响。人事、文书都走得快。',
+      slow: '新枝顶着墙根，长得慢了，还在顶。事有进，只是一点一点。', still: '枝条压弯了，绷在那里不动。劲都攒着，一松手就弹回来。', retro: '藤往回绕，又缠上旧架子。从前的人、从前的约，重新搭上。' },
+    yue: { direct: '潮照着时辰来去。一日换一宿，心思也跟着换。', fast: '大潮，水过得急，滩上留不住东西。话说过就过了。',
+      slow: '小潮，水涨得慢，退得也慢。一件小事在心里多搁几天。', still: '', retro: '' }
   };
+  var MOVE = { direct: '顺', fast: '疾', slow: '迟', still: '留', retro: '逆' };
+  function perDay(v) { v = Math.abs(v); return v >= 1 ? v.toFixed(1) + '°' : (v * 60).toFixed(v * 60 < 9.95 ? 1 : 0) + '′'; }
 
-  function pad2(n) { return String(n).padStart(2, '0'); }
+  function snap2() {
+    var S = QZ.STAR[E2.id], W = LOGIC.getRealRetroWindow(E2.id), utc = W.start + (W.end - W.start) * E2.t;
+    var v = XP.speedOf(S.src, utc), lon = E2.free != null ? E2.free : XP.lonOf(S.src, utc);
+    var at = function (t) { return (t - W.start) / (W.end - W.start); };
+    return { S: S, W: W, utc: utc, v: v, lon: lon, m: LOGIC.evalMotionState(E2.id, v), c: LOGIC.evalChandu(E2.id, lon, utc),
+      r: W.hasRetro ? at(W.rTime) : null, d: W.hasRetro ? at(W.dTime) : null };
+  }
+  function open2() {
+    var N = snap2();
+    E2.key = '';
+    CTRL.innerHTML = `<div class="yl-row"><div class="yl-seg">${E2_STARS.map(function (id) { return `<button type="button" data-s2="${id}">${QZ.STAR[id].n}</button>`; }).join('')}</div>
+      <span class="yl-day push" id="day2"></span></div>
+      <div class="yl-track"><input type="range" id="rng2" min="0" max="1000" aria-label="日子">${N.W.hasRetro
+        ? [[N.r, '留'], [(N.r + N.d) / 2, '逆'], [N.d, '留']].map(function (m) { return mark(m[0], m[1], `data-t2="${m[0].toFixed(4)}"`); }).join('') : ''}</div>`;
+    press(CTRL, 'data-s2', E2.id);
+    CTRL.querySelectorAll('[data-s2]').forEach(function (b) { b.onclick = function () { E2.id = b.dataset.s2; E2.free = null; E2.t = E2.id === 'yue' ? .15 : .42; open2(); }; });
+    CTRL.querySelectorAll('[data-t2]').forEach(function (b) { b.onclick = function () { E2.free = null; E2.t = +b.dataset.t2; paint2(); }; });
+    $('rng2').oninput = function () { E2.free = null; E2.t = this.value / 1000; paint2(); };
 
-  function loadInitialProfile() {
-    // 优先继承本站命部共享生辰（若用户曾在 /qizheng/ 或 /bazi/ 排过盘）
-    try {
-      var raw = JSON.parse(localStorage.getItem('mingbu.birth.v1') || 'null');
-      if (raw && raw.when) {
-        var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(raw.when);
-        if (m && +m[1] >= 1920 && +m[1] <= 2022) {
-          var prof = {
-            name: raw.name || '我的生辰',
-            y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5],
-            tz: raw.tz != null ? +raw.tz : 8,
-            dst: !!raw.dst,
-            lat: raw.lat != null ? +raw.lat : 39.9,
-            lon: raw.lon != null ? +raw.lon : 116.4,
-            city: raw.city || '北京',
-            luoji: 'qing'
-          };
-          if (typeof raw.male === 'boolean') prof.male = raw.male;
-          return prof;
-        }
-      }
-    } catch (e) {}
-    return Object.assign({}, NATAL.SAMPLE_PROFILES[0]);
+    STAGE.innerHTML = `<svg class="yl-disc" viewBox="0 0 420 420" role="group" aria-label="${N.S.n}缠度">
+      <g id="ring2"></g><circle class="cr" cx="${C}" cy="${C}" r="${E2.r[2]}"/><circle class="cr" cx="${C}" cy="${C}" r="${E2.hub}"/>
+      <g id="hub2"></g><line class="pin" id="pin2"/>
+      ${U.star({ id: E2.id, x: C, y: C, r: 18, hit: 30, cls: 'key', attr: 'id="bead2"' })}
+      <text class="tip" x="0" y="410">拖动星曜</text></svg>`;
+    var svg = STAGE.firstChild;
+    function put(p) { E2.free = U.lonAt(p[0], p[1]); paint2(); }
+    U.draggable($('bead2'), svg, { move: put });
+    svg.addEventListener('click', function (e) { var p = U.svgAt(svg, e), d = Math.hypot(p[0] - C, p[1] - C); if (d > E2.hub && d < 212 && !e.target.closest('#bead2')) put(p); });
+    bindHoverTether(svg);
+    paint2();
+  }
+  // 轨下的记号：位置就是真日子的位置（滑块半径 9px 要扣掉）
+  function mark(t, name, attr) { return `<button type="button" class="mk" style="left:calc(9px + (100% - 18px)*${t.toFixed(4)})" ${attr}>${name}</button>`; }
+
+  function rel2(S, c) {
+    var lord = QZ.STAR[c.xiuInfo.lord], L = c.xiuInfo.full + '归' + lord.n + '管', T = c.xiuRel.type;
+    var a = c.shengdian ? `${c.xiuInfo.full}正归它自己管，叫升殿。`
+      : T === 'beisheng' ? `${L}，${lord.wx}生${S.wx}，住着有得养。` : T === 'sheng' ? `${L}，${S.wx}生${lord.wx}，气往外给。`
+      : T === 'beike' ? `${L}，${lord.wx}克${S.wx}，住着受制。` : T === 'ke' ? `${L}，${S.wx}克${lord.wx}，它压着主人。` : `${L}，同是${S.wx}，合得来。`;
+    return a + (c.yuan ? `${c.gongName}也归它管，叫入垣。` : '');
+  }
+  function li2(N) {
+    var n = N.S.n, x = N.c.xiuText, k = N.m.code, after = N.r != null && E2.t > (N.r + N.d) / 2;
+    if (E2.free != null) return `${n}移到${x}，在${N.c.gongName}。`;
+    if (k === 'still') return `${n}停在${x}，一日走不到${Math.ceil(Math.abs(N.v) * 60) || 1}′，再过去就${after ? '转回顺行' : '要倒退'}。`;
+    if (k === 'retro') return `${n}倒着走，一日退${perDay(N.v)}，走过的宿度又走一遍。`;
+    if (k === 'slow') return `${n}走得慢，一日${perDay(N.v)}，不到平日的一半。`;
+    if (k === 'fast') return `${n}走得快，一日${perDay(N.v)}，过了平日的数。`;
+    return `${n}照常往前走，一日${perDay(N.v)}。`;
   }
 
-  function setBirthProfile(prof, persist) {
-    birthState.profile = Object.assign({}, prof);
-    birthState.chart = QZ.chart(birthState.profile);
-    birthState.scan = NATAL.scanPastTenYears(birthState.chart, CURRENT_YEAR);
-    birthState.futureScan = NATAL.scanFutureYears(birthState.chart, CURRENT_YEAR, 5);
-    if (persist) {
-      try {
-        var when = `${prof.y}-${pad2(prof.mo)}-${pad2(prof.d)}T${pad2(prof.h)}:${pad2(prof.mi)}`;
-        var old = JSON.parse(localStorage.getItem('mingbu.birth.v1') || '{}') || {};
-        var next = Object.assign({}, old, {
-          when: when, tz: prof.tz, dst: !!prof.dst, lat: prof.lat, lon: prof.lon, city: prof.city
-        });
-        if (typeof prof.male === 'boolean') next.male = prof.male;
-        else if (typeof old.male === 'boolean') next.male = old.male;
-        localStorage.setItem('mingbu.birth.v1', JSON.stringify(next));
-      } catch (e) {}
-    }
-    renderBirthStrip();
+  function paint2() {
+    var N = snap2(), c = N.c, x = c.xiu.i, free = E2.free != null, word = MOVE[N.m.code];
+    var a = U.pt(N.lon, E2.bead), p0 = U.pt(N.lon, E2.bead + 18), p1 = U.pt(N.lon, E2.r[0] + 5);
+    $('bead2').setAttribute('transform', `translate(${f1(a[0])},${f1(a[1])})`);
+    ['x1', 'y1', 'x2', 'y2'].forEach(function (k, i) { $('pin2').setAttribute(k, f1((i < 2 ? p0 : p1)[i % 2])); });
+    $('rng2').value = Math.round(E2.t * 1000);
+    $('day2').innerHTML = free ? '<button type="button" class="yl-link" id="back2">回到实历</button>' : LOGIC.fmtUTCDate(N.utc, 8);
+    if (free) $('back2').onclick = function () { E2.free = null; paint2(); };
+    CTRL.querySelectorAll('.mk').forEach(function (b) { b.classList.toggle('on', !free && Math.abs(+b.dataset.t2 - E2.t) < .012); });
+    $('hub2').innerHTML = `<text class="fine" x="${C}" y="${C - 30}">${c.gongName}</text><text class="big" x="${C}" y="${C}">${c.xiuText}</text>` +
+      `<text class="fine" x="${C}" y="${C + 30}">${free ? '主人 ' + QZ.STAR[c.xiuInfo.lord].n : word + ' · 一日' + (N.v < 0 ? '退' : '') + perDay(N.v)}</text>`;
+
+    skyDome.setState({
+      mode: 'ecliptic', utc: N.utc, sun: null, targetLon: N.lon, activeXiu: x, highlightXius: [x],
+      planets: [{ id: E2.id, label: N.S.n + (!free && /still|retro/.test(N.m.code) ? ' ' + word : ''), wx: N.S.wx, lon: N.lon, lat: 0, haloScale: free ? 1.2 : N.m.haloScale }]
+    });
+    tether = { selector: '#bead2 .g', xiuIdx: x, planetId: E2.id };
+    CAP.innerHTML = `${c.xiuInfo.full} <small>距星${SKY_DATA.mansions[x].juName}</small>`;
+
+    var ringKey = x + ',' + c.gong.zhi + ',' + Math.floor(N.utc / 864e6);
+    if ($('ring2').dataset.k !== ringKey) { $('ring2').dataset.k = ringKey; $('ring2').innerHTML = U.rings({ utc: N.utc, r: E2.r, key: c.gong.zhi, on: onMap(x) }); }
+
+    var key = [E2.id, x, c.gong.zhi, free, li2(N)].join();
+    if (key === E2.key) return;
+    E2.key = key;
+    var v = c.verse, cl = CHANDU.quotes.chiliu, lord = QZ.STAR[c.xiuInfo.lord];
+    setRead('023/' + (v ? '#' + v.id : ''));
+    NOTE.innerHTML = U.head(`${N.S.n}缠${c.xiuInfo.full}`, [['宿度', c.xiuText], ['在', c.gongName], free ? ['主人', lord.n] : ['行度', word]]) +
+      U.sec('理', `<p>${li2(N)}${rel2(N.S, c)}</p>`) +
+      U.sec('象', `<p>${free ? U.wu(N.S.wx, lord.wx) + '。' : X2[E2.id][N.m.code]}</p>`) +
+      U.sec('原文', (v ? U.quote({ t: '星曜缠度歌' + (v.tag ? ' · ' + v.tag : ''), href: '/guji/xing-ping-hui-hai/023/#' + v.id, text: v.v }) : '') +
+        `<p class="s">〔迟留总诀〕${esc(cl.zongjue)} <a href="/guji/xing-ping-hui-hai/${cl.pian}/#${cl.zongjueAnchor}">《星平会海 · ${esc(cl.title)}》</a></p>`);
   }
 
-  function renderBirthStrip() {
-    var p = birthState.profile, c = birthState.chart;
-    if (!p || !c) return;
-    $('birthSummary').innerHTML = `
-      <div class="meta">
-        <span>生辰<b>${esc(p.name ? p.name + ' · ' : '')}${p.y}-${pad2(p.mo)}-${pad2(p.d)} ${pad2(p.h)}:${pad2(p.mi)} ${esc(p.city || '')}</b></span>
-        <span>命宫<b class="tag-jin">${QZ.ZHI[c.ming.zhi]}宫${QZ.CI[c.ming.zhi]}</b></span>
-        <span>命主<b>${QZ.STAR[c.mingZhu].n}</b></span>
-        <span>命度<b>${QZ.xiuText(c.ming.xiu, c.ming.xdeg)}</b></span>
-      </div>
-      <div class="yl-ctrl-row" style="justify-content:flex-end">
-        <button type="button" class="yl-chip${birthState.formOpen ? ' on' : ''}" id="ylEditBirthBtn">${birthState.formOpen ? '收起生辰' : '更换 / 输入我的生辰'}</button>
-      </div>`;
-    $('birthForm').hidden = !birthState.formOpen;
-    $('ylBirthWhen').value = `${p.y}-${pad2(p.mo)}-${pad2(p.d)}T${pad2(p.h)}:${pad2(p.mi)}`;
-    if (CITIES && $('ylBirthCity').options.length) {
-      var hasCity = CITIES.LIST.some(function (x) { return x[0] === p.city; });
-      if (hasCity) $('ylBirthCity').value = p.city;
+  /* =========================================================
+     三、晨见夕伏
+     盘是一夜：左边黄昏，顶上子夜，右边天明。拨时辰看它隐现，拖日子看它离太阳多远。
+     ========================================================= */
+  var E3 = { k: 'venus', day: 0, h: 19.35, key: '', R: 158, obs: { lat: 39.9, lon: 116.4, tz: 8, name: '北京' } };
+  var H0 = 16.5, H1 = 32.5;
+  var E3_AT = {   // [天数, 时刻, 记号]
+    venus: [[0, 19.45, '夕见'], [70, 17.8, '伏'], [100, 29.8, '晨见']],
+    mercury: [[0, 20.15, '夕见'], [28, 19.6, '伏'], [48, 28.4, '晨见']]
+  };
+  var X3 = {
+    jin: { evening: '太白挂在西天，收工的人一抬头就看见。名声在后半场，别人散了它还亮着。', morning: '天没亮它先上来，赶早的人照着它出门。走在头里，有人跟。',
+      hidden: '剑收进鞘里，锋还在，只是不露。手里有的东西暂时拿不出来。', combust: '金子掉进炉口，跟火一个颜色，分不出来。这一段，做了也不显。' },
+    shui: { evening: '傍晚池面还剩一点亮，转眼就暗。消息到得晚，留得短。', morning: '草尖上的露水，太阳一高就没了。赶早听到的消息，要赶早用。',
+      hidden: '水渗进地里，面上是干的。事在底下走，外头看不见。', combust: '水浇在热铁上，一声响，成了汽。话没落地就散了。' }
+  };
+  function hAng(h) { return (215 - clamp((h - H0) / (H1 - H0), 0, 1) * 250) * Math.PI / 180; }
+  function hPt(h, r) { var a = hAng(h); return [C + r * Math.cos(a), C - r * Math.sin(a)]; }
+  function hArc(a, b, r) { var p = hPt(a, r), q = hPt(b, r); return `M${f1(p[0])} ${f1(p[1])}A${r} ${r} 0 ${(b - a) / (H1 - H0) * 250 > 180 ? 1 : 0} 1 ${f1(q[0])} ${f1(q[1])}`; }
+  function hOf(p) {
+    var rel = mod(215 - Math.atan2(C - p[1], p[0] - C) * 180 / Math.PI, 360);
+    return H0 + clamp((rel > 305 ? 0 : rel) / 250, 0, 1) * (H1 - H0);
+  }
+
+  function open3() {
+    var P = LOGIC.INNER_PRESETS[E3.k], S = QZ.STAR[P.id];
+    E3.key = '';
+    CTRL.innerHTML = `<div class="yl-row"><div class="yl-seg"><button type="button" data-k3="venus">金星</button><button type="button" data-k3="mercury">水星</button></div>
+      <span class="yl-day push" id="day3"></span></div>
+      <div class="yl-track"><input type="range" id="rng3" min="${P.dayMin}" max="${P.dayMax}" step="1" aria-label="日子">${E3_AT[E3.k].map(function (m) {
+        return mark((m[0] - P.dayMin) / (P.dayMax - P.dayMin), m[2], `data-d3="${m[0]}" data-h3="${m[1]}"`); }).join('')}</div>`;
+    press(CTRL, 'data-k3', E3.k);
+    CTRL.querySelectorAll('[data-k3]').forEach(function (b) { b.onclick = function () { E3.k = b.dataset.k3; E3.day = 0; E3.h = E3.k === 'venus' ? 19.45 : 20.15; open3(); }; });
+    CTRL.querySelectorAll('[data-d3]').forEach(function (b) { b.onclick = function () { E3.day = +b.dataset.d3; E3.h = +b.dataset.h3; paint3(); }; });
+    $('rng3').oninput = function () { E3.day = +this.value; paint3(); };
+
+    var dial = [[17, '17'], [19, '19'], [21, '21'], [24, '子夜'], [27, '3'], [29, '5'], [31.5, '7:30']].map(function (m) {
+      var a = hPt(m[0], E3.R - 6), b = hPt(m[0], E3.R + 6), t = hPt(m[0], E3.R + 24);
+      return `<path class="tick" d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}"/><text class="fine" x="${f1(t[0])}" y="${f1(t[1])}">${m[1]}</text>`;
+    }).join('');
+    STAGE.innerHTML = `<svg class="yl-disc" viewBox="0 0 420 420" role="group" aria-label="一夜的时辰">
+      <path class="cr" d="${hArc(H0, H1, E3.R)}"/><path class="dusk" d="${hArc(H0, 20.5, E3.R)}"/><path class="dusk" d="${hArc(28, H1, E3.R)}"/>${dial}
+      <circle class="cr" cx="${C}" cy="${C}" r="104"/><g id="hub3"></g><path class="tick" d="M110 358H310"/>
+      <g class="st sm" transform="translate(${C},358)"><circle class="body" r="14"/><text class="g wh">日</text></g>
+      ${U.star({ id: P.id, x: C, y: 358, r: 14, cls: 'sm key', attr: 'id="pl3"' })}<text class="fine" id="gap3" x="${C}" y="388"></text>
+      <line class="pin" id="pin3"/><g class="st" id="knob3" tabindex="0" role="slider" aria-label="时辰" aria-valuemin="16.5" aria-valuemax="32.5"><circle class="hit" r="30"/><circle class="body" r="11"/><circle class="dot" r="4"/></g>
+      <text class="tip" x="0" y="410">拨动时辰</text></svg>`;
+    var svg = STAGE.firstChild, knob = $('knob3');
+    U.draggable(knob, svg, { move: function (p) { E3.h = hOf(p); paint3(); } });
+    knob.onkeydown = function (e) { var d = /Right|Up/.test(e.key) ? .25 : /Left|Down/.test(e.key) ? -.25 : 0; if (d) { E3.h = clamp(E3.h + d, H0, H1); paint3(); e.preventDefault(); } };
+    svg.addEventListener('click', function (e) { var p = U.svgAt(svg, e), d = Math.hypot(p[0] - C, p[1] - C); if (d > 112 && d < 206 && p[1] < 330 && !e.target.closest('#knob3')) { E3.h = hOf(p); paint3(); } });
+    paint3();
+  }
+
+  function deg(v) { return Math.abs(v).toFixed(0) + '°'; }
+  function paint3() {
+    var V = LOGIC.evalVisibility(E3.k, E3.day, E3.h, E3.obs), P = V.preset, S = QZ.STAR[P.id], k = V.classical.code;
+    var time = LOGIC.fmtLocalTime(E3.h), when = V.skyPhase.split(/ [·/] /)[0], e = V.elong.toFixed(1) + '°';
+    var name = k === 'evening' ? '夕见' : k === 'morning' ? (V.sameGong && P.id === 'jin' ? '晨见 · 金星映日' : '晨见') : k === 'hidden' ? '伏' : '合日';
+    var a = hPt(E3.h, E3.R), b = hPt(E3.h, 104);
+    $('knob3').setAttribute('transform', `translate(${f1(a[0])},${f1(a[1])})`);
+    $('knob3').setAttribute('aria-valuenow', E3.h.toFixed(2)); $('knob3').setAttribute('aria-valuetext', time);
+    ['x1', 'y1', 'x2', 'y2'].forEach(function (q, i) { $('pin3').setAttribute(q, f1((i < 2 ? b : a)[i % 2])); });
+    // 日在当中，星在日东画左、在日西画右，与天幕、与盘同向
+    $('pl3').setAttribute('transform', `translate(${f1(C - clamp(V.dLon, -50, 50) * 1.9)},358)`);
+    $('gap3').textContent = '离日' + e;
+    $('hub3').innerHTML = `<text class="fine" x="${C}" y="${C - 44}">${when}</text><text class="huge" x="${C}" y="${C - 10}">${time}</text>` +
+      `<text class="big" x="${C}" y="${C + 28}">${name.split(' ')[0]}</text><text class="fine" x="${C}" y="${C + 56}">${V.planet.alt > 0 ? '星高' + deg(V.planet.alt) : '星在地平下'}</text>`;
+    $('rng3').value = E3.day;
+    $('day3').textContent = LOGIC.fmtUTCDate(V.utc, E3.obs.tz);
+    CTRL.querySelectorAll('.mk').forEach(function (m) { m.classList.toggle('on', +m.dataset.d3 === E3.day); });
+
+    skyDome.setState({
+      mode: 'horizon', utc: V.utc, obs: E3.obs, targetAz: E3.h < 21.5 || E3.h > 26.5 ? V.sun.az : 180,
+      activeXiu: V.planet.xiu.i, highlightXius: [V.planet.xiu.i, V.sun.xiu.i], sun: V.sun,
+      planets: [{ id: P.id, label: S.n, wx: S.wx, az: V.planet.az, alt: V.planet.alt, opacity: V.planet.alt > -.5 ? Math.max(.08, V.visScore) : 0,
+        haloScale: .9 + V.visScore * .45, coreR: P.id === 'jin' ? 4.2 : 3.2 }]
+    });
+    tether = V.visScore > .12 ? { selector: '#pl3 .g', xiuIdx: V.planet.xiu.i, planetId: P.id } : null;
+    CAP.innerHTML = `${when} <small>${E3.obs.name} ${time}</small>`;
+
+    var see = V.planet.alt <= -.5 ? '此刻它在地平线下。' : V.sun.alt > 2 ? '此刻天光盖着，看不见。'
+      : V.visScore > .45 ? `此刻高${deg(V.planet.alt)}，看得清。` : V.visScore > .12 ? `此刻高${deg(V.planet.alt)}，贴着余晖，要找才看得见。` : '此刻被余晖吞着。';
+    var li = k === 'evening' ? `${S.n}在太阳东边${e}，日落之后还留在西天。` : k === 'morning' ? `${S.n}在太阳西边${e}，天没亮先从东边升起。${V.sameGong && P.id === 'jin' ? '又与太阳同宫，叫金星映日。' : ''}`
+      : k === 'hidden' ? `${S.n}离太阳${e}，不足${P.hideDeg}°，天黑了也看不见，叫伏。` : `${S.n}离太阳只有${e}，同升同落，全在日光里。`;
+    var key = [P.id, k, li, see].join();
+    if (key === E3.key) return;
+    E3.key = key;
+    NOTE.innerHTML = U.head(S.n + name, [[S.n, V.planet.xiuText], ['太阳', V.sun.xiuText]]) +
+      U.sec('理', `<p>${li}${see}</p>`) + U.sec('象', `<p>${X3[P.id][k]}</p>`) + U.sec('原文', U.quote(U.fromData(CHANDU.quotes.chenxi)));
+  }
+
+  /* =========================================================
+     生辰：断年、证事共用。八字页排过的人自动带过来；没有就用示例，写明是示例
+     ========================================================= */
+  var CUR = Math.max(2026, new Date().getFullYear());
+  var B = { p: null, chart: null, scan: null, future: null, open: false, sample: false };
+
+  function loadProfile() {
+    var r = U.load('mingbu.birth.v1'), m = r.when && /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(r.when);
+    if (m && +m[1] >= 1920 && +m[1] <= 2022) {
+      var p = { name: r.name || '', y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5], tz: r.tz != null ? +r.tz : 8, dst: !!r.dst,
+        lat: r.lat != null ? +r.lat : 39.9, lon: r.lon != null ? +r.lon : 116.4, city: r.city || '北京', luoji: 'qing' };
+      if (typeof r.male === 'boolean') p.male = r.male;
+      return p;
     }
+    return sampleOf(0);
+  }
+  function sampleOf(i) { return Object.assign({}, NATAL.SAMPLE_PROFILES[i], { sample: true }); }
+
+  function whenOf(p) { return `${p.y}-${pad2(p.mo)}-${pad2(p.d)}T${pad2(p.h)}:${pad2(p.mi)}`; }
+  function setBirth(p, persist) {
+    B.p = p; B.chart = QZ.chart(p);
+    B.scan = NATAL.scanPastTenYears(B.chart, CUR); B.future = NATAL.scanFutureYears(B.chart, CUR, 5);
+    if (persist) {   // 与命部各页同一份；换了时刻就是换了人，名字和「此刻」不跟着留
+      var old = U.load('mingbu.birth.v1'), when = whenOf(p);
+      if (old.when !== when) { delete old.name; delete old.now; }
+      Object.assign(old, { when: when, tz: p.tz, dst: !!p.dst, lat: p.lat, lon: p.lon, city: p.city });
+      if (typeof p.male === 'boolean') old.male = p.male;
+      U.save('mingbu.birth.v1', old);
+    }
+    birthLine();
+  }
+  function birthLine() {
+    var p = B.p, c = B.chart;
+    $('birthSummary').innerHTML = `<span><span class="who">${p.sample ? '示例' : esc(p.name || '')}</span> <b>${whenOf(p).replace('T', ' ')}</b> ${esc(p.city || '')}</span>` +
+      `<span class="more">命宫 <b>${QZ.ZHI[c.ming.zhi]}宫</b></span><span class="more">命主 <b>${QZ.STAR[c.mingZhu].n}</b></span><span class="more">命度 <b>${QZ.xiuText(c.ming.xiu, c.ming.xdeg)}</b></span>` +
+      `<button type="button" class="yl-link push" id="swap" aria-expanded="${B.open}">换生辰</button>`;
+    $('birthForm').hidden = !B.open;
+    $('ylBirthWhen').value = whenOf(p);
+    if (CITIES && CITIES.byName(p.city)) $('ylBirthCity').value = p.city;
     $('ylBirthLuoji').value = p.luoji || 'qing';
     $('ylBirthDst').checked = !!p.dst;
-
-    $('ylEditBirthBtn').onclick = function () {
-      birthState.formOpen = !birthState.formOpen;
-      renderBirthStrip();
-    };
+    $('swap').onclick = function () { B.open = !B.open; birthLine(); };
   }
-
-  if (CITIES && $('ylBirthCity')) {
-    CITIES.mount($('ylBirthCity'));
-  }
-
+  if (CITIES) CITIES.mount($('ylBirthCity'));
   $('birthForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec($('ylBirthWhen').value);
-    if (!m) return;
-    var cityName = $('ylBirthCity').value;
-    var cObj = CITIES ? CITIES.byName(cityName) : null;
-    var prof = {
-      name: '我的生辰',
-      y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5],
-      city: cObj ? cObj[0] : (birthState.profile.city || '北京'),
-      lon: cObj ? cObj[1] : (birthState.profile.lon || 116.4),
-      lat: cObj ? cObj[2] : (birthState.profile.lat || 39.9),
-      tz: cObj ? cObj[3] : (birthState.profile.tz || 8),
-      dst: $('ylBirthDst').checked,
-      luoji: $('ylBirthLuoji').value
-    };
-    if (birthState.profile && typeof birthState.profile.male === 'boolean') {
-      prof.male = birthState.profile.male;
-    }
-    birthState.formOpen = false;
-    setBirthProfile(prof, true);
-    renderCurrentPhase();
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec($('ylBirthWhen').value); if (!m) return;
+    var c = CITIES && CITIES.byName($('ylBirthCity').value), o = B.p;
+    var p = { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5], city: c ? c[0] : o.city || '北京', lon: c ? c[1] : o.lon, lat: c ? c[2] : o.lat, tz: c ? c[3] : o.tz,
+      dst: $('ylBirthDst').checked, luoji: $('ylBirthLuoji').value };
+    if (typeof o.male === 'boolean' && !o.sample) p.male = o.male;
+    if (!o.sample && whenOf(o) === whenOf(p)) p.name = o.name;
+    B.open = false; setBirth(p, true); render();
   });
-
-  $('birthForm').querySelectorAll('[data-sample]').forEach(function (btn) {
-    btn.onclick = function () {
-      var idx = +btn.dataset.sample;
-      birthState.formOpen = false;
-      setBirthProfile(NATAL.SAMPLE_PROFILES[idx], false);
-      renderCurrentPhase();
-    };
+  $('birthForm').querySelectorAll('[data-sample]').forEach(function (b) {
+    b.onclick = function () { B.open = false; setBirth(sampleOf(+b.dataset.sample), false); render(); };
   });
-  $('ylBirthCancel').onclick = function () {
-    birthState.formOpen = false;
-    renderBirthStrip();
-  };
+  $('ylBirthCancel').onclick = function () { B.open = false; birthLine(); };
 
-  // 为 Phase 2 与 Phase 3 提供统一宿主桥接
-  var phaseHost = {
-    getChart: function () { return birthState.chart; },
-    getScan: function () { return birthState.scan; },
-    getFutureScan: function () { return birthState.futureScan; },
-    getCurrentYear: function () { return CURRENT_YEAR; },
-    skyDome: skyDome,
-    stageEl: $('paperStage'),
-    ctrlEl: $('paperControls'),
-    noteEl: $('paperNote'),
-    setSkyCaption: function (html) { $('skyCaption').innerHTML = html; },
-    setActiveTether: function (obj) { activeTether = obj; drawTether(); },
+  var host = {
+    getChart: function () { return B.chart; }, getScan: function () { return B.scan; }, getFutureScan: function () { return B.future; }, getCurrentYear: function () { return CUR; },
+    skyDome: skyDome, stageEl: STAGE, ctrlEl: CTRL, noteEl: NOTE,
+    setSkyCaption: function (html) { CAP.innerHTML = html; },
+    setActiveTether: function (t) { tether = t; },
     bindHoverTether: bindHoverTether
   };
-  var blindUI = window.QZ_BLIND_UI ? window.QZ_BLIND_UI(phaseHost) : null;
-  var retroUI = window.QZ_RETRO_UI ? window.QZ_RETRO_UI(phaseHost) : null;
+  var blindUI = window.QZ_BLIND_UI(host), retroUI = window.QZ_RETRO_UI(host);
 
-  /* ================ 实验与三阶切换 ================ */
-  function switchExp(name) {
-    state.exp = name;
-    state.hoverTarget = null;
+  /* ================ 三个阶段、三题的切换 ================ */
+  function render() {
+    hover = null; tether = null;
     skyDome.setState({ hoverXiu: -1 });
-    document.querySelectorAll('#expTabs .yl-exp-tab').forEach(function (b) {
-      var on = b.dataset.exp === name;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
-
-    if (name === 'tongguan') {
-      state.exp1.medPos = state.exp1.medInPlace
-        ? { x: EXP1_LAYOUT.medHome.x, y: EXP1_LAYOUT.medHome.y }
-        : { x: EXP1_LAYOUT.medOut.x, y: EXP1_LAYOUT.medOut.y };
-      renderExp1();
-    } else if (name === 'chandu') {
-      state.exp2.lastXiu = -1;
-      renderExp2(false);
-    } else if (name === 'chenxi') {
-      renderExp3(false);
-    }
-
-    syncURL();
-  }
-
-  function renderCurrentPhase() {
-    state.hoverTarget = null;
-    skyDome.setState({ hoverXiu: -1 });
-    syncSkyForPhase(currentPhase);
-
-    $('expBar').hidden = currentPhase !== 'sandbox';
-    $('birthStrip').hidden = currentPhase === 'sandbox';
-    var isChartFirst = currentPhase === 'blind';
-    var innerEl = document.querySelector('.yl-paper-inner');
-    var wsEl = document.querySelector('.yl-workspace');
-    if (innerEl) innerEl.classList.toggle('is-chart-first', isChartFirst);
-    if (wsEl) wsEl.classList.toggle('is-chart-first', isChartFirst);
-
+    applySky(skyPref[skyGroup()] !== false);
+    var dan = phase === 'sandbox';
+    document.body.classList.toggle('deduce', !dan);
+    $('expBar').hidden = !dan; $('birthStrip').hidden = dan;
     document.querySelectorAll('[data-phase]').forEach(function (b) {
-      var on = b.dataset.phase === currentPhase;
-      b.classList.toggle('on', on);
-      if (on) b.setAttribute('aria-current', 'page');
-      else b.removeAttribute('aria-current');
+      var on = b.dataset.phase === phase; b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-
-    if (currentPhase === 'sandbox') {
-      switchExp(state.exp);
+    document.querySelectorAll('[data-exp]').forEach(function (b) { var on = b.dataset.exp === exp; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    if (dan) {
+      setRead(exp === 'tongguan' ? '056/' : exp === 'chandu' ? '023/' : '055/');
+      (exp === 'tongguan' ? open1 : exp === 'chandu' ? open2 : open3)();
     } else {
-      if (!birthState.chart) setBirthProfile(loadInitialProfile(), false);
-      else renderBirthStrip();
-      if (currentPhase === 'blind' && blindUI) {
-        if (!fromUrl) $('scrollModeLink').href = '/guji/xing-ping-hui-hai/011/';
-        blindUI.render();
-      } else if (currentPhase === 'retro' && retroUI) {
-        if (!fromUrl) $('scrollModeLink').href = '/guji/xing-ping-hui-hai/012/';
-        retroUI.render();
-      }
-      syncURL();
+      if (!B.chart) setBirth(loadProfile(), false);
+      setRead(phase === 'blind' ? '011/' : '012/');
+      (phase === 'blind' ? blindUI : retroUI).render();
     }
-  }
-
-  function syncURL() {
     try {
       var u = new URL(location.href);
-      if (currentPhase === 'sandbox') {
-        u.searchParams.delete('phase');
-        u.searchParams.set('exp', state.exp);
-      } else {
-        u.searchParams.set('phase', currentPhase);
-        u.searchParams.delete('exp');
-      }
+      if (dan) { u.searchParams.delete('phase'); u.searchParams.set('exp', exp); } else { u.searchParams.set('phase', phase); u.searchParams.delete('exp'); }
       history.replaceState(null, '', u.pathname + u.search);
     } catch (e) {}
   }
+  $('expTabs').onclick = function (e) { var b = e.target.closest('[data-exp]'); if (b && b.dataset.exp !== exp) { exp = b.dataset.exp; render(); } };
+  document.querySelectorAll('[data-phase]').forEach(function (b) { b.onclick = function () { if (b.dataset.phase !== phase) { phase = b.dataset.phase; render(); scrollTo(0, 0); } }; });
 
-  $('expTabs').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.yl-exp-tab[data-exp]');
-    if (b && b.dataset.exp !== state.exp) switchExp(b.dataset.exp);
-  });
-
-  document.querySelectorAll('[data-phase]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var p = btn.dataset.phase;
-      if (p && p !== currentPhase) {
-        currentPhase = p;
-        renderCurrentPhase();
-      }
-    });
-  });
-
-  // 启动天幕动画循环并渲染初始阶段
-  renderCurrentPhase();
-  // 首帧直接定格目标经度，避免初始进场大幅甩动
+  render();
+  // 头一帧直接停在该看的地方，不从别处甩过来
   skyDome.setState({ immediateLon: skyDome.state.targetLon, immediateAz: skyDome.state.targetAz });
   skyDome.start();
 })();
-
