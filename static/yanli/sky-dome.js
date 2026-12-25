@@ -229,6 +229,7 @@
     // 5. 二十八宿真实星官连线与距星锚点
     var hlSet = {};
     (st.highlightXius || []).forEach(function (idx) { hlSet[idx] = true; });
+    var names = [];      // 星官名先记着，等行星题名落定再写，免得叠在一处
     this.data.mansions.forEach(function (m, idx) {
       var isMain = idx === st.activeXiu || idx === st.hoverXiu;
       var isSub = !!hlSet[idx];
@@ -306,15 +307,16 @@
           ctx.arc(juPt[0], juPt[1], 6.5 + Math.sin(timeSec * 2.4) * 1.1, 0, Math.PI * 2);
           ctx.stroke();
         }
-        ctx.font = (isMain ? '600 14px ' : '400 12px ') + '"Noto Serif SC", "Songti SC", serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = isMain
-          ? (nv ? 'rgba(244,178,162,0.96)' : 'rgba(236,204,136,0.96)')
-          : isSub
-            ? (nv ? 'rgba(208,122,108,0.72)' : 'rgba(210,180,122,0.72)')
-            : (nv ? `rgba(164,86,78,${(0.36 * starFade).toFixed(3)})` : `rgba(156,172,196,${(0.38 * starFade).toFixed(3)})`);
-        var labelY = juPt[1] < 78 ? juPt[1] + (isMain ? 20 : 15) : juPt[1] - (isMain ? 13 : 9);
-        ctx.fillText(isMain ? m.name + ' · ' + m.juName : m.n, juPt[0], labelY);
+        names.push({
+          x: juPt[0], y: juPt[1], rank: isMain ? 0 : isSub ? 1 : 2,
+          text: isMain ? m.juName : m.n,      // 距星名里已带着宿名
+          font: (isMain ? '600 14px ' : '400 12px ') + '"Noto Serif SC", "Songti SC", serif',
+          fill: isMain
+            ? (nv ? 'rgba(244,178,162,0.96)' : 'rgba(236,204,136,0.96)')
+            : isSub
+              ? (nv ? 'rgba(208,122,108,0.72)' : 'rgba(210,180,122,0.72)')
+              : (nv ? `rgba(164,86,78,${(0.36 * starFade).toFixed(3)})` : `rgba(156,172,196,${(0.38 * starFade).toFixed(3)})`)
+        });
       }
     }, this);
 
@@ -322,7 +324,7 @@
     if (st.mode === 'horizon' && st.sun) {
       this._drawHorizonSun(ctx, w, h, st.sun, horizY, nv);
     }
-    this._drawPlanets(ctx, w, h, st, horizY, timeSec, nv);
+    this._drawXiuNames(ctx, w, names, this._drawPlanets(ctx, w, h, st, horizY, timeSec, nv));
 
     // 7. 底部极淡地平线山脊剪影与方位刻度
     this._drawHorizonSilhouette(ctx, w, h, st, horizY, nv);
@@ -450,6 +452,26 @@
     }
   };
 
+  // 星官名：要紧的先挑位置（下、上、右、左），四处都有字就写在原位；淡的那些，撞上便不写
+  SkyDome.prototype._drawXiuNames = function (ctx, w, names, taken) {
+    names.sort(function (a, b) { return a.rank - b.rank; }).forEach(function (n) {
+      ctx.font = n.font;
+      var tw = ctx.measureText(n.text).width, up = n.y - (n.rank ? 9 : 13), down = n.y + (n.rank ? 15 : 20);
+      var at = [[n.x - tw / 2, n.y < 78 ? down : up], [n.x - tw / 2, n.y < 78 ? up : down], [n.x + 14, n.y + 5], [n.x - 14 - tw, n.y + 5]];
+      if (n.rank === 2) at.length = 1;
+      var free = at.filter(function (p) {
+        return p[0] > 4 && p[0] + tw < w - 4 && p[1] > 58 && !taken.some(function (b) {
+          return p[0] < b[2] + 3 && p[0] + tw > b[0] - 3 && p[1] - 12 < b[3] && p[1] + 3 > b[1];
+        });
+      })[0];
+      if (!free) { if (n.rank === 2) return; free = at[0]; }
+      taken.push([free[0], free[1] - 12, free[0] + tw, free[1] + 3]);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = n.fill;
+      ctx.fillText(n.text, free[0], free[1]);
+    });
+  };
+
   SkyDome.prototype._drawPlanets = function (ctx, w, h, st, horizY, timeSec, nv) {
     this.planetScreen = {};
     var self = this;
@@ -460,7 +482,7 @@
       return { pl: pl, pt: pt };
     });
     // 若窄屏下多颗行星相邻过近，自动上下错开标注，避免重叠
-    var placedLabels = [];
+    var placedLabels = [], taken = [];
     items.forEach(function (item) {
       var pl = item.pl, pt = item.pt;
       var vis = pt[2] && (st.mode !== 'horizon' || pt[1] <= horizY + 3);
@@ -504,6 +526,7 @@
       ctx.beginPath();
       ctx.arc(pt[0], pt[1], pl.coreR || 3.4, 0, Math.PI * 2);
       ctx.fill();
+      taken.push([pt[0] - 7, pt[1] - 7, pt[0] + 7, pt[1] + 7]);
 
       // 行星题名（自动错开邻近标签）
       if (pl.label && opacity > 0.12) {
@@ -520,8 +543,11 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(opacity + 0.15, 0, 0.96).toFixed(3)})`;
         ctx.fillText(text, pt[0], ly);
+        var half = ctx.measureText(text).width / 2;
+        taken.push([pt[0] - half, ly - 12, pt[0] + half, ly + 3]);
       }
     });
+    return taken;
   };
 
   SkyDome.prototype._drawHorizonSilhouette = function (ctx, w, h, st, horizY, nv) {

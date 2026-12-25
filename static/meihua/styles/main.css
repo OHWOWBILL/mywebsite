@@ -112,7 +112,8 @@
   .pan, .pan.pair { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
   .mk { left: calc(100% + 6px); }
   .gua-card { display: block; }
-  .gua-name { width: 100%; padding-bottom: 2px; }
+  .gua-name { position: relative; width: 100%; padding-bottom: 2px; }
+  .gua-name::after { content: ""; position: absolute; inset: -12px 0 0; }
   .gua-name > i { flex-basis: 18px; font-size: 12px; }
   .matched-name { font-size: 20px; letter-spacing: 0; }
   .matched-name small { font-size: 12px; margin-right: 2px; }
@@ -132,7 +133,7 @@
   .pan.pair { --h: 6px; --p: 12px; --cut: 14px; --mk: 9px; }
   .side { position: relative; grid-row: auto; grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
   .side.on::after { content: ""; position: absolute; left: -8px; top: 7px; width: 2px; height: 16px; background: var(--zi-2); }
-  .mh .side input.nm[type=text] { flex: 1; min-height: 0; font-size: 16px; line-height: 30px; color: var(--muted); }
+  .mh .side input.nm[type=text] { flex: 1; min-height: 0; margin: -5px 0; font-size: 16px; line-height: 40px; color: var(--muted); }
   .mh .side.on input.nm[type=text] { color: var(--fg); }
   .side b { font-size: 16px; }
   .pair .matched-name { font-size: 16px; }

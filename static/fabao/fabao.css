@@ -40,7 +40,7 @@
   --fg:     #EDEBF2;   /* 月白 */
   --fg-2:   #CFCAD9;
   --muted:  #A39DB0;   /* 雾 */
-  --faint:  #9089A0;   /* 淡：注脚（紫夜底 5.5:1；卡片、内凹底上也过 WCAG AA 的 4.5:1） */
+  --faint:  #968FA6;   /* 淡：注脚（紫夜底 5.9:1；叠在选中的亮底、日柱的紫底上也过 WCAG AA 的 4.5:1） */
   --zi:     #7A5BC0;   /* 紫府：主按钮、印 */
   --zi-2:   #A994E0;   /* 紫，夜底写字、当前项的线 */
   --jin:    #D9AE4E;   /* 金：一屏一处 */
@@ -109,7 +109,7 @@ html:not(.is-owner) .owner-only { display: none !important; }
   border-bottom: 1px solid var(--rule);
 }
 .fb-back {
-  display: inline-flex; align-items: baseline; gap: 10px; flex-shrink: 0;
+  display: inline-flex; align-items: baseline; gap: 10px; flex-shrink: 0; padding: 6px 0;
   text-decoration: none; color: var(--fg); white-space: nowrap;
 }
 .fb-back .mark { font-family: var(--font-mark); font-weight: 800; font-stretch: 125%; font-size: 14px; }
@@ -260,7 +260,7 @@ html:not(.is-owner) .owner-only { display: none !important; }
 .fb-seg button.on { background: var(--rule-2); color: var(--fg); }
 .fb-seg .badge {
   display: inline-block; margin-left: 4px; min-width: 18px; padding: 0 4px;
-  border-radius: var(--r-xs); background: var(--zhu); color: #fff; font-size: 12px; line-height: 18px;
+  border-radius: var(--r-xs); background: var(--zhu); color: var(--bg); font-size: 12px; font-weight: 600; line-height: 18px;
 }
 
 .fb-input, .fb-main input:not([type=checkbox]):not([type=radio]), .fb-main textarea, .fb-main select {
@@ -408,6 +408,9 @@ html:not(.is-owner) .owner-only { display: none !important; }
   .fb-now-ctrl { min-width: 0; }
   .fb-key { font-size: 16px; }
   .fb-btn, .fb-seg button, .fb-chip span { min-height: 40px; }
+  .fb-wen { row-gap: 16px; }
+  .fb-wen a { position: relative; }
+  .fb-wen a::after { content: ""; position: absolute; inset: -8px 0; }
   .fb-birth input[type=datetime-local] { flex: 1 1 60%; width: auto; }
   .fb-birth input[type=text], .fb-birth input[type=time], .fb-birth select, .fb-birth .qj-cq { flex: 1 1 8em; max-width: none; }
   .fb-birth .qj-cq input { width: 100%; }

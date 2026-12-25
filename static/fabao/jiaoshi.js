@@ -204,7 +204,8 @@
     // 两盘比表：不同的行写亮，相同的退后；底色一概不铺
     '.js-cmp{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}.js-cmp th,.js-cmp td{padding:4px 12px 4px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;color:var(--fg)}',
     '.js-cmp th{font-family:var(--font-title);font-weight:400;color:var(--muted);white-space:nowrap}.js-cmp tr.same>*{color:var(--faint)}.js-cmp tr.same:has(button)>*{color:var(--fg-2)}.js-cmp tr:has(button)>*{padding-top:0;padding-bottom:0;vertical-align:middle}',
-    '.js-cmp td.ch>b{color:var(--jin)}',
+    '.js-cmp td.ch>b{color:var(--jin)}.js-cmp small{font-size:12px}',
+    '@media (max-width:860px){.js-x{width:40px;height:40px}.js-chg summary,.js-ev summary{min-height:40px}}',
     '@media (max-width:720px){.js-shi{grid-template-columns:repeat(7,minmax(0,1fr))}.js-chip{grid-auto-flow:row;justify-items:center;min-height:44px}',
     '.js-two{grid-template-columns:minmax(0,1fr)}.js-rg{margin-right:0}.js-pick>.js-rg:has(input),.js-add2>.js-rg{flex:1 1 40%;min-width:0}.js-rg input{flex:1;width:0;min-width:0}',
     '.js-cmp th[title]{padding-right:8px;writing-mode:vertical-rl;font-size:12px}.js-cmp td,.js-cmp th{padding-right:8px;white-space:normal;word-break:keep-all}.js-cmp td:nth-child(3):nth-last-child(n+3){white-space:nowrap}.js-cmp td .fb-btn{padding:0 4px;white-space:nowrap}}'

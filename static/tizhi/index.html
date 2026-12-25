@@ -19,7 +19,7 @@
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=13">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=14">
   <style>
 /* 体质辨识 · 作答、九型转化分、各型调养（外框、一叶盘的版面见 /fabao/fabao.css） */
 /* 判定程度：否 → 倾向是 / 基本是 → 是，一种紫由暗到亮（深底上已核过：单色相、亮度单调、最暗一级对卡片底 2.4:1） */
@@ -193,6 +193,9 @@ details.tz-type > .tz-duo { margin-top: 0; padding: 0 16px 16px; }
   .tz-trend, .tz-hlist { font-size: 14px; }
   .tz-hlist .go { padding: 8px 0 8px 8px; }
   .tz-hlist .x { width: 44px; }
+  .tz-row { min-height: 40px; }
+  .tz-trend thead button { position: relative; }
+  .tz-trend thead button::after { content: ""; position: absolute; inset: -12px 0 -8px; }
 }
 @media (max-width: 760px) {
   .tz-axis, .tz-row { grid-template-columns: 36px minmax(0, 1fr) 98px; column-gap: 8px; }
@@ -254,7 +257,7 @@ details.tz-type > .tz-duo { margin-top: 0; padding: 0 16px 16px; }
 
 <script src="/yunqi/yunqi.js?v=1"></script>
 <script src="/tizhi/tizhi.js?v=2"></script>
-<script src="/fabao/fabao.js?v=33"></script>
+<script src="/fabao/fabao.js?v=34"></script>
 <script>
 (function () {
 'use strict';

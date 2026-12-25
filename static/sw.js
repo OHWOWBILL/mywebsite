@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-19703b42a6f7';
+const V = 'fb-634287ea984e';
 const PRE = [
   '/bazi/',
   '/changsheng/',
@@ -51,9 +51,9 @@ const PRE = [
   '/fabao/backup.js?v=2',
   '/fabao/cidian.js?v=1',
   '/fabao/cities.js?v=2',
-  '/fabao/fabao.css?v=13',
-  '/fabao/fabao.js?v=33',
-  '/fabao/jiaoshi.js?v=3',
+  '/fabao/fabao.css?v=14',
+  '/fabao/fabao.js?v=34',
+  '/fabao/jiaoshi.js?v=4',
   '/fabao/jieqi-se.js?v=1',
   '/fabao/kyureki.js?v=1',
   '/fabao/lunar.js?v=1',
@@ -113,13 +113,13 @@ const PRE = [
   '/meihua/data/yao.js',
   '/meihua/data/yao.js?v=3',
   '/meihua/js/app.js?v=11',
-  '/meihua/styles/main.css?v=9',
+  '/meihua/styles/main.css?v=10',
   '/qimen/core.js?v=5',
   '/qimen/jieqi.js?v=1',
   '/qizheng/qizheng.js?v=5',
   '/qizheng/qz-engine.js?v=1',
   '/qizheng/qz-lexicon.js?v=2',
-  '/qizheng/qz-perspective.css?v=2',
+  '/qizheng/qz-perspective.css?v=3',
   '/qizheng/qz-perspective.js?v=2',
   '/qizheng/qz-xiang.js?v=1',
   '/qizheng/wheel.css?v=2',
@@ -131,7 +131,7 @@ const PRE = [
   '/tianci/zi.json',
   '/tizhi/tizhi.js?v=2',
   '/tongcan/app.js?v=8',
-  '/tongcan/pan.css?v=6',
+  '/tongcan/pan.css?v=7',
   '/tongcan/pan.js?v=7',
   '/tongcan/tongcan.js?v=8',
   '/xingming/data/kangxi.js?v=1',

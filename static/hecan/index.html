@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
 <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/fabao/fabao.css?v=13">
+<link rel="stylesheet" href="/fabao/fabao.css?v=14">
 <link rel="stylesheet" href="/qizheng/wheel.css?v=2">
 <style>
 /* 星命合参 · 一叶两盘（外框见 /fabao/fabao.css，七政圆盘见 /qizheng/wheel.css） */
@@ -67,6 +67,7 @@
 .hc-bz .cang{display:grid;padding:2px 0 3px;line-height:17px}
 .hc-bz .cang b{font-weight:600;color:var(--wc)}
 .hc-bz .cang i{margin-left:3px;font-style:normal;font-size:12px}
+.hc-bz .cang .yu b{font-weight:400}
 .hc-bz .xy td{color:var(--fg-2)}
 .hc-bz .hit{color:var(--zhu)}
 /* 神煞：平时每柱一个数，点开看名目（与八字页共记一个开合） */
@@ -176,7 +177,8 @@
 .hc-card{margin-top:16px;padding:12px 16px}
 .hc-card h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-bottom:8px;font-family:var(--font-title);font-weight:600;font-size:16px;letter-spacing:.08em}
 .hc-card h3 small{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
-.hc-card h3 a{margin-left:auto;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);text-decoration:none}
+.hc-card h3 a{position:relative;margin-left:auto;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);text-decoration:none}
+.hc-card h3 a::after{content:"";position:absolute;inset:-10px 0}
 .hc-card h3 a:hover{color:var(--fg)}
 .hc-lr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .hc-lr>:first-child{padding-right:16px;border-right:1px solid var(--rule)} .hc-lr>:last-child{padding-left:16px}
@@ -223,8 +225,10 @@
   .hc-bz thead th{padding-bottom:2px;line-height:16px;vertical-align:top}
   .hc-bz thead small{display:block;margin:0}
   .hc-bz tr.gz td,.hc-bz .gz button{line-height:34px}
+  .hc-bz .gz button{position:relative} .hc-bz .gz button::after{content:"";position:absolute;inset:-3px 0}
   .hc-bz .cang{padding:1px 0;line-height:16px}
   .hc-g{line-height:24px}
+  #shaBox summary{line-height:40px}
   #shaBox summary .lab{white-space:nowrap}
   #shaBox summary .lab::after{margin-left:1px;font-size:14px}
   .hc-g .sha{padding-bottom:4px;line-height:18px}
@@ -342,7 +346,7 @@
 <script src="/hecan/hecan.js?v=2"></script>
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=33"></script>
+<script src="/fabao/fabao.js?v=34"></script>
 <script>
 (function () {
 'use strict';
@@ -472,7 +476,7 @@ function renderBazi() {
     row('十神', (c, i) => `<span class="ss${i === 2 ? ' zhu' : ''}">${i === 2 ? '日主' : c.ganSS}</span>`) +
     row('天干', c => `<span class="wx-${GAN_WX[c.gan]}">${GAN[c.gan]}</span>`, 'gz') +
     row('地支', c => `<button type="button" class="wx-${ZHI_WX[c.zhi]}${foc === c.zhi ? ' on' : ''}" data-z="${c.zhi}" aria-label="${ZHI[c.zhi]}，看星盘${ZHI[c.zhi]}宫">${ZHI[c.zhi]}</button>`, 'gz') +
-    row('藏干', c => `<div class="cang">${c.cang.map(g => `<span class="wx-${GAN_WX[g.gan]}"><b>${g.name}</b><i>${B.SS_SHORT[g.ss]}</i></span>`).join('')}</div>`) +
+    row('藏干', c => `<div class="cang">${c.cang.map((g, j) => `<span class="wx-${GAN_WX[g.gan]}${j ? ' yu' : ''}"><b>${g.name}</b><i>${B.SS_SHORT[g.ss]}</i></span>`).join('')}</div>`) +
     row('星运', c => c.xingyun, 'xy') +
     row('空亡', (c, i) => `<span class="${i !== 2 && dk.indexOf(c.zhi) >= 0 ? 'hit' : ''}">${c.kong.map(z => ZHI[z]).join('')}</span>`) +
     row('纳音', c => c.nayin) + '</tbody>';

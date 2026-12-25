@@ -19,7 +19,7 @@
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=13">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=14">
   <style>
 /* 子午流注 · 流注钟、四法、十二时辰（外框、一叶盘的版面见 /fabao/fabao.css） */
 [data-wx="木"] { --wc: var(--wx-mu); } [data-wx="火"] { --wc: var(--wx-huo); } [data-wx="土"] { --wc: var(--wx-tu); } [data-wx="金"] { --wc: var(--wx-jin); } [data-wx="水"] { --wc: var(--wx-shui); }
@@ -184,6 +184,9 @@ a.pt:hover { color: var(--zi-2); }
   .zw-pan .fb-step b { min-width: 3.2em; }
   .zw-pan .fb-ph > .end { order: 1; }
   .zw-pan #copyBtn { order: 2; }
+  .zw-pan .fb-ph::after { content: ""; order: 2; flex: 0 0 100%; }
+  .hang a.pt { position: relative; }
+  .hang a.pt::after { content: ""; position: absolute; inset: -6px 0; }
   .zw-name { order: 3; flex: 1 0 auto; margin-left: 9px; line-height: 40px; }
   .zw-pan #dtInput { order: 4; flex: 0 1 216px; margin-right: -4px; }
   .zw-body, .zw-day { margin: 0 -5px; }
@@ -291,7 +294,7 @@ a.pt:hover { color: var(--zi-2); }
   <p class="fb-foot">不是医疗建议，身体不适请就医</p>
 </main>
 
-<script src="/fabao/fabao.js?v=33"></script>
+<script src="/fabao/fabao.js?v=34"></script>
 <script src="/ziwu/liuzhu.js?v=1"></script>
 <script>
 (function () {
