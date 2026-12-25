@@ -1,6 +1,7 @@
 /* =========================================================
    星平演道台 · 五个模块共用的小件（xp-ui.js）
-   引文、小题标签、四柱表、柱下的生克弧线。只管画，不管对错。
+   引文、小题标签、四柱表、柱下的生克弧线、十二宫圆盘、右栏的理。
+   只管画，不管对错。
    ========================================================= */
 (function (root) {
   'use strict';
@@ -107,5 +108,47 @@
     host.replaceChildren(svg);
   }
 
-  root.XP_UI = { esc: esc, gan: gan, gz: gz, wxG: wxG, wxZ: wxZ, src: src, quote: quote, lead: lead, cite: cite, tabs: tabs, seg: seg, ss: ss, cang: cang, pillars: pillars, arcs: arcs };
+  /* 右栏：结论一行（金只点在这里），理、原文各一段 */
+  function head(title, sub, plain) {
+    return '<div class="xp-head"><h2>' + (plain ? title : '<span class="jin">' + title + '</span>') + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>';
+  }
+  function sec(name, html) { return '<section class="xp-sec"><h3>' + name + '</h3><div>' + html + '</div></section>'; }
+  function para(t) { return '<p>' + esc(t) + '</p>'; }
+  /* 各差在哪：rows [{n, sub, mark, t}] */
+  function opts(rows) {
+    return '<div class="xp-opts">' + rows.map(function (r) {
+      return '<div><span class="n">' + r.n + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span><p>' + (r.mark ? '<b>' + esc(r.mark) + '</b>' : '') + esc(r.t) + '</p></div>';
+    }).join('') + '</div>';
+  }
+
+  /* 十二宫圆盘：午在上，子在下，顺着地支往右转。画在 360 见方里 */
+  var C = 180;
+  function pt(r, deg) { var a = deg * Math.PI / 180; return [+(C + Math.cos(a) * r).toFixed(1), +(C + Math.sin(a) * r).toFixed(1)]; }
+  function zhiDeg(z) { return (z - 6) * 30 - 90; }
+  function lonDeg(lon) { return 45 - lon; }           // 黄经往前走，在盘上是逆着转
+  function band(r1, r2, a1, a2) {
+    var A = pt(r2, a1), B = pt(r2, a2), E = pt(r1, a2), F = pt(r1, a1), big = Math.abs(a2 - a1) > 180 ? 1 : 0;
+    return 'M' + A + 'A' + r2 + ' ' + r2 + ' 0 ' + big + ' 1 ' + B + 'L' + E + 'A' + r1 + ' ' + r1 + ' 0 ' + big + ' 0 ' + F + 'Z';
+  }
+  function txt(xy, t, cls) { return '<text x="' + xy[0] + '" y="' + xy[1] + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(t) + '</text>'; }
+  /* o: r1 r2 宫环内外径，cell(z) 给 {cls, name, sub, attr}，under、over 是自己画的 */
+  function disc(o) {
+    var r1 = o.r1 || 124, r2 = o.r2 || 174, h = o.under || '';
+    for (var z = 0; z < 12; z++) {
+      var c = o.cell(z), a = zhiDeg(z), m = pt((r1 + r2) / 2, a), two = c.sub != null;
+      h += '<path class="gs' + (c.cls ? ' ' + c.cls : '') + '" data-zhi="' + z + '" d="' + band(r1, r2, a - 15, a + 15) + '"' + (c.attr || '') + '/>' +
+        '<g pointer-events="none">' + txt([m[0], m[1] - (two ? 8 : 0)], c.name, 'gz' + (c.tcls ? ' ' + c.tcls : '')) + (two ? txt([m[0], m[1] + 10], c.sub, 'gn' + (c.tcls ? ' ' + c.tcls : '')) : '') + '</g>';
+    }
+    return '<svg class="xp-disc" viewBox="2 2 356 356" role="img" aria-label="' + esc(o.label || '十二宫') + '">' + h + (o.over || '') + '</svg>';
+  }
+  /* 一颗星：字垫一块盘色 */
+  function star(xy, s, wx, o) {
+    o = o || {};
+    var r = o.r || 15;
+    return '<g class="st' + (o.cls ? ' ' + o.cls : '') + '"' + (o.attr || '') + ' transform="translate(' + xy[0] + ' ' + xy[1] + ')">' +
+      (o.hit ? '<circle r="' + o.hit + '" style="fill:transparent;stroke:none"/>' : '') +
+      '<circle r="' + r + '"/><text y=".5" class="wx-' + wx + '">' + esc(s) + '</text></g>';
+  }
+
+  root.XP_UI = { head: head, sec: sec, para: para, opts: opts, pt: pt, zhiDeg: zhiDeg, lonDeg: lonDeg, band: band, txt: txt, disc: disc, star: star,  esc: esc, gan: gan, gz: gz, wxG: wxG, wxZ: wxZ, src: src, quote: quote, lead: lead, cite: cite, tabs: tabs, seg: seg, ss: ss, cang: cang, pillars: pillars, arcs: arcs };
 })(this);
