@@ -144,7 +144,8 @@
       if (k.sc != null) return go(+k.sc);
       if (k.h) S.ans[sc.id].h = k.h;
       if (k.r) { S.ans[sc.id].r = k.r; ctx.markDone('limit', sc.id); }
-      paint();
+      U.redraw(box, paint);
+      U.peek(box);
     }
     function onInput(ev) { if (ev.target.id === 'lmAge') { S.age = +ev.target.value; S.sc = scAt(S.age); paint(); } }
     function onResize() { axis(); }

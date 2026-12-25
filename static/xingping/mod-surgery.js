@@ -156,7 +156,7 @@
         (done ? U.sec('理', U.para(t.why)) + U.sec('原文', U.cite(t.ref)) : '') + '</aside></div>';
     }
 
-    function render() { draw = null; if (S.star) stars(); else bazi(); }
+    function render() { draw = null; U.redraw(box, S.star ? stars : bazi); }
     function go(star, i) { enter(star, i); ctx.setCase((star ? D.SURGERY_STAR_TASKS : D.SURGERY_BAZI)[i].id); render(); }
 
     /* 拖星：按住挪到别的宫，松手落下；没挪动就算选中。选中以后点宫也落得下去 */
@@ -197,6 +197,7 @@
       S.sel = d.id;
       if (d.moved && d.z >= 0) S.pos[d.id] = d.z;
       render();
+      if (d.moved) U.peek(box);
     }
     function onKey(ev) {
       var g = ev.target.closest && ev.target.closest('[data-star]');
@@ -226,6 +227,7 @@
         else S.put = k.pick;
       }
       render();
+      if (k.pick || k.zhi != null) U.peek(box);
     }
     function onResize() { if (draw) draw(); }
 

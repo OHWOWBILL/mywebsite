@@ -58,14 +58,17 @@
     tab = k;
     if (!keep) caseId = '';
     writeUrl();
-    nav.innerHTML = TABS.map(function (t) {
-      return '<button type="button" data-tab="' + t.key + '"' + (t.key === tab ? ' class="on" aria-current="page"' : '') + '>' + t.label + '</button>';
-    }).join('');
+    Array.prototype.forEach.call(nav.children, function (e) {
+      var on = e.dataset.tab === tab;
+      e.classList.toggle('on', on);
+      if (on) e.setAttribute('aria-current', 'page'); else e.removeAttribute('aria-current');
+    });
     stage.className = 'm-' + k;
     ctx.caseId = caseId;
     unmount = window.XP_MODS[k].mount(stage, ctx);
   }
 
+  nav.innerHTML = TABS.map(function (t) { return '<button type="button" data-tab="' + t.key + '">' + t.label + '</button>'; }).join('');
   nav.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-tab]');
     if (b && b.dataset.tab !== tab) { open(b.dataset.tab); window.scrollTo(0, 0); }

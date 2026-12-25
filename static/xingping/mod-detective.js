@@ -106,7 +106,8 @@
       else if (k.out) S.out[k.out] = !S.out[k.out];
       else if (k.this) { S.pick = k.this; ctx.markDone('detective', c.id); }
       else if (k.again) { S.pick = null; S.out = {}; }
-      render();
+      U.redraw(box, render);
+      if (k.this) U.peek(box);
     }
     box.addEventListener('click', onClick);
     render();

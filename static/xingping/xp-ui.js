@@ -20,7 +20,7 @@
 
   /* 原文：楷体一句，后面是出处，点出处到古籍页那一段 */
   function src(ref) {
-    return '<a class="xp-src" href="' + BOOK + esc(ref.slug) + '/#' + esc(ref.id) + '" target="_blank" rel="noopener">' + esc(ref.title) + '</a>';
+    return '<a class="xp-src" href="' + BOOK + esc(ref.slug) + '/#' + esc(ref.id) + '" target="_blank" rel="noopener">《' + esc(ref.title) + '》</a>';
   }
   function quote(ref, text) {
     var t = text || ref.quote;
@@ -156,5 +156,24 @@
       '<circle r="' + r + '"/><text y=".5" class="wx-' + wx + '">' + esc(s) + '</text></g>';
   }
 
-  root.XP_UI = { head: head, sec: sec, para: para, opts: opts, pt: pt, zhiDeg: zhiDeg, lonDeg: lonDeg, band: band, txt: txt, disc: disc, star: star,  esc: esc, gan: gan, gz: gz, wxG: wxG, wxZ: wxZ, src: src, quote: quote, lead: lead, cite: cite, tabs: tabs, seg: seg, ss: ss, cang: cang, pillars: pillars, arcs: arcs };
+  /* 重画一遍，键盘的焦点留在原来那一颗上 */
+  function redraw(box, fn) {
+    var a = document.activeElement, sel = '';
+    if (a && a !== box && box.contains(a)) {
+      for (var i = 0; i < a.attributes.length; i++) if (/^data-/.test(a.attributes[i].name)) { sel = '[' + a.attributes[i].name + '="' + a.attributes[i].value + '"]'; break; }
+    }
+    fn();
+    var b = sel && box.querySelector(sel);
+    if (b) b.focus({ preventScroll: true });
+  }
+  /* 窄屏上理在盘下面：点了以后看不见，就往上推一点，刚点的那颗仍留在屏上 */
+  function peek(box) {
+    if (root.innerWidth > 1080) return;
+    var e = box.querySelector('.xp-side .xp-sec') || box.querySelector('.xp-side .xp-head'), pan = box.querySelector('.xp-pan');
+    if (!e || !pan) return;
+    var over = e.getBoundingClientRect().bottom + 12 - root.innerHeight, room = pan.getBoundingClientRect().bottom - 48 - 160;
+    if (over > 0) root.scrollBy({ top: Math.min(over, Math.max(0, room)), behavior: root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  root.XP_UI = { redraw: redraw, peek: peek, head: head, sec: sec, para: para, opts: opts, pt: pt, zhiDeg: zhiDeg, lonDeg: lonDeg, band: band, txt: txt, disc: disc, star: star, esc: esc, gan: gan, gz: gz, wxG: wxG, wxZ: wxZ, src: src, quote: quote, lead: lead, cite: cite, tabs: tabs, seg: seg, ss: ss, cang: cang, pillars: pillars, arcs: arcs };
 })(this);

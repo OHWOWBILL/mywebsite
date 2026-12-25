@@ -12,7 +12,7 @@
      cols 照年月日时：ss 改写十神，role 柱下注，lit、litk 点亮；links 是柱下的线 [从, 到, 字, 好坏] */
   var DRAW = {
     court_guan_pure: {
-      A: { cols: [{ ss: '一位', lit: 'g', role: '克身' }, { ss: '丁火', lit: 'z', litk: ['辛'], role: '二位，克身' }, { lit: 'g', role: '受三重克' }, { ss: '三位', lit: 'g', role: '克身' }], links: [[0, 2, '克', -1], [1, 2, '克', -1], [3, 2, '克', -1]] },
+      A: { cols: [{ ss: '作煞', lit: 'g', role: '一位' }, { lit: 'z', litk: ['辛'], role: '二位' }, { lit: 'g', role: '受三重克' }, { ss: '作煞', lit: 'g', role: '三位' }], links: [[0, 2, '克', -1], [1, 2, '克', -1], [3, 2, '克', -1]] },
       B: { cols: [{ lit: 'g', role: '正官' }, { lit: 'z', litk: ['辛'], role: '提纲正官' }, { lit: 'gz', role: '坐禄任官' }, { lit: 'g', role: '正官' }], links: [[0, 1, '同', 1], [3, 1, '同', 1], [1, 2, '官', 1]] }
     },
     court_cong_zheng: {
@@ -34,10 +34,9 @@
     var h = '<path class="gs' + (a ? ' ming' : '') + '" d="' + B(252, 312, -118, -62) + '"/>' + U.txt(P(290, -90), '午宫', 'gz' + (a ? ' ming' : ' weak')) + U.txt(P(268, -90), '宫主日，属火', 'gn' + (a ? ' ming' : ''));
     xiu.forEach(function (x, i) {
       var on = !a && i === 0, m = (x[2] + x[3]) / 2;
-      h += '<path class="gs' + (on ? ' ming' : '') + '" d="' + B(196, 252, x[2], x[3]) + '"/>' + U.txt(P(232, m), x[0], 'gz' + (on ? ' ming' : ' weak')) + U.txt(P(212, m), i ? '度主' + x[1] : '度主月，属水', 'gn' + (on ? ' ming' : ''));
+      h += '<path class="gs' + (on ? ' ming' : '') + '" d="' + B(196, 252, x[2], x[3]) + '"/>' + U.txt(P(232, m), x[0], 'gz' + (on ? ' ming' : ' weak')) + U.txt(P(212, m), '度主' + x[1], 'gn' + (on ? ' ming' : ''));
     });
-    var s = P(134, -107), e = a ? P(250, -90) : P(194, -107), m = [((+s[0]) + (+e[0])) / 2, ((+s[1]) + (+e[1])) / 2], cls = a ? 'bad' : 'good';
-    if (a) m = P(170, -99);
+    var s = P(134, -107), e = a ? P(250, -98) : P(194, -107), m = P(a ? 178 : 173, a ? -102.4 : -107), cls = a ? 'bad' : 'good';
     h += '<path class="ln ' + cls + '" d="M' + s + 'L' + e + '"/>' + U.txt(m, a ? '克' : '同', 'lt ' + cls) + U.star(s, '水', '水', { r: 16 }) + '<text class="fine" x="' + (+s[0] + 24) + '" y="' + s[1] + '" style="text-anchor:start">流年到午</text>';
     return '<svg class="xp-disc ct-fan" viewBox="28 14 304 210" role="img" aria-label="午宫张度，流年水星到午">' + h + '</svg>';
   }
@@ -81,10 +80,15 @@
         U.sec('理', cur.steps.map(U.para).join('')) +
         U.sec('原文', [c.sideA, c.sideB].map(function (s) { return '<p class="ct-who">' + esc(s.name) + '</p>' + U.cite(s.ref, s.lead); }).join('')) +
         U.sec('<span class="jin">断</span>', U.para(c.verdict)) + '</aside></div>';
-      var host = box.querySelector('.xp-arcs');
+      var host = box.querySelector('.xp-arcs'), h = 0;
+      if (host) {
+        // 高度照两家里最长的那条弧留，换一家看时下面不跳
+        ['A', 'B'].forEach(function (k) { DRAW[c.id][k].links.forEach(function (l) { h = Math.max(h, 28 + Math.abs(l[1] - l[0]) * 16); }); });
+        host.style.height = h + 'px';
+      }
       draw = host && function () {
         var x0 = host.getBoundingClientRect().left;
-        U.arcs(host, DRAW[c.id][S.side].links, function (i) { var r = box.querySelector('[data-col="' + i + '"]').getBoundingClientRect(); return r.left + r.width / 2 - x0; }, { h: 104 });
+        U.arcs(host, DRAW[c.id][S.side].links, function (i) { var r = box.querySelector('[data-col="' + i + '"]').getBoundingClientRect(); return r.left + r.width / 2 - x0; }, { h: h });
       };
       if (draw) draw();
     }
@@ -97,9 +101,7 @@
         S.side = e.dataset.side; c = D.COURT_CASES[S.i];
         if (S.side === 'B') ctx.markDone('court', c.id);        // 两家都看过才算
       }
-      render();
-      var f = e.dataset.side && box.querySelector('[data-side="' + S.side + '"]');
-      if (f) f.focus({ preventScroll: true });
+      U.redraw(box, render);
     }
     function onResize() { if (draw) draw(); }
     box.addEventListener('click', onClick);
