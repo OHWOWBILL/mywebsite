@@ -21,15 +21,15 @@ eq(J.norm([[300, 400], [100, 200], [190, 250], [401, 410], [-5, 3]]), [[0, 3], [
 eq(J.minsOf([[0, 1439]]).length, 1440, '全天 1440 分');
 eq(J.minsOf([[10, 12], [20, 21]]), [10, 11, 12, 20, 21], '不连续的两段');
 
-// 例：2004-12-08 台北 20:00–20:59
-const base = { y: 2004, mo: 12, d: 8, tz: 8, dst: false, lat: 25.03, lon: 121.56, house: 'placidus', luoji: 'qing' };
+// 例（虚构）：1980-12-03 上海 20:00–20:59
+const base = { y: 1980, mo: 12, d: 3, tz: 8, dst: false, lat: 31.23, lon: 121.47, house: 'placidus', luoji: 'qing' };
 const M = J.minsOf([[1200, 1259]]), ch = J.astroCharts(XP, base, M), sc = J.astroScan(XP, ch, M);
 // 独立：逐分直接排盘，找上升由巨蟹（90–120）进狮子的第一分
 let first = null; for (let mi = 0; mi < 60; mi++) { const C = XP.chart(Object.assign({}, base, { h: 20, mi })); if (C.angles.asc >= 120 && first == null) first = mi; }
 eq(sc.segs.map(s => J.fmt(s.from)), ['20:00', '20:' + String(first).padStart(2, '0')], '上升换座之分');
 eq(sc.changes.some(c => c.t.startsWith('上升 巨蟹→狮子')), true, '换段清单记上升换座');
 // 行运太阳合第五宫头：独立求太阳黄经与第五宫头最接近的一分
-const ev = { d: '2026-11-21', k: 'qing' }, sun = XP.bodies(Date.UTC(2026, 10, 21, 4)).sun.lon;
+const ev = { d: '2014-11-23', k: 'qing' }, sun = XP.bodies(Date.UTC(2014, 10, 23, 4)).sun.lon;
 let best = 0, bd = 99; for (let mi = 0; mi < 60; mi++) { const C = XP.chart(Object.assign({}, base, { h: 20, mi })); const d = Math.abs(J.wrap180(sun - C.cusps[5])); if (d < bd) { bd = d; best = mi; } }
 const H = J.astroHits(XP, ch, M, base, ev), h5 = H.find(h => h.t === '行运太阳合第五宫头');
 eq(!!h5 && Math.abs(h5.m - (1200 + best)) <= 1, true, '行运太阳合第五宫头之分（独立求得 20:' + best + '）');
@@ -46,7 +46,7 @@ const vh = H.filter(h => h.vx);
 eq(vh.length > 0 && vh.every(h => /宿命点/.test(h.t)), true, '宿命点命中有标记');
 vh.filter(h => /^行运.+合宿命点$/.test(h.t)).forEach(h => {
   const id = Object.keys(XP.bodies(0)).find(k => '行运' + ({ sun: '太阳', moon: '月亮', mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星', uranus: '天王星', neptune: '海王星', pluto: '冥王星' }[k]) + '合宿命点' === h.t);
-  if (!id) return; const L = XP.bodies(Date.UTC(2026, 10, 21, 4)).sun && XP.bodies(Date.UTC(2026, 10, 21, 4))[id].lon;
+  if (!id) return; const L = XP.bodies(Date.UTC(2014, 10, 23, 4)).sun && XP.bodies(Date.UTC(2014, 10, 23, 4))[id].lon;
   let bm = 0, bdd = 99; for (let mi = 0; mi < 60; mi++) { const d = Math.abs(J.wrap180(L - vxAt(mi))); if (d < bdd) { bdd = d; bm = mi; } }
   eq(Math.abs(h.m - (1200 + bm)) <= 1, true, h.t + '之分（独立求得 20:' + bm + '）');
 });
@@ -61,17 +61,17 @@ eq(qs.segs[1].from, 1200 + first, '七政命宫换宫与上升换座同分');
 eq(qs.changes.some(c => /命度 井宿→鬼宿，度主木星→金星/.test(c.t)), true, '命度换宿、度主换星');
 const qe = J.qzEvent(QZ, qc, M, qs.segs, base, ev);
 eq(qe.rows.map(r => r.kind), ['夫妻', '夫妻', '夫妻'], '感情看夫妻宫');
-eq(qe.rows[1].mingStars.includes('mu'), true, '2026-11-21 木星在午宫，午宫命那段见木');
+eq(qe.rows[1].mingStars.includes('mu'), true, '2014-11-23 木星在午宫，午宫命那段见木');
 
-// 紫微：真太阳时下 20:47 入亥时；不开则 21:00
-const sh = J.zwShiChanges(ZW, 2004, 12, 8, 121.56, 8, true).find(x => ZW.TIMES[x.t] === '亥');
-eq(J.fmt(sh.m), '20:47', '真太阳时换亥时之分');
-eq(J.fmt(J.zwShiChanges(ZW, 2004, 12, 8, 121.56, 8, false).find(x => ZW.TIMES[x.t] === '亥').m), '21:00', '钟表时换亥时');
-eq(J.zwCandShi(ZW, [[1200, 1259]], 2004, 12, 8, 121.56, 8, true).map(x => [ZW.TIMES[x.t], x.mins]), [['戌', 47], ['亥', 13]], '候选 20:00–20:59 含戌 47 分、亥 13 分');
-eq(J.zwCandShi(ZW, [[0, 1439]], 2004, 12, 8, 121.56, 8, true).length >= 12, true, '时辰全然不知：全天列出各时辰');
-eq(J.zwCandShi(ZW, [[180, 200], [600, 620]], 2004, 12, 8, 121.56, 8, false).map(x => ZW.TIMES[x.t]), ['寅', '巳'], '记得的两个时辰不相接也可');
-const c = ZW.chart({ cal: 'solar', y: 2004, m: 12, d: 8, t: 10, g: '男' }), zr = J.zwEvent(ZW, c, ev);
-eq(zr.map(l => l.label + l.gz), ['大限丁卯', '流年丙午', '流月己亥', '流日己亥'], '四层运限干支');
+// 紫微：真太阳时下 20:45 入亥时；不开则 21:00
+const sh = J.zwShiChanges(ZW, 1980, 12, 3, 121.47, 8, true).find(x => ZW.TIMES[x.t] === '亥');
+eq(J.fmt(sh.m), '20:45', '真太阳时换亥时之分');
+eq(J.fmt(J.zwShiChanges(ZW, 1980, 12, 3, 121.47, 8, false).find(x => ZW.TIMES[x.t] === '亥').m), '21:00', '钟表时换亥时');
+eq(J.zwCandShi(ZW, [[1200, 1259]], 1980, 12, 3, 121.47, 8, true).map(x => [ZW.TIMES[x.t], x.mins]), [['戌', 45], ['亥', 15]], '候选 20:00–20:59 含戌 45 分、亥 15 分');
+eq(J.zwCandShi(ZW, [[0, 1439]], 1980, 12, 3, 121.47, 8, true).length >= 12, true, '时辰全然不知：全天列出各时辰');
+eq(J.zwCandShi(ZW, [[180, 200], [600, 620]], 1980, 12, 3, 121.47, 8, false).map(x => ZW.TIMES[x.t]), ['寅', '巳'], '记得的两个时辰不相接也可');
+const c = ZW.chart({ cal: 'solar', y: 1980, m: 12, d: 3, t: 10, g: '男' }), zr = J.zwEvent(ZW, c, ev);
+eq(zr.map(l => l.label + l.gz), ['大限己卯', '流年甲午', '流月乙亥', '流日戊戌'], '四层运限干支');
 eq([zr[1].mingNat, zr[2].mingNat], ['交友', '田宅'], '流年命宫落本命交友、流月命宫落田宅');
 eq(zr[2].luan.find(x => x.name === '月鸾').hit, true, '月鸾入流月命宫算要紧');
 

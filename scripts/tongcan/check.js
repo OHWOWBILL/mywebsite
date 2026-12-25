@@ -22,12 +22,12 @@ ok(TC.overdue({ at: '2026-11' }, new Date(2026, 11, 1)) && !TC.overdue({ at: '20
 ok(TC.overdue({ at: '2020', due: '2026' }, new Date(2027, 0, 1)) && !TC.overdue({ at: '2020', due: '2026' }, new Date(2026, 11, 31)), '应期优先');
 
 // 认人：生辰全同；校过时差几分的，同日同性别同名也认，有两位就不猜
-const PP = [{ id: 'a', name: '甲', birth: { when: '2004-12-08T20:17', male: true } }, { id: 'b', name: '乙', birth: { when: '2004-12-08T09:00', male: true } }];
-eq(TC.matchBirth(PP, { when: '2004-12-08T20:17', male: true }).id, 'a');
-eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: true, name: '甲' }).id, 'a');
-eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: false, name: '甲' }), null);
-eq(TC.matchBirth(PP, { when: '2004-12-08T20:20', male: true }), null);
-eq(TC.matchBirth(PP.concat([{ id: 'c', name: '甲', birth: { when: '2004-12-08T01:00', male: true } }]), { when: '2004-12-08T20:20', male: true, name: '甲' }), null);
+const PP = [{ id: 'a', name: '甲', birth: { when: '1991-05-07T08:50', male: true } }, { id: 'b', name: '乙', birth: { when: '1991-05-07T21:00', male: true } }];
+eq(TC.matchBirth(PP, { when: '1991-05-07T08:50', male: true }).id, 'a');
+eq(TC.matchBirth(PP, { when: '1991-05-07T08:53', male: true, name: '甲' }).id, 'a');
+eq(TC.matchBirth(PP, { when: '1991-05-07T08:53', male: false, name: '甲' }), null);
+eq(TC.matchBirth(PP, { when: '1991-05-07T08:53', male: true }), null);
+eq(TC.matchBirth(PP.concat([{ id: 'c', name: '甲', birth: { when: '1991-05-07T01:00', male: true } }]), { when: '1991-05-07T08:53', male: true, name: '甲' }), null);
 
 // 事、理、验：旧记录的事由与细节接成「事」；事后补记的推演不计入应验；拆条不丢字
 eq(TC.shi({ title: '入学', text: '搬家\n换城' }), '入学\n搬家\n换城');
@@ -176,7 +176,7 @@ eq(TC.dyNotes(D, 'a', 2024).map(e => e.id), ['d1'], '大运笔记');
 eq(TC.yearNotes(D, 'a', 2026).map(e => e.id), ['l1', 'l2'], '流年笔记不混进大运，按时序');
 eq(TC.yearNotes(D, 'a', 2024).length, 0, '大运那年不算流年笔记');
 eq([D.comments.length, D.comments[0].xi], [1, '水木'], '点评取最晚一份');
-eq(TC.matchBirth([{ id: 'a', birth: { when: '2004-12-08T20:17', male: true } }], { when: '2004-12-08T20:17' }).id, 'a', '按生辰认人');
+eq(TC.matchBirth([{ id: 'a', birth: { when: '1991-05-07T08:50', male: true } }], { when: '1991-05-07T08:50' }).id, 'a', '按生辰认人');
 
 // 流月、流日：2026-04-05 己酉日清明 02:40 交节，卯月辰月都选得到，归哪月以记下的 ym 为准
 globalThis.BZ = require(path.join(__dirname, '..', '..', 'static', 'bazi', 'bazi.js'));
@@ -199,18 +199,18 @@ ok(!TC.overdue(R.byId.m, new Date(2026, 2, 20)) && TC.overdue(R.byId.m, new Date
 
 // 迁入
 const src = {
-  people: [{ id: 'k1', name: '本人', when: '2004-12-08T20:17', male: true, tz: 8, lon: 121.56, lat: 25.03, city: '台北' }],
-  events: { '2004-12-08|本人': [{ d: '2026-11-21', k: 'qing', n: '偶遇' }], '1990-01-01': [{ d: '2010-06-01', k: 'gong', n: '' }] },
-  notes: { '2004-12-8-20:17|2019': '那年搬家' },
-  blind: { '2004-12-8-20:17|2027|3': { year: 2027, month: 3, text: '春有远行', verdict: 'hit', actual: '去了东京', yong: '迁移（申）' } },
+  people: [{ id: 'k1', name: '林测', when: '1991-05-07T08:50', male: true, tz: 9, lon: 139.69, lat: 35.69, city: '东京' }],
+  events: { '1991-05-07|林测': [{ d: '2015-09-01', k: 'xue', n: '入学' }], '1990-01-01': [{ d: '2010-06-01', k: 'gong', n: '' }] },
+  notes: { '1991-5-7-8:50|2019': '那年搬家' },
+  blind: { '1991-5-7-8:50|2027|3': { year: 2027, month: 3, text: '春有远行', verdict: 'hit', actual: '去了东京', yong: '迁移（申）' } },
   retro: {}
 };
 const M = TC.migrate(src, [], 100);
 const P = M.filter(o => o.op === 'p'), E = M.filter(o => o.op === 'e');
-eq(P.length, 2, '本人一位，另有一位只知生日的');
+eq(P.length, 2, '林测一位，另有一位只知生日的');
 ok(E.every(e => P.some(p => p.id === e.pid)), '每笔都挂在人上');
-const me = P.find(p => p.name === '本人');
-eq(E.filter(e => e.pid === me.id).length, 3, '校时事件、笔记、预记都归本人');
+const me = P.find(p => p.name === '林测');
+eq(E.filter(e => e.pid === me.id).length, 3, '校时事件、笔记、预记都归林测');
 const yu = E.find(e => e.kind === 'yu');
 eq([yu.at, yu.verdict, yu.vnote], ['2027-03', 'ying', '去了东京']);
 const S2 = TC.merge(M);

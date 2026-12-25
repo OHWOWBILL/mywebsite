@@ -179,10 +179,10 @@ self.addEventListener('fetch', e => {
 
 // 开页面时总问一声有没有新的（没改只回个 304）：改版一上线就看得到，不必等浏览器存的那十分钟过去
 function fresh(req) { try { return new Request(req, { cache: 'no-cache' }); } catch (e) { return req; } }
-// 先走网络；断网或迟迟不回时拿存档。页面按路径存（不带 ?参数，免得每一盘都存一份）
+// 先走网络；断网或迟迟不回时拿存档。页面和 .json 按路径存（不带 ?参数）：免得每一盘、每一次都另存一份，拿出来的也总是最近那份
 function netFirst(req, url) {
   const nav = req.mode === 'navigate';
-  const key = nav ? url.origin + url.pathname : req;
+  const key = nav || url.pathname.endsWith('.json') ? url.origin + url.pathname : req;
   const media = /^(image|video|audio)$/.test(req.destination);
   const keep = !media || KEEP.has(url.pathname + url.search);
   return caches.open(V).then(c => new Promise((resolve, reject) => {
