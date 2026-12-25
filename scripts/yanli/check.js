@@ -203,6 +203,79 @@ check(
   'QZ_PERSPECTIVE 共用构件（月条/体用卡/极性尺）向 /yanli/ 委托渲染完整兼容'
 );
 
+// 11. 断年、证事：数与改版前逐字相同；页面上说的话与引擎判的一致；原文照录不走样
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const at = f => path.join(__dirname, '../..', f);
+const golden = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden.json'), 'utf8'));
+const now = require('./snapshot.js')(QZ, NATAL);
+const moved = Object.keys(golden).filter(k => golden[k] !== now[k]);
+check(moved.length === 0 && Object.keys(now).length === Object.keys(golden).length,
+  '断年、证事的宫主、恩难、每月动静、最重的月与改版前逐字相同', `(${Object.keys(golden).length} 行${moved.length ? '，走样的：' + moved.slice(0, 4).join('、') : ''})`);
+
+const page = vm.createContext({ QZ: QZ, QZ_LOGIC: LOGIC, QZ_NATAL: NATAL });
+['blind-probe.js', 'retrospect.js'].forEach(f => vm.runInContext(fs.readFileSync(at('static/yanli/' + f), 'utf8'), page, { filename: f }));
+const U = page.YL_UI, BL = page.YL_BLIND, RT = page.YL_RETRO;
+
+// 原文：每一段都要在古籍库里原样找得到（省略处用「……」断开），出处的段号也要对
+const guji = {};
+JSON.parse(fs.readFileSync(at('data/guji/xing-ping-hui-hai.json'), 'utf8')).pian.forEach(p => (p.p || []).forEach(o => { guji[o.id] = { t: o.t, title: p.title }; }));
+const HOUSES = Object.keys(U.HOUSE);
+const quotes = Object.values(U.SRC).concat(HOUSES.flatMap(h => [U.atHouse('en', h), U.atHouse('nan', h)]));
+const misquoted = quotes.filter(q => {
+  const o = guji[q.href.split('#')[1]];
+  return !o || o.title !== q.t || !q.text.split('……').every(s => o.t.includes(s.replace(/。$/, '')));
+});
+check(misquoted.length === 0, '断年、证事引的原文与古籍库逐字相同、段号对得上', `(${quotes.length} 段${misquoted.length ? '，不合：' + misquoted.map(q => q.text.slice(0, 12)).join('、') : ''})`);
+
+// 断年：引擎挑出的恩难一颗不少，扶、克与五行一致，凑进来的几颗确是两不沾
+const plain = h => h.replace(/ title="[^"]*"/g, '').replace(/<[^>]+>/g, '');
+const said = [], off = [];
+function hear(where, html) { said.push([where, plain(html)]); }
+[sampleC, sampleB].forEach((c, i) => {
+  const a = NATAL.scanPastTenYears(c, 2026), f = NATAL.scanFutureYears(c, 2026, 5);
+  a.allYears.concat(f.allYears).forEach(x => {
+    const T = NATAL.getBlindYearData(c, x.year, a, f, 2026), L = T.limitLord, P = BL.pool(T), tag = '甲乙'[i] + x.year;
+    if (!T.keyActors.every(k => P.some(p => p.key === k.key))) off.push(tag + ' 漏了恩难');
+    P.forEach(p => {
+      const k = BL.truth(p), w = p.isCorrect ? { '恩星': 'en', '难星': 'nan', '引动星': 'no' }[p.roleName] : 'no';
+      const wx = U.role(L.wx, p.star.wx);
+      if (k !== w || (k === 'en') !== (wx === 'en') || (k === 'nan') !== (wx === 'nan')) off.push(`${tag} ${p.key} ${k}/${w}/${wx}`);
+      hear(tag + p.key, BL.why(p, T) + BL.look(p, T) + BL.source(p, T).text);
+    });
+    hear(tag, BL.sum(T) + BL.ownsText(c, L.id));
+    T.monthly.months.forEach(m => {
+      const s = U.monthSay(T.monthly, m, L, T.focusPalace.house);
+      hear(`${tag}-${m.month}`, s.li + s.xiang + s.src.text);
+      m.events.forEach(e => {   // 说扶的那句，引擎也算在扶里
+        const word = plain(U.event(e, L, T.focusPalace.house));
+        const want = e.cat === 'en' ? /扶。$/ : e.cat === 'nan' ? /克(看)?。$/ : /只是动。$/;
+        if (!want.test(word)) off.push(`${tag}-${m.month} ${e.key} ${word}`);
+      });
+    });
+    const strip = U.months(T.monthly, 1, true).match(/动静 [\d.]+，扶 [\d.]+，克 [\d.]+/g) || [];
+    if (strip.join() !== T.monthly.months.map(m => `动静 ${m.activityScore}，扶 ${m.rawEn}，克 ${m.rawNan}`).join()) off.push(tag + ' 月柱的数');
+    Object.keys(NATAL.DOMAINS).forEach(d => {
+      const e = NATAL.evalDomainYear(c, x.year, d, true);
+      e.triggers.forEach(t => {
+        const k = RT.kindOf(t);
+        if (t.kind !== 'daxian' && ((k === 'en') !== (t.roleName === '恩星') || (k === 'nan') !== (t.roleName === '难星'))) off.push(`${tag} ${d} ${t.id}`);
+        hear(`${tag} ${d} ${t.id}`, RT.nameOf(t) + RT.place(t, e, c) + RT.why(t, e, c) + RT.look(t, c) + RT.source(t).text);
+        NATAL.findControlYears(c, x.year, d, t, 2026).controls.forEach(y => hear(`${tag} ${d} 对${y.year}`, RT.same(y, t, c)));
+      });
+    });
+  });
+});
+check(off.length === 0, '断年、证事说的扶、克、只是动，与引擎判的一致', off.slice(0, 3).join('；'));
+
+// 话里不许有没填上的空、带小数的分数、旧口气
+const OLD = /undefined|NaN|null|\d\.\d|反事实|沙盘|盲推|溯盘|力学|受力|留白|强信号|托底|实压|活跃度|高峰|结构检视|诱因|对照组|附会|屏蔽|封存|展卷|骨架|权重|主干|[★✓△✕！]|恭喜/;
+const slips = said.filter(x => !x[1] || OLD.test(x[1]));
+check(slips.length === 0, '右栏的话没有空档、没有分数、没有旧措辞', `(${said.length} 段${slips.length ? '，' + slips.slice(0, 3).map(x => x[0] + '：' + x[1].slice(0, 60)).join('；') : ''})`);
+const src = ['blind-probe.js', 'retrospect.js', 'sandbox.js', 'index.html'].map(f => fs.readFileSync(at('static/yanli/' + f), 'utf8')).join('\n');
+const oldWord = src.match(/反事实|沙盘|盲推|溯盘|受力|强信号|托底|实压|活跃度|结构检视|诱因|对照组|反附会|屏蔽|封存|展卷|抬头观星|暗红夜视|骨架|权重|主干分|★/);
+check(!oldWord, '页面脚本里没有旧措辞', oldWord ? oldWord[0] : '');
+check(['yanli.blind.notes.v1', 'yanli.blind.prereg.v1', 'yanli.retro.calib.v1', 'yanli.retro.prereg.v1', 'mingbu.birth.v1', 'yanli.nv', 'yanli.skyPref.v1'].every(k => src.includes(`'${k}'`)), '记过的几样还是原来的键');
+
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);
 

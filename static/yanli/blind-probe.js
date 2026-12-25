@@ -241,6 +241,7 @@
   /* ---- 命盘：外头宿环、宫环带宫名；里头一圈是命里的星，再里一圈是流年走到的 ---- */
   var RING = [202, 177, 133], RN = 113, RT = 62;
   function mid(z) { return mod(10 - z, 12) * 30 + 15; }
+  function pal(h) { return h === '命宫' ? h : h + '宫'; }   // 进句子的宫名：官禄宫、命宫
   /* o：chart；key 金色的宫；two 紫色的宫；on 亮的宿；natal 按星 id 给样子 { cls, attr, r }；
      tr 流年的星 [{ k, id, lon, xiu, cls, attr }]；ties 箭头 [{ from, to, kind, text }]（id、tr 的 k、'宫'+支序）；mid 当中三行字；tip、label */
   function disc(o) {
@@ -250,15 +251,17 @@
     T.forEach(function (x) { at[x.k] = U.pt(x.pos, RT); });
     function where(k) { return at[k] || U.pt(mid(+String(k).slice(1)), RING[2]); }
     if (T.length) s += `<circle class="cr" cx="${C}" cy="${C}" r="88"/>`;
-    var said = [];
-    (o.ties || []).forEach(function (t, i) {
+    var said = [], words = '';
+    (o.ties || []).forEach(function (t) {
       var p = where(t.from), q = where(t.to), L = Math.hypot(p[0] - q[0], p[1] - q[1]);
       if (t.kind === 'own') { s += `<path class="own" d="M${f1(p[0])} ${f1(p[1])}L${f1(q[0] + (p[0] - q[0]) * 16 / (L || 1))} ${f1(q[1] + (p[1] - q[1]) * 16 / (L || 1))}"/>`; return; }
       // 两支箭挨着走、说的又是同一个字，字只写一回
       var m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], dup = said.some(function (x) { return x[2] === t.text && Math.hypot(x[0] - m[0], x[1] - m[1]) < 30; });
       if (!dup) said.push([m[0], m[1], t.text]);
-      s += U.link(p, q, t.kind, L > 92 && !dup ? t.text : '', { r0: 17, r1: String(t.to).charAt(0) === '宫' ? 3 : 18, bend: L > 92 ? (i % 2 ? 14 : -14) : 0 });
+      var a = U.link(p, q, t.kind, L > 92 && !dup ? t.text : '', { r0: 17, r1: String(t.to).charAt(0) === '宫' ? 3 : 18, bend: L > 92 ? 14 : 0 }).split('<text');
+      s += a[0]; if (a[1]) words += '<text' + a[1];
     });
+    s += words;
     if (o.mid) s += `<text class="fine" x="${C}" y="${C - 27}">${o.mid[0]}</text><text class="huge" x="${C}" y="${C}">${o.mid[1]}</text><text class="fine" x="${C}" y="${C + 28}">${o.mid[2]}</text>`;
     N.forEach(function (x) {
       var a = (o.natal || {})[x.st.id], p = at[x.st.id];
@@ -311,9 +314,9 @@
       var tag = !open ? '' : m === P[0] ? '重' : P[1] === m ? '次' : low.indexOf(m) >= 0 ? '轻' : '';
       var H = open ? Math.max(m.activityScore > 0 ? 3 : 0, m.norm * 46) : 0, all = m.activityScore || 1, rest = Math.max(0, m.activityScore - m.rawEn - m.rawNan);
       function bar(c, v) { return v > 0 && H ? `<i class="${c}" style="height:${f1(H * v / all)}px"></i>` : ''; }
-      return `<button type="button" data-mo="${m.month}" class="${m.month === sel ? 'on' : ''}${m === P[0] && open ? ' top' : ''}" aria-pressed="${m.month === sel}"` +
+      return `<button type="button" data-mo="${m.month}" class="${m.month === sel ? 'on' : ''}${m === P[0] && open ? ' top' : ''}" aria-pressed="${m.month === sel}" aria-label="${m.month}月"` +
         (open ? ` title="动静 ${m.activityScore}，扶 ${m.rawEn}，克 ${m.rawNan}"` : '') +
-        `><span class="col">${tag ? `<em>${tag}</em>` : ''}${bar('d', rest)}${bar('n', m.rawNan)}${bar('e', m.rawEn)}</span><span>${m.month}月</span><small>${m.jieqi.split('·')[1]}</small></button>`;
+        `><span class="col">${tag ? `<em>${tag}</em>` : ''}${bar('d', rest)}${bar('n', m.rawNan)}${bar('e', m.rawEn)}</span><span>${m.month}<u>月</u></span><small>${m.jieqi.split('·')[1]}</small></button>`;
     }).join('') + '</div>' + (open ? '<p class="yl-key"><i class="e"></i>扶<i class="n"></i>克<i class="d"></i>只是动</p>' : '');
   }
 
@@ -322,20 +325,21 @@
   function event(e, lord, house) {
     var kind = e.cat === 'en' ? 'en' : e.cat === 'nan' ? 'nan' : 'dong', r = U.role(lord.wx, e.starWx), sun = e.starId === 'ri', palace = /:palace$/.test(e.key), Z = ZHI[e.zhi] + '宫';
     var who = sun ? `太阳过了${ZQ[e.zhi]}，` + (e.zhi === lord.zhi && !palace ? `就在${Z}，` : `走到${Z}，`) : '流年' + QZ.STAR[e.starId].n + (e.isStill ? '停在' : e.isRetro ? '倒行到' : '走到') + Z + '，';
-    if (/:still$/.test(e.key)) return `<p title="${e.w}">流年${QZ.STAR[e.starId].n}停在${Z}不走。${U.say(lord.wx, e.starWx)}，<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>。</p>`;
-    var to = palace ? (e.isOpp ? '对着' : '照进') + house : (e.isOpp ? '正对' : '挨着') + lord.n;
-    var why = kind === 'nan' && r !== 'nan' ? '火性烈，进了宫先按克看' : kind === 'dong' && (r === 'en' || r === 'nan') ? '填实这一宫' : U.say(lord.wx, e.starWx);
-    return `<p title="${e.orb != null ? '相距 ' + e.orb + '°，' : ''}${e.w}">${who}${to}。${why}，<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>。</p>`;
+    if (/:still$/.test(e.key)) return `<p title="动静 ${e.w}">流年${QZ.STAR[e.starId].n}停在${Z}不走。${U.say(lord.wx, e.starWx)}，<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>。</p>`;
+    var to = palace ? (e.isOpp ? '对着' : '照进') + pal(house) : (e.isOpp ? '正对' : '挨着') + lord.n;
+    var why = kind === 'nan' && r !== 'nan' ? '火性烈，进宫先按' : (kind === 'dong' && (r === 'en' || r === 'nan') ? '填实这一宫' : U.say(lord.wx, e.starWx)) + '，';
+    return `<p title="${e.orb != null ? '相距 ' + e.orb + '°，' : ''}动静 ${e.w}">${who}${to}。${why}<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>${kind === 'nan' && r !== 'nan' ? '看' : ''}。</p>`;
   }
   var CALM = { '木': '没有风，树自己长着。', '火': '炉火稳着，不添柴，也不泼水。', '土': '地闲着，没人来动它。', '金': '刀在鞘里，没拿出来。', '水': '水面平着，照得见人。' };
   /* 一个月的理、象、原文 */
   function monthSay(mo, m, lord, house) {
     var P = top(mo), T = m.tongguan, E = m.events, first = E[0], lv = level(m.activityScore), li = '';
-    if (m === P[0]) li = `${m.month} 月，${lv}，一年里最重的就是它。`;
+    if (!P.length) li = `${m.month} 月，轻。这一年十二个月都轻。`;
+    else if (m === P[0]) li = `${m.month} 月，${lv}，一年里最重的就是它。`;
     else if (m === P[1]) li = `${m.month} 月，${lv}，只比 ${P[0].month} 月轻。`;
-    else li = `${m.month} 月，${lv}。最重在 ${P[0] ? P[0].month : 1} 月${P[1] ? `，其次 ${P[1].month} 月` : ''}。`;
+    else li = `${m.month} 月，${lv}。最重在 ${P[0].month} 月${P[1] ? `，其次 ${P[1].month} 月` : ''}。`;
     var why = E.length ? E.map(function (e) { return event(e, lord, house); }).join('') : `<p>太阳在${ZHI[m.sunZhi]}宫，流年的星也都不挨着${lord.n}，没人来动它。</p>`;
-    if (T) { var w = T.chain.split('→'); why += `<p>${T.nanName}来克，${T.enName}在当中接着：${w[0]}生${w[1]}，${w[1]}生${w[2]}，克去了一层。</p>`; }
+    if (T) { var w = T.chain.split('→'); why += `<p>${T.nanName}来克，${T.enName}在当中接着：${w[0]}生${w[1]}，${w[1]}生${w[2]}，克就缓了一层。</p>`; }
     return {
       li: `<p>${li}</p>` + why,
       xiang: T ? U.X.guan[T.chain.replace(/→/g, '')] + '。应在' + house + '：忙，可是有人接着。' : first ? U.xiang(lord.wx, first.starWx, house, first.cat === 'en' ? 'en' : first.cat === 'nan' ? 'nan' : 'dong') : CALM[lord.wx],
@@ -380,6 +384,11 @@
     }
     box.querySelectorAll('[data-jump]').forEach(function (b) { b.onclick = function () { h.jump(b.dataset.jump); }; });
   }
+  /* 换了一步、一年：右栏的头若已滚到天幕后面，拉回来 */
+  function backTo(el) {
+    var d = el.getBoundingClientRect().top - document.getElementById('skyPane').offsetHeight - 8;
+    if (d < 0) scrollBy(0, d);
+  }
   /* 重画右栏之后，键盘焦点还回原来那个钮 */
   function repaint(box, html) {
     var a = document.activeElement, k = a && box.contains(a) && [].slice.call(a.attributes).filter(function (x) { return /^data-/.test(x.name); })[0];
@@ -418,8 +427,8 @@
     svg.addEventListener('keydown', function (e) { var g = e.target.closest('.pick'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fn(g); } });
   }
 
-  Object.assign(U, { CALM: CALM, monthStars: monthStars, lookUp: lookUp, monthSky: monthSky, tapStars: tapStars, disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, months: months, event: event, monthSay: monthSay,
-    VERDICT: VERDICT, memo: memo, ledger: ledger, bindMemo: bindMemo, repaint: repaint });
+  Object.assign(U, { pal: pal, CALM: CALM, monthStars: monthStars, lookUp: lookUp, monthSky: monthSky, tapStars: tapStars, disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, months: months, event: event, monthSay: monthSay,
+    VERDICT: VERDICT, memo: memo, ledger: ledger, bindMemo: bindMemo, backTo: backTo, repaint: repaint });
 })(this);
 
 /* =========================================================
@@ -466,8 +475,8 @@
     var t = a.source === 'transit' ? n + '走到' + gz(a.zhi) : n + '生在' + gz(a.zhi);
     if (!a.isCorrect && at !== 0 && at !== 6 && at !== 4 && at !== 8) t += `，照不到${gz(F.zhi)}`;
     else if (onLord) t += a.aspect.code === 'shou' ? `，跟${L.n}同宫` : `，正对着${L.n}`;
-    else t += at === 0 ? `，就在${F.house}里` : at === 6 ? `，对着${F.house}` : `，跟${F.house}三合，拱过来，力轻`;
-    if (a.stillAny) t += '，这一年还在这里停过'; else if (a.retroAny) t += '，这一年还倒着走过';
+    else t += at === 0 ? `，就在${U.pal(F.house)}里` : at === 6 ? `，对着${U.pal(F.house)}` : `，跟${U.pal(F.house)}三合，拱过来，力轻`;
+    if (a.stillAny) t += '，这一年还停过'; else if (a.retroAny) t += '，这一年还倒着走过';
     t += '。';
     if (a.star.yu) t += `${a.star.n}是${a.star.wx}的余气。`;
     var s = U.say(L.wx, a.star.wx);
@@ -559,18 +568,18 @@
         rows = [['行年', Z], ['大限', `${D.house} · ${gz(D.zhi)}`]];
         body = `<p class="yl-ask">${T.year} 年行到${F.house}（${Z}），宫主是哪颗星？</p>` +
           U.sec('理', s.miss ? `<p>${ownsText(chart, s.miss)}，不管${Z}。</p>` : `<p>${T.age} 岁，小限走到${Z}，${Z}是${F.house}。先认这一宫归哪颗星，再看那颗星受扶还是受克。</p>`) +
-          (s.miss ? U.sec('象', `<p>${LORD[s.miss]}。${NOUN[F.house]}不照这个样子走。</p>`) : '');
+          U.sec('象', s.miss ? `<p>${LORD[s.miss]}。${NOUN[F.house]}这一年不照这个样子走。</p>` : '<p>一年落在一间屋里，先问这屋归谁。屋主过得好，屋里的事就顺。</p>') + U.sec('原文', U.quote(U.SRC.dongwei));
       } else if (s.step === 2) {
         rows = [['宫主', L.n], ['在', `${gz(L.zhi)}${QZ.xiuText(L.xiu, L.xdeg)}`]];
         body = (P.length ? `<p class="yl-ask">哪颗扶${L.n}，哪颗克${L.n}？</p><div class="yl-rows">${P.map(function (x) {
           var k = truth(x), got = s.ans[x.key];
-          return `<div class="${s.at === x.key ? 'on' : ''}" data-row="${x.key}"${x.score ? ` title="${got ? x.score : ''}"` : ''}><span class="nm">${nameOf(x)}</span><span class="ps">${gz(x.zhi)} · ${x.star.wx}</span>` +
+          return `<div class="${s.at === x.key ? 'on' : ''}" data-row="${x.key}"${got && x.score ? ` title="分量 ${x.score}"` : ''}><span class="nm">${nameOf(x)}</span><span class="ps">${gz(x.zhi)} · ${x.star.wx}</span>` +
             (got ? `<span class="rt"><b class="${k === 'no' ? 'dong' : k}">${k === 'no' && x.isCorrect ? '只是动' : WORD[k]}</b></span>`
               : `<span class="rt">${['en', 'nan', 'no'].map(function (w) { return `<button type="button" class="yl-pick" data-say="${x.key}|${w}">${WORD[w]}</button>`; }).join('')}</span>`) + '</div>'; }).join('')}</div>` : '') +
           (judged ? `<div class="yl-next"><p>${sum(T)}</p><button type="button" class="yl-btn primary" data-go="3">看应在哪月</button></div>` : '') +
           (a && s.ans[a.key]
             ? U.sec('理', `<p>${s.ans[a.key] !== truth(a) ? `不是${s.ans[a.key] === 'no' ? '两不沾' : WORD[s.ans[a.key]]}。` : ''}${why(a, T)}</p>`) + U.sec('象', `<p>${look(a, T)}</p>`) + U.sec('原文', U.quote(source(a, T)))
-            : U.sec('理', `<p>${ownsText(chart, L.id)}。它生在${gz(L.zhi)}，${chart.gongs[L.zhi].zhi === F.zhi ? '就坐在自己宫里' : '落在' + chart.gongs[L.zhi].house}。这一年的${F.house}，全看它受扶还是受克。</p>`) +
+            : U.sec('理', `<p>${ownsText(chart, L.id)}。它生在${gz(L.zhi)}，${L.zhi === F.zhi ? '就坐在这一宫' : '落在' + U.pal(chart.gongs[L.zhi].house)}${chart.gongs[L.zhi].lord === L.id ? '，是它自己的宫，站得稳' : ''}。这一年的${F.house}，全看它受扶还是受克。</p>`) +
               U.sec('象', `<p>${LORD[L.id]}。${NOUN[F.house]}这一年照这个样子走。</p>`) + U.sec('原文', U.quote(U.SRC.gongzhu)));
       } else {
         var tp = U.top(mo), lo = U.least(mo), say = m && U.monthSay(mo, m, L, F.house);
@@ -607,7 +616,7 @@
       host.bindHoverTether(svg);
       U.tapStars(svg, press);
 
-      box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.go; s.step = n; s.far = Math.max(s.far, n); if (n === 2) s.at = null; render(); }; });
+      box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.go; s.step = n; s.far = Math.max(s.far, n); if (n === 2) s.at = null; render(); U.backTo(box); }; });
       box.querySelectorAll('[data-say]').forEach(function (b) { b.onclick = function () { var k = b.dataset.say.split('|'); s.ans[k[0]] = k[1]; s.at = k[0]; render(); }; });
       box.querySelectorAll('[data-row]').forEach(function (r) {
         r.addEventListener('click', function (e) { if (!e.target.closest('button') && s.at !== r.dataset.row) act(r.dataset.row); });
@@ -631,7 +640,7 @@
           var k = j.split('|'); S.year = +k[0];
           var t = NATAL.getBlindYearData(chart, S.year, host.getScan(), host.getFutureScan(), cur), n = st(), tp = U.top(t.monthly)[0];
           pool(t).forEach(function (x) { n.ans[x.key] = n.ans[x.key] || truth(x); });
-          n.step = n.far = 3; n.month = +k[1] || n.month || (tp ? tp.month : 1); render();
+          n.step = n.far = 3; n.month = +k[1] || n.month || (tp ? tp.month : 1); render(); scrollTo(0, 0);
         }
       });
     }

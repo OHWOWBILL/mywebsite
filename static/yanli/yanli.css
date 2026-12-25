@@ -357,11 +357,17 @@ b { font-weight: 600; }
 .yl-years > button.dot::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--zi-2); }
 .yl-years .bar { flex: none; width: 1px; margin: 10px 8px; background: var(--rule-2); }
 
+/* 月柱、对照表要宽：桌面从段名底下起，占满一栏 */
+.yl-sec.wide .yl-mon, .yl-sec.wide .yl-key, .yl-sec.wide .yl-say, .yl-sec.wide .yl-tab2 { margin-left: -48px; }
+.yl-sec.wide .yl-tab2 { width: calc(100% + 48px); }
+.yl-sec.wide .yl-say { padding-left: 48px; }
+
 /* 下拉不露原生的框 */
 .yl-paper select {
   -webkit-appearance: none; appearance: none; padding-right: 28px; font-family: var(--font-title); cursor: pointer;
   background: var(--bg-4) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23A39DB0' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
 }
+.night-vision .yl-paper select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23A8736A' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E"); }
 .yl-years select { flex: none; width: 92px; margin-left: 12px; align-self: center; background-color: transparent; color: var(--muted); }
 .yl-years select:hover, .yl-years select.on { color: var(--fg); }
 .yl-years select.on { background-color: var(--bg-4); }
@@ -405,6 +411,7 @@ b { font-weight: 600; }
 /* 十二个月：先只有月名，点了才起柱 */
 .yl-mon { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 8px; }
 .yl-mon button { display: grid; align-content: end; justify-items: center; min-height: 48px; padding: 4px 0 6px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; line-height: 20px; color: var(--fg-2); transition: color .16s, background-color .16s; }
+.yl-mon u { text-decoration: none; }
 .yl-mon button small { font-size: 12px; line-height: 16px; color: var(--faint); }
 .yl-mon button:hover { background: var(--bg-3); color: var(--fg); }
 .yl-mon button.on { background: var(--bg-4); color: var(--fg); }
@@ -414,7 +421,7 @@ b { font-weight: 600; }
 .yl-mon .top .col em { color: var(--fg); }
 .yl-mon .col i { display: block; width: 10px; }
 .yl-mon .col .e, .yl-key .e { background: var(--lv); } .yl-mon .col .n, .yl-key .n { background: var(--zhu); } .yl-mon .col .d, .yl-key .d { background: var(--faint); }
-.yl-key { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--muted); }
+.yl-key, .yl-sec p.yl-key { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--muted); }
 .yl-key i { width: 8px; height: 8px; } .yl-key i + i, .yl-key i:not(:first-child) { margin-left: 10px; }
 
 .yl-tab2 { width: 100%; margin-top: 4px; border-collapse: collapse; table-layout: fixed; font-family: var(--font-title); font-size: 14px; line-height: 22px; }
@@ -475,6 +482,9 @@ b { font-weight: 600; }
   .yl-paper input:not([type=checkbox]):not([type=range]), .yl-paper select, .yl-paper textarea { font-size: 16px; }
   .yl-sec { grid-template-columns: 40px minmax(0, 1fr); }
   .yl-sec.wide { grid-template-columns: minmax(0, 1fr); }
+  .yl-sec.wide .yl-key, .yl-sec.wide .yl-say, .yl-sec.wide .yl-tab2 { margin-left: 0; }
+  .yl-sec.wide .yl-tab2 { width: 100%; }
+  .yl-sec.wide .yl-say { padding-left: 0; }
   .yl-years { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
   .yl-years::-webkit-scrollbar { display: none; }
   .yl-years > button { flex: none; min-width: 52px; }
@@ -482,6 +492,7 @@ b { font-weight: 600; }
   .yl-steps { margin-left: -8px; }
   .yl-steps button { padding: 0 8px; }
   .yl-steps button.on::after { left: 8px; right: 8px; }
-  .yl-mon { margin: 8px -8px 0; }
+  .yl-mon, .yl-sec.wide .yl-mon { margin: 8px -8px 0; }
+  .yl-mon u { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

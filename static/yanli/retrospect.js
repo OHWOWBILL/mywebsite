@@ -30,12 +30,12 @@
     var shou = t.aspectCode === 'shou', D = ev.base.daxian;
     if (t.kind === 'daxian') {
       var h = chart.gongs[t.targetZhi].house;
-      return (shou ? `大限走到${h}` : `大限在${D.house}，对着${h}`) + `，这一步从 ${Math.floor(D.fromAge)} 岁走到 ${Math.floor(D.toAge)} 岁。${h}的事这些年都重，不单在今年。`;
+      return (shou ? `大限走到${U.pal(h)}` : `大限在${U.pal(D.house)}，对着${U.pal(h)}`) + `，这一步从 ${Math.floor(D.fromAge)} 岁走到 ${Math.floor(D.toAge)} 岁。${h}的事这些年都重，不单在今年。`;
     }
-    var L = QZ.STAR[t.lordId], k = kindOf(t), s = `流年${t.star.n}走到${gz(t.transitZhi)}，`;
-    if (t.kind === 'transit_lord') s += (shou ? '跟' : '正对着') + `${t.targetHouse}的宫主${L.n}${shou ? '同宫' : ''}`;
-    else s += (shou ? `就守在${t.targetHouse}` : `对着${gz(t.targetZhi)}${t.targetHouse}`) + `。${t.targetHouse}归${L.n}管`;
-    s += (t.retroAny ? '，它这一年还倒着走过' : '') + '。';
+    var L = QZ.STAR[t.lordId], k = kindOf(t), s = `流年${t.star.n}走到${gz(t.transitZhi)}${t.retroAny ? '，其间倒着走过一段' : ''}，`;
+    if (t.kind === 'transit_lord') s += (shou ? '跟' : '正对着') + `${U.pal(t.targetHouse)}的宫主${L.n}${shou ? '同宫' : ''}`;
+    else s += (shou ? `就守在${U.pal(t.targetHouse)}` : `对着${U.pal(t.targetHouse)}`) + `。${t.targetHouse}归${L.n}管`;
+    s += '。';
     if (t.star.yu) s += `${t.star.n}是${t.star.wx}的余气。`;
     return s + U.say(L.wx, t.star.wx) + (k === 'en' ? `，扶的是${L.n}。` : k === 'nan' ? `，克的是${L.n}。` : '，不扶也不克，只把这一宫引动。');
   }
@@ -116,29 +116,29 @@
       var seg = `<div class="yl-seg" role="group" aria-label="事类">${Object.keys(NATAL.DOMAINS).map(function (k) { return `<button type="button" data-dom="${k}" class="${k === S.dom ? 'on' : ''}" aria-pressed="${k === S.dom}">${NATAL.DOMAINS[k].name}</button>`; }).join('')}</div>`;
       var head = U.head(`${S.year} 年 · ${H}`, [['宫主', L.n], ['在', `${gz(L.zhi)}${QZ.xiuText(L.xiu, L.xdeg)}`], ['行年', ev.base.xiaoxian.house], ['大限', ev.base.daxian.house]]);
       if (ev.lowSignal) {
-        body = U.sec('理', `<p title="${ev.score}">大限、行年、宫主、流年守冲，四样都没有重重地落在${H}。这一年${ev.domain.name}上真有事，多半不从这一宫来，不硬凑。</p>` +
+        body = U.sec('理', `<p title="${ev.score}">大限、行年、宫主、流年守冲，四样都没有重重地落在${U.pal(H)}。这一年${ev.domain.name}上真有事，多半不从这一宫来，不硬凑。</p>` +
             (ev.strongerAlt ? `<p>同一年${ev.strongerAlt}那边动得重些。<button type="button" class="yl-link in" data-alt="${ev.strongerAlt}">看${ev.strongerAlt}</button></p>` : '')) +
           U.sec('象', `<p>${U.CALM[L.wx]}</p>`) + U.sec('原文', U.quote(U.SRC.duizhao));
       } else {
         var rows = ev.triggers.slice().sort(function (a, b) { return order.indexOf(a.starId) - order.indexOf(b.starId); }).map(function (x) {
           var is = t === x, k = kindOf(x);
-          return `<button type="button" class="row${is ? ' on' : ''}" data-tr="${esc(x.id)}" aria-pressed="${is}"${is ? ` title="${x.weight}"` : ''}><span class="nm">${nameOf(x)}</span><span class="ps">${place(x, ev, chart)}</span>${is ? `<span class="rt"><b class="${k}">${WORD[k]}</b><span class="dong">${strength(x.weight)}</span></span>` : ''}</button>`;
+          return `<button type="button" class="row${is ? ' on' : ''}" data-tr="${esc(x.id)}" aria-pressed="${is}"${is ? ` title="分量 ${x.weight}"` : ''}><span class="nm">${nameOf(x)}</span><span class="ps">${place(x, ev, chart)}</span>${is ? `<span class="rt">${x.kind === 'daxian' ? '' : `<b class="${k}">${WORD[k]}</b>`}<span class="dong">${strength(x.weight)}</span></span>` : ''}</button>`;
         }).join('');
-        body = `<p class="yl-ask">是谁引动的？</p><div class="yl-rows">${rows}</div><p class="yl-tiny">只看七政四余，杂煞不计</p>` +
+        body = `<p class="yl-ask">${ahead ? '谁会来引动？' : '是谁引动的？'}</p><div class="yl-rows">${rows}</div><p class="yl-tiny">只看七政四余，杂煞不计</p>` +
           (t ? U.sec('理', `<p>${why(t, ev, chart)}</p>`) + U.sec('象', `<p>${look(t, chart)}</p>`) + U.sec('原文', U.quote(source(t))) : '') +
-          month(ev, s, m, L, H) + (t ? pair(chart, ev, s, t, m, cur, ahead) : '');
+          month(ev, s, m, L, H, ahead) + (t ? pair(chart, ev, s, t, m, cur, ahead) : '');
       }
       var rec = U.load(LS_PREREG)[preKey(chart, s)];
       if (ahead || rec) body += U.memo({ when: `${S.year} 年${s.month && !ev.lowSignal ? ' ' + s.month + ' 月' : ''}${ev.domain.name}上`, ahead: true, rec: rec, draft: s.draft });
       return seg + head + body + U.ledger(records(chart));
     }
-    function month(ev, s, m, L, H) {
+    function month(ev, s, m, L, H, ahead) {
       var mo = ev.monthly, say = m && U.monthSay(mo, m, L, H);
-      return U.sec('月', `<p>${m ? '最重在 ' + U.names(U.top(mo)) : '那件事出在哪个月？'}</p>` + U.months(mo, s.month, !!m) + (m ? `<div class="yl-say">${say.li}<p class="x">${say.xiang}</p></div>` : ''), 'wide');
+      return U.sec('月', `<p>${m ? '最重在 ' + U.names(U.top(mo)) : ahead ? '会应在哪个月？' : '那件事出在哪个月？'}</p>` + U.months(mo, s.month, !!m) + (m ? `<div class="yl-say">${say.li}<p class="x">${say.xiang}</p></div>` : ''), 'wide');
     }
     /* 换几年再对一对 */
     function pair(chart, ev, s, t, m, cur, ahead) {
-      var R = NATAL.findControlYears(chart, S.year, S.dom, t, cur), Y = R.controls, rec = U.load(LS_CALIB)[calKey(chart, s)] || {}, own = `<p>`;
+      var R = NATAL.findControlYears(chart, S.year, S.dom, t, cur), Y = R.controls, rec = U.load(LS_CALIB)[calKey(chart, s)] || {};
       if (!Y.length) return U.sec('对', `<p>换几年再对一对：往回十来年，没有第二年是这样的。单凭这一颗，不下断语。</p>`, 'wide');
       function peaks(mo) { return mo && mo.peaks.length ? U.names(mo.peaks) : '都轻'; }
       function row(h, a, f) { return `<tr><th scope="row">${h}</th><td>${a}</td>${Y.map(function (c) { return `<td>${f(c)}</td>`; }).join('')}</tr>`; }
@@ -146,7 +146,7 @@
       return U.sec('对', `<p>换几年再对一对。${ask}</p>
         <table class="yl-tab2"><thead><tr><th></th><th scope="col">${S.year}</th>${Y.map(function (c) { return `<th scope="col"><button type="button" class="yl-link" data-year="${c.year}" title="翻到这一年">${c.year}</button></th>`; }).join('')}</tr></thead><tbody>
         ${row('岁数', ev.base.age, function (c) { return c.age; })}
-        ${row('一样', t.kind === 'daxian' ? '大限' + ev.base.daxian.house : nameOf(t) + (t.aspectCode === 'shou' ? (t.kind === 'transit_lord' ? '挨着' : '守着') : '对着') + (t.kind === 'transit_lord' ? QZ.STAR[t.lordId].n : t.targetHouse), function (c) { return same(c, t, chart); })}
+        ${row('相位', t.kind === 'daxian' ? '大限' + ev.base.daxian.house : nameOf(t) + (t.aspectCode === 'shou' ? (t.kind === 'transit_lord' ? '挨着' : '守着') : '对着') + (t.kind === 'transit_lord' ? QZ.STAR[t.lordId].n : t.targetHouse), function (c) { return same(c, t, chart); })}
         ${row('行年', ev.base.xiaoxian.house, function (c) { return c.base.xiaoxian.house; })}
         ${row('大限', ev.base.daxian.house, function (c) { return c.base.daxian.house; })}
         ${row('恩星', ev.base.hasEnRescue ? '有' : '没有', function (c) { return c.base.hasEnRescue ? '有' : '没有'; })}
@@ -173,7 +173,7 @@
       each('[data-tr]', function (b) { b.onclick = function () { pick(b.dataset.tr); }; });
       each('[data-dom]', function (b) { b.onclick = function () { S.dom = b.dataset.dom; render(); }; });
       each('[data-mo]', function (b) { b.onclick = function () { s.month = +b.dataset.mo; s.view = 'month'; render(); }; });
-      each('[data-year]', function (b) { b.onclick = function () { S.year = +b.dataset.year; render(); }; });
+      each('[data-year]', function (b) { b.onclick = function () { S.year = +b.dataset.year; render(); scrollTo(0, 0); }; });
       each('[data-alt]', function (b) { b.onclick = function () { Object.keys(NATAL.DOMAINS).forEach(function (k) { if (NATAL.DOMAINS[k].name === b.dataset.alt) S.dom = k; }); render(); }; });
       function cal(patch) { var all = U.load(LS_CALIB), k = calKey(chart, s); all[k] = Object.assign({}, all[k] || {}, patch); U.save(LS_CALIB, all); }
       each('[data-calib]', function (b) { b.onclick = function () { cal({ verdict: b.dataset.calib }); render(); }; });
@@ -190,7 +190,7 @@
           var k = j.split('|'); S.year = +k[0]; S.dom = NATAL.DOMAINS[k[1]] ? k[1] : 'career';
           var n = st(), id = k.slice(3).join('|');
           if (+k[2]) { n.month = +k[2]; n.view = 'month'; } else if (id) { n.pick = id; n.view = 'who'; }
-          render();
+          render(); scrollTo(0, 0);
         }
       });
     }
