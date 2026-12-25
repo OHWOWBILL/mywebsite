@@ -730,7 +730,7 @@ const spdCell = (b, n) => `<td class="num sp">${b.speed >= 0 ? '' : '−'}${Math
 const TH = '<th>天体</th><th>星座</th><th class="num">度数<i class="rx"></i></th><th class="num">宫</th>';
 function render() {
   const i = C.input, sg = lon => XP.SIGNS[XP.fmtDeg(lon).sign];
-  shiLab(F.dayHour(new Date(i.y, i.mo - 1, i.d, i.h, i.mi)).hour.name + '时');
+  shiLab(`${pad(i.h)}:${pad(i.mi)}`);   // 此页没有四柱，只写钟点；时辰叫什么要看八字页的真太阳时开关
   $('say').innerHTML = `日<b>${sg(C.bodies.sun.lon)}</b>月<b>${sg(C.bodies.moon.lon)}</b>升<b>${sg(C.angles.asc)}</b>`;
   wheel();
   const ids = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'];

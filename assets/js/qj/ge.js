@@ -612,7 +612,7 @@
       ['dou', '#', '北斗：看此刻天时', ['北斗', '此刻天时'], 'dou'],
       ['ge', '/about/', '集云斋（潜蛟阁顶层书斋）：阁主何人', ['集云斋', '阁主何人']],
       ['fabao', '/tools/', '法宝库：' + han(TOOLS.length) + '件法宝', ['法宝库', han(TOOLS.length) + '件' + (locked ? ' · ' + han(locked) + '件有禁制' : '')]],
-      ['qin', '#', '叩云台：轮换音律', ['叩云台', '音律 关/磬/琴'], 'qin'],
+      ['qin', '/tianci/', '叩云台：填词', ['叩云台', '填词']],
       ['fox', yi ? '/posts/#sec-异' : '/posts/', '松下白狐：异闻', null],
       ['men', '#', '蛰庐', null, 'men'],
       ['cang', '/posts/', '汲玄楼（藏经阁）：万法归一，' + han(POSTS) + '篇', ['汲玄楼', ['藏经阁', han(SHELVES.length) + '架' + han(POSTS) + '卷']]],
@@ -642,7 +642,7 @@
     };
     return meta().map(function (r, i) {
       var p = P[r[0]], t = r[3] ? tag(p[0] + p[p.length - 2], p[1] + p[p.length - 1], r[3][0], r[3][1], T) : '';
-      return '<a class="ge-place" id="ge-' + r[0] + '" href="' + r[1] + '" aria-label="' + esc(r[2]) + '" data-i="' + i + '"' + (r[4] ? ' data-act="' + r[4] + '" role="button"' : '') + '>' +
+      return '<a class="ge-place" id="ge-' + r[0] + '" href="' + r[1] + '" aria-label="' + esc(r[2]) + '"' + (r[4] ? ' data-act="' + r[4] + '" role="button"' : '') + '>' +
         '<g class="draw" aria-hidden="true">' + art[r[0]]() + '</g>' + (t ? '<g aria-hidden="true">' + t + '</g>' : '') + '</a>';
     }).join('');
   }
@@ -743,8 +743,7 @@
       (L.yuan ? yuanDefs(L.yuan, id) : '') + '</defs><g aria-hidden="true">' + bg + '</g>' + places(L.p, L.s, L.t || L.s) + '</svg>';
   }
 
-  // ---------------- 声与字 ----------------
-  function ring(i, v) { if (window.qjYin && window.qjYin.ring) window.qjYin.ring(i, v); }
+  // ---------------- 一句话的浮签 ----------------
   var tip = null, tipT = 0;
   function say(text, el) {
     if (!tip) { tip = document.createElement('div'); tip.className = 'qj-ge-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip); }
@@ -762,10 +761,6 @@
       if (!Q) return;
       var now = new Date(), jq = Q.jieqi(now), lu = Q.lunar(now), mo = Q.moon(now);
       say('此刻 · ' + (lu ? lu.text + ' · ' : '') + Q.dayGZ(now).name + '日' + Q.ZHI[Q.hourZhi(now)] + '时 · ' + jq.name + '第' + han(jq.day) + '日 · 月' + mo.name, a);
-    },
-    qin: function () {
-      var b = Array.prototype.filter.call(document.querySelectorAll('.qj-yin-toggle'), function (x) { return x.offsetParent !== null; })[0];
-      if (b) b.click();
     },
     qian: function (a) {
       var b = document.querySelector('.qj-rike-qian');
@@ -789,8 +784,6 @@
       pad(a);
     });
     stage.querySelectorAll('.ge-place').forEach(function (a) {
-      var i = +a.dataset.i;
-      a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') ring(i, .3); });
       a.addEventListener('focus', function () { if (!a.ownerSVGElement.querySelector('.ge-hit')) pad(a); });
     });
   }
@@ -918,11 +911,10 @@
   box.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.ge-place');
     if (!a) return;
-    var act = a.dataset.act, i = +a.dataset.i;
-    if (act) { e.preventDefault(); ring(i, .55); ACTS[act](a); return; }
+    var act = a.dataset.act;
+    if (act) { e.preventDefault(); ACTS[act](a); return; }
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     e.preventDefault();
-    ring(i, .55);
     a.classList.add('go');
     var href = a.getAttribute('href');
     // 显形时点下一处：镜头朝它推近、画面淡去，像走进去
