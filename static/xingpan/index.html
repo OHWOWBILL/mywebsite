@@ -251,17 +251,21 @@
 .xp-flt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
 
 /* 读盘：只在解过禁制的设备上露面 */
-.dp-lock{display:grid;gap:12px;justify-items:center;max-width:320px;margin:16px auto;text-align:center}
-.dp-lock .fb-seal{width:52px;height:52px;font-size:28px;background:var(--zhu);transform:rotate(-8deg)}
-.dp-lock-t{font-family:var(--font-title);font-size:16px}
-.dp-lock input[type=password]{width:100%;font-size:16px;text-align:center}
-.dp-lock .fb-btn{width:100%}
-.dp-msg{min-height:1.4em;font-size:14px;color:var(--zhu)}
-.dp{margin-top:16px}
+.dp-lock{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.dp-lock input[type=password]{flex:0 1 320px;min-width:0}
+.dp-msg{font-size:14px;color:var(--zhu)}
+/* 正文由解开的脚本自己画，这里只管四样：行宽、三级标题、卡里不再套卡、金字换成紫（金留给盘） */
+#dpOut{--jin:var(--zi-2);min-width:0}
+#dpOut:empty{display:none}
+#dpOut :is(p,li,dd,blockquote){max-width:760px}
+#dpOut :is(h2,h3,h4,h5){font-family:var(--font-title);font-weight:600;font-size:14px;letter-spacing:.08em}
+#dpOut h2{font-size:20px} #dpOut h3{font-size:16px}
+#dpOut .fb-card .fb-card{padding:12px 0 0;border-width:1px 0 0;border-radius:0;background:none}
 
 @media (max-width:1080px){
   .fb-leaf{grid-template-columns:minmax(0,1fr)}
   [data-book="up"]{order:0} .xp-pan{order:1} .xp-o2,[data-book="down"]{order:2}
+  #dpOut:not([hidden])~[data-book="down"]{order:3}      /* 看读盘时：盘头、命主、正文，命簿跟在后面 */
 }
 @media (max-width:860px){
   .fb-birth .xp-ll{flex:1 1 6em} .fb-birth #cityIn,.fb-birth #libSel{width:auto}
@@ -275,6 +279,7 @@
   .xp-legend{position:static;text-align:center} .xp-legend span{display:inline} .xp-legend span+span::before{content:" · "}
   .xp-wheel svg{max-width:560px;margin:0 auto}
   .xp-in,.xp-card{padding-left:12px;padding-right:12px}
+  .dp-lock input[type=password]{flex:1 1 0}
   .fb-more>summary{padding:0 12px}
   .xp-dsp{grid-template-columns:minmax(0,1fr)}
   .xp-grid:not(.ten) td.c small{display:none}
@@ -390,13 +395,11 @@
         </div>
 
         <div data-view="dupan" hidden>
-          <p class="xp-note" id="dpKey"></p>
+          <p id="dpKey" hidden></p>
           <form class="dp-lock" id="dpLock" autocomplete="off" hidden>
-            <div class="fb-seal" aria-hidden="true">禁</div>
-            <p class="dp-lock-t">此段被阁主下了<span class="jin">禁制</span></p>
-            <input type="password" id="dpPw" placeholder="解禁口诀" aria-label="解禁口诀">
+            <input type="password" id="dpPw" placeholder="口诀" aria-label="解禁口诀">
+            <button class="fb-btn" id="dpGo">解</button>
             <label class="fb-chip"><input type="checkbox" id="dpKeep" checked><span>此设备记住</span></label>
-            <button class="fb-btn" id="dpGo">解禁</button>
             <p class="dp-msg" id="dpMsg" role="status"></p>
           </form>
         </div>
@@ -406,6 +409,7 @@
           <button class="fb-btn ghost" id="shareBtn" type="button">分享图</button>
         </div>
       </section>
+      <div class="dp owner-only" id="dpOut" data-view="dupan" hidden></div>
       <div data-book="down"></div>
       <section class="fb-card xp-card" data-view="jiaoshi" aria-label="两盘圆图" hidden>
         <div class="js-two">
@@ -521,7 +525,6 @@
     <div id="jsSum"></div>
     <div id="jsHits"></div>
   </section>
-  <div class="dp owner-only" id="dpOut" data-view="dupan" hidden></div>
 </main>
 
 <script src="/xingpan/minor.js?v=1"></script>

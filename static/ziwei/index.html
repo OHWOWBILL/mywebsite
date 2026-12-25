@@ -166,7 +166,13 @@
     .zw-card h3 small { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
     .zw-card .hua { display: inline-block; margin: 0 0 0 2px; vertical-align: 1px; }
     .dp-lock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-    .dp-msg { font-size: 12px; color: var(--zhu); }
+    .dp-lock input[type=password] { flex: 0 1 320px; min-width: 0; }
+    .dp-msg { font-size: 14px; color: var(--zhu); }
+    /* 以事定时由解开的脚本自己画，已在「两盘参看」这张卡里：里面不再套卡，小题一律 14，金字换成紫（金留给盘） */
+    #dsBox { --jin: var(--zi-2); min-width: 0; }
+    #dsBox :is(p, li, dd, blockquote) { max-width: 760px; }
+    #dsBox :is(h2, h3, h4, h5) { font-family: var(--font-title); font-weight: 600; font-size: 14px; letter-spacing: .08em; }
+    #dsBox .fb-card { padding: 12px 0 0; border-width: 1px 0 0; border-radius: 0; background: none; }
 
     @media (max-width: 1080px) {
       .zw-pan, [data-book="up"] { order: 1; }
@@ -209,7 +215,7 @@
       .zw-ybtns s { word-spacing: -.2em; }
       .zw-pan .fb-pf { margin: 0 -5px; padding: 6px 5px 4px; }
       .zw-pan .fb-chip span { padding: 0 10px; }
-      .dp-lock input[type=password] { flex: 1 1 100%; }
+      .dp-lock input[type=password] { flex: 1 1 0; }
     }
     @media (min-width: 861px) { #lnRow { --d: 10; } }
   </style>
@@ -795,7 +801,7 @@ async function dsOpen(raw) {
   new Function(new TextDecoder().decode(plain))();     // 定义 window.ZW_DINGSHI
 }
 function dsLockHTML(msg) {
-  return `<form class="dp-lock" id="dsLock" autocomplete="off"><input type="password" id="dsPw" placeholder="口诀" aria-label="解禁口诀"><button class="fb-btn" id="dsGo">解禁</button>` +
+  return `<form class="dp-lock" id="dsLock" autocomplete="off"><input type="password" id="dsPw" placeholder="口诀" aria-label="解禁口诀"><button class="fb-btn" id="dsGo">解</button>` +
     `<label class="fb-chip"><input type="checkbox" id="dsKeep" checked><span>此设备记住</span></label><p class="dp-msg" role="status">${esc(msg || '')}</p></form>`;
 }
 function renderDingshi(rows, R) {
