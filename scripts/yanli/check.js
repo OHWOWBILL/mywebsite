@@ -170,10 +170,9 @@ const futCtrl = NATAL.findControlYears(sampleC, 2027, 'career', futTrigger, 2026
 check(futCtrl.isForward === true && futCtrl.controls.every(c => c.year < 2026) && futCtrl.question.includes('封存'),
   'Phase 3 未来年份支持借历史相似年份作对照组并引导封存预记', `(历史对照: ${futCtrl.controls.map(c => c.year + '年').join('、') || '罕见周期'})`);
 
-// 10. 共享核心零重复与 QZ_LEXICON / QZ_PERSPECTIVE 集成校验
+// 10. 引擎只有一份；词表接得住这里的单轨数据
 const QZ_ENGINE = require('../../static/qizheng/qz-engine.js');
 const QZ_LEXICON = require('../../static/qizheng/qz-lexicon.js');
-const QZ_PERSPECTIVE = require('../../static/qizheng/qz-perspective.js');
 
 check(NATAL === QZ_ENGINE, '引擎零重复：QZ_NATAL === QZ_ENGINE（natal-engine.js 为纯薄桥接）');
 
@@ -193,16 +192,6 @@ check(QZ_LEXICON.auditAllLexicon().ok && ylLexBad === 0 && ylLexActive > 0,
   'QZ_LEXICON 与 /yanli/ 单轨月度数据无缝集成且全数通过 auditChip',
   `(12 月：活跃 ${ylLexActive} · 低信号 ${ylLexLow} · 0 违规)`);
 
-const ylStripHtml = QZ_PERSPECTIVE.renderMonthStrip(tgYear2020.monthly, 3, { attr: 'data-blind-month', showStarDot: false });
-const ylTiYongHtml = QZ_PERSPECTIVE.renderTiYongCard(dynM3, { abstractOnly: false });
-const ylPolarHtml = QZ_PERSPECTIVE.renderPolarities(dynM3.polarities, { id: 'blindPolarityBox' });
-check(
-  ylStripHtml.includes('data-blind-month="3"') && !ylStripHtml.includes('qzp-mo-star-dot') &&
-  ylTiYongHtml.includes('qzp-tiyong') && ylTiYongHtml.includes('一对一') &&
-  ylPolarHtml.includes('id="blindPolarityBox"') && ylPolarHtml.includes('qzp-polar-row'),
-  'QZ_PERSPECTIVE 共用构件（月条/体用卡/极性尺）接得住同一份数据（/yanli/ 已不引它）'
-);
-
 // 11. 断年、证事：数与改版前逐字相同；页面上说的话与引擎判的一致；原文照录不走样
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const at = f => path.join(__dirname, '../..', f);
@@ -213,7 +202,7 @@ check(moved.length === 0 && Object.keys(now).length === Object.keys(golden).leng
   '断年、证事的宫主、恩难、每月动静、最重的月与改版前逐字相同', `(${Object.keys(golden).length} 行${moved.length ? '，走样的：' + moved.slice(0, 4).join('、') : ''})`);
 
 const page = vm.createContext({ QZ: QZ, QZ_LOGIC: LOGIC, QZ_NATAL: NATAL });
-['blind-probe.js', 'retrospect.js'].forEach(f => vm.runInContext(fs.readFileSync(at('static/yanli/' + f), 'utf8'), page, { filename: f }));
+['qizheng/qz-xiang.js', 'yanli/blind-probe.js', 'yanli/retrospect.js'].forEach(f => vm.runInContext(fs.readFileSync(at('static/' + f), 'utf8'), page, { filename: f }));
 const U = page.YL_UI, BL = page.YL_BLIND, RT = page.YL_RETRO;
 
 // 原文：每一段都要在古籍库里原样找得到（省略处用「……」断开），出处的段号也要对

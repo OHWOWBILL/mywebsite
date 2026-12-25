@@ -1,23 +1,23 @@
 /* =========================================================
-   七政四余 · 三层抽象物理/逻辑原语词表与动态合成器（纯计算，无 DOM）
+   七政「理法」：把一个月的引动说成词（QZ_LEXICON，纯计算，无 DOM）
    ---------------------------------------------------------
-   三层抽象原语铁律：
-     仅表达「作用力与作用态（Force）× 能量质地与变化速率（Element）× 空间与结构拓扑（Topology）」，
-     严禁叙事模板、心理学鸡汤、人格形容词、吉凶断语或算命套话。
-   支持：
-     · /qizheng/ 双轨理法透视（宫轨 × 星轨独立算恩难，不跨轨抵消，每条 trace 精确标明来源轨与目标星）
-     · /yanli/ 单轨逐月动态兼容（ctx: { chart, yearData, monthObj }）
-     · 低信号平缓月硬上限（2–3 枚 Tier 3 基底原语，绝不凑数）
-     · 反模式黑名单与古典专名白名单自检（auditPrimitiveText / auditAllLexicon / auditChip）
+   哪颗星哪一天守、冲、生、克，由 qz-engine.js 算好拿来；这里只挑词、排先后、写来由。
+   一条 = 四个字的词 + 释 + 来由 + 盘上该亮的星、宫、线。词分三层：
+     力（force）    生克、行度、冲合、交限
+     性（element）  五行与诸曜的性情
+     处（topology） 落在哪一宫、哪一件事，宫与星两头合不合
+   生克的词在 qz-xiang.js，与演理台同用。宫、星两头各算各的，不相抵。
+   这里只给象，不断事：应事的套话、性格形容、替人拿主意的话一概不许出现（见「五」）。
+   数只放在 note 里，页面上写进 title。
    浏览器挂 window.QZ_LEXICON；Node 下 require 即得同一对象。
    ========================================================= */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;
   var QZ = isNode ? require('./qizheng.js') : (root && root.QZ) || null;
+  var XI = isNode ? require('./qz-xiang.js') : (root && root.QZ_XIANG) || null;
 
   var ZHI = (QZ && QZ.ZHI) || '子丑寅卯辰巳午未申酉戌亥';
-  var CI = (QZ && QZ.CI) || ['玄枵', '星纪', '析木', '大火', '寿星', '鹑尾', '鹑火', '鹑首', '实沈', '大梁', '降娄', '娵訾'];
   var HOUSES = (QZ && QZ.HOUSES) || ['命宫', '财帛', '兄弟', '田宅', '男女', '奴仆', '夫妻', '疾厄', '迁移', '官禄', '福德', '相貌'];
   var LORD = (QZ && QZ.LORD) || ['tu', 'tu', 'mu', 'huo', 'jin', 'shui', 'ri', 'yue', 'shui', 'jin', 'huo', 'mu'];
 
@@ -38,8 +38,6 @@
   var VALID_STARS = {};
   Object.keys(STAR_FALLBACK).forEach(function (k) { VALID_STARS[k] = true; });
 
-  var WX_GEN = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
-  var WX_KE  = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
   var WX_CODE = { '木': 'mu', '火': 'huo', '土': 'tu', '金': 'jin', '水': 'shui' };
 
   function mod(a, n) { return ((a % n) + n) % n; }
@@ -54,13 +52,6 @@
     return idx >= 0 ? idx : 0;
   }
 
-  function gongLabel(chart, zhi) {
-    if (zhi == null || zhi < 0 || zhi > 11) return '';
-    var g = chart && chart.gongs && chart.gongs[zhi];
-    var hName = g ? g.house : '';
-    return (hName ? hName + '（' : '') + ZHI[zhi] + '宫' + CI[zhi] + (hName ? '）' : '');
-  }
-
   function palaceAspectCode(zhiA, zhiB) {
     if (zhiA == null || zhiB == null) return null;
     var d = mod(zhiA - zhiB, 12);
@@ -70,108 +61,125 @@
     return null;
   }
 
-  /* ================ 一、Layer 1：力学与作用态原语 ================ */
-  var FORCE_PRIMITIVES = {
-    en_gen:       { code: 'en_gen',       text: '增益传导', altText: '正向注入', layer: 'force', tone: 'gold',     desc: '上游能量沿相生链单向注入目标节点，净增益大于零' },
-    nan_ke:       { code: 'nan_ke',       text: '截断压制', altText: '直克阻断', layer: 'force', tone: 'cinnabar', desc: '异质作用力反向削减或截断目标通道，无中间缓冲' },
-    xie_out:      { code: 'xie_out',      text: '定向输出', altText: '外泄分流', layer: 'force', tone: 'muted',    desc: '目标向子节点单向释放势能，同时具制难分流效用' },
-    cai_ctrl:     { code: 'cai_ctrl',     text: '主动牵制', altText: '做功消耗', layer: 'force', tone: 'zi',       desc: '目标对客体施加定向约束，伴随持续做功' },
-    bi_sync:      { code: 'bi_sync',      text: '同频共振', altText: '并流增强', layer: 'force', tone: 'gold',     desc: '同五行能量叠加，振幅放大而相位一致' },
-    dignity_lock: { code: 'dignity_lock', text: '本位锁定', altText: '低阻自稳', layer: 'force', tone: 'gold',     desc: '落入自身管辖宫或宿坐标系，通道阻抗最低' },
-    conj:         { code: 'conj',         text: '同位聚合', altText: '焦点重合', layer: 'force', tone: 'zi',       desc: '本宫权重满分，作用源与目标空间重合无衰减' },
-    opp:          { code: 'opp',          text: '对冲张力', altText: '轴向拉扯', layer: 'force', tone: 'cinnabar', desc: '180度反向施压，形成显性端点张力差' },
-    sanhe:        { code: 'sanhe',        text: '三合回路', altText: '侧翼耦合', layer: 'force', tone: 'muted',    desc: '120度同气三角节点间形成低阻间接联动' },
-    tongguan:     { code: 'tongguan',     text: '介质分流', altText: '链式转译', layer: 'force', tone: 'gold',     desc: '中间元素接入相克两端，直克势能沿相生链折减转化' },
-    bridge_break: { code: 'bridge_break', text: '桥接中断', altText: '直冲暴露', layer: 'force', tone: 'cinnabar', desc: '中间介质缺位，克制向量失去导流出口直击目标' },
-    multi_stack:  { code: 'multi_stack',  text: '高负荷叠加', altText: '多源干涉', layer: 'force', tone: 'zi',     desc: '窄时间窗内多路向量同时注入同一节点，总通量显著高于基线' },
-    still:        { code: 'still',        text: '能量滞留', altText: '定点蓄压', layer: 'force', tone: 'cinnabar', desc: '视速度趋零处于顺逆拐点，单位宿度驻留时长与场强倍增' },
-    retro:        { code: 'retro',        text: '回溯内折', altText: '逆向重历', layer: 'force', tone: 'cinnabar', desc: '视黄经退度，作用向量由外扩转为内收并重历已过区间' },
-    slow:         { code: 'slow',         text: '阻尼减速', altText: '低速行度', layer: 'force', tone: 'muted',    desc: '视速度低于均值，作用过程拉长而推进趋缓' },
-    fast:         { code: 'fast',         text: '高速穿透', altText: '疾行掠过', layer: 'force', tone: 'zi',       desc: '视速度高于均值，作用脉冲短促穿透目标区间' },
-    direct:       { code: 'direct',       text: '稳态推进', altText: '顺行基线', layer: 'force', tone: 'muted',    desc: '顺行常态速率推进，无强极性拐点，作基底对照' },
-    combust:      { code: 'combust',      text: '强光淹没', altText: '信号衰减', layer: 'force', tone: 'cinnabar', desc: '角距落入太阳强辐射灼烧区，独立显化输出显著受抑' },
-    hidden:       { code: 'hidden',       text: '遮蔽隐态', altText: '伏日潜行', layer: 'force', tone: 'muted',    desc: '贴近太阳伏藏区，可见信号转入后台隐态' },
-    morning:      { code: 'morning',      text: '先导显态', altText: '显态出离', layer: 'force', tone: 'gold',     desc: '脱离日光遮蔽转为晨见，恢复先导独立输出' },
-    evening:      { code: 'evening',      text: '余波显态', altText: '显态出离', layer: 'force', tone: 'gold',     desc: '脱离日光遮蔽转为夕见，呈现延展显态输出' },
-    fill:         { code: 'fill',         text: '临界显化', altText: '脉冲点亮', layer: 'force', tone: 'zi',       desc: '短周期星过境既定结构，将潜伏势能推过显化阈值' },
-    limit_shift:  { code: 'limit_shift',  text: '边界切换', altText: '交限切变', layer: 'force', tone: 'zi',       desc: '大限坐标系临近换宫边界，底层架构发生切变' },
-    limit_sync:   { code: 'limit_sync',   text: '双限共振', altText: '双限对轴', layer: 'force', tone: 'zi',       desc: '十年大限与流年小限坐标系同宫叠合或对轴共振' }
-  };
+  function entry(layer) { return function (code, text, gist, tone) { return { code: code, text: text, gist: gist, layer: layer, tone: tone || 'muted' }; }; }
+  function dict(layer, rows) { var mk = entry(layer), o = {}; rows.forEach(function (r) { o[r[0]] = mk(r[0], r[1], r[2], r[3]); }); return o; }
 
-  /* ================ 二、Layer 2：五行与星性物理原语（仅能量质地与速率，零人格词） ================ */
-  var ELEMENT_PRIMITIVES = {
-    'wx:mu':    { code: 'wx:mu',    wx: '木', text: '延展分枝', altText: '顶升发散', layer: 'element', tone: 'muted',    desc: '中低速连续扩张，沿低阻路径向外分叉生长并撑开旧界' },
-    'wx:huo':   { code: 'wx:huo',   wx: '火', text: '瞬时脉动', altText: '高热骤燃', layer: 'element', tone: 'muted',    desc: '高频高陡度脉冲，峰值尖锐且升温与扩散迅速' },
-    'wx:tu':    { code: 'wx:tu',    wx: '土', text: '高阻压实', altText: '沉降固结', layer: 'element', tone: 'muted',    desc: '极低速高惯性，增大系统阻尼、压缩冗余并筑壁定型' },
-    'wx:jin':   { code: 'wx:jin',   wx: '金', text: '刚性切分', altText: '收敛剥离', layer: 'element', tone: 'muted',    desc: '中速高硬度，沿清晰界面刚性裁切、去冗余并定界' },
-    'wx:shui':  { code: 'wx:shui',  wx: '水', text: '渗透流变', altText: '低阻迂回', layer: 'element', tone: 'muted',    desc: '高流动性非刚体，遇阻绕行渗入缝隙并随容器重塑形态' },
-    'star:ri':  { code: 'star:ri',  starId: 'ri',  wx: '火', text: '显性主频', altText: '定向辐射', layer: 'element', tone: 'gold',     desc: '匀速单向基准载波，周期性照明填实且昼生增益' },
-    'star:yue': { code: 'star:yue', starId: 'yue', wx: '水', text: '高频潮汐', altText: '波动承接', layer: 'element', tone: 'gold',     desc: '最快周期载波，高频扫盘放大表层涨落且夜生增益' },
-    'yu:luo':   { code: 'yu:luo',   starId: 'luo', wx: '火', text: '偏锋骤扰', altText: '无序尖刺', layer: 'element', tone: 'cinnabar', desc: '月道交点虚体恒逆，在火性脉冲上叠加非线性偏离扰动' },
-    'yu:ji':    { code: 'yu:ji',    starId: 'ji',  wx: '土', text: '暗阻截流', altText: '隐性阻尼', layer: 'element', tone: 'cinnabar', desc: '与罗睺恒对轴且恒逆，在土性压实上呈现隐蔽收窄与截流' },
-    'yu:qi':    { code: 'yu:qi',    starId: 'qi',  wx: '木', text: '缓速匀释', altText: '长程松弛', layer: 'element', tone: 'gold',     desc: '闰余虚点匀速顺行，低噪声持续释放木性舒张' },
-    'yu:bo':    { code: 'yu:bo',    starId: 'bo',  wx: '水', text: '暗流偏振', altText: '深层潜涌', layer: 'element', tone: 'zi',       desc: '月道远地点虚点，在水性流变上呈现高黏度边缘潜流放大' }
-  };
+  /* ================ 一、力：行度、冲合、交限（生克的词见 qz-xiang.js） ================ */
+  var FORCE_PRIMITIVES = dict('force', [
+    ['multi_stack',  '几星齐到', '一下子都来、分不出先后', 'zi'],
+    ['mixed_stack',  '有扶有克', '一边托着一边压着、看谁先到', 'zi'],
+    ['bridge_break', '中无通关', '两头直接碰上、没有缓的余地', 'cinnabar'],
+    ['still',        '留而不去', '守在一处、拖长、分量越积越重', 'cinnabar'],
+    ['retro',        '逆行回头', '旧事重来、走过的再走一遍、往里收', 'cinnabar'],
+    ['slow',         '行迟力久', '慢慢磨、时日拖长'],
+    ['fast',         '行疾力短', '一晃就过、来不及细看', 'zi'],
+    ['direct',       '顺行平过', '照常走、没有岔子'],
+    ['combust',      '近日被焚', '光叫太阳盖住、有力使不出', 'cinnabar'],
+    ['hidden',       '伏于日下', '看不见、在底下动'],
+    ['morning',      '晨见东方', '刚露头、先走一步', 'gold'],
+    ['evening',      '夕见西方', '天黑才亮、收尾的光', 'gold'],
+    ['fill',         '填实引动', '本来搁着的、这个月动起来', 'zi'],
+    ['opp',          '对宫冲照', '面对面、两头扯、摆到明处', 'cinnabar'],
+    ['conj',         '同宫相守', '贴在一处、分不开', 'zi'],
+    ['exact',        '同度相会', '紧挨着、力最足', 'zi'],
+    ['sanhe',        '三合会照', '隔着也应、力小些'],
+    ['dignity_lock', '归垣得地', '在自己家里、站得稳、不求人', 'gold'],
+    ['limit_shift',  '交限换宫', '底子要换、旧的没完新的已来', 'zi'],
+    ['limit_same',   '两限同宫', '十年的事这一年见', 'zi'],
+    ['limit_axis',   '两限相冲', '十年往东、一年往西', 'zi']
+  ]);
 
-  /* ================ 三、Layer 3：空间与结构拓扑原语 ================ */
-  var TOPOLOGY_PRIMITIVES = {
-    // (A) 果老十二宫（严格对齐 QZ.HOUSES）
-    'house:0':  { code: 'house:0',  k: 0,  house: '命宫', text: '本体载体',   altText: '主控中枢',     layer: 'topology', tone: 'muted', desc: '系统核心主体坐标与总控制权界面' },
-    'house:1':  { code: 'house:1',  k: 1,  house: '财帛', text: '流量池',     altText: '可调度资源面', layer: 'topology', tone: 'muted', desc: '进出可流动的即时资源交换腔' },
-    'house:2':  { code: 'house:2',  k: 2,  house: '兄弟', text: '同层节点',   altText: '并行网络面',   layer: 'topology', tone: 'muted', desc: '平级节点间的信息交换与并列竞合界面' },
-    'house:3':  { code: 'house:3',  k: 3,  house: '田宅', text: '存量底座',   altText: '稳态根基域',   layer: 'topology', tone: 'muted', desc: '低频沉淀的固定承载体与后方物理底座' },
-    'house:4':  { code: 'house:4',  k: 4,  house: '男女', text: '外延产出',   altText: '衍生投射端',   layer: 'topology', tone: 'muted', desc: '自本体向外生成并延展的衍生输出端口' },
-    'house:5':  { code: 'house:5',  k: 5,  house: '奴仆', text: '日常流转面', altText: '细粒度执行环', layer: 'topology', tone: 'muted', desc: '高频重复运作的日常事务与流程执行面' },
-    'house:6':  { code: 'house:6',  k: 6,  house: '夫妻', text: '双边界面',   altText: '对称耦合轴',   layer: 'topology', tone: 'muted', desc: '一对一外部镜像体间的耦合与协议界面' },
-    'house:7':  { code: 'house:7',  k: 7,  house: '疾厄', text: '隐性承压腔', altText: '底层负载阈',   layer: 'topology', tone: 'muted', desc: '系统内部承压极限、隐性阻滞与排压腔' },
-    'house:8':  { code: 'house:8',  k: 8,  house: '迁移', text: '跨域位移',   altText: '外部空间接口', layer: 'topology', tone: 'muted', desc: '脱离原稳态域的空间切换与跨界通道' },
-    'house:9':  { code: 'house:9',  k: 9,  house: '官禄', text: '公域位阶',   altText: '规则映射轴',   layer: 'topology', tone: 'muted', desc: '面向公共秩序与外部规则体系的坐标轴' },
-    'house:10': { code: 'house:10', k: 10, house: '福德', text: '内省回路',   altText: '深层运算域',   layer: 'topology', tone: 'muted', desc: '非显性后台演算、精神缓冲与内部反馈环' },
-    'house:11': { code: 'house:11', k: 11, house: '相貌', text: '表层界面',   altText: '外部观测壳',   layer: 'topology', tone: 'muted', desc: '供外部直接观测的表层形态与封装边界' },
-    // 身宫叠加
-    'overlay:shen': { code: 'overlay:shen', text: '体感锚点', altText: '实感接收面', layer: 'topology', tone: 'zi', desc: '太阴所在之宫，直觉感知与切身承压落点' },
+  /* ================ 二、性：五行照《洪范》，四余是五行之余 ================ */
+  var ELEMENT_PRIMITIVES = dict('element', [
+    ['wx:mu',    '木曰曲直', '弯着也长、往外伸、压下去又弹起来'],
+    ['wx:huo',   '火曰炎上', '往上蹿、藏不住、来得急去得快'],
+    ['wx:tu',    '土爰稼穑', '能收能养、慢、沉、定得住'],
+    ['wx:jin',   '金曰从革', '改得了形、分得清、收得紧'],
+    ['wx:shui',  '水曰润下', '往低处走、绕着过、见缝就渗'],
+    ['star:ri',  '日照一方', '照到哪宫哪宫显、一月换一宫', 'gold'],
+    ['star:yue', '月有盈亏', '涨落、换得快、借别人的光', 'gold'],
+    ['yu:luo',   '火之余焰', '看不见的火、偏、来去没准', 'cinnabar'],
+    ['yu:ji',    '土之余尘', '暗里绊脚、蒙着一层、说不清', 'cinnabar'],
+    ['yu:qi',    '木之余气', '缓、宽、闲着长', 'gold'],
+    ['yu:bo',    '水之余波', '底下搅动、暗流、带着浑', 'zi']
+  ]);
 
-    // (B) 四类六亲结构拓扑
-    'liuqin:parents':  { code: 'liuqin:parents',  text: '庇护源头', altText: '上行依赖轴', layer: 'topology', tone: 'muted', desc: '日月星轨与田宅存量宫位映射的上行庇护源头' },
-    'liuqin:siblings': { code: 'liuqin:siblings', text: '同层节点', altText: '横向并行面', layer: 'topology', tone: 'muted', desc: '兄弟宫轨与比助星轨映射的横向并行网络' },
-    'liuqin:spouse':   { code: 'liuqin:spouse',   text: '双边界面', altText: '对偶耦合轴', layer: 'topology', tone: 'muted', desc: '夫妻宫轨与对偶星轨映射的双边耦合轴' },
-    'liuqin:children': { code: 'liuqin:children', text: '外延产出', altText: '下行衍生端', layer: 'topology', tone: 'muted', desc: '男女宫轨与水月星轨映射的下行衍生输出端' },
+  /* ================ 三、处：十二宫、六亲、宫主落处、宫星两头 ================ */
+  var TOPOLOGY_PRIMITIVES = dict('topology', [
+    ['house:0',  '自家根本', '身子、心性、立不立得住'],
+    ['house:1',  '钱粮进出', '进账、出账、手头松紧'],
+    ['house:2',  '同辈往来', '兄弟、同行、合伙、分与争'],
+    ['house:3',  '家宅根基', '房子、祖业、存下来的、后方'],
+    ['house:4',  '儿女作品', '孩子、做出来的东西、往后的事'],
+    ['house:5',  '手下杂务', '底下人、日常琐事、跑腿'],
+    ['house:6',  '两人相对', '对面那个人、约定、合不合得来'],
+    ['house:7',  '身体里头', '病根、暗处、熬着的地方'],
+    ['house:8',  '出门在外', '路上、换地方、外头的事'],
+    ['house:9',  '职事名分', '上头的规矩、担子、名声'],
+    ['house:10', '心境受用', '想不想得开、享用、祖上的荫'],
+    ['house:11', '脸面样子', '别人看见的、皮相、体面'],
+    ['overlay:shen', '身宫在此', '身子先知道、切身', 'zi'],
+    ['liuqin:parents',  '父母长辈', '荫庇、靠山、传下来的'],
+    ['liuqin:siblings', '同辈往来', '兄弟、同行、合伙、分与争'],
+    ['liuqin:spouse',   '两人相对', '对面那个人、约定、合不合得来'],
+    ['liuqin:children', '儿女作品', '孩子、做出来的东西、往后的事'],
+    ['yt:local',          '主守本宫', '事起事落都在这一宫', 'zi'],
+    ['track:dual_sync',   '宫星同向', '两头说的是一件事', 'gold'],
+    ['track:dual_split',  '宫星不一', '一头扶一头克、各算各的', 'zi'],
+    ['track:single_bias', '只动一边', '另一头没应、先别说死'],
+    ['topic:qi_star:m',  '妻星所在', '妻从哪一宫看过来', 'zi'],
+    ['topic:qi_star:f',  '夫星所在', '夫从哪一宫看过来', 'zi'],
+    ['topic:cai_sync',   '财田同动', '进出和家底一起动', 'gold'],
+    ['topic:cai_split',  '财田相左', '进出和家底走两个方向', 'zi'],
+    ['topic:zi_star',    '子息之星', '孩子、作品从哪一宫看过来', 'zi'],
+    ['topic:lu_star',    '官禄之星', '名分、俸禄从哪一宫看过来', 'gold']
+  ]);
+  /* 给提问、复制用的一句：词，后面跟释 */
 
-    // (C) 体用传导与双轨耦合
-    'yt:cross':          { code: 'yt:cross',          text: '跨宫传导', altText: '异位转嫁', layer: 'topology', tone: 'zi',    desc: '用宫与体宫异位，外缘信号经宫主传导至实际承压界面' },
-    'yt:local':          { code: 'yt:local',          text: '本位承压', altText: '用体同位', layer: 'topology', tone: 'zi',    desc: '用宫与体宫重合，外力不经转移直接沉淀于原界面' },
-    'track:dual_sync':   { code: 'track:dual_sync',   text: '双轨同震', altText: '宫星同向', layer: 'topology', tone: 'gold',  desc: '宫轨与星轨同月显著引动且极性同向，结构共振放大' },
-    'track:dual_split':  { code: 'track:dual_split',  text: '双轨分歧', altText: '宫星异向', layer: 'topology', tone: 'zi',    desc: '宫轨与星轨各自独立结算呈相反极性，两轨并行不可抵消' },
-    'track:single_bias': { code: 'track:single_bias', text: '单轨偏压', altText: '单侧显动', layer: 'topology', tone: 'muted', desc: '仅宫轨或星轨单侧显著引动，另一轨处于平缓基线' },
+  /* ================ 四、查词 ================ */
+  function elementKeyForStar(starId, starWx) {
+    if (starId === 'ri') return 'star:ri';
+    if (starId === 'yue') return 'star:yue';
+    if (starId === 'luo') return 'yu:luo';
+    if (starId === 'ji') return 'yu:ji';
+    if (starId === 'qi') return 'yu:qi';
+    if (starId === 'bo') return 'yu:bo';
+    var info = starInfo(starId);
+    var wx = starWx || (info && info.wx);
+    var code = WX_CODE[wx];
+    return code ? ('wx:' + code) : null;
+  }
 
-    // (D) 四大专题专属双轨界面
-    'topic:qi_star':   { code: 'topic:qi_star',   text: '对偶极性核', altText: '星轨对偶源', layer: 'topology', tone: 'zi',    desc: '按男女命切换的自然对偶星轨核心界面' },
-    'topic:cai_sync':  { code: 'topic:cai_sync',  text: '流存共振',   altText: '财田同频',   layer: 'topology', tone: 'gold',  desc: '财帛流量池与田宅存量底座同频受力' },
-    'topic:cai_split': { code: 'topic:cai_split', text: '流存分压',   altText: '财田异态',   layer: 'topology', tone: 'zi',    desc: '财帛流量池与田宅存量底座呈不同负载态' },
-    'topic:zi_star':   { code: 'topic:zi_star',   text: '衍生通道',   altText: '生发星轨',   layer: 'topology', tone: 'zi',    desc: '水月木生发星轨承载的外延衍生通道' },
-    'topic:lu_star':   { code: 'topic:lu_star',   text: '公域权衡',   altText: '禄权星轨',   layer: 'topology', tone: 'gold',  desc: '昼日夜木与禄勋科名构筑的公域权衡界面' }
-  };
+  function elementPrimitiveForStar(starId, starWx) {
+    var key = elementKeyForStar(starId, starWx);
+    return key ? ELEMENT_PRIMITIVES[key] : null;
+  }
 
-  /* ================ 四、反模式黑名单与古典专名白名单自检 ================ */
+  function topologyForHouse(houseNameOrK) {
+    var k = typeof houseNameOrK === 'number' ? houseNameOrK : houseIndexByName(houseNameOrK);
+    return TOPOLOGY_PRIMITIVES['house:' + k] || TOPOLOGY_PRIMITIVES['house:0'];
+  }
+
+  /* ================ 五、自检：不许出现的词，古典专名除外 ================ */
   var EXEMPT_PROPER_NOUNS = [
     '天乙贵人', '玉堂贵人', '红鸾', '天喜', '禄勋', '科名星', '岁驾'
   ];
 
   var PRIMITIVE_FORBIDDEN = [
-    // A. 算命断语与吉凶套话
+    // 断语、吉凶套话
     '贵人相助', '贵人', '小人', '破财消灾', '破财', '发财', '横财', '大吉', '大凶',
     '逢凶化吉', '桃花', '隐秘桃花', '烂桃花', '正缘', '红鸾', '血光', '官非', '牢狱',
     '灾祸', '劫难', '转运', '逆袭', '命中注定', '克夫', '克妻', '旺夫', '发迹',
-    // B. 叙事剧情模板词
+    // 应事的剧情
     '打破僵局', '扭转局势', '沟通化解危机', '化解危机', '契约拉锯', '感情波折', '情感纠葛',
     '职场晋升', '事业突破', '升职加薪', '跳槽', '分手', '复合', '出轨', '第三者', '结婚',
     '离婚', '生子', '买房', '破产', '裁员', '吵架', '冷战', '和好', '拉锯', '破局',
     '外援', '忙而有援', '死扛',
-    // C. 心理鸡汤与情绪标签
+    // 情绪标签
     '情绪崩溃', '焦虑', '抑郁', '内耗', '安全感', '成就感', '幸福感', '自我怀疑',
     '情绪波动', '心理压力', '心境安宁', '疗愈', '委屈', '孤独', '烦躁', '执念',
     '敏感多疑', '玻璃心',
-    // D. 人格形容词
+    // 性格形容
     '温柔', '暴躁', '聪明', '愚笨', '固执', '多情', '花心', '专一', '善良', '狠毒',
     '慷慨', '吝啬', '内向', '外向', '强势', '懦弱', '傲慢', '自私', '热情', '冷漠',
     '圆滑', '严谨', '冲动'
@@ -222,12 +230,15 @@
     if (!VALID_LAYERS[chip.layer]) issues.push('invalid layer:' + chip.layer);
     if (chip.tier !== 1 && chip.tier !== 2 && chip.tier !== 3) issues.push('invalid tier:' + chip.tier);
     if (!VALID_TONES[chip.tone]) issues.push('invalid tone:' + chip.tone);
-    if (typeof chip.trace !== 'string' || chip.trace.indexOf('来源：') !== 0) {
-      issues.push('trace must start with 来源：');
-    } else {
-      var trAudit = auditPrimitiveText(chip.trace);
-      if (!trAudit.ok) issues.push('trace:' + trAudit.hits.join(','));
+    if (typeof chip.gist !== 'string' || !chip.gist) issues.push('missing gist');
+    if (typeof chip.trace !== 'string' || !/。$/.test(chip.trace) || !/[日月]|太阳|太阴|[木火土金水]星|罗睺|计都|紫气|月孛|宫/.test(chip.trace)) {
+      issues.push('trace must be a sentence that names a star or a palace');
     }
+    ['gist', 'trace', 'ying'].forEach(function (k) {
+      var au = auditPrimitiveText(chip[k]);
+      if (!au.ok) issues.push(k + ':' + au.hits.join(','));
+      if (/\d\.\d|undefined|NaN|null/.test(chip[k] || '')) issues.push(k + ' has a raw number or a gap');
+    });
     if (!Array.isArray(chip.highlightStars)) {
       issues.push('highlightStars not array');
     } else {
@@ -252,56 +263,20 @@
   }
 
   function auditAllLexicon() {
-    var issues = [];
-    var total = 0;
-    function scanDict(dictName, dict) {
-      Object.keys(dict).forEach(function (k) {
-        total++;
-        var entry = dict[k];
-        var aText = auditPrimitiveText(entry.text, { isChipText: true });
-        if (!aText.ok) issues.push(dictName + '.' + k + '.text => ' + aText.hits.join(','));
-        if (entry.altText) {
-          var aAlt = auditPrimitiveText(entry.altText, { isChipText: true });
-          if (!aAlt.ok) issues.push(dictName + '.' + k + '.altText => ' + aAlt.hits.join(','));
-        }
-        if (entry.desc) {
-          var aDesc = auditPrimitiveText(entry.desc);
-          if (!aDesc.ok) issues.push(dictName + '.' + k + '.desc => ' + aDesc.hits.join(','));
-        }
-      });
+    var issues = [], total = 0;
+    function one(name, text, gist) {
+      total++;
+      var x = auditPrimitiveText(text, { isChipText: true }), y = auditPrimitiveText(gist);
+      if (!x.ok) issues.push(name + '.text => ' + x.hits.join(','));
+      if (!gist || !y.ok) issues.push(name + '.gist => ' + (gist ? y.hits.join(',') : 'missing'));
     }
-    scanDict('FORCE_PRIMITIVES', FORCE_PRIMITIVES);
-    scanDict('ELEMENT_PRIMITIVES', ELEMENT_PRIMITIVES);
-    scanDict('TOPOLOGY_PRIMITIVES', TOPOLOGY_PRIMITIVES);
+    [FORCE_PRIMITIVES, ELEMENT_PRIMITIVES, TOPOLOGY_PRIMITIVES].forEach(function (d) { Object.keys(d).forEach(function (k) { one(k, d[k].text, d[k].gist); }); });
+    Object.keys(XI.W).forEach(function (r) { Object.keys(XI.W[r]).forEach(function (k) { one(r + ':' + k, XI.W[r][k][0], XI.W[r][k][1]); }); });
     return { ok: issues.length === 0, total: total, issues: issues };
   }
 
-  /* ================ 五、星曜/五行/宫位原语查询辅助 ================ */
-  function elementKeyForStar(starId, starWx) {
-    if (starId === 'ri') return 'star:ri';
-    if (starId === 'yue') return 'star:yue';
-    if (starId === 'luo') return 'yu:luo';
-    if (starId === 'ji') return 'yu:ji';
-    if (starId === 'qi') return 'yu:qi';
-    if (starId === 'bo') return 'yu:bo';
-    var info = starInfo(starId);
-    var wx = starWx || (info && info.wx);
-    var code = WX_CODE[wx];
-    return code ? ('wx:' + code) : null;
-  }
-
-  function elementPrimitiveForStar(starId, starWx) {
-    var key = elementKeyForStar(starId, starWx);
-    return key ? ELEMENT_PRIMITIVES[key] : null;
-  }
-
-  function topologyForHouse(houseNameOrK) {
-    var k = typeof houseNameOrK === 'number' ? houseNameOrK : houseIndexByName(houseNameOrK);
-    return TOPOLOGY_PRIMITIVES['house:' + k] || TOPOLOGY_PRIMITIVES['house:0'];
-  }
-
-  /* ================ 六、双轨 / 单轨上下文归一化 ================ */
-  var LOW_SIGNAL_NOTE = '本月双轨结构信号偏弱，无强星精确合冲，仅留基底拓扑供对照。';
+  /* ================ 六、把引擎给的一个月理成一份 ================ */
+  var LOW_SIGNAL_NOTE = '这个月没有星来碰，照命里的底子看。';
 
   function cleanStars(arr) {
     var out = [], seen = {};
@@ -368,17 +343,17 @@
     return null;
   }
 
-  function resolveStarRoleLabel(topicKey, relativeKey, starId, male) {
+  function resolveStarRoleLabel(topicKey, relativeKey, starId, male, isDay) {
     var st = starInfo(starId);
     var sn = st ? st.n : (starId || '');
     var eff = topicKey === 'liuqin' ? (relativeKey || 'parents') : topicKey;
     if (eff === 'qi' || eff === 'spouse') return (male ? '妻星' : '夫星') + sn;
-    if (eff === 'cai') return '财星' + sn;
+    if (eff === 'cai') return (starId === 'tu' ? '田宅星' : '财星') + sn;
     if (eff === 'zi' || eff === 'children') return '子息星' + sn;
     if (eff === 'lu') return '禄星' + sn;
-    if (eff === 'parents') return (starId === 'ri' ? '父星' : starId === 'yue' ? '母星' : '庇荫星') + sn;
-    if (eff === 'siblings') return '同层星' + sn;
-    return '星轨' + sn;
+    if (eff === 'parents') return (starId === 'ri' ? '父星' : starId === 'yue' ? '母星' : '恩星') + sn;
+    if (eff === 'siblings') return '兄弟星' + sn;
+    return (isDay === false ? '夜曜' : '昼曜') + sn;
   }
 
   function resolvePalaceRoleLabel(chart, yongZhi, lordId, topicKey, relativeKey) {
@@ -387,13 +362,13 @@
     var g = chart && chart.gongs && yongZhi != null ? chart.gongs[yongZhi] : null;
     var hName = g ? g.house : '';
     var eff = topicKey === 'liuqin' ? (relativeKey || 'parents') : topicKey;
-    if (eff === 'qi' || eff === 'spouse') return '夫妻主' + sn;
-    if (eff === 'cai') return (hName === '田宅' ? '田宅主' : '财帛主') + sn;
-    if (eff === 'zi' || eff === 'children') return '男女主' + sn;
-    if (eff === 'lu') return '官禄主' + sn;
-    if (eff === 'parents') return (hName ? hName + '主' : '宫主') + sn;
-    if (eff === 'siblings') return '兄弟主' + sn;
-    return (hName ? hName + '主' : '宫主') + sn;
+    if (eff === 'qi' || eff === 'spouse') return '夫妻宫主' + sn;
+    if (eff === 'cai') return (hName === '田宅' ? '田宅宫主' : '财帛宫主') + sn;
+    if (eff === 'zi' || eff === 'children') return '男女宫主' + sn;
+    if (eff === 'lu') return '官禄宫主' + sn;
+    if (eff === 'parents') return (hName === '命宫' ? '命主' : hName ? hName + '宫主' : '宫主') + sn;
+    if (eff === 'siblings') return '兄弟宫主' + sn;
+    return (hName === '命宫' ? '命主' : hName ? hName + '宫主' : '宫主') + sn;
   }
 
   function trackDirection(m) {
@@ -429,24 +404,6 @@
     return 'quiet';
   }
 
-  function summarizeTrackPolarity(m, targetLabel) {
-    if (!m) return targetLabel + '平缓';
-    if (m.tongguan && m.tongguan.active) return targetLabel + '得' + m.tongguan.enName + '介质分流';
-    var dir = trackDirection(m);
-    var lead = m.events && m.events[0];
-    var leadSt = lead && starInfo(lead.starId);
-    if (dir === 'press') {
-      return targetLabel + (leadSt ? '受流年' + leadSt.n + (lead.isOpp ? '正冲' : '直克') : '承压');
-    }
-    if (dir === 'support') {
-      return targetLabel + (leadSt ? '得流年' + leadSt.n + '生扶' : '得恩星托底');
-    }
-    if (dir === 'mixed') {
-      return targetLabel + '多源交叠（活跃' + (m.activityScore || 0).toFixed(1) + '）';
-    }
-    return targetLabel + '平缓基线';
-  }
-
   function extractOrb(evt, targetStar) {
     if (!evt) return null;
     if (typeof evt.orb === 'number' && isFinite(evt.orb)) return evt.orb;
@@ -460,7 +417,7 @@
     return null;
   }
 
-  function extractSunElongation(evt, trackMonth, chart) {
+  function extractSunElongation(evt, trackMonth) {
     if (!evt || !evt.starId || evt.starId === 'ri' || evt.starId === 'yue') return null;
     var info = starInfo(evt.starId);
     if (!info || info.yu) return null;
@@ -581,7 +538,7 @@
       palaceLabel: resolvePalaceRoleLabel(chart, yongZhi, palaceTargetId, topicKey, relativeKey),
       starTargetId: starTargetId,
       starTargetStar: starTargetStar,
-      starLabel: starTargetId ? resolveStarRoleLabel(topicKey, relativeKey, starTargetId, male) : '',
+      starLabel: starTargetId ? resolveStarRoleLabel(topicKey, relativeKey, starTargetId, male, isDay) : '',
       yongZhi: yongZhi,
       tiZhi: tiZhi,
       daxian: daxian,
@@ -594,751 +551,317 @@
     };
   }
 
-  /* ================ 七、动态三层原语合成引擎 ================ */
-  function buildTrackForceAndElementCandidates(N, trackKey, trackMonth, targetId, targetStar, targetLabel, isSecondary, addCand) {
-    if (!trackMonth || !targetStar) return;
-    var prefix = N.hasDualTrack ? (trackKey === 'palace' ? '宫轨·' : '星轨·') : '';
-    var events = Array.isArray(trackMonth.events) ? trackMonth.events : [];
-    var act = trackMonth.activityScore || 0;
-    var sup = trackMonth.supportScore || 0;
-    var prs = trackMonth.pressureScore || 0;
-    var tg = trackMonth.tongguan && trackMonth.tongguan.active ? trackMonth.tongguan : null;
-    var targetZhi = targetStar.zhi != null ? targetStar.zhi : N.tiZhi;
-    var secondaryPenalty = isSecondary ? 0.35 : 0;
+  /* ================ 七、挑词 ================ */
+  var pal = function (h) { return h === '命宫' ? h : h + '宫'; };
+  /* 「夫妻宫（丑）」 */
+  function gongLabel(chart, zhi) {
+    if (zhi == null || zhi < 0 || zhi > 11) return '';
+    var g = chart && chart.gongs && chart.gongs[zhi];
+    return g ? pal(g.house) + '（' + ZHI[zhi] + '）' : ZHI[zhi] + '宫';
+  }
+  var still = function (e) { return !!(e.isStill || e.still); }, back = function (e) { return !!(e.isRetro || e.retro); };
+  function cn(id) { var s = starInfo(id); return s ? (id === 'ri' ? '太阳' : id === 'yue' ? '太阴' : '流年' + s.n) : ''; }
+  /* 「流年土星倒行到酉宫」 */
+  function came(e, zhi, name) {
+    var z = e.zhi != null ? e.zhi : zhi;
+    return name(e.starId) + (still(e) ? '停在' : back(e) ? '倒行到' : '走到') + ZHI[z] + '宫';
+  }
+  /* 星碰宫主、星入那一宫，两样说法 */
+  function met(N, e, track, label, targetZhi) {
+    if (e.hitLord) return (e.isOpp ? '正对' : '挨着') + label;
+    if (track === 'palace') { var g = gongLabel(N.chart, N.yongZhi != null ? N.yongZhi : e.zhi); return e.isOpp ? '对着' + g : '就是' + g.replace(/（.*/, ''); }
+    return e.isOpp ? '对着' + label + '所在的' + ZHI[targetZhi] + '宫' : label + '就在这一宫';
+  }
+  function kindOf(e) { return e.cat === 'en' ? 'en' : e.cat === 'nan' ? 'nan' : 'dong'; }
+  function num(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 
-    // Helper to locate event by star name/id
-    function findEvtByCat(cat, nameHint) {
-      for (var i = 0; i < events.length; i++) {
-        var e = events[i];
-        var st = starInfo(e.starId);
-        if (nameHint && st && st.n === nameHint) return e;
-      }
-      for (var j = 0; j < events.length; j++) {
-        if (events[j].cat === cat) return events[j];
-      }
+  /* 一头（宫主，或主事的星）这个月碰上的事 */
+  function buildTrack(N, trackKey, M, targetId, target, label, secondary, add) {
+    if (!M || !target) return;
+    var events = Array.isArray(M.events) ? M.events : [];
+    var act = M.activityScore || 0, sup = M.supportScore || 0, prs = M.pressureScore || 0;
+    var tg = M.tongguan && M.tongguan.active ? M.tongguan : null;
+    var targetZhi = target.zhi != null ? target.zhi : N.tiZhi, off = secondary ? 0.35 : 0;
+    var house = trackKey === 'palace' ? houseName(N.chart, N.yongZhi) : starHouse(N, targetId, targetZhi);
+    function put(c) { c.track = trackKey; add(c); }
+    function cnT(id) { return id === targetId && (id === 'ri' || id === 'yue') ? '流年' + starInfo(id).n : cn(id); }   // 来的和受碰的是同一颗，分得出两头
+    function find(cat, name) {
+      var i, st;
+      for (i = 0; i < events.length; i++) { st = starInfo(events[i].starId); if (name && st && st.n === name) return events[i]; }
+      for (i = 0; i < events.length; i++) if (events[i].cat === cat) return events[i];
       return null;
     }
 
-    // 1. 五行通关 (tongguan -> 介质分流)
+    // 1. 通关：克的那颗和生的那颗同月到，生的在当中接着
     if (tg) {
-      var nanEvt = findEvtByCat('nan', tg.nanName);
-      var enEvt = findEvtByCat('en', tg.enName);
-      var nanId = (nanEvt && nanEvt.starId) || tg.nanId || null;
-      var enId = (enEvt && enEvt.starId) || tg.enId || null;
-      var nanSt = starInfo(nanId);
-      var enSt = starInfo(enId);
-      var nanOrb = extractOrb(nanEvt, targetStar);
-      var enOrb = extractOrb(enEvt, targetStar);
-      var nanOrbTxt = nanOrb != null ? ',' + nanOrb.toFixed(1) + '°' : '';
-      var enOrbTxt = enOrb != null ? ',' + enOrb.toFixed(1) + '°' : '';
-      var nanAsp = nanEvt && nanEvt.isOpp ? 'opp' : 'conj';
-      var enAsp = enEvt && enEvt.isOpp ? 'opp' : 'conj';
-      var tgArcs = [];
-      if (nanId && enId && targetId) tgArcs.push('tg:' + nanId + '->' + enId + '->' + targetId);
-      if (nanId && targetId) tgArcs.push('tr:' + nanId + '->' + targetId + ':' + nanAsp);
-      if (enId && targetId) tgArcs.push('tr:' + enId + '->' + targetId + ':' + enAsp);
-
-      var tgStars = ['natal:' + targetId];
-      if (nanId) tgStars.unshift('transit:' + nanId);
-      if (enId) tgStars.splice(1, 0, 'transit:' + enId);
-
-      var rawNanVal = typeof trackMonth.rawNan === 'number' ? trackMonth.rawNan.toFixed(1) : prs.toFixed(1);
-      var tgTrace = '来源：' + prefix + '流年' + (tg.nanName || (nanSt && nanSt.n) || '难星') +
-        '(' + ((nanSt && nanSt.wx) || '') + '难' + nanOrbTxt + ')' + (nanAsp === 'opp' ? '冲' : '合') + targetLabel +
-        ' + ' + (tg.enName || (enSt && enSt.n) || '恩星') +
-        '(' + ((enSt && enSt.wx) || '') + '恩' + enOrbTxt + ')居中，构成' + (tg.chain || '连续相生') +
-        '介质分流（实压由 ' + rawNanVal + ' 折减至 ' + prs.toFixed(1) + '）';
-
-      addCand({
+      var nanE = find('nan', tg.nanName), enE = find('en', tg.enName);
+      var nanId = (nanE && nanE.starId) || tg.nanId || null, enId = (enE && enE.starId) || tg.enId || null;
+      var nanAsp = nanE && nanE.isOpp ? 'opp' : 'conj', enAsp = enE && enE.isOpp ? 'opp' : 'conj';
+      var arcs = [], stars = ['natal:' + targetId], g = XI.guan(tg.chain);
+      if (nanId && enId && targetId) arcs.push('tg:' + nanId + '->' + enId + '->' + targetId);
+      if (nanId && targetId) arcs.push('tr:' + nanId + '->' + targetId + ':' + nanAsp);
+      if (enId && targetId) arcs.push('tr:' + enId + '->' + targetId + ':' + enAsp);
+      if (nanId) stars.unshift('transit:' + nanId);
+      if (enId) stars.splice(1, 0, 'transit:' + enId);
+      if (g) put({
         id: 'force:tongguan:' + trackKey + ':' + (nanId || 'n') + '_' + (enId || 'e') + '_' + targetId,
-        text: FORCE_PRIMITIVES.tongguan.text,
-        layer: 'force',
-        salience: 9.5 - secondaryPenalty,
-        tone: 'gold',
-        trace: tgTrace,
-        highlightStars: tgStars,
-        highlightPalaces: [targetZhi],
-        highlightArcKeys: tgArcs
+        text: g.text, gist: g.gist, main: true, kind: 'en', layer: 'force', salience: 9.5 - off, tone: 'gold',
+        trace: label + '遇' + (cnT(nanId) || tg.nanName) + '来克，' + (cnT(enId) || tg.enName) + '在当中接着：' + g.say + '，克就缓了一层。',
+        ying: house ? '应在' + house + '：忙，可是有人接着。' : '',
+        note: '克 ' + num(typeof M.rawNan === 'number' ? M.rawNan : prs) + ' 减到 ' + num(prs) + (typeof M.rawEn === 'number' ? '，扶 ' + num(M.rawEn) : ''),
+        highlightStars: stars, highlightPalaces: [targetZhi], highlightArcKeys: arcs
       });
-
-      // 通关介质星的 Layer 2 元素原语
-      if (enId) {
-        var enElem = elementPrimitiveForStar(enId, enSt && enSt.wx);
-        if (enElem) {
-          addCand({
-            id: 'element:' + enElem.code + ':' + trackKey + ':tg_med',
-            text: enElem.text,
-            layer: 'element',
-            salience: 6.8 - secondaryPenalty,
-            tone: 'gold',
-            trace: '来源：' + prefix + '通关介质流年' + enSt.n + '（' + enSt.wx + '行' + (enOrb != null ? '，距' + targetLabel + ' ' + enOrb.toFixed(1) + '°' : '') + '）切入通道，承接' + ((nanSt && nanSt.wx) || '难') + '势转输' + targetLabel,
-            highlightStars: ['transit:' + enId, 'natal:' + targetId],
-            highlightPalaces: [targetZhi],
-            highlightArcKeys: nanId ? ['tg:' + nanId + '->' + enId + '->' + targetId] : ['tr:' + enId + '->' + targetId + ':' + enAsp]
-          });
-        }
-      }
+      var enP = enId && elementPrimitiveForStar(enId);
+      if (enP) put({
+        id: 'element:' + enP.code + ':' + trackKey + ':tg_med',
+        text: enP.text, gist: enP.gist, layer: 'element', salience: 6.8 - off, tone: 'gold',
+        trace: '当中接着的是' + cnT(enId) + '，' + nature(enId) + '。',
+        highlightStars: ['transit:' + enId, 'natal:' + targetId], highlightPalaces: [targetZhi],
+        highlightArcKeys: nanId ? ['tg:' + nanId + '->' + enId + '->' + targetId] : ['tr:' + enId + '->' + targetId + ':' + enAsp]
+      });
     }
 
-    // 2. 多星叠加 (multi_stack)
-    if (events.length >= 2 && act >= 3.6) {
-      var stArr = ['natal:' + targetId];
-      var arcArr = [];
-      var names = [];
-      events.slice(0, 3).forEach(function (e) {
-        if (e.starId) {
-          stArr.push('transit:' + e.starId);
-          var info = starInfo(e.starId);
-          if (info) names.push(info.n + ' ' + (e.w || 0).toFixed(1));
-          arcArr.push(e.hitLord
-            ? ('tr:' + e.starId + '->' + targetId + ':' + (e.isOpp ? 'opp' : 'conj'))
-            : ('tr:' + e.starId + '->gong:' + (e.zhi != null ? e.zhi : targetZhi) + ':' + (e.isOpp ? 'chong' : 'shou')));
-        }
-      });
-      var mixedNoTg = !tg && sup >= 1.2 && prs >= 1.2;
-      addCand({
+    // 2. 几颗星同月到
+    var ids = [];
+    events.forEach(function (e) { if (e.starId && starInfo(e.starId) && ids.indexOf(e.starId) < 0) ids.push(e.starId); });
+    if (events.length >= 2 && ids.length >= 2 && act >= 3.6) {
+      var mixed = !tg && sup >= 1.2 && prs >= 1.2, p = FORCE_PRIMITIVES[mixed ? 'mixed_stack' : 'multi_stack'];
+      put({
         id: 'force:multi_stack:' + trackKey,
-        text: mixedNoTg ? FORCE_PRIMITIVES.multi_stack.altText : FORCE_PRIMITIVES.multi_stack.text,
-        layer: 'force',
-        salience: (act >= 5.5 ? 8.1 : 7.5) - secondaryPenalty,
-        tone: 'zi',
-        trace: '来源：' + prefix + '本月 ' + events.length + ' 路星历向量集中注入' + targetLabel + '（' + names.join(' + ') + '），总活跃通量 ' + act.toFixed(1),
-        highlightStars: stArr,
+        text: p.text, gist: p.gist, layer: 'force', salience: (act >= 5.5 ? 8.1 : 7.5) - off, tone: 'zi',
+        trace: '这个月来碰' + label + '的有' + ids.map(cnT).join('、') + '。', note: '动静 ' + num(act),
+        highlightStars: ['natal:' + targetId].concat(ids.slice(0, 3).map(function (id) { return 'transit:' + id; })),
         highlightPalaces: [targetZhi],
-        highlightArcKeys: arcArr
+        highlightArcKeys: events.slice(0, 3).map(function (e) {
+          return e.hitLord ? 'tr:' + e.starId + '->' + targetId + ':' + (e.isOpp ? 'opp' : 'conj')
+            : 'tr:' + e.starId + '->gong:' + (e.zhi != null ? e.zhi : targetZhi) + ':' + (e.isOpp ? 'chong' : 'shou');
+        })
       });
     }
 
-    // 3. 逐条事件力学与元素原语
+    // 3. 逐颗说
+    var said = {};
     events.slice(0, 3).forEach(function (e, idx) {
-      var trSt = starInfo(e.starId);
-      if (!trSt) return;
-      var trWx = e.starWx || trSt.wx;
-      var orb = extractOrb(e, targetStar);
-      var orbStr = orb != null ? ('（距 ' + orb.toFixed(1) + '°）') : '';
-      var isOpp = !!e.isOpp;
-      var eZhi = e.zhi != null ? e.zhi : targetZhi;
-      var arcKey = e.hitLord
-        ? ('tr:' + trSt.id + '->' + targetId + ':' + (isOpp ? 'opp' : 'conj'))
-        : ('tr:' + trSt.id + '->gong:' + (N.yongZhi != null ? N.yongZhi : eZhi) + ':' + (isOpp ? 'chong' : 'shou'));
-      var evtStars = ['transit:' + trSt.id, 'natal:' + targetId];
-      var evtPalaces = isOpp ? [eZhi, targetZhi] : [targetZhi];
-      var w = typeof e.w === 'number' ? e.w : 1.5;
-      var evtVerb = e.hitLord ? (isOpp ? '正冲' : '合度') : (isOpp ? '对冲' : '入宫填实');
-      var evtTargetText = e.hitLord ? targetLabel : (gongLabel(N.chart, N.yongZhi != null ? N.yongZhi : eZhi) + '（' + targetLabel + '）');
-
-      // 3a. 生克主力原语（跳过已由通关覆盖的首位恩/难重复，避免词云冗余；保留主压/主扶）
-      var fCode = null, fTone = 'muted', fSal = 0;
-      if (e.cat === 'nan' || WX_KE[trWx] === targetStar.wx) {
-        fCode = 'nan_ke'; fTone = 'cinnabar'; fSal = Math.min(9.2, 4.5 + w);
-        if (tg) fSal -= 2.2; // 通关月由「介质分流」居首
-      } else if (e.cat === 'en' || WX_GEN[trWx] === targetStar.wx) {
-        fCode = 'en_gen'; fTone = 'gold'; fSal = Math.min(9.0, 4.4 + w);
-        if (tg) fSal -= 2.2;
-      } else if (trWx === targetStar.wx) {
-        fCode = 'bi_sync'; fTone = 'gold'; fSal = Math.min(8.0, 4.0 + w);
-      } else if (WX_GEN[targetStar.wx] === trWx) {
-        fCode = 'xie_out'; fTone = 'muted'; fSal = Math.min(7.2, 3.8 + w);
-      } else if (WX_KE[targetStar.wx] === trWx) {
-        fCode = 'cai_ctrl'; fTone = 'zi'; fSal = Math.min(7.2, 3.8 + w);
+      var st = starInfo(e.starId); if (!st) return;
+      var wx = e.starWx || st.wx, role = XI.role(target.wx, wx), k = kindOf(e), opp = !!e.isOpp;
+      var orb = extractOrb(e, target), zhi = e.zhi != null ? e.zhi : targetZhi, w = typeof e.w === 'number' ? e.w : 1.5;
+      var note = '动静 ' + num(w) + (orb != null ? '，相距 ' + num(orb) + '°' : '');
+      var arc = e.hitLord ? 'tr:' + st.id + '->' + targetId + ':' + (opp ? 'opp' : 'conj')
+        : 'tr:' + st.id + '->gong:' + (N.yongZhi != null ? N.yongZhi : zhi) + ':' + (opp ? 'chong' : 'shou');
+      var two = ['transit:' + st.id, 'natal:' + targetId], tone = k === 'nan' ? 'cinnabar' : k === 'en' ? 'gold' : 'zi';
+      var who = came(e, targetZhi, cnT), hit = who + '，' + met(N, e, trackKey, label, targetZhi) + '。';
+      function state(code, sal, extra) {
+        var P = FORCE_PRIMITIVES[code];
+        put(Object.assign({ id: 'force:' + code + ':' + trackKey + ':' + st.id, text: P.text, gist: P.gist, layer: 'force', salience: sal, tone: tone, note: note, highlightStars: two, highlightPalaces: [zhi], highlightArcKeys: [arc] }, extra));
       }
 
-      if (fCode && idx === 0) {
-        var fp = FORCE_PRIMITIVES[fCode];
-        var relHead = '';
-        if (fCode === 'nan_ke') {
-          relHead = WX_KE[trWx] === targetStar.wx
-            ? (trWx + '克' + targetStar.wx)
-            : (WX_KE[targetStar.wx] === trWx ? (targetStar.wx + '克' + trWx + '做功反向承压') : (trWx + '行对' + targetStar.wx + '行施压'));
-        } else if (fCode === 'en_gen') {
-          relHead = WX_GEN[trWx] === targetStar.wx
-            ? (trWx + '生' + targetStar.wx)
-            : (trWx + '行向' + targetStar.wx + '行增益');
-        } else {
-          relHead = trWx + '与' + targetStar.wx + '同位交互';
-        }
-        var relDesc = fCode === 'nan_ke'
-          ? (relHead + (tg ? '，有介质分流缓冲' : '，无缓冲介质（托底 ' + sup.toFixed(1) + '，实压 ' + prs.toFixed(1) + '）'))
-          : fCode === 'en_gen'
-            ? (relHead + '，上游增益注入（托底 ' + sup.toFixed(1) + '）')
-            : (relHead + '（权重 ' + w.toFixed(1) + '）');
-        addCand({
-          id: 'force:' + fCode + ':' + trackKey + ':' + trSt.id,
-          text: fp.text,
-          layer: 'force',
-          salience: fSal - secondaryPenalty,
-          tone: fTone,
-          trace: '来源：' + prefix + '流年' + trSt.n + '（' + trWx + (e.cat === 'nan' ? '难' : e.cat === 'en' ? '恩' : '气') + '）' + evtVerb + evtTargetText + orbStr + '，' + relDesc,
-          highlightStars: evtStars,
-          highlightPalaces: evtPalaces,
-          highlightArcKeys: [arcKey]
+      // 3a. 生克的词。引擎只算它「动」、五行却生得着克得着的（多半是太阳照进来），不硬说生克，照填实说
+      if (idx <= 1 && !said[st.id]) {
+        said[st.id] = true;
+        var plain = k === 'dong' && (role === 'en' || role === 'nan');
+        var x = plain ? FORCE_PRIMITIVES.fill : XI.word(target.wx, wx);
+        var base = k === 'nan' ? 4.5 : k === 'en' ? 4.4 : role === 'bi' ? 4.0 : 3.8, cap = k === 'nan' ? 9.2 : k === 'en' ? 9.0 : role === 'bi' ? 8.0 : 7.2;
+        var sal = Math.min(cap, base + w) - (tg && k !== 'dong' ? 2.2 : 0) - idx * 0.6;
+        put({
+          id: 'force:' + (plain ? 'fill' : x.rel) + ':' + trackKey + ':' + st.id,
+          text: x.text, gist: x.gist, main: !(tg && k !== 'dong'), kind: k, layer: 'force', salience: sal - off, tone: tone,
+          trace: hit + (plain ? '填实这一宫，只是动。' : k === 'nan' && role !== 'nan' ? '火性烈，进宫先按克看。' : x.say + '。'),
+          ying: house ? XI.yingzai(house, k, wx) : '', note: note,
+          highlightStars: two, highlightPalaces: opp ? [zhi, targetZhi] : [targetZhi], highlightArcKeys: [arc]
         });
       }
 
-      // 3b. 留守 (still)
-      if (e.isStill || e.still) {
-        addCand({
-          id: 'force:still:' + trackKey + ':' + trSt.id,
-          text: FORCE_PRIMITIVES.still.text,
-          layer: 'force',
-          salience: 7.8 - secondaryPenalty - idx * 0.4,
-          tone: e.cat === 'nan' ? 'cinnabar' : e.cat === 'en' ? 'gold' : 'zi',
-          trace: '来源：' + prefix + '流年' + trSt.n + '本月于' + ZHI[eZhi] + '宫处于顺逆拐点「留守」态，视速度趋零，作用于' + targetLabel + '的场强持续蓄积',
-          highlightStars: evtStars,
-          highlightPalaces: [eZhi],
-          highlightArcKeys: [arcKey]
-        });
-      }
+      // 3b. 留、逆
+      if (still(e)) state('still', 7.8 - off - idx * 0.4, { trace: cnT(st.id) + '这个月停在' + gongLabel(N.chart, zhi) + '，不往前走。' });
+      if (back(e)) state('retro', 7.1 - off - idx * 0.4, { trace: cnT(st.id) + '这个月倒着走，退回走过的度数。', tone: k === 'nan' ? 'cinnabar' : 'zi', highlightStars: ['transit:' + st.id] });
 
-      // 3c. 逆行 (retro)
-      if (e.isRetro || e.retro) {
-        addCand({
-          id: 'force:retro:' + trackKey + ':' + trSt.id,
-          text: FORCE_PRIMITIVES.retro.text,
-          layer: 'force',
-          salience: 7.1 - secondaryPenalty - idx * 0.4,
-          tone: e.cat === 'nan' ? 'cinnabar' : 'zi',
-          trace: '来源：' + prefix + '流年' + trSt.n + '当月处于逆行退度态，对' + targetLabel + '的作用向量由外扩转为内折并重历旧度',
-          highlightStars: ['transit:' + trSt.id],
-          highlightPalaces: [eZhi],
-          highlightArcKeys: [arcKey]
-        });
-      }
+      // 3c. 离太阳远近
+      var elong = extractSunElongation(e, M), sun = ['transit:' + st.id, 'transit:ri'];
+      if (e.combust || (elong != null && elong <= 8.5)) state('combust', 6.9 - off, { trace: cnT(st.id) + '挨着太阳走，光叫太阳盖住了。', tone: 'cinnabar', highlightStars: sun, note: elong != null ? '离太阳 ' + num(elong) + '°' : note });
+      else if (e.hidden) state('hidden', 6.2 - off, { trace: cnT(st.id) + '贴着太阳，夜里看不见。', tone: 'muted', highlightStars: sun });
+      else if (e.visibility === 'morning' || e.visibility === 'evening') state(e.visibility, 5.4 - off, { trace: cnT(st.id) + '离开了太阳，' + (e.visibility === 'morning' ? '天亮前在东边看得见。' : '日落后在西边看得见。'), tone: 'gold' });
 
-      // 3d. 灼烧/伏日/晨夕见 (combust / hidden / morning / evening)
-      var elong = extractSunElongation(e, trackMonth, N.chart);
-      if (e.combust || (elong != null && elong <= 8.5)) {
-        addCand({
-          id: 'force:combust:' + trackKey + ':' + trSt.id,
-          text: FORCE_PRIMITIVES.combust.text,
-          layer: 'force',
-          salience: 6.9 - secondaryPenalty,
-          tone: 'cinnabar',
-          trace: '来源：' + prefix + '流年' + trSt.n + '角距落入太阳强辐射灼烧区' + (elong != null ? '（距日 ' + elong.toFixed(1) + '°）' : '') + '，作用于' + targetLabel + '的独立信号受抑',
-          highlightStars: ['transit:' + trSt.id, 'transit:ri'],
-          highlightPalaces: [eZhi],
-          highlightArcKeys: [arcKey]
-        });
-      } else if (e.hidden) {
-        addCand({
-          id: 'force:hidden:' + trackKey + ':' + trSt.id,
-          text: FORCE_PRIMITIVES.hidden.text,
-          layer: 'force',
-          salience: 6.2 - secondaryPenalty,
-          tone: 'muted',
-          trace: '来源：' + prefix + '流年' + trSt.n + '贴近太阳伏藏区，对' + targetLabel + '的显化输出转入后台隐态',
-          highlightStars: ['transit:' + trSt.id, 'transit:ri'],
-          highlightPalaces: [eZhi],
-          highlightArcKeys: [arcKey]
-        });
-      } else if (e.visibility === 'morning' || e.visibility === 'evening') {
-        var vPrim = FORCE_PRIMITIVES[e.visibility];
-        addCand({
-          id: 'force:' + e.visibility + ':' + trackKey + ':' + trSt.id,
-          text: vPrim.text,
-          layer: 'force',
-          salience: 5.4 - secondaryPenalty,
-          tone: 'gold',
-          trace: '来源：' + prefix + '流年' + trSt.n + '脱离日光遮蔽呈' + (e.visibility === 'morning' ? '晨见先导' : '夕见余波') + '显态，定向作用于' + targetLabel,
-          highlightStars: ['transit:' + trSt.id, 'natal:' + targetId],
-          highlightPalaces: [eZhi],
-          highlightArcKeys: [arcKey]
-        });
-      }
+      // 3d. 冲、同宫、快星填实
+      if (opp && idx <= 1) state('opp', (w >= 2.2 ? 6.6 : 5.7) - off - idx * 0.4, { trace: cnT(st.id) + '在' + gongLabel(N.chart, zhi) + '，' + label + '在' + gongLabel(N.chart, targetZhi) + '，两头对着。', tone: k === 'en' ? 'zi' : 'cinnabar', highlightPalaces: [zhi, targetZhi] });
+      else if (!opp && e.hitLord && (orb == null || orb <= 5.5) && idx === 0 && !tg) state(orb != null && orb <= 5.0 ? 'exact' : 'conj', 5.9 - off, { trace: cnT(st.id) + '和' + label + '同在' + gongLabel(N.chart, targetZhi) + (orb != null && orb <= 5.0 ? '，度数也挨着。' : '。'), highlightPalaces: [targetZhi] });
+      if (e.isFast && !still(e) && !back(e) && (st.id === 'ri' || st.id === 'huo' || st.id === 'jin') && idx <= 1) state('fill', (e.hitLord ? 5.8 : 6.3) - off - idx * 0.3, { trace: hit + '它走得快，一到就把放着的事引出来。' });
+      if (e.speedState === 'slow' || e.speedState === 'fast') state(e.speedState, 4.9 - off, { trace: cnT(st.id) + (e.speedState === 'slow' ? '这个月走得慢。' : '这个月走得快。'), tone: FORCE_PRIMITIVES[e.speedState].tone });
 
-      // 3e. 对冲张力 (opp) / 同位聚合 (conj) / 快星填实 (fill)
-      if (isOpp && idx <= 1) {
-        addCand({
-          id: 'force:opp:' + trackKey + ':' + trSt.id,
-          text: FORCE_PRIMITIVES.opp.text,
-          layer: 'force',
-          salience: (w >= 2.2 ? 6.6 : 5.7) - secondaryPenalty - idx * 0.4,
-          tone: e.cat === 'en' ? 'zi' : 'cinnabar',
-          trace: '来源：' + prefix + '流年' + trSt.n + '居' + gongLabel(N.chart, eZhi) + '与' + targetLabel + '所在' + gongLabel(N.chart, targetZhi) + '形成180°对向拉扯' + orbStr,
-          highlightStars: evtStars,
-          highlightPalaces: [eZhi, targetZhi],
-          highlightArcKeys: [arcKey]
-        });
-      } else if (!isOpp && e.hitLord && (orb == null || orb <= 5.5) && idx === 0 && !tg) {
-        addCand({
-          id: 'force:conj:' + trackKey + ':' + trSt.id,
-          text: (orb != null && orb <= 5.0) ? FORCE_PRIMITIVES.conj.altText : FORCE_PRIMITIVES.conj.text,
-          layer: 'force',
-          salience: 5.9 - secondaryPenalty,
-          tone: e.cat === 'nan' ? 'cinnabar' : e.cat === 'en' ? 'gold' : 'zi',
-          trace: '来源：' + prefix + '流年' + trSt.n + '与' + targetLabel + '同宫精准聚合' + orbStr + '，空间重合无衰减',
-          highlightStars: evtStars,
-          highlightPalaces: [targetZhi],
-          highlightArcKeys: [arcKey]
-        });
-      }
-
-      if (e.isFast && (trSt.id === 'ri' || trSt.id === 'huo' || trSt.id === 'jin') && idx <= 1) {
-        addCand({
-          id: 'force:fill:' + trackKey + ':' + trSt.id,
-          text: FORCE_PRIMITIVES.fill.text,
-          layer: 'force',
-          salience: (e.hitLord ? 5.8 : 6.3) - secondaryPenalty - idx * 0.3,
-          tone: e.cat === 'nan' ? 'cinnabar' : e.cat === 'en' ? 'gold' : 'zi',
-          trace: '来源：' + prefix + '快星流年' + trSt.n + '过境' + (e.hitLord ? '合冲' + targetLabel : '填实' + gongLabel(N.chart, eZhi)) + orbStr + '，将潜伏势能推过显化阈值',
-          highlightStars: evtStars,
-          highlightPalaces: [eZhi],
-          highlightArcKeys: [arcKey]
-        });
-      }
-
-      // 3f. 行度速率 (slow / fast) 若显式传入
-      if (e.speedState === 'slow' || e.speedState === 'fast') {
-        var spPrim = FORCE_PRIMITIVES[e.speedState];
-        addCand({
-          id: 'force:' + e.speedState + ':' + trackKey + ':' + trSt.id,
-          text: spPrim.text,
-          layer: 'force',
-          salience: 4.9 - secondaryPenalty,
-          tone: spPrim.tone,
-          trace: '来源：' + prefix + '流年' + trSt.n + '当月处于' + (e.speedState === 'slow' ? '迟行阻尼减速' : '疾行高速穿透') + '速率区间，作用于' + targetLabel,
-          highlightStars: evtStars,
-          highlightPalaces: [eZhi],
-          highlightArcKeys: [arcKey]
-        });
-      }
-
-      // 3g. Layer 2: 施力流年星的五行/四余/日月物理原语
-      if (idx <= 1) {
-        var elPrim = elementPrimitiveForStar(trSt.id, trWx);
-        if (elPrim) {
-          var elSal = (idx === 0 ? 6.7 : 5.9) + Math.min(0.8, w * 0.15) - secondaryPenalty;
-          if ((N.isDay && trSt.id === 'ri') || (!N.isDay && trSt.id === 'yue')) elSal += 0.5;
-          var targetEl = elementPrimitiveForStar(targetId, targetStar.wx);
-          addCand({
-            id: 'element:' + elPrim.code + ':' + trackKey + ':' + trSt.id,
-            text: elPrim.text,
-            layer: 'element',
-            salience: elSal,
-            tone: e.cat === 'nan' ? 'cinnabar' : e.cat === 'en' ? 'gold' : 'zi',
-            trace: '来源：' + prefix + (e.cat === 'nan' ? '施压源' : e.cat === 'en' ? '增益源' : '引动源') +
-              '流年' + trSt.n + '（' + (trSt.yu ? trSt.wx + '余' : trSt.wx + '行') + '）' + evtVerb +
-              evtTargetText + orbStr + '，以' + elPrim.text + '质地作用于' + (targetEl ? targetEl.text : targetStar.wx + '行'),
-            highlightStars: evtStars,
-            highlightPalaces: evtPalaces,
-            highlightArcKeys: [arcKey]
-          });
-        }
+      // 3e. 来的那颗星，性情如何
+      var ep = idx <= 1 && elementPrimitiveForStar(st.id, wx);
+      if (ep) {
+        var es = (idx === 0 ? 6.7 : 5.9) + Math.min(0.8, w * 0.15) - off;
+        if ((N.isDay && st.id === 'ri') || (!N.isDay && st.id === 'yue')) es += 0.5;
+        put({ id: 'element:' + ep.code + ':' + trackKey + ':' + st.id, text: ep.text, gist: ep.gist, layer: 'element', salience: es, tone: tone, note: note,
+          trace: '来的是' + cnT(st.id) + '，' + nature(st.id) + '。', highlightStars: two, highlightPalaces: opp ? [zhi, targetZhi] : [targetZhi], highlightArcKeys: [arc] });
       }
     });
 
-    // 4. 桥接中断 (bridge_break: 硬压无通关且无恩星托底)
-    if (!tg && (trackMonth.quality === 'hard_press' || (prs >= 1.8 && sup < 0.6))) {
-      var topNan = findEvtByCat('nan', null);
-      var nanWxB = topNan ? (topNan.starWx || (starInfo(topNan.starId) && starInfo(topNan.starId).wx)) : null;
-      var needMed = (nanWxB && WX_KE[nanWxB] === targetStar.wx) ? WX_GEN[nanWxB] : null;
-      var bbArcs = topNan && topNan.starId
-        ? ['tr:' + topNan.starId + '->' + targetId + ':' + (topNan.isOpp ? 'opp' : 'conj')]
-        : [];
-      addCand({
-        id: 'force:bridge_break:' + trackKey,
-        text: FORCE_PRIMITIVES.bridge_break.text,
-        layer: 'force',
-        salience: 6.5 - secondaryPenalty,
-        tone: 'cinnabar',
-        trace: '来源：' + prefix + targetLabel + '（' + targetStar.wx + '行）受压实值 ' + prs.toFixed(1) + '，盘中缺' + (needMed ? needMed + '行' : '恩星') + '中间介质转译（托底 ' + sup.toFixed(1) + '）',
-        highlightStars: topNan && topNan.starId ? ['transit:' + topNan.starId, 'natal:' + targetId] : ['natal:' + targetId],
-        highlightPalaces: [targetZhi],
-        highlightArcKeys: bbArcs
+    // 4. 受克而没有星接着
+    if (!tg && (M.quality === 'hard_press' || (prs >= 1.8 && sup < 0.6))) {
+      var N1 = find('nan', null), nw = N1 ? (N1.starWx || (starInfo(N1.starId) && starInfo(N1.starId).wx)) : null, need = nw && XI.KE[nw] === target.wx ? XI.GEN[nw] : null;
+      put({
+        id: 'force:bridge_break:' + trackKey, text: FORCE_PRIMITIVES.bridge_break.text, gist: FORCE_PRIMITIVES.bridge_break.gist, layer: 'force', salience: 6.5 - off, tone: 'cinnabar',
+        trace: label + '属' + target.wx + (need ? '，' + nw + '来克它，当中没有' + need + '来接。' : '，受着克，没有恩星来接。'), note: '克 ' + num(prs) + '，扶 ' + num(sup),
+        highlightStars: N1 && N1.starId ? ['transit:' + N1.starId, 'natal:' + targetId] : ['natal:' + targetId], highlightPalaces: [targetZhi],
+        highlightArcKeys: N1 && N1.starId ? ['tr:' + N1.starId + '->' + targetId + ':' + (N1.isOpp ? 'opp' : 'conj')] : []
       });
     }
 
-    // 5. 入垣锁定 (dignity_lock)
-    if (targetStar.yuan) {
-      addCand({
-        id: 'force:dignity_lock:' + trackKey + ':' + targetId,
-        text: FORCE_PRIMITIVES.dignity_lock.text,
-        layer: 'force',
-        salience: (act >= 1.5 ? 4.9 : 4.2) - secondaryPenalty,
-        tone: 'gold',
-        trace: '来源：' + prefix + targetLabel + '原局入垣于' + gongLabel(N.chart, targetZhi) + '，本位坐标系通道阻抗最低',
-        highlightStars: ['natal:' + targetId],
-        highlightPalaces: [targetZhi],
-        highlightArcKeys: []
-      });
-    }
+    // 5. 生来入垣
+    if (target.yuan) put({
+      id: 'force:dignity_lock:' + trackKey + ':' + targetId, text: FORCE_PRIMITIVES.dignity_lock.text, gist: FORCE_PRIMITIVES.dignity_lock.gist, layer: 'force', salience: (act >= 1.5 ? 4.9 : 4.2) - off, tone: 'gold',
+      trace: label + '生来在' + gongLabel(N.chart, targetZhi) + '，正是它自己管的一宫。',
+      highlightStars: ['natal:' + targetId], highlightPalaces: [targetZhi], highlightArcKeys: []
+    });
 
-    // 6. 目标星自身 Layer 2 物理质地（基底/受压受生对照）
-    var selfEl = elementPrimitiveForStar(targetId, targetStar.wx);
-    if (selfEl) {
-      var selfSal = (trackKey === 'star' ? (act >= 1.5 ? 6.2 : 4.4) : 4.8);
-      var dnNote = '';
-      if (targetId === 'ri') {
-        selfSal += N.isDay ? 0.7 : -0.3;
-        dnNote = N.isDay ? '；昼生得时权重增强' : '；夜生权重收敛';
-      } else if (targetId === 'yue') {
-        selfSal += !N.isDay ? 0.7 : -0.3;
-        dnNote = !N.isDay ? '；夜生得时权重增强' : '；昼生权重收敛';
-      } else if (N.dayNightFactor != null && trackKey === 'star') {
-        dnNote = N.dayNightFactor > 1 ? '；昼夜得时加权' : (N.dayNightFactor < 1 ? '；昼夜权重收敛' : '');
-      }
-      var selfTone = trackDirection(trackMonth) === 'press' ? 'cinnabar' : (trackDirection(trackMonth) === 'support' ? 'gold' : 'muted');
-      addCand({
-        id: 'element:' + selfEl.code + ':' + trackKey + ':target',
-        text: selfEl.text,
-        layer: 'element',
-        salience: selfSal,
-        tone: selfTone,
-        trace: '来源：' + prefix + targetLabel + '（' + targetStar.wx + '行）原局落' + gongLabel(N.chart, targetZhi) + '，构成当前轨道的' + selfEl.text + '基底载波' + dnNote,
-        highlightStars: ['natal:' + targetId],
-        highlightPalaces: [targetZhi],
-        highlightArcKeys: N.yongZhi != null ? ['track:' + targetId + '->gong:' + N.yongZhi] : []
+    // 6. 受碰的这颗星，性情如何
+    var se = elementPrimitiveForStar(targetId, target.wx);
+    if (se) {
+      var ss = trackKey === 'star' ? (act >= 1.5 ? 6.2 : 4.4) : 4.8, dir = trackDirection(M);
+      if (targetId === 'ri') ss += N.isDay ? 0.7 : -0.3; else if (targetId === 'yue') ss += !N.isDay ? 0.7 : -0.3;
+      put({
+        id: 'element:' + se.code + ':' + trackKey + ':target', text: se.text, gist: se.gist, layer: 'element', salience: ss, tone: dir === 'press' ? 'cinnabar' : dir === 'support' ? 'gold' : 'muted',
+        trace: label + '在' + gongLabel(N.chart, targetZhi) + '，' + nature(targetId) + dayNight(N, targetId) + '。',
+        highlightStars: ['natal:' + targetId], highlightPalaces: [targetZhi], highlightArcKeys: N.yongZhi != null ? ['track:' + targetId + '->gong:' + N.yongZhi] : []
       });
     }
   }
 
-  function buildTopologyAndLimitCandidates(N, addCand) {
-    var yongGong = (N.chart && N.yongZhi != null) ? N.chart.gongs[N.yongZhi] : null;
-    var tiGong = (N.chart && N.tiZhi != null) ? N.chart.gongs[N.tiZhi] : null;
-    var pDir = trackDirection(N.palaceMonth);
-    var sDir = trackDirection(N.starMonth);
-    var pTone = pDir === 'press' ? 'cinnabar' : (pDir === 'support' ? 'gold' : (pDir === 'mixed' ? 'zi' : 'muted'));
+  function nature(id) { var s = starInfo(id); return s ? (s.yu ? '是' + s.wx + '之余' : '属' + s.wx) : ''; }
+  function dayNight(N, id) {
+    var day = { ri: 1, mu: 1, tu: 1 }, night = { yue: 1, huo: 1, jin: 1 };
+    if (!day[id] && !night[id]) return '';
+    return '，' + (N.isDay ? '昼生' : '夜生') + ((N.isDay ? day[id] : night[id]) ? '得时' : '失时');
+  }
+  function houseName(chart, zhi) { var g = chart && chart.gongs && zhi != null ? chart.gongs[zhi] : null; return g ? g.house : ''; }
+  /* 主事的星碰上事，应在哪一宫的事：妻星说夫妻，财星说财帛……总览里说它自己落的那一宫 */
+  function starHouse(N, id, zhi) {
+    var t = N.topicKey === 'liuqin' ? (N.relativeKey || 'parents') : N.topicKey;
+    if (t === 'qi' || t === 'spouse') return '夫妻';
+    if (t === 'cai') return id === 'tu' ? '田宅' : '财帛';
+    if (t === 'zi' || t === 'children') return '男女';
+    if (t === 'lu') return '官禄';
+    if (t === 'siblings') return '兄弟';
+    if (t === 'parents') return '田宅';
+    return houseName(N.chart, zhi);
+  }
 
-    var ytArc = (N.yongZhi != null && N.tiZhi != null && N.yongZhi !== N.tiZhi)
-      ? ['yt:gong:' + N.yongZhi + '->gong:' + N.tiZhi]
-      : [];
-
-    // 1. 焦点用宫或六亲主拓扑界面
-    var primaryTopo = null;
-    var primaryTrace = '';
-    var primaryStars = ['natal:' + N.palaceTargetId];
-    if (N.starTargetId && N.starTargetStar && N.starTargetStar.zhi === N.yongZhi) {
-      primaryStars.push('natal:' + N.starTargetId);
+  var FOLK = { liuqin: 1, parents: 1, siblings: 1, spouse: 1, children: 1 }, FOLK_N = { parents: '父母', siblings: '兄弟', spouse: '', children: '儿女' };
+  function primary(N) {
+    var g = N.chart && N.yongZhi != null ? N.chart.gongs[N.yongZhi] : null, rk = N.topicKey === 'liuqin' ? (N.relativeKey || 'parents') : N.topicKey;
+    var P = FOLK[N.topicKey] ? (TOPOLOGY_PRIMITIVES['liuqin:' + rk] || topologyForHouse(g ? g.k : 0)) : topologyForHouse(g ? g.k : (resolveTopicDefaultPalaceK(N.topicKey, N.relativeKey) || 0));
+    var folk = !FOLK[N.topicKey] ? '' : rk === 'spouse' ? (N.male ? '妻' : '夫') : FOLK_N[rk] || '';
+    return { P: P, trace: (N.topicKey === 'overview' && N.xiaoxian && N.xiaoxian.zhi === N.yongZhi ? '今年行年在' : folk ? '看' + folk + '，先看' : '看') + gongLabel(N.chart, N.yongZhi) + '，' + N.palaceLabel + (N.palaceTargetStar && N.palaceTargetStar.zhi != null ? '在' + gongLabel(N.chart, N.palaceTargetStar.zhi) : '') + '。' };
+  }
+  function lordPlace(N) {
+    var L = N.palaceTargetStar, z = L && L.zhi != null ? L.zhi : N.tiZhi, from = '事起在' + gongLabel(N.chart, N.yongZhi), at = gongLabel(N.chart, N.tiZhi);
+    if (N.tiZhi !== z) {      // 受克的月份，引擎把着落挪到来克的那颗星坐的那一宫
+      var e = ((N.palaceMonth && N.palaceMonth.events) || []).filter(function (x) { return x.cat === 'nan' && x.zhi === N.tiZhi; })[0], who = e ? '来克的' + cn(e.starId) : '这个月来克的星';
+      return N.tiZhi === N.yongZhi ? from + '，' + who + '也坐在这一宫。' : from + '，' + who + '坐在' + at + '，那一宫的事也带到。';
     }
-    if (N.topicKey === 'liuqin' || N.topicKey === 'parents' || N.topicKey === 'siblings' || N.topicKey === 'spouse' || N.topicKey === 'children') {
-      var rk = N.topicKey === 'liuqin' ? (N.relativeKey || 'parents') : N.topicKey;
-      primaryTopo = TOPOLOGY_PRIMITIVES['liuqin:' + rk] || topologyForHouse(yongGong ? yongGong.k : 0);
-      primaryTrace = '来源：宫轨·六亲主界面落' + gongLabel(N.chart, N.yongZhi) + '（' + N.palaceLabel + '）' +
-        (N.starTargetId ? '并参星轨' + N.starLabel : '') + '，构成当前结构拓扑端口';
-    } else {
-      primaryTopo = topologyForHouse(yongGong ? yongGong.k : (resolveTopicDefaultPalaceK(N.topicKey, N.relativeKey) || 0));
-      primaryTrace = '来源：宫轨·用宫为' + gongLabel(N.chart, N.yongZhi) + '（' + N.palaceLabel + '），构成当前专题外缘输入界面';
-    }
-    addCand({
-      id: 'topology:' + primaryTopo.code + ':yong',
-      text: primaryTopo.text,
-      layer: 'topology',
-      salience: 7.4,
-      tone: pTone,
-      trace: primaryTrace,
-      highlightStars: primaryStars,
-      highlightPalaces: N.yongZhi != null ? [N.yongZhi] : [],
-      highlightArcKeys: ytArc
-    });
+    return N.yongZhi === z ? N.palaceLabel + '就守在' + gongLabel(N.chart, N.yongZhi) + '里。' : from + '，宫主' + (L ? L.n : '') + '落在' + at + '，着落就在这一宫。';
+  }
+  /* 这一头这个月怎么样。有扶有克按来的星说，跟月柱的颜色对得上；都不是就是只动 */
+  function how(M) {
+    if (!M || !(M.activityScore > 0)) return '没有动静';
+    if (M.tongguan && M.tongguan.active) return '有通关';
+    var ev = Array.isArray(M.events) ? M.events : [], en = ev.some(function (e) { return e.cat === 'en'; }), nan = ev.some(function (e) { return e.cat === 'nan'; });
+    return en && nan ? '扶克都有' : en ? '得扶' : nan ? '受克' : '只是动';
+  }
 
-    // 2. 体用传导：异宫「跨宫传导」+ 体宫界面 / 同宫「本位承压」
+  function buildPlaces(N, add) {
+    var tiG = N.chart && N.tiZhi != null ? N.chart.gongs[N.tiZhi] : null;
+    var pDir = trackDirection(N.palaceMonth), sDir = trackDirection(N.starMonth), T = TOPOLOGY_PRIMITIVES;
+    var tone = pDir === 'press' ? 'cinnabar' : pDir === 'support' ? 'gold' : pDir === 'mixed' ? 'zi' : 'muted';
+    var ytArc = N.yongZhi != null && N.tiZhi != null && N.yongZhi !== N.tiZhi ? ['yt:gong:' + N.yongZhi + '->gong:' + N.tiZhi] : [];
+    var lordS = ['natal:' + N.palaceTargetId], starZ = N.starTargetStar && N.starTargetStar.zhi != null ? N.starTargetStar.zhi : null;
+    var starArc = N.starTargetId && N.yongZhi != null ? ['track:' + N.starTargetId + '->gong:' + N.yongZhi] : [];
+    function put(P, id, salience, tn, trace, stars, palaces, arcs, note) { add({ id: id, text: P.text, gist: P.gist, layer: P.layer, salience: salience, tone: tn, trace: trace, note: note || '', highlightStars: stars, highlightPalaces: palaces, highlightArcKeys: arcs || [] }); }
+
+    // 1. 看哪一宫
+    var one = primary(N);
+    put(one.P, 'topology:' + one.P.code + ':yong', 7.4, tone, one.trace,
+      N.starTargetId && starZ === N.yongZhi ? lordS.concat('natal:' + N.starTargetId) : lordS, N.yongZhi != null ? [N.yongZhi] : [], ytArc);
+
+    // 2. 宫主落在哪
     if (N.yongZhi != null && N.tiZhi != null) {
       if (N.yongZhi !== N.tiZhi) {
-        var tiTopo = topologyForHouse(tiGong ? tiGong.k : 0);
-        addCand({
-          id: 'topology:' + tiTopo.code + ':ti',
-          text: tiTopo.text,
-          layer: 'topology',
-          salience: 6.2,
-          tone: pDir === 'press' ? 'cinnabar' : 'zi',
-          trace: '来源：宫轨·体位落' + gongLabel(N.chart, N.tiZhi) + '，' + N.palaceLabel + '实际承压与通量最终沉淀于此界面',
-          highlightStars: ['natal:' + N.palaceTargetId],
-          highlightPalaces: [N.tiZhi],
-          highlightArcKeys: ytArc
-        });
-        addCand({
-          id: 'topology:yt:cross',
-          text: TOPOLOGY_PRIMITIVES['yt:cross'].text,
-          layer: 'topology',
-          salience: 6.1,
-          tone: 'zi',
-          trace: '来源：宫轨·用：' + gongLabel(N.chart, N.yongZhi) + '（' + primaryTopo.text + '）→ 体：' + gongLabel(N.chart, N.tiZhi) + '（' + tiTopo.text + '），外缘信号经' + N.palaceLabel + '跨宫传导',
-          highlightStars: ['natal:' + N.palaceTargetId],
-          highlightPalaces: [N.yongZhi, N.tiZhi],
-          highlightArcKeys: ytArc
-        });
-      } else {
-        addCand({
-          id: 'topology:yt:local',
-          text: TOPOLOGY_PRIMITIVES['yt:local'].text,
-          layer: 'topology',
-          salience: 6.2,
-          tone: pDir === 'press' ? 'cinnabar' : 'zi',
-          trace: '来源：宫轨·' + N.palaceLabel + '守于' + gongLabel(N.chart, N.yongZhi) + '，用宫与体宫同位重合，作用力直接沉淀于' + primaryTopo.text,
-          highlightStars: ['natal:' + N.palaceTargetId],
-          highlightPalaces: [N.yongZhi],
-          highlightArcKeys: []
-        });
-      }
+        var tiP = topologyForHouse(tiG ? tiG.k : 0);
+        put(tiP, 'topology:' + tiP.code + ':ti', 6.2, pDir === 'press' ? 'cinnabar' : 'zi', lordPlace(N), lordS, [N.tiZhi, N.yongZhi], ytArc);
+      } else put(T['yt:local'], 'topology:yt:local', 6.2, pDir === 'press' ? 'cinnabar' : 'zi', lordPlace(N), lordS, [N.yongZhi]);
     }
 
-    // 3. 双轨耦合原语（双轨同震 / 双轨分歧 / 单轨偏压）
+    // 3. 宫、星两头合不合
     if (N.hasDualTrack && N.resonance && N.resonance !== 'quiet') {
-      var pSum = summarizeTrackPolarity(N.palaceMonth, N.palaceLabel);
-      var sSum = summarizeTrackPolarity(N.starMonth, N.starLabel || '星轨主星');
-      var resStars = ['natal:' + N.palaceTargetId];
-      if (N.starTargetId) resStars.push('natal:' + N.starTargetId);
-      var pLead = N.palaceMonth && N.palaceMonth.events && N.palaceMonth.events[0];
-      var sLead = N.starMonth && N.starMonth.events && N.starMonth.events[0];
-      if (pLead && pLead.starId) resStars.push('transit:' + pLead.starId);
-      if (sLead && sLead.starId) resStars.push('transit:' + sLead.starId);
-      var resPalaces = [];
-      if (N.yongZhi != null) resPalaces.push(N.yongZhi);
-      if (N.starTargetStar && N.starTargetStar.zhi != null) resPalaces.push(N.starTargetStar.zhi);
-      var resArcs = [];
-      if (N.starTargetId && N.yongZhi != null) resArcs.push('track:' + N.starTargetId + '->gong:' + N.yongZhi);
-
-      if (N.resonance === 'dual_split') {
-        addCand({
-          id: 'topology:track:dual_split',
-          text: TOPOLOGY_PRIMITIVES['track:dual_split'].text,
-          layer: 'topology',
-          salience: 7.6,
-          tone: 'zi',
-          trace: '来源：双轨·宫轨' + pSum + '，而星轨' + sSum + '，两轨独立结算极性相反，呈双轨分歧',
-          highlightStars: resStars,
-          highlightPalaces: resPalaces,
-          highlightArcKeys: resArcs
-        });
-      } else if (N.resonance === 'dual_sync') {
-        var syncTone = (pDir === 'press' && sDir === 'press') ? 'cinnabar' : ((pDir === 'support' && sDir === 'support') ? 'gold' : 'zi');
-        addCand({
-          id: 'topology:track:dual_sync',
-          text: TOPOLOGY_PRIMITIVES['track:dual_sync'].text,
-          layer: 'topology',
-          salience: 7.3,
-          tone: syncTone,
-          trace: '来源：双轨·宫轨' + pSum + '，同时星轨' + sSum + '，两轨同月显动同向，呈双轨同震',
-          highlightStars: resStars,
-          highlightPalaces: resPalaces,
-          highlightArcKeys: resArcs
-        });
-      } else if (N.resonance === 'palace_only' || N.resonance === 'star_only') {
-        var activeSide = N.resonance === 'palace_only' ? ('宫轨' + pSum) : ('星轨' + sSum);
-        var quietSide = N.resonance === 'palace_only' ? ('星轨' + (N.starLabel || '主星') + '平缓') : ('宫轨' + N.palaceLabel + '平缓');
-        addCand({
-          id: 'topology:track:single_bias',
-          text: TOPOLOGY_PRIMITIVES['track:single_bias'].text,
-          layer: 'topology',
-          salience: 4.5,
-          tone: 'muted',
-          trace: '来源：双轨·' + activeSide + '，而' + quietSide + '，仅单侧显动呈单轨偏压',
-          highlightStars: resStars,
-          highlightPalaces: resPalaces,
-          highlightArcKeys: resArcs
-        });
+      var sN = N.starLabel || '主事的星', p1 = N.palaceMonth && N.palaceMonth.events && N.palaceMonth.events[0], s1 = N.starMonth && N.starMonth.events && N.starMonth.events[0];
+      var rs = lordS.concat(N.starTargetId ? ['natal:' + N.starTargetId] : [], p1 && p1.starId ? ['transit:' + p1.starId] : [], s1 && s1.starId ? ['transit:' + s1.starId] : []);
+      var rp = [].concat(N.yongZhi != null ? [N.yongZhi] : [], starZ != null ? [starZ] : []);
+      if (N.resonance === 'dual_split') put(T['track:dual_split'], 'topology:track:dual_split', 7.6, 'zi', N.palaceLabel + how(N.palaceMonth) + '，' + sN + how(N.starMonth) + (/动$/.test(how(N.palaceMonth) + how(N.starMonth)) || how(N.palaceMonth) === '只是动' ? '。' : '，不相抵。'), rs, rp, starArc);
+      else if (N.resonance === 'dual_sync') put(T['track:dual_sync'], 'topology:track:dual_sync', 7.3, pDir === 'press' && sDir === 'press' ? 'cinnabar' : pDir === 'support' && sDir === 'support' ? 'gold' : 'zi',
+        N.palaceLabel + how(N.palaceMonth) + '，' + sN + (how(N.starMonth) === how(N.palaceMonth) ? '也' : '') + how(N.starMonth) + '。', rs, rp, starArc);
+      else if (N.resonance === 'palace_only' || N.resonance === 'star_only') {
+        var po = N.resonance === 'palace_only';
+        put(T['track:single_bias'], 'topology:track:single_bias', 4.5, 'muted', (po ? N.palaceLabel + how(N.palaceMonth) + '，' + sN : sN + how(N.starMonth) + '，' + N.palaceLabel) + '没有动静。', rs, rp, starArc);
       }
     }
 
-    // 4. 四专题专属双轨界面原语
-    if (N.topicKey === 'qi' && N.starTargetId) {
-      addCand({
-        id: 'topology:topic:qi_star',
-        text: TOPOLOGY_PRIMITIVES['topic:qi_star'].text,
-        layer: 'topology',
-        salience: sDir !== 'quiet' ? 5.6 : 4.1,
-        tone: sDir === 'press' ? 'cinnabar' : (sDir === 'support' ? 'gold' : 'muted'),
-        trace: '来源：星轨·' + (N.male ? '男命' : '女命') + '自然对偶核为' + N.starLabel + '，落' + gongLabel(N.chart, N.starTargetStar && N.starTargetStar.zhi),
-        highlightStars: ['natal:' + N.starTargetId],
-        highlightPalaces: N.starTargetStar && N.starTargetStar.zhi != null ? [N.starTargetStar.zhi] : [],
-        highlightArcKeys: N.yongZhi != null ? ['track:' + N.starTargetId + '->gong:' + N.yongZhi] : []
-      });
-    } else if (N.topicKey === 'cai') {
-      var fsMode = N.subPalace && N.subPalace.flowStockMode;
-      var caiSync = fsMode ? (fsMode === 'flow_stock_sync') : (N.resonance === 'dual_sync');
-      var caiPrim = caiSync ? TOPOLOGY_PRIMITIVES['topic:cai_sync'] : TOPOLOGY_PRIMITIVES['topic:cai_split'];
-      var tianZhi = N.chart && N.chart.houses && N.chart.houses[3] ? N.chart.houses[3].zhi : null;
-      addCand({
-        id: 'topology:' + caiPrim.code,
-        text: caiPrim.text,
-        layer: 'topology',
-        salience: 5.5,
-        tone: caiPrim.tone,
-        trace: '来源：双轨·财帛流量池与田宅存量底座' + (caiSync ? '同步受力呈流存共振' : '负载分布异态呈流存分压'),
-        highlightStars: N.starTargetId ? ['natal:' + N.palaceTargetId, 'natal:' + N.starTargetId] : ['natal:' + N.palaceTargetId],
-        highlightPalaces: tianZhi != null ? [N.yongZhi, tianZhi] : [N.yongZhi],
-        highlightArcKeys: []
-      });
-    } else if (N.topicKey === 'zi' && N.starTargetId) {
-      addCand({
-        id: 'topology:topic:zi_star',
-        text: TOPOLOGY_PRIMITIVES['topic:zi_star'].text,
-        layer: 'topology',
-        salience: sDir !== 'quiet' ? 5.5 : 4.1,
-        tone: sDir === 'press' ? 'cinnabar' : (sDir === 'support' ? 'gold' : 'muted'),
-        trace: '来源：星轨·子息衍生通道取' + N.starLabel + '（落' + gongLabel(N.chart, N.starTargetStar && N.starTargetStar.zhi) + '），独立核算生克通量',
-        highlightStars: ['natal:' + N.starTargetId],
-        highlightPalaces: N.starTargetStar && N.starTargetStar.zhi != null ? [N.starTargetStar.zhi] : [],
-        highlightArcKeys: N.yongZhi != null ? ['track:' + N.starTargetId + '->gong:' + N.yongZhi] : []
-      });
-    } else if (N.topicKey === 'lu') {
-      var shBits = [];
-      if (N.natalShensha && N.natalShensha.luxun && N.natalShensha.luxun.zhi != null) {
-        shBits.push('本命禄勋落' + ZHI[N.natalShensha.luxun.zhi] + '宫');
-      }
-      if (N.natalShensha && N.natalShensha.keming && N.natalShensha.keming.starId) {
-        var kmSt = starInfo(N.natalShensha.keming.starId);
-        if (kmSt) shBits.push('本命科名星为' + kmSt.n);
-      }
-      if (N.annualShensha && N.annualShensha.suijia && N.annualShensha.suijia.zhi != null) {
-        shBits.push('流年岁驾居' + ZHI[N.annualShensha.suijia.zhi] + '宫');
-      }
-      addCand({
-        id: 'topology:topic:lu_star',
-        text: TOPOLOGY_PRIMITIVES['topic:lu_star'].text,
-        layer: 'topology',
-        salience: sDir !== 'quiet' ? 5.6 : 4.3,
-        tone: sDir === 'press' ? 'cinnabar' : 'gold',
-        trace: '来源：星轨·' + (N.isDay ? '昼生重太阳木星' : '夜生重官禄主与木星') + (shBits.length ? '（' + shBits.join('，') + '）' : '') + '，构成公域权衡界面',
-        highlightStars: N.starTargetId ? ['natal:' + N.starTargetId] : ['natal:' + N.palaceTargetId],
-        highlightPalaces: N.starTargetStar && N.starTargetStar.zhi != null ? [N.starTargetStar.zhi] : [N.yongZhi],
-        highlightArcKeys: N.starTargetId && N.yongZhi != null ? ['track:' + N.starTargetId + '->gong:' + N.yongZhi] : []
-      });
+    // 4. 主事的星
+    var sal = function (a, b) { return sDir !== 'quiet' ? a : b; }, tn = sDir === 'press' ? 'cinnabar' : sDir === 'support' ? 'gold' : 'muted', here = '这个月看' + N.starLabel + (starZ != null ? '，在' + gongLabel(N.chart, starZ) : '') + '。';
+    if (N.topicKey === 'qi' && N.starTargetId) put(T['topic:qi_star:' + (N.male ? 'm' : 'f')], 'topology:topic:qi_star', sal(5.6, 4.1), tn, (N.male ? '男命以太阴、金星为妻，' : '女命以太阳、火星为夫，') + here, ['natal:' + N.starTargetId], starZ != null ? [starZ] : [], starArc);
+    else if (N.topicKey === 'cai') {
+      var fs = N.subPalace && N.subPalace.flowStockMode, sync = fs === 'flow_stock_sync', tian = N.chart && N.chart.houses && N.chart.houses[3] ? N.chart.houses[3].zhi : null;
+      if (sync || fs === 'flow_stock_split') put(T[sync ? 'topic:cai_sync' : 'topic:cai_split'], 'topology:topic:cai_' + (sync ? 'sync' : 'split'), 5.5, sync ? 'gold' : 'zi', '财帛、田宅两宫的宫主这个月都有星来碰，' + (sync ? '一个方向。' : '一头扶一头克。'), N.starTargetId ? lordS.concat('natal:' + N.starTargetId) : lordS, tian != null ? [N.yongZhi, tian] : [N.yongZhi]);
+    } else if (N.topicKey === 'zi' && N.starTargetId) put(T['topic:zi_star'], 'topology:topic:zi_star', sal(5.5, 4.1), tn, '子息看水星、太阴、木星，' + here, ['natal:' + N.starTargetId], starZ != null ? [starZ] : [], starArc);
+    else if (N.topicKey === 'lu') {
+      var ns = N.natalShensha, as = N.annualShensha, bits = [];
+      if (ns && ns.luxun && ns.luxun.zhi != null) bits.push('本命禄勋在' + ZHI[ns.luxun.zhi]);
+      if (ns && ns.keming && starInfo(ns.keming.starId)) bits.push('科名是' + starInfo(ns.keming.starId).n);
+      if (as && as.suijia && as.suijia.zhi != null) bits.push('今年岁驾在' + ZHI[as.suijia.zhi]);
+      put(T['topic:lu_star'], 'topology:topic:lu_star', sal(5.6, 4.3), sDir === 'press' ? 'cinnabar' : 'gold', (N.isDay ? '昼生看太阳、木星，' : '夜生看官禄宫主和木星，') + here + (bits.length ? bits.join('，') + '。' : ''),
+        N.starTargetId ? ['natal:' + N.starTargetId] : lordS, starZ != null ? [starZ] : [N.yongZhi], starArc);
     }
 
-    // 5. 身宫体感锚点叠加
-    if (N.chart && N.chart.shen && (N.chart.shen.zhi === N.yongZhi || N.chart.shen.zhi === N.tiZhi)) {
-      addCand({
-        id: 'topology:overlay:shen',
-        text: TOPOLOGY_PRIMITIVES['overlay:shen'].text,
-        layer: 'topology',
-        salience: 4.8,
-        tone: 'zi',
-        trace: '来源：宫轨·身宫（太阴所在' + gongLabel(N.chart, N.chart.shen.zhi) + '）与当前受力宫位重合，叠加体感锚点',
-        highlightStars: ['natal:yue'],
-        highlightPalaces: [N.chart.shen.zhi],
-        highlightArcKeys: []
-      });
-    }
+    // 5. 身宫
+    if (N.chart && N.chart.shen && (N.chart.shen.zhi === N.yongZhi || N.chart.shen.zhi === N.tiZhi)) put(T['overlay:shen'], 'topology:overlay:shen', 4.8, 'zi', '太阴在' + ZHI[N.chart.shen.zhi] + '宫，身宫正落在' + pal(houseName(N.chart, N.chart.shen.zhi)) + '。', ['natal:yue'], [N.chart.shen.zhi]);
 
-    // 6. 大限背景宫位 & 交限/双限交会
-    if (N.daxian && N.daxian.zhi != null) {
-      if (N.daxian.isTransition) {
-        addCand({
-          id: 'force:limit_shift:' + N.daxian.zhi,
-          text: FORCE_PRIMITIVES.limit_shift.text,
-          layer: 'force',
-          salience: 6.7,
-          tone: 'zi',
-          trace: '来源：宫轨·洞微大限行至' + gongLabel(N.chart, N.daxian.zhi) + '交界区间，十年底层坐标系进入边界切换',
-          highlightStars: N.daxian.lord ? ['natal:' + N.daxian.lord] : [],
-          highlightPalaces: [N.daxian.zhi],
-          highlightArcKeys: N.xiaoxian && N.xiaoxian.zhi != null ? ['limit:' + N.daxian.zhi + '->' + N.xiaoxian.zhi + ':shift'] : []
-        });
+    // 6. 大限、行年
+    var D = N.daxian, X = N.xiaoxian, F = FORCE_PRIMITIVES;
+    if (D && D.zhi != null) {
+      var dl = D.lord ? ['natal:' + D.lord] : [];
+      if (D.isTransition) put(F.limit_shift, 'force:limit_shift:' + D.zhi, 6.7, 'zi', '大限走到' + gongLabel(N.chart, D.zhi) + '的边上，就要换宫。', dl, [D.zhi], X && X.zhi != null ? ['limit:' + D.zhi + '->' + X.zhi + ':shift'] : []);
+      if (X && X.zhi != null) {
+        var asp = palaceAspectCode(D.zhi, X.zhi), both = '大限在' + gongLabel(N.chart, D.zhi) + '，行年在' + gongLabel(N.chart, X.zhi);
+        if (asp === 'shou') put(F.limit_same, 'force:limit_sync:shou', 6.1, 'zi', '大限和行年同在' + gongLabel(N.chart, D.zhi) + '。', [], [D.zhi, X.zhi], ['limit:' + D.zhi + '->' + X.zhi + ':shou']);
+        else if (asp === 'chong') put(F.limit_axis, 'force:limit_sync:chong', 6.1, 'zi', both + '，正对着。', [], [D.zhi, X.zhi], ['limit:' + D.zhi + '->' + X.zhi + ':chong']);
+        else if (asp === 'sanhe') put(F.sanhe, 'force:sanhe:limit', 4.5, 'muted', both + '，三合。', [], [D.zhi, X.zhi]);
       }
-      if (N.xiaoxian && N.xiaoxian.zhi != null) {
-        var limAsp = palaceAspectCode(N.daxian.zhi, N.xiaoxian.zhi);
-        if (limAsp === 'shou' || limAsp === 'chong') {
-          addCand({
-            id: 'force:limit_sync:' + limAsp,
-            text: limAsp === 'shou' ? FORCE_PRIMITIVES.limit_sync.text : FORCE_PRIMITIVES.limit_sync.altText,
-            layer: 'force',
-            salience: 6.1,
-            tone: 'zi',
-            trace: '来源：宫轨·洞微大限（' + gongLabel(N.chart, N.daxian.zhi) + '）与流年小限（' + gongLabel(N.chart, N.xiaoxian.zhi) + '）呈' + (limAsp === 'shou' ? '同宫叠合' : '对宫对轴'),
-            highlightStars: [],
-            highlightPalaces: [N.daxian.zhi, N.xiaoxian.zhi],
-            highlightArcKeys: ['limit:' + N.daxian.zhi + '->' + N.xiaoxian.zhi + ':' + limAsp]
-          });
-        } else if (limAsp === 'sanhe') {
-          addCand({
-            id: 'force:sanhe:limit',
-            text: FORCE_PRIMITIVES.sanhe.text,
-            layer: 'force',
-            salience: 4.5,
-            tone: 'muted',
-            trace: '来源：宫轨·洞微大限（' + gongLabel(N.chart, N.daxian.zhi) + '）与流年小限（' + gongLabel(N.chart, N.xiaoxian.zhi) + '）呈120°三合回路联动',
-            highlightStars: [],
-            highlightPalaces: [N.daxian.zhi, N.xiaoxian.zhi],
-            highlightArcKeys: []
-          });
-        }
-      }
-      if (N.daxian.zhi !== N.yongZhi && N.daxian.zhi !== N.tiZhi) {
-        var dxTopo = topologyForHouse(N.daxian.houseK != null ? N.daxian.houseK : N.daxian.house);
-        addCand({
-          id: 'topology:' + dxTopo.code + ':daxian',
-          text: dxTopo.text,
-          layer: 'topology',
-          salience: 3.8,
-          tone: 'muted',
-          trace: '来源：宫轨·洞微大限背景落' + gongLabel(N.chart, N.daxian.zhi) + '，构成十年周期基底拓扑',
-          highlightStars: N.daxian.lord ? ['natal:' + N.daxian.lord] : [],
-          highlightPalaces: [N.daxian.zhi],
-          highlightArcKeys: []
-        });
+      if (D.zhi !== N.yongZhi && D.zhi !== N.tiZhi) {
+        var dP = topologyForHouse(D.houseK != null ? D.houseK : D.house);
+        put(dP, 'topology:' + dP.code + ':daxian', 3.8, 'muted', '大限在' + gongLabel(N.chart, D.zhi) + '，是这些年的底子。', dl, [D.zhi]);
       }
     }
   }
 
+  /* 没有星来碰的月份：只留两三条底子，不凑 */
   function buildLowSignalChips(N) {
-    var chips = [];
-    var sunZhi = N.palaceMonth && N.palaceMonth.sunZhi != null ? N.palaceMonth.sunZhi : null;
-    var pAct = (N.palaceMonth && N.palaceMonth.activityScore) || 0;
-    var sAct = (N.starMonth && N.starMonth.activityScore) || 0;
-    var yongGong = (N.chart && N.yongZhi != null) ? N.chart.gongs[N.yongZhi] : null;
-    var tiGong = (N.chart && N.tiZhi != null) ? N.chart.gongs[N.tiZhi] : null;
-
-    // Chip 1 (Tier 3, force): 稳态推进
-    chips.push({
-      id: 'force:direct:baseline',
-      text: FORCE_PRIMITIVES.direct.text,
-      layer: 'force',
-      tier: 3,
-      tone: 'muted',
-      trace: '来源：' + (N.hasDualTrack
-        ? ('双轨·宫轨' + N.palaceLabel + '活跃 ' + pAct.toFixed(1) + '、星轨' + (N.starLabel || '主星') + '活跃 ' + sAct.toFixed(1) + '，均低于显动阈值，顺行稳态推进')
-        : ('宫轨·' + (sunZhi != null ? '本月太阳行经' + gongLabel(N.chart, sunZhi) + '，' : '') + N.palaceLabel + '无强星精确合冲（活跃 ' + pAct.toFixed(1) + '），顺行稳态推进')),
-      highlightStars: sunZhi != null ? ['transit:ri', 'natal:' + N.palaceTargetId] : ['natal:' + N.palaceTargetId],
-      highlightPalaces: cleanPalaces(sunZhi != null ? [sunZhi] : [N.yongZhi]),
-      highlightArcKeys: []
-    });
-
-    // Chip 2 (Tier 3, topology): Topic / Focus Palace Interface
-    var primaryTopo;
-    if (N.topicKey === 'liuqin' || N.topicKey === 'parents' || N.topicKey === 'siblings' || N.topicKey === 'spouse' || N.topicKey === 'children') {
-      var rk = N.topicKey === 'liuqin' ? (N.relativeKey || 'parents') : N.topicKey;
-      primaryTopo = TOPOLOGY_PRIMITIVES['liuqin:' + rk] || topologyForHouse(yongGong ? yongGong.k : 0);
-    } else {
-      primaryTopo = topologyForHouse(yongGong ? yongGong.k : (resolveTopicDefaultPalaceK(N.topicKey, N.relativeKey) || 0));
-    }
-    chips.push({
-      id: 'topology:' + primaryTopo.code + ':baseline',
-      text: primaryTopo.text,
-      layer: 'topology',
-      tier: 3,
-      tone: 'muted',
-      trace: '来源：宫轨·当前基底界面为' + gongLabel(N.chart, N.yongZhi) + '（' + N.palaceLabel + '），本月无强星介入，仅作空间坐标对照',
-      highlightStars: cleanStars(['natal:' + N.palaceTargetId]),
-      highlightPalaces: cleanPalaces([N.yongZhi]),
-      highlightArcKeys: []
-    });
-
-    // Chip 3 (Tier 3, topology): 本位承压 or 跨宫传导
+    var one = primary(N), D = FORCE_PRIMITIVES.direct, sunZ = N.palaceMonth && N.palaceMonth.sunZhi != null ? N.palaceMonth.sunZhi : null, chips = [{
+      id: 'force:direct:baseline', text: D.text, gist: D.gist, layer: 'force', tier: 3, tone: 'muted',
+      trace: N.palaceLabel + (N.hasDualTrack && N.starLabel ? '、' + N.starLabel : '') + '，这个月都没有星来碰。',
+      note: '动静 ' + num((N.palaceMonth && N.palaceMonth.activityScore) || 0) + (N.hasDualTrack ? '、' + num((N.starMonth && N.starMonth.activityScore) || 0) : ''),
+      highlightStars: cleanStars((sunZ != null ? ['transit:ri'] : []).concat('natal:' + N.palaceTargetId)), highlightPalaces: cleanPalaces(sunZ != null ? [sunZ] : [N.yongZhi]), highlightArcKeys: []
+    }, {
+      id: 'topology:' + one.P.code + ':baseline', text: one.P.text, gist: one.P.gist, layer: 'topology', tier: 3, tone: 'muted', trace: one.trace, note: '',
+      highlightStars: cleanStars(['natal:' + N.palaceTargetId]), highlightPalaces: cleanPalaces([N.yongZhi]), highlightArcKeys: []
+    }];
     if (N.yongZhi != null && N.tiZhi != null) {
-      var isSame = N.yongZhi === N.tiZhi;
-      var ytPrim = isSame ? TOPOLOGY_PRIMITIVES['yt:local'] : TOPOLOGY_PRIMITIVES['yt:cross'];
-      var tiTopo = topologyForHouse(tiGong ? tiGong.k : 0);
+      var same = N.yongZhi === N.tiZhi, tg = N.chart && N.chart.gongs[N.tiZhi], P = same ? TOPOLOGY_PRIMITIVES['yt:local'] : topologyForHouse(tg ? tg.k : 0);
       chips.push({
-        id: 'topology:' + ytPrim.code + ':baseline',
-        text: ytPrim.text,
-        layer: 'topology',
-        tier: 3,
-        tone: 'muted',
-        trace: isSame
-          ? ('来源：宫轨·' + N.palaceLabel + '守于' + gongLabel(N.chart, N.yongZhi) + '，用体同位构成静默基底')
-          : ('来源：宫轨·用：' + gongLabel(N.chart, N.yongZhi) + '（' + primaryTopo.text + '）→ 体：' + gongLabel(N.chart, N.tiZhi) + '（' + tiTopo.text + '），保持常规跨宫结构路径'),
-        highlightStars: cleanStars(['natal:' + N.palaceTargetId]),
-        highlightPalaces: cleanPalaces(isSame ? [N.yongZhi] : [N.yongZhi, N.tiZhi]),
-        highlightArcKeys: isSame ? [] : ['yt:gong:' + N.yongZhi + '->gong:' + N.tiZhi]
+        id: 'topology:' + P.code + ':ti', text: P.text, gist: P.gist, layer: 'topology', tier: 3, tone: 'muted', trace: lordPlace(N), note: '',
+        highlightStars: cleanStars(['natal:' + N.palaceTargetId]), highlightPalaces: cleanPalaces(same ? [N.yongZhi] : [N.yongZhi, N.tiZhi]), highlightArcKeys: same ? [] : ['yt:gong:' + N.yongZhi + '->gong:' + N.tiZhi]
       });
     }
-
-    return {
-      chips: chips,
-      lowSignal: true,
-      lowSignalNote: LOW_SIGNAL_NOTE
-    };
+    return { chips: chips, lowSignal: true, lowSignalNote: LOW_SIGNAL_NOTE };
   }
 
   function assignTiersAndCap(pool) {
@@ -1354,7 +877,7 @@
           layer: c.layer,
           salience: c.salience,
           tone: VALID_TONES[c.tone] ? c.tone : 'muted',
-          trace: c.trace && c.trace.indexOf('来源：') === 0 ? c.trace : ('来源：' + (c.trace || '')),
+          gist: c.gist || '', trace: c.trace || '', ying: c.ying || '', note: c.note || '', main: !!c.main, kind: c.kind || '', track: c.track || '',
           highlightStars: cleanStars(c.highlightStars),
           highlightPalaces: cleanPalaces(c.highlightPalaces),
           highlightArcKeys: cleanArcs(c.highlightArcKeys)
@@ -1454,7 +977,7 @@
         layer: c.layer,
         tier: c.tier,
         tone: c.tone,
-        trace: c.trace,
+        gist: c.gist, trace: c.trace, ying: c.ying, note: c.note, main: c.main, kind: c.kind, track: c.track,
         highlightStars: c.highlightStars,
         highlightPalaces: c.highlightPalaces,
         highlightArcKeys: c.highlightArcKeys
@@ -1465,169 +988,43 @@
   }
 
   function synthesizePrimitives(ctx) {
-    var N = normalizeContext(ctx);
-    var pAct = (N.palaceMonth && N.palaceMonth.activityScore) || 0;
-    var sAct = (N.starMonth && N.starMonth.activityScore) || 0;
-    var pEvts = (N.palaceMonth && Array.isArray(N.palaceMonth.events)) ? N.palaceMonth.events : [];
-    var sEvts = (N.starMonth && Array.isArray(N.starMonth.events)) ? N.starMonth.events : [];
-    var allEvts = pEvts.concat(sEvts);
-
-    var hasTongguan = !!((N.palaceMonth && N.palaceMonth.tongguan && N.palaceMonth.tongguan.active) ||
-      (N.starMonth && N.starMonth.tongguan && N.starMonth.tongguan.active));
-    var hasStill = allEvts.some(function (e) { return !!(e.isStill || e.still); });
-    var hasRetro = allEvts.some(function (e) { return !!(e.isRetro || e.retro); });
-    var hasStrongAspect = allEvts.some(function (e) { return (e.w || 0) >= 1.5; });
-
-    // Low-signal / quiet month hard cap (2–3 Tier 3 baseline chips, NEVER pad to 6!)
-    if (pAct < 1.5 && sAct < 1.5 && !hasTongguan && !hasStill && !hasRetro && !hasStrongAspect) {
-      return buildLowSignalChips(N);
-    }
+    var N = normalizeContext(ctx), P = N.palaceMonth, S = N.starMonth;
+    var pAct = (P && P.activityScore) || 0, sAct = (S && S.activityScore) || 0;
+    var all = ((P && Array.isArray(P.events)) ? P.events : []).concat((S && Array.isArray(S.events)) ? S.events : []);
+    var hot = !!((P && P.tongguan && P.tongguan.active) || (S && S.tongguan && S.tongguan.active)) || all.some(function (e) { return still(e) || back(e) || (e.w || 0) >= 1.5; });
+    if (pAct < 1.5 && sAct < 1.5 && !hot) return buildLowSignalChips(N);      // 没有星来碰，也就没有「宫星合不合」这一句
 
     var pool = [];
-    function addCand(c) { if (c && c.text) pool.push(c); }
+    function add(c) { if (c && c.text) pool.push(c); }
+    // 宫、星两头各挑各的，不相抵；动得重的一头在前
+    var starFirst = sAct > pAct + 0.4;
+    buildTrack(N, 'palace', P, N.palaceTargetId, N.palaceTargetStar, N.palaceLabel, starFirst, add);
+    if (S && N.starTargetId && N.starTargetStar) buildTrack(N, 'star', S, N.starTargetId, N.starTargetStar, N.starLabel, !starFirst, add);
+    buildPlaces(N, add);
 
-    // 1. Palace track & Star track independent force + element extraction (NO cross-track cancellation!)
-    var starPrimary = sAct > pAct + 0.4;
-    buildTrackForceAndElementCandidates(
-      N, 'palace', N.palaceMonth, N.palaceTargetId, N.palaceTargetStar, N.palaceLabel, starPrimary, addCand
-    );
-    if (N.starMonth && N.starTargetId && N.starTargetStar) {
-      buildTrackForceAndElementCandidates(
-        N, 'star', N.starMonth, N.starTargetId, N.starTargetStar, N.starLabel, !starPrimary, addCand
-      );
-    } else if (N.hasDualTrack && N.starTargetId && N.starTargetStar) {
-      // Quiet star track baseline element carrier (e.g. Example 1 太阴 / Example 2 太阳)
-      var stEl = elementPrimitiveForStar(N.starTargetId, N.starTargetStar.wx);
-      if (stEl) {
-        var dnStr = N.starTargetId === 'ri'
-          ? (N.isDay ? '昼生得时作背景基准' : '夜生权重收敛')
-          : (N.starTargetId === 'yue' ? (!N.isDay ? '夜生得时作背景基准' : '昼生权重收敛') : '作星轨背景基准');
-        addCand({
-          id: 'element:' + stEl.code + ':star:bg',
-          text: stEl.text,
-          layer: 'element',
-          salience: 4.3,
-          tone: (N.starTargetId === 'ri' && N.isDay) || (N.starTargetId === 'yue' && !N.isDay) ? 'gold' : 'muted',
-          trace: '来源：星轨·' + N.starLabel + '原局落' + gongLabel(N.chart, N.starTargetStar.zhi) + '，本月未受强冲，' + dnStr,
-          highlightStars: ['natal:' + N.starTargetId],
-          highlightPalaces: N.starTargetStar.zhi != null ? [N.starTargetStar.zhi] : [],
-          highlightArcKeys: N.yongZhi != null ? ['track:' + N.starTargetId + '->gong:' + N.yongZhi] : []
-        });
-      }
+    // 三层都要有，不够六条拿命里的底子补
+    var D = FORCE_PRIMITIVES.direct, seen = {};
+    function base(id, P0, salience, trace, stars, palaces) {
+      if (seen[P0.text]) return;
+      seen[P0.text] = true;
+      add({ id: id, text: P0.text, gist: P0.gist, layer: P0.layer, salience: salience, tone: 'muted', trace: trace, highlightStars: stars, highlightPalaces: palaces, highlightArcKeys: [] });
     }
-
-    // 2. Topology + Dual-track coupling + Limit candidates
-    buildTopologyAndLimitCandidates(N, addCand);
-
-    // 3. Active-month floor safety: guarantee >= 6 distinct grounded chips covering all 3 layers
-    var hasForce = pool.some(function (c) { return c.layer === 'force'; });
-    if (!hasForce) {
-      addCand({
-        id: 'force:direct:active_floor',
-        text: FORCE_PRIMITIVES.direct.text,
-        layer: 'force',
-        salience: 4.2,
-        tone: 'muted',
-        trace: '来源：宫轨·' + N.palaceLabel + '以常规顺行速率推进，作当前月度力学基线',
-        highlightStars: ['natal:' + N.palaceTargetId],
-        highlightPalaces: N.yongZhi != null ? [N.yongZhi] : [],
-        highlightArcKeys: []
-      });
-    }
-    var hasElem = pool.some(function (c) { return c.layer === 'element'; });
-    if (!hasElem && N.palaceTargetStar) {
+    pool.forEach(function (c) { seen[c.text] = true; });
+    var few = function () { return Object.keys(seen).length < 6; }, C = N.chart, lord = ['natal:' + N.palaceTargetId], yong = N.yongZhi != null ? [N.yongZhi] : [];
+    var walk = N.palaceLabel + (N.palaceTargetStar && N.palaceTargetStar.zhi != null ? '在' + gongLabel(C, N.palaceTargetStar.zhi) : '') + '，没有别的星来碰。';
+    if (!pool.some(function (c) { return c.layer === 'force'; })) base('force:direct:active_floor', D, 4.2, walk, lord, yong);
+    if (!pool.some(function (c) { return c.layer === 'element'; }) && N.palaceTargetStar) {
       var pe = elementPrimitiveForStar(N.palaceTargetId, N.palaceTargetStar.wx);
-      if (pe) {
-        addCand({
-          id: 'element:' + pe.code + ':palace:floor',
-          text: pe.text,
-          layer: 'element',
-          salience: 4.4,
-          tone: 'muted',
-          trace: '来源：宫轨·' + N.palaceLabel + '属' + N.palaceTargetStar.wx + '行，以' + pe.text + '质地承接当月通量',
-          highlightStars: ['natal:' + N.palaceTargetId],
-          highlightPalaces: [N.palaceTargetStar.zhi != null ? N.palaceTargetStar.zhi : N.yongZhi],
-          highlightArcKeys: []
-        });
-      }
+      if (pe) base('element:' + pe.code + ':palace:floor', pe, 4.4, N.palaceLabel + nature(N.palaceTargetId) + '。', lord, N.palaceTargetStar.zhi != null ? [N.palaceTargetStar.zhi] : yong);
     }
-    // If active month still has fewer than 6 unique texts, add subtle structural baselines from the real chart
-    var uniqueTexts = {};
-    pool.forEach(function (c) { uniqueTexts[c.text] = true; });
-    if (Object.keys(uniqueTexts).length < 6) {
-      if (!uniqueTexts[FORCE_PRIMITIVES.direct.text]) {
-        addCand({
-          id: 'force:direct:aux',
-          text: FORCE_PRIMITIVES.direct.text,
-          layer: 'force',
-          salience: 3.6,
-          tone: 'muted',
-          trace: '来源：宫轨·' + N.palaceLabel + '背景行度保持顺行基线，衬托主引动信号',
-          highlightStars: ['natal:' + N.palaceTargetId],
-          highlightPalaces: N.yongZhi != null ? [N.yongZhi] : [],
-          highlightArcKeys: []
-        });
-        uniqueTexts[FORCE_PRIMITIVES.direct.text] = true;
-      }
-      if (N.chart && N.chart.ming && N.chart.ming.zhi !== N.yongZhi && N.chart.ming.zhi !== N.tiZhi && Object.keys(uniqueTexts).length < 6) {
-        var mingTopo = TOPOLOGY_PRIMITIVES['house:0'];
-        if (!uniqueTexts[mingTopo.text]) {
-          addCand({
-            id: 'topology:house:0:aux',
-            text: mingTopo.text,
-            layer: 'topology',
-            salience: 3.5,
-            tone: 'muted',
-            trace: '来源：宫轨·命宫（' + gongLabel(N.chart, N.chart.ming.zhi) + '）作为全盘本体载体坐标背景',
-            highlightStars: N.chart.mingZhu ? ['natal:' + N.chart.mingZhu] : [],
-            highlightPalaces: [N.chart.ming.zhi],
-            highlightArcKeys: []
-          });
-          uniqueTexts[mingTopo.text] = true;
-        }
-      }
-      if (N.chart && N.chart.shen && Object.keys(uniqueTexts).length < 6) {
-        var shenPrim = TOPOLOGY_PRIMITIVES['overlay:shen'];
-        if (!uniqueTexts[shenPrim.text]) {
-          addCand({
-            id: 'topology:overlay:shen:aux',
-            text: shenPrim.text,
-            layer: 'topology',
-            salience: 3.4,
-            tone: 'muted',
-            trace: '来源：宫轨·身宫落' + gongLabel(N.chart, N.chart.shen.zhi) + '，作全盘体感锚点背景对照',
-            highlightStars: ['natal:yue'],
-            highlightPalaces: [N.chart.shen.zhi],
-            highlightArcKeys: []
-          });
-          uniqueTexts[shenPrim.text] = true;
-        }
-      }
-      if (N.chart && N.chart.mingZhu && Object.keys(uniqueTexts).length < 6) {
-        var mzStar = N.chart.byId && N.chart.byId[N.chart.mingZhu];
-        var mzEl = mzStar && elementPrimitiveForStar(mzStar.id, mzStar.wx);
-        if (mzEl && !uniqueTexts[mzEl.text]) {
-          addCand({
-            id: 'element:' + mzEl.code + ':mingzhu:aux',
-            text: mzEl.text,
-            layer: 'element',
-            salience: 3.3,
-            tone: 'muted',
-            trace: '来源：宫轨·命主' + mzStar.n + '（' + mzStar.wx + '行）构成全盘本体载波基质',
-            highlightStars: ['natal:' + mzStar.id],
-            highlightPalaces: [mzStar.zhi],
-            highlightArcKeys: []
-          });
-        }
-      }
-    }
+    if (few() && pAct < 1.5) base('force:direct:aux', D, 3.6, walk, lord, yong);
+    if (few() && C && C.ming && C.ming.zhi !== N.yongZhi && C.ming.zhi !== N.tiZhi) base('topology:house:0:aux', TOPOLOGY_PRIMITIVES['house:0'], 3.5, '命宫在' + ZHI[C.ming.zhi] + '宫' + (C.mingZhu ? '，命主' + starInfo(C.mingZhu).n : '') + '。', C.mingZhu ? ['natal:' + C.mingZhu] : [], [C.ming.zhi]);
+    if (few() && C && C.shen) base('topology:overlay:shen:aux', TOPOLOGY_PRIMITIVES['overlay:shen'], 3.4, '太阴在' + ZHI[C.shen.zhi] + '宫，身宫落在' + pal(houseName(C, C.shen.zhi)) + '。', ['natal:yue'], [C.shen.zhi]);
+    var mz = few() && C && C.mingZhu && C.byId && C.byId[C.mingZhu], me = mz && elementPrimitiveForStar(mz.id, mz.wx);
+    if (me) base('element:' + me.code + ':mingzhu:aux', me, 3.3, '命主' + mz.n + '在' + gongLabel(C, mz.zhi) + '，' + nature(mz.id) + '。', ['natal:' + mz.id], [mz.zhi]);
 
-    var finalChips = assignTiersAndCap(pool);
-    return {
-      chips: finalChips,
-      lowSignal: false,
-      lowSignalNote: ''
-    };
+    // lead：宫、星两头合不合，一句话；挤不进前十条也给出来，月份底下要用
+    return { chips: assignTiersAndCap(pool), lead: pool.filter(function (c) { return /^topology:track:/.test(c.id); })[0] || null, lowSignal: false, lowSignalNote: '' };
   }
 
   var api = {
@@ -1645,6 +1042,9 @@
     auditPrimitiveText: auditPrimitiveText,
     auditChip: auditChip,
     auditAllLexicon: auditAllLexicon,
+    starRole: resolveStarRoleLabel,
+    palaceRole: resolvePalaceRoleLabel,
+    gongLabel: gongLabel,
     synthesizePrimitives: synthesizePrimitives
   };
 

@@ -123,76 +123,8 @@
   }
 
   /* ================ 二、五行的话 ================
-     先是物，再是事。生、克、同、泄（主去生它）、耗（主去克它）各五样，通关五样 */
-  var GEN = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
-  var KE = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
-  var X_SHENG = {
-    '木火': '添一把柴，火就旺', '火土': '烧过的灰落下来，成了土', '土金': '矿埋在土里，一点点养成',
-    '金水': '石缝里渗出一线水，细，但不断', '水木': '水渗到根底，枝叶自己往上长'
-  };
-  var X_KE = {
-    '木土': '树根往土里钻，把地撑裂', '土水': '筑一道堤，水走不动，越积越浑', '水火': '水绕过来，往缝里渗，火从底下灭起',
-    '火金': '炉火舔着金，先软后化，冒一股毒烟', '金木': '斧子落在树上，断口齐整'
-  };
-  var X_TONG = {
-    '木': '两棵树争一块天，枝叶缠在一起', '火': '两堆火并到一处，火头更高', '土': '土上加土，厚了，也沉了',
-    '金': '两把刀碰在一起，响，也卷刃', '水': '两股水汇到一处，涨得快'
-  };
-  var X_XIE = {
-    '木火': '自家的柴添进去，火旺了，柴也短了', '火土': '烧得旺，落下的灰也厚，火自己先矮了', '土金': '土里长出矿来，土就松了',
-    '金水': '刃上凝了露，摸着就凉', '水木': '水都叫树吸走了，塘面低下去'
-  };
-  var X_HAO = {
-    '木土': '树根扎进土里，抓得牢，也扎得费力', '土水': '堤拦着水，水要漫，堤要补', '水火': '水火一处，拿水看着火',
-    '火金': '炉子里有金，烧着它，火也耗着', '金木': '斧子有木可砍，出活，也磨刃'
-  };
-  var X_GUAN = {
-    '木火土': '柴先烧成灰，灰落回地里，土没裂，反厚了', '火土金': '炉火先烧成了灰土，土里又养出金来',
-    '土金水': '土里养出矿，矿缝里渗出水来，水没堵死', '金水木': '斧刃上先凝了露，露水渗到根底，树又抽了枝',
-    '水木火': '水先叫树吸了去，树成了柴，火没灭'
-  };
-  /* 各宫的事：扶、克、只是动 */
-  var HOUSE = {
-    '命宫': ['自己站得住', '自己先扛着', '自己要挪一步'],
-    '财帛': ['钱有处来', '钱往外走', '钱要动一动'],
-    '兄弟': ['同辈搭手', '同辈来分', '同辈的事找上门'],
-    '田宅': ['家里添一层', '家里不安生', '家里要变一变'],
-    '男女': ['儿女、手上的作品有进展', '为儿女、作品操心', '儿女、作品的事提上来'],
-    '奴仆': ['底下人得力', '底下人拖累，杂事缠手', '手头杂事多起来'],
-    '夫妻': ['对面那个人肯帮', '跟对面那个人较劲', '两个人的事摆上桌面'],
-    '疾厄': ['身子缓过来', '身子先叫停', '身子的事提上来'],
-    '迁移': ['出门有人接', '路上绊脚', '要出门'],
-    '官禄': ['职事有人托', '职事上被人压着', '职事上有变动'],
-    '福德': ['心里宽', '心里不静', '心思活了'],
-    '相貌': ['脸上有光彩', '脸面上挂不住', '样子要改一改']
-  };
-  /* 怎么来、怎么去，看来的那颗是什么 */
-  var HOW = {
-    en: { '木': '一添就旺', '火': '忙过一场才落下来', '土': '慢，但实在', '金': '一点一点，不断线', '水': '不声不响，自己往上长' },
-    nan: { '火': '来得急，退得也快', '水': '不声不响，慢慢渗', '木': '一点点占进来，压下去又弹回来', '金': '一下子的事，过了也就过了', '土': '慢，也沉，要熬一阵' },
-    dong: { '木': '慢慢展开', '火': '说来就来', '土': '来得慢，去得也慢', '金': '说定就定', '水': '来来回回' }
-  };
-  /* 来的星与宫主：en 生它、nan 克它、bi 同类、xie 它去生、cai 它去克 */
-  function role(lordWx, wx) {
-    if (GEN[wx] === lordWx) return 'en';
-    if (KE[wx] === lordWx) return 'nan';
-    if (wx === lordWx) return 'bi';
-    return GEN[lordWx] === wx ? 'xie' : 'cai';
-  }
-  function wu(lordWx, wx) {
-    var r = role(lordWx, wx);
-    return r === 'en' ? X_SHENG[wx + lordWx] : r === 'nan' ? X_KE[wx + lordWx] : r === 'bi' ? X_TONG[wx] : r === 'xie' ? X_XIE[lordWx + wx] : X_HAO[lordWx + wx];
-  }
-  /* 「木生火」「火克金」「同是土」 */
-  function say(lordWx, wx) {
-    var r = role(lordWx, wx);
-    return r === 'en' ? wx + '生' + lordWx : r === 'nan' ? wx + '克' + lordWx : r === 'bi' ? '同是' + wx : r === 'xie' ? lordWx + '生' + wx : lordWx + '克' + wx;
-  }
-  /* 象：物一句，事一句。kind 是引擎定下的扶、克、动，不给就照五行 */
-  function xiang(lordWx, wx, house, kind) {
-    var r = kind || role(lordWx, wx), h = HOUSE[house] || HOUSE['命宫'], k = r === 'en' ? 'en' : r === 'nan' ? 'nan' : 'dong';
-    return wu(lordWx, wx) + '。应在' + house + '：' + h[k === 'en' ? 0 : k === 'nan' ? 1 : 2] + '，' + HOW[k][wx] + '。';
-  }
+     与七政「理法」同用一份：/qizheng/qz-xiang.js */
+  var XI = root.QZ_XIANG;
 
   /* ================ 三、右栏 ================ */
   function sec(name, html, cls) { return `<section class="yl-sec${cls ? ' ' + cls : ''}"><h3>${name}</h3><div>${html}</div></section>`; }
@@ -200,29 +132,6 @@
     return `<div class="yl-head"><h2>${title}</h2>${rows && rows.length ? '<p>' + rows.map(function (r) { return `<span${r[2] ? ` title="${esc(r[2])}"` : ''}>${r[0]}${r[1] ? `<b>${r[1]}</b>` : ''}</span>`; }).join('') + '</p>' : ''}</div>`;
   }
   /* 原文：照录，出处点开到古籍页那一段 */
-  var SRC = {
-    gongzhu: { t: '五星起例、先看三星', href: '/guji/xing-ping-hui-hai/019/#019-002', text: '子丑宫属土，寅亥木位真。卯戌原为火，辰酉本属金。巳申寻居水，午位太阳星，巨蟹无所配，未上对太阴。' },
-    liunian: { t: '流年论', href: '/guji/xing-ping-hui-hai/053/#053-002', text: '且如一般行限，一般流年星辰到而祸福并不同者，何也？必须先看身命限度，当生有无吉凶星守照，方可言之。' },
-    keying: { t: '流星克应论', href: '/guji/xing-ping-hui-hai/054/#054-001', text: '恩煞流星，流照命限，为祸为福，克应之期。有以日时守照而应者，如某日恩星来守限，某日煞来照命之类。有以年月日时而应类者，如木星应亥卯未寅年月日时，火星应寅午戌巳年月日时之类。' },
-    yuanshou: { t: '流星克应论', href: '/guji/xing-ping-hui-hai/054/#054-003', text: '凡论流星，当看原守，原守有吉，而流星亦吉，则能成其吉也；原守有凶，而流星亦凶，则能成其凶也。' },
-    enlai: { t: '琴堂指金歌', href: '/guji/xing-ping-hui-hai/039/#039-053', text: '流年限上恩忽到，平地蒙宣诏。凡限如遇流年恩曜到，又得行太岁日月吊拱填起，当主其年月内……若行小限上见，当主恩星，亦同此断。' },
-    nanlai: { t: '流年论', href: '/guji/xing-ping-hui-hai/053/#053-003', text: '如当生无难星到，流年有难星到命限者有祸，或者当生有一恩星照得吉。余仿此，切不可一例推之。' },
-    duizhao: { t: '论洞微大限要秘', href: '/guji/xing-ping-hui-hai/011/#011-005', text: '凡限本宫有星，灾福之应十分，对照七分三合四分。本宫有星，先论本宫，次取三合对照。本宫无星，先取对照，次及三合。' },
-    xianzhu: { t: '论行限度要诀', href: '/guji/xing-ping-hui-hai/012/#012-001', text: '论限专以限主为重。如子宫惟喜土星明健，寅宫惟喜木星明健。倘宫主失缠逢凶，此限多厄。宫主入垣升殿，此限发福。' },
-    dongwei: { t: '论洞微大限要秘', href: '/guji/xing-ping-hui-hai/011/#011-001', text: '洞微所急者，限主也；所发者，庙宫也；所辅者，行年也；所助者，三方也。' },
-    huake: { t: '生克制化论', href: '/guji/xing-ping-hui-hai/056/#056-006', text: '得用以制其克者，其凶可免，得恩以化其克者，反凶为吉。是吉凶之报，虽定于生克，而吉凶之变，实迁于制化矣。' },
-    ennan: { t: '生克制化论', href: '/guji/xing-ping-hui-hai/056/#056-001', text: '星曜吉凶，系于生克，生克玄机，存乎制化……凡命以生者为恩，克者为难，制难为用，党难为仇，余奴为忌，是以逢恩生为吉，难克为凶。' }
-  };
-  /* 恩、难落在哪一宫：《生克制化论》以水命举例，逐宫说过一遍，照录那一句。说得太重的几宫不引，换总论那段 */
-  var EN_AT = { '财帛': '在财帛，则货财充足', '兄弟': '在兄弟则得兄弟力', '田宅': '在田宅则受祖业', '男女': '在男女则有子', '奴仆': '在奴仆则得奴仆力', '夫妻': '在妻妾，则妻妾美',
-    '疾厄': '在八煞则少灾厄', '迁移': '在迁移则出外受福', '官禄': '在官禄则主得官', '福德': '在福德则主有福', '相貌': '在相貌则主貌美' };
-  var NAN_AT = { '财帛': '在财帛则断破财', '兄弟': '在兄弟则兄弟少力', '田宅': '在田宅则破祖业，或不受祖业', '奴仆': '在奴仆则小人不足，奴仆不忠',
-    '官禄': '在官禄则剥官多厄', '福德': '在福德则无福禄', '相貌': '在相貌则破相' };
-  function atHouse(kind, house) {
-    var x = (kind === 'en' ? EN_AT : NAN_AT)[house];
-    if (!x) return SRC.ennan;
-    return { t: '生克制化论', href: '/guji/xing-ping-hui-hai/056/#056-00' + (kind === 'en' ? 2 : 3), text: (kind === 'en' ? '逢恩为吉……' : '逢难为凶……') + x + '。' };
-  }
   function quote(q) { return `<p class="q">${esc(q.text)}</p><p class="s"><a href="${q.href}">《星平会海 · ${esc(q.t)}》</a></p>`; }
   function fromData(q) { return { t: q.title, href: `/guji/xing-ping-hui-hai/${q.pian}/#${q.anchor}`, text: q.text }; }
 
@@ -233,9 +142,9 @@
   root.YL_UI = {
     C: C, mod: mod, clamp: clamp, f1: f1, pad2: pad2, esc: esc,
     pt: pt, lonAt: lonAt, arc: arc, rings: rings, star: star, link: link, seat: seat, svgAt: svgAt, draggable: draggable, nearest: nearest, WXC: WXC,
-    GEN: GEN, KE: KE, X: { sheng: X_SHENG, ke: X_KE, tong: X_TONG, xie: X_XIE, hao: X_HAO, guan: X_GUAN }, HOUSE: HOUSE, HOW: HOW,
-    role: role, wu: wu, say: say, xiang: xiang,
-    sec: sec, head: head, quote: quote, fromData: fromData, SRC: SRC, atHouse: atHouse, EN_AT: EN_AT, NAN_AT: NAN_AT, load: load, save: save
+    GEN: XI.GEN, KE: XI.KE, X: XI.X, HOUSE: XI.HOUSE, HOW: XI.HOW,
+    role: XI.role, wu: XI.wu, say: XI.say, xiang: XI.xiang, CALM: XI.CALM,
+    sec: sec, head: head, quote: quote, fromData: fromData, SRC: XI.SRC, atHouse: XI.atHouse, EN_AT: XI.EN_AT, NAN_AT: XI.NAN_AT, load: load, save: save
   };
 })(this);
 
@@ -345,7 +254,7 @@
     var why = kind === 'nan' && r !== 'nan' ? '火性烈，进宫先按' : (kind === 'dong' && (r === 'en' || r === 'nan') ? '填实这一宫' : U.say(lord.wx, e.starWx)) + '，';
     return `<p title="${e.orb != null ? '相距 ' + e.orb + '°，' : ''}动静 ${e.w}">${who}${to}。${why}<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>${kind === 'nan' && r !== 'nan' ? '看' : ''}。</p>`;
   }
-  var CALM = { '木': '没有风，树自己长着。', '火': '炉火稳着，不添柴，也不泼水。', '土': '地闲着，没人来动它。', '金': '刀在鞘里，没拿出来。', '水': '水面平着，照得见人。' };
+  var CALM = U.CALM;
   /* 一个月的理、象、原文 */
   function monthSay(mo, m, lord, house) {
     var P = top(mo), T = m.tongguan, E = m.events, first = E[0], lv = level(m.activityScore), li = '';
@@ -441,7 +350,7 @@
     svg.addEventListener('keydown', function (e) { var g = e.target.closest('.pick'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fn(g); } });
   }
 
-  Object.assign(U, { pal: pal, CALM: CALM, monthStars: monthStars, lookUp: lookUp, monthSky: monthSky, tapStars: tapStars, disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, heavy: heavy, months: months, event: event, monthSay: monthSay,
+  Object.assign(U, { pal: pal, monthStars: monthStars, lookUp: lookUp, monthSky: monthSky, tapStars: tapStars, disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, heavy: heavy, months: months, event: event, monthSay: monthSay,
     VERDICT: VERDICT, memo: memo, ledger: ledger, bindMemo: bindMemo, backTo: backTo, repaint: repaint });
 })(this);
 

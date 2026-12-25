@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-ef2e07b3732a';
+const V = 'fb-dd23c8624ce2';
 const PRE = [
   '/bazi/',
   '/changsheng/',
@@ -118,9 +118,10 @@ const PRE = [
   '/qimen/jieqi.js?v=1',
   '/qizheng/qizheng.js?v=4',
   '/qizheng/qz-engine.js?v=1',
-  '/qizheng/qz-lexicon.js?v=1',
-  '/qizheng/qz-perspective.css?v=1',
-  '/qizheng/qz-perspective.js?v=1',
+  '/qizheng/qz-lexicon.js?v=2',
+  '/qizheng/qz-perspective.css?v=2',
+  '/qizheng/qz-perspective.js?v=2',
+  '/qizheng/qz-xiang.js?v=1',
   '/qizheng/wheel.css?v=2',
   '/qizheng/wheel.js?v=2',
   '/taiyi/taiyi.js?v=1',
