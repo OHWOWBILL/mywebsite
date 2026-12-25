@@ -425,6 +425,20 @@ check(/view\.sun = q\.get\('d'\) \? q\.get\('sun'\) === '1'/.test(qzHtml), '七�
   eq([z(null), zw(std), z(lon), zw(ZW.solarClock(std, lon, tz).date)], [off, off, on, on], `${w} 时支：钟表${off}、真太阳时${on}，八字与紫微两家相同`);
 });
 
+// —— 晚子时（23–24 点）日柱算哪天：七政、合参、命簿都听八字页那个开关（bazi.view.v1 的 zi），没设过按次日 ——
+{
+  const follow = /zi: (?:store\.get\('bazi\.view\.v1', \{\}\)\.zi === 'same' \? 'same' : 'next'|ziOf\(\)|cv\.zi)/;
+  check(follow.test(qzHtml), '七政页：晚子时听八字页的开关');
+  check(follow.test(fs.readFileSync(path.join(STATIC_DIR, 'hecan/index.html'), 'utf8')), '合参页：晚子时听八字页的开关');
+  check(follow.test(fs.readFileSync(path.join(STATIC_DIR, 'tongcan/pan.js'), 'utf8')), '命簿：晚子时听八字页的开关');
+  // 时刻、换日的日柱、当日的日柱；时柱两派相同（时干都接次日）；23 点以前、零点以后不受影响
+  [['1984-12-28T23:20', '丁酉', '丙申'], ['2000-01-01T23:59', '己未', '戊午'], ['1984-12-28T22:59', '丙申', '丙申'], ['1984-12-29T00:10', '丁酉', '丁酉']].forEach(([w, next, same]) => {
+    const [y, mo, d, h, mi] = w.split(/\D/).map(Number), go = zi => BZ.chart({ male: true, zi, y, mo, d, h, mi, tz: 8 }).pillars.map(p => p.name);
+    const N = go('next'), S = go('same');
+    eq([N[2], S[2], N[3] === S[3]], [next, same, true], `${w} 日柱：换日${next}、当日${same}`);
+  });
+}
+
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);
 

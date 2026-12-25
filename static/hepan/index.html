@@ -230,8 +230,8 @@
 <script src="/xingpan/xingpan.js?v=4"></script>
 <script src="/kanyu/kanyu.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/hepan/hepan.js?v=3"></script>
-<script src="/fabao/fabao.js?v=34"></script>
+<script src="/hepan/hepan.js?v=4"></script>
+<script src="/fabao/fabao.js?v=35"></script>
 <script>
 (function () {
 'use strict';
@@ -311,9 +311,9 @@ function loadState() {
 }
 
 function compute() {
-  const [na, nb] = labels();
-  PA = A ? HP.person(norm(A), { noTime: isNT(A), name: na }) : null;
-  PB = B ? HP.person(norm(B), { noTime: isNT(B), name: nb }) : null;
+  const [na, nb] = labels(), zi = store.get('bazi.view.v1', {}).zi;      // 晚子时算当日还是次日，听八字页那个开关
+  PA = A ? HP.person(norm(A), { noTime: isNT(A), name: na, zi }) : null;
+  PB = B ? HP.person(norm(B), { noTime: isNT(B), name: nb, zi }) : null;
   R = PA && PB && !PA.error && !PB.error ? HP.compare(PA, PB) : null;
 }
 // 生辰变了：重算、重画；正在填的那张卡不动，别处改来的（点人名、互换）由调用处先 fill
@@ -506,7 +506,7 @@ $('shareBtn').onclick = () => {
 function renderGz() {
   const [na, nb] = labels();
   $('gz').innerHTML = '<span></span>' + ['年', '月', '日', '时'].map((l, i) => `<small${i === 2 ? ' class="d"' : ''}>${l}</small>`).join('') +
-    [[na, PA], [nb, PB]].map(([n, P]) => `<span class="n"><span>${esc(n)}</span><small>${P.male ? '乾造' : '坤造'}</small></span>` + P.pillars.map((p, i) => i === 3 && P.noTime ? '<span class="p nt">不详</span>'
+    [[na, PA], [nb, PB]].map(([n, P]) => `<span class="n"><span>${esc(n)}</span><small>${P.male ? '乾造' : '坤造'}</small>${P.C.late && P.C.zi === 'same' ? '<small>晚子当日</small>' : ''}</span>` + P.pillars.map((p, i) => i === 3 && P.noTime ? '<span class="p nt">不详</span>'
       : `<span class="p${i === 2 ? ' d' : ''}"><i class="wx-${BZ.GAN_WX[p.gan]}">${p.name[0]}</i><i class="wx-${BZ.ZHI_WX[p.zhi]}">${p.name[1]}</i></span>`).join('')).join('');
 }
 function renderBazi() {

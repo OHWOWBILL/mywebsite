@@ -30,13 +30,15 @@ MB.curPid = () => (MB.person() || {}).id || '';
 MB.noPerson = () => toast('先把此人添进命簿');
 
 const chartCache = {};
+// 晚子时（23–24 点）日柱算当日还是次日，听八字页那个开关
+const ziOf = () => { try { return (JSON.parse(localStorage.getItem('bazi.view.v1')) || {}).zi === 'same' ? 'same' : 'next'; } catch (e) { return 'next'; } };
 function chartOf(b) {
   if (!b || !b.when || !window.BZ) return null;
-  const k = JSON.stringify(b);
+  const zi = ziOf(), k = zi + JSON.stringify(b);
   if (k in chartCache) return chartCache[k];
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b.when);
   let C = null;
-  if (m) try { C = BZ.chart({ y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5], tz: b.tz != null ? b.tz : 8, dst: !!b.dst, lon: b.sun && b.lon != null ? b.lon : undefined, male: b.male !== false }); } catch (e) { C = null; }
+  if (m) try { C = BZ.chart({ y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5], tz: b.tz != null ? b.tz : 8, dst: !!b.dst, lon: b.sun && b.lon != null ? b.lon : undefined, male: b.male !== false, zi }); } catch (e) { C = null; }
   return (chartCache[k] = C);
 }
 const pillarsOf = b => { const C = chartOf(b); return C ? C.pillars.map(p => p.name).join(' ') : ''; };
@@ -46,7 +48,7 @@ function gzAt(at) {
   if (!p || !window.BZ) return '';
   try {
     if (!p.mo) return BZ.gzName(BZ.yearGZ(p.y)) + '年';
-    const C = BZ.chart({ y: p.y, mo: p.mo, d: p.d || 15, h: p.h != null ? p.h : 12, mi: p.mi || 0, tz: 8, male: true });
+    const C = BZ.chart({ y: p.y, mo: p.mo, d: p.d || 15, h: p.h != null ? p.h : 12, mi: p.mi || 0, tz: 8, male: true, zi: ziOf() });
     if (!C) return '';
     const n = C.pillars.map(x => x.name), lab = ['年', '月', '日', '时'];
     return n.slice(0, p.h != null ? 4 : p.d ? 3 : 2).map((x, i) => x + lab[i]).join(' ');
