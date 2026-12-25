@@ -51,7 +51,7 @@
     return s;
   }
 
-  /* 一颗星。o：id 或 s/wx，x y，r 圈的大小（0 不画圈），cls，tag 星下小字，sup 右上小字，attr */
+  /* 一颗星。o：id 或 s/wx，x y，r 圈的大小（0 不画圈），cls，tag 星下小字，attr */
   function star(o) {
     var S = o.id ? QZ.STAR[o.id] : o;
     return `<g class="st ${o.cls || ''}" transform="translate(${f1(o.x)},${f1(o.y)})" ${o.attr || ''}>` +
@@ -59,7 +59,6 @@
       (o.halo ? `<circle class="halo" r="${f1(o.halo)}"/>` : '') +
       (o.r ? `<circle class="body" r="${o.r}"/>` : '') +
       `<text class="g ${WXC[S.wx] || ''}">${S.s}</text>` +
-      (o.sup ? `<text class="sup" x="${(o.r || 12) + 3}" y="${-(o.r || 12) + 1}">${esc(o.sup)}</text>` : '') +
       (o.tag ? `<text class="t" y="${(o.r || 12) + 12}">${esc(o.tag)}</text>` : '') + '</g>';
   }
 
@@ -250,10 +249,15 @@
     N.forEach(function (x) { at[x.st.id] = U.pt(x.pos, RN); });
     T.forEach(function (x) { at[x.k] = U.pt(x.pos, RT); });
     function where(k) { return at[k] || U.pt(mid(+String(k).slice(1)), RING[2]); }
+    if (T.length) s += `<circle class="cr" cx="${C}" cy="${C}" r="88"/>`;
+    var said = [];
     (o.ties || []).forEach(function (t, i) {
       var p = where(t.from), q = where(t.to), L = Math.hypot(p[0] - q[0], p[1] - q[1]);
       if (t.kind === 'own') { s += `<path class="own" d="M${f1(p[0])} ${f1(p[1])}L${f1(q[0] + (p[0] - q[0]) * 16 / (L || 1))} ${f1(q[1] + (p[1] - q[1]) * 16 / (L || 1))}"/>`; return; }
-      s += U.link(p, q, t.kind, L > 92 ? t.text : '', { r0: 17, r1: String(t.to).charAt(0) === '宫' ? 3 : 18, bend: L > 92 ? (i % 2 ? 16 : -16) : 0 });
+      // 两支箭挨着走、说的又是同一个字，字只写一回
+      var m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], dup = said.some(function (x) { return x[2] === t.text && Math.hypot(x[0] - m[0], x[1] - m[1]) < 30; });
+      if (!dup) said.push([m[0], m[1], t.text]);
+      s += U.link(p, q, t.kind, L > 92 && !dup ? t.text : '', { r0: 17, r1: String(t.to).charAt(0) === '宫' ? 3 : 18, bend: L > 92 ? (i % 2 ? 14 : -14) : 0 });
     });
     if (o.mid) s += `<text class="fine" x="${C}" y="${C - 27}">${o.mid[0]}</text><text class="huge" x="${C}" y="${C}">${o.mid[1]}</text><text class="fine" x="${C}" y="${C + 28}">${o.mid[2]}</text>`;
     N.forEach(function (x) {
@@ -263,7 +267,7 @@
     });
     T.forEach(function (x) {
       var p = at[x.k];
-      s += U.star({ id: x.id, x: p[0], y: p[1], r: 14, hit: /pick/.test(x.cls) ? 22 : 0, cls: 'sm liu ' + (x.cls || ''), attr: `data-k="${esc(x.k)}" data-xiu="${x.xiu}" ${x.attr || ''}`, sup: '流' });
+      s += U.star({ id: x.id, x: p[0], y: p[1], r: 14, hit: /pick/.test(x.cls) ? 22 : 0, cls: 'sm ' + (x.cls || ''), attr: `data-k="${esc(x.k)}" data-xiu="${x.xiu}" ${x.attr || ''}` });
     });
     return `<svg class="yl-disc" viewBox="0 0 420 420" role="group" aria-label="${esc(o.label || '命盘')}"><g>${U.rings({ utc: c.utc, r: RING, key: o.key, two: o.two, on: o.on, house: house })}</g>${s}${o.tip ? `<text class="tip" x="0" y="410">${o.tip}</text>` : ''}</svg>`;
   }
@@ -318,7 +322,8 @@
   function event(e, lord, house) {
     var kind = e.cat === 'en' ? 'en' : e.cat === 'nan' ? 'nan' : 'dong', r = U.role(lord.wx, e.starWx), sun = e.starId === 'ri', palace = /:palace$/.test(e.key), Z = ZHI[e.zhi] + '宫';
     var who = sun ? `太阳过了${ZQ[e.zhi]}，` + (e.zhi === lord.zhi && !palace ? `就在${Z}，` : `走到${Z}，`) : '流年' + QZ.STAR[e.starId].n + (e.isStill ? '停在' : e.isRetro ? '倒行到' : '走到') + Z + '，';
-    var to = /:still$/.test(e.key) ? '停着不走' : palace ? (e.isOpp ? '对着' : '照进') + house : (e.isOpp ? '正对' : '挨着') + lord.n;
+    if (/:still$/.test(e.key)) return `<p title="${e.w}">流年${QZ.STAR[e.starId].n}停在${Z}不走。${U.say(lord.wx, e.starWx)}，<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>。</p>`;
+    var to = palace ? (e.isOpp ? '对着' : '照进') + house : (e.isOpp ? '正对' : '挨着') + lord.n;
     var why = kind === 'nan' && r !== 'nan' ? '火性烈，进了宫先按克看' : kind === 'dong' && (r === 'en' || r === 'nan') ? '填实这一宫' : U.say(lord.wx, e.starWx);
     return `<p title="${e.orb != null ? '相距 ' + e.orb + '°，' : ''}${e.w}">${who}${to}。${why}，<b class="${kind}">${kind === 'en' ? '扶' : kind === 'nan' ? '克' : '只是动'}</b>。</p>`;
   }
@@ -382,7 +387,38 @@
     if (k) { var b = box.querySelector(`[${k.name}="${k.value.replace(/"/g, '\\"')}"]`); if (b) b.focus({ preventScroll: true }); }
   }
 
-  Object.assign(U, { disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, months: months, event: event, monthSay: monthSay,
+  /* 一个月里来的星，画到里圈，箭头指着宫主或那一宫 */
+  function monthStars(m, lordId, zhi) {
+    var st = QZ.xiuStarts(m.utc), seen = {}, tr = [], ties = [];
+    m.events.forEach(function (e, i) {
+      var kind = e.cat === 'en' ? 'sheng' : e.cat === 'nan' ? 'ke' : 'dong', k = seen[e.starId];
+      if (!k) { k = seen[e.starId] = 't' + i; tr.push({ k: k, id: e.starId, lon: e.lon, xiu: QZ.xiuOf(e.lon, st).i, cls: 'is-' + (e.cat === 'en' ? 'en' : e.cat === 'nan' ? 'nan' : 'no') }); }
+      ties.push({ from: k, to: e.hitLord ? lordId : '宫' + zhi, kind: kind, text: kind === 'sheng' ? '生' : kind === 'ke' ? '克' : '动' });
+    });
+    return { tr: tr, ties: ties };
+  }
+  /* 天幕转到第一颗，标上几颗；sel 盘上牵线的那颗 */
+  function lookUp(host, utc, list, cap, sel) {
+    var a = list[0], xiu = QZ.xiuOf(a.lon, QZ.xiuStarts(utc)).i;
+    host.skyDome.setState({ mode: 'ecliptic', utc: utc, sun: null, targetLon: a.lon, activeXiu: xiu, highlightXius: [xiu],
+      planets: list.filter(function (x) { return x.star; }).map(function (x, i) { return { id: 'sky:' + x.id, label: x.star.n, shortLabel: x.star.s, wx: x.star.wx, lon: x.lon, lat: 0, haloScale: i ? 1.1 : 1.35 }; }) });
+    host.setSkyCaption(`${QZ.XIU[xiu].full} <small>${cap}</small>`);
+    host.setActiveTether(sel ? { selector: `[data-k="${sel}"] .g`, xiuIdx: xiu, planetId: 'sky:' + a.id } : null);
+  }
+  function monthSky(host, m, year) {
+    var seen = {}, e = m.events[0], list = m.events.filter(function (x) { return seen[x.starId] ? false : (seen[x.starId] = true); }).map(function (x) { return { id: x.starId, star: QZ.STAR[x.starId], lon: x.lon }; });
+    lookUp(host, m.utc, list, `${year} 年 ${m.month} 月，${QZ.STAR[e.starId].n}在${ZHI[e.zhi]}宫`, 't0');
+  }
+  /* 点盘认最近的那颗，键盘回车也行 */
+  function tapStars(svg, fn) {
+    svg.addEventListener('click', function (e) {
+      var h = U.nearest([].map.call(svg.querySelectorAll('.pick'), function (g) { var t = g.transform.baseVal[0].matrix; return { x: t.e, y: t.f, el: g }; }), U.svgAt(svg, e), 26);
+      if (h) fn(h.el);
+    });
+    svg.addEventListener('keydown', function (e) { var g = e.target.closest('.pick'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fn(g); } });
+  }
+
+  Object.assign(U, { CALM: CALM, monthStars: monthStars, lookUp: lookUp, monthSky: monthSky, tapStars: tapStars, disc: disc, mid: mid, mountYears: mountYears, level: level, top: top, least: least, names: names, months: months, event: event, monthSay: monthSay,
     VERDICT: VERDICT, memo: memo, ledger: ledger, bindMemo: bindMemo, repaint: repaint });
 })(this);
 
@@ -511,16 +547,9 @@
         if (k && x.isCorrect) ties.push({ from: x.source === 'transit' ? x.key : x.id, to: L.id, kind: k === 'en' ? 'sheng' : k === 'nan' ? 'ke' : 'dong', text: k === 'en' ? '生' : k === 'nan' ? '克' : '动' });
         if (s.at === x.key) on[x.xiu] = true;
       });
-      if (s.step === 3 && m) {
-        var seen = {};
-        m.events.forEach(function (e, i) {
-          var k = 't' + i, kind = e.cat === 'en' ? 'sheng' : e.cat === 'nan' ? 'ke' : 'dong';
-          if (seen[e.starId]) k = seen[e.starId]; else { seen[e.starId] = k; tr.push({ k: k, id: e.starId, lon: e.lon, xiu: QZ.xiuOf(e.lon, QZ.xiuStarts(m.utc)).i, cls: 'is-' + (e.cat === 'en' ? 'en' : e.cat === 'nan' ? 'nan' : 'no') }); }
-          ties.push({ from: k, to: e.hitLord ? L.id : '宫' + F.zhi, kind: kind, text: kind === 'sheng' ? '生' : kind === 'ke' ? '克' : '动' });
-        });
-      }
+      if (s.step === 3 && m) { var M = U.monthStars(m, L.id, F.zhi); tr = M.tr; ties = ties.concat(M.ties); }
       host.stageEl.innerHTML = U.disc({ chart: chart, key: F.zhi, on: on, natal: natal, tr: tr, ties: ties, mid: s.step === 1 ? [T.age + ' 岁', T.year, '行到' + F.house] : null,
-        tip: s.step === 1 ? '点一颗星' : '', label: `${T.year} 年命盘，行年${F.house}在${gz(F.zhi)}` });
+        tip: s.step === 1 ? '点一颗星' : tr.length ? '里圈流年，外圈命里' : '', label: `${T.year} 年命盘，行年${F.house}在${gz(F.zhi)}` });
     }
 
     /* ---- 右栏 ---- */
@@ -562,20 +591,11 @@
 
     /* ---- 天幕 ---- */
     function sky(chart, T, s, m, a) {
-      var L = T.limitLord, F = T.focusPalace, utc = m ? m.utc : Date.UTC(T.year, 5, 15, 12, 0), pl = [], lon, xiu, cap, sel;
-      function add(id, star, at, big) { pl.push({ id: id, label: star.n, shortLabel: star.s, wx: star.wx, lon: at, lat: 0, haloScale: big ? 1.35 : 1.1 }); }
-      if (s.step === 1) { lon = U.mid(F.zhi); xiu = QZ.xiuOf(lon, QZ.xiuStarts(utc)).i; cap = `行年${F.house}，在${gz(F.zhi)}`; }
-      else {
-        var e = m && m.events[0];
-        if (s.step === 2 && a && a.id !== L.id) { add(a.key, a.star, a.lon, true); add(L.id + '0', L, L.lon); lon = a.lon; xiu = a.xiu; cap = `${nameOf(a)}在${gz(a.zhi)}`; sel = a.source === 'transit' ? a.key : a.id; }
-        else if (s.step === 3 && e) {
-          m.events.forEach(function (x, i) { if (!pl.some(function (p) { return p.id === 'e' + x.starId; })) add('e' + x.starId, QZ.STAR[x.starId], x.lon, !i); });
-          lon = e.lon; xiu = QZ.xiuOf(lon, QZ.xiuStarts(utc)).i; cap = `${T.year} 年 ${m.month} 月，${QZ.STAR[e.starId].n}在${gz(e.zhi)}`; sel = 't0';
-        } else { add(L.id + '0', L, L.lon, true); lon = L.lon; xiu = L.xiu; cap = `宫主${L.n}在${gz(L.zhi)}`; sel = L.id; }
-      }
-      host.skyDome.setState({ mode: 'ecliptic', utc: utc, sun: null, targetLon: lon, activeXiu: xiu, highlightXius: [xiu], planets: pl });
-      host.setSkyCaption(`${QZ.XIU[xiu].full} <small>${cap}</small>`);
-      host.setActiveTether(sel ? { selector: `[data-k="${sel}"] .g`, xiuIdx: xiu, planetId: pl[0] && pl[0].id } : null);
+      var L = T.limitLord, F = T.focusPalace, utc = m && s.step === 3 ? m.utc : Date.UTC(T.year, 5, 15, 12, 0), lord = { id: 'lord', star: L, lon: L.lon };
+      if (s.step === 1) return U.lookUp(host, utc, [{ id: 'gong', lon: U.mid(F.zhi) }], `行年${F.house}，在${gz(F.zhi)}`, null);
+      if (s.step === 3 && m && m.events.length) return U.monthSky(host, m, T.year);
+      if (s.step === 2 && a) return U.lookUp(host, utc, [{ id: a.key, star: a.star, lon: a.lon }, lord], `${nameOf(a)}在${gz(a.zhi)}`, a.source === 'transit' ? a.key : a.id);
+      U.lookUp(host, utc, [lord], `宫主${L.n}在${gz(L.zhi)}`, L.id);
     }
 
     /* ---- 动手 ---- */
@@ -585,11 +605,7 @@
       function act(k) { s.at = k; render(); }
       function press(el) { if (el.dataset.lord) lord(el.dataset.lord); else if (el.dataset.act) act(el.dataset.act); }
       host.bindHoverTether(svg);
-      svg.addEventListener('click', function (e) {
-        var p = U.svgAt(svg, e), pts = [].map.call(svg.querySelectorAll('.pick'), function (g) { var t = g.transform.baseVal[0].matrix; return { x: t.e, y: t.f, el: g }; });
-        var h = U.nearest(pts, p, 26); if (h) press(h.el);
-      });
-      svg.addEventListener('keydown', function (e) { var g = e.target.closest('.pick'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(g); } });
+      U.tapStars(svg, press);
 
       box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.go; s.step = n; s.far = Math.max(s.far, n); if (n === 2) s.at = null; render(); }; });
       box.querySelectorAll('[data-say]').forEach(function (b) { b.onclick = function () { var k = b.dataset.say.split('|'); s.ans[k[0]] = k[1]; s.at = k[0]; render(); }; });

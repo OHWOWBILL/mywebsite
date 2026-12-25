@@ -92,7 +92,7 @@
     svg.addEventListener('pointerover', function (e) {
       if (e.pointerType === 'touch') return;
       var el = e.target.closest('[data-xiu]'); if (!el) return;
-      hover = { selector: `[data-xiu="${el.dataset.xiu}"]`, xiuIdx: +el.dataset.xiu };
+      hover = { selector: el.dataset.k ? `[data-k="${el.dataset.k}"] .g` : `[data-xiu="${el.dataset.xiu}"]`, xiuIdx: +el.dataset.xiu };
       skyDome.setState({ hoverXiu: hover.xiuIdx });
     });
     svg.addEventListener('pointerout', function (e) {

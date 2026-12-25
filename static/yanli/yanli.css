@@ -277,7 +277,6 @@ b { font-weight: 600; }
 .yl-disc .st.is-en circle.body { stroke: var(--lv); stroke-opacity: 1; }
 .yl-disc .st.is-nan circle.body { stroke: var(--zhu); stroke-opacity: 1; }
 .yl-disc .st.is-no circle.body { stroke: var(--muted); stroke-opacity: 1; }
-.yl-disc .st .sup { font-size: 12px; fill: var(--muted); }
 .yl-disc .own { fill: none; stroke: var(--jin); stroke-width: 1; opacity: .7; }
 .yl-disc .st .hit { fill: transparent; stroke: none; }
 .yl-disc .st .halo { fill: none; stroke: var(--zi-2); stroke-width: 1; opacity: .5; }
@@ -393,6 +392,13 @@ b { font-weight: 600; }
 .yl-pick:hover { background: var(--rule-2); color: var(--fg); }
 .en { color: var(--lv); } .nan { color: var(--zhu); } .dong { color: var(--muted); }
 
+.yl-tiny { font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--faint); }
+.yl-tiny + .yl-sec { margin-top: 12px; }
+.yl-link.in { min-height: 40px; padding: 0 4px; margin: 0; }
+.yl-say { margin-top: 8px; }
+.yl-say .x { color: var(--fg-2); }
+.deduce .yl-note > .yl-seg + .yl-head { margin-top: 12px; }
+
 .yl-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 0; }
 .yl-next p { font-size: 16px; line-height: 27px; }
 
@@ -411,11 +417,14 @@ b { font-weight: 600; }
 .yl-key { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--muted); }
 .yl-key i { width: 8px; height: 8px; } .yl-key i + i, .yl-key i:not(:first-child) { margin-left: 10px; }
 
-.yl-tab2 { width: 100%; border-collapse: collapse; font-family: var(--font-title); font-size: 14px; line-height: 22px; }
-.yl-tab2 th { font-weight: 400; color: var(--muted); text-align: left; padding: 6px 12px 6px 0; white-space: nowrap; }
-.yl-tab2 td { padding: 6px 12px 6px 0; color: var(--fg-2); border-top: 1px solid var(--rule); vertical-align: top; }
-.yl-tab2 thead th { color: var(--fg-2); }
-.yl-tab2 tbody th { border-top: 1px solid var(--rule); }
+.yl-tab2 { width: 100%; margin-top: 4px; border-collapse: collapse; table-layout: fixed; font-family: var(--font-title); font-size: 14px; line-height: 22px; }
+.yl-tab2 th, .yl-tab2 td { padding: 6px 12px 6px 0; text-align: left; vertical-align: top; }
+.yl-tab2 th { font-weight: 400; color: var(--muted); }
+.yl-tab2 th:first-child { width: 48px; }
+.yl-tab2 td { color: var(--fg-2); }
+.yl-tab2 thead th { padding: 0 12px 0 0; line-height: 40px; color: var(--fg); }
+.yl-tab2 tbody th, .yl-tab2 tbody td { border-top: 1px solid var(--rule); }
+.yl-tab2 + .yl-memo { margin-top: 12px; }
 
 .yl-memo { display: grid; gap: 8px; }
 .yl-memo small, .yl-list small { font-family: var(--font-title); font-size: 12px; line-height: 20px; color: var(--faint); }
