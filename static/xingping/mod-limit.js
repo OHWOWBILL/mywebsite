@@ -121,7 +121,7 @@
       } else {
         var lk = likes(p);
         side = U.head(S.age + ' 岁，' + (sc && sc.xiu === null ? sc.title : '行到' + name), '', true) +
-          (sc && sc.xiu === null ? '' : rows(sc ? lk.slice(0, 2) : lk)) +      // 险处没答之前，只说恩难，不说怎么制
+          rows(sc && sc.xiu === null ? [['日主', '甲', '属木'], ['太岁', '戊', '属土']] : sc ? lk.slice(0, 2) : lk) +      // 险处没答之前，只说恩难，不说怎么制
           (sc ? '' : U.sec('理', U.para('宿有宽窄，走的年数就不一样：井宿三十度走近七年，觜宿一度只三个月。') + U.para('限主见恩则顺，见难则险；难星到了，看度内有没有制它的。')));
       }
       q('.xp-side').innerHTML = side;

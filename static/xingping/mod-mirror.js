@@ -64,14 +64,14 @@
       if (lens === 'light') {
         var A = U.pt(118, asc + 180), B = U.pt(118, asc + 360);
         h += '<path class="night" d="M' + A + 'A118 118 0 0 1 ' + B + 'Z"/>';
-        o += '<path class="hz" d="M' + A + 'L' + B + '"/>';
+        o += '<path class="hz" d="M' + A + 'L' + U.pt(48, asc + 180) + 'M' + U.pt(48, asc) + 'L' + B + '"/>';        // 中间让出字来
       }
       for (var i = 0; i < 28; i++) {
         var w = ((st[(i + 1) % 28] - st[i]) % 360 + 360) % 360, a2 = U.lonDeg(st[i]), on = lens === 'anchor' && i === qz.ming.xiu;
         h += '<path class="xs' + (on ? ' on' : '') + '" d="' + U.band(160, 177, a2 - w, a2) + '"/>';
         if (w > 4 || on) h += U.txt(U.pt(168.5, a2 - w / 2), QZ.XIU[i].n, 'xn' + (on ? ' on' : ''));
       }
-      o += '<path class="asc' + (lens === 'anchor' ? ' on' : '') + '" d="M' + U.pt(lens === 'anchor' ? 62 : 104, asc) + 'L' + U.pt(118, asc) + (lens === 'anchor' ? '' : 'M' + U.pt(160, asc) + 'L' + U.pt(177, asc)) + '"/>';
+      o += '<path class="asc' + (lens === 'anchor' ? ' on' : '') + '" d="M' + U.pt(lens === 'anchor' ? 62 : 104, asc) + 'L' + U.pt(118, asc) + '"/>';
 
       var good = qz.day ? DAYSET : NIGHTSET, dim = lens === 'timing' || lens === 'anchor';
       spread(qz.stars.map(function (s) { return { s: s, at: U.lonDeg(s.lon), real: U.lonDeg(s.lon) }; }), 15.5).forEach(function (x) {

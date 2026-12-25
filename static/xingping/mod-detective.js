@@ -44,12 +44,16 @@
     function pick(c) {
       var ans = c.answer, done = !!S.pick;
       var lack = function (id) { return c.conds.filter(function (k) { return k.ok.indexOf(id) < 0; }).map(function (k) { return k.t; }); };
+      var short = function (id) {            // 不合哪一条，写成一句
+        var l = lack(id);
+        return l.length > 1 && l.length === c.conds.length ? '两三四'.charAt(l.length - 2) + '条都不合' : '不合' + l.map(function (t) { return '「' + esc(t) + '」'; }).join('');
+      };
       var no = function (id) { return '第' + NO[c.options.map(function (o) { return o.id; }).indexOf(id)] + '张'; };
       var side;
       if (!done) {
         side = U.head('要合这几条', '', true) + '<ul class="dt-cond">' + c.conds.map(function (k) { return '<li>' + esc(k.t) + '</li>'; }).join('') + '</ul>';
       } else {
-        side = U.head('是' + no(ans), S.pick !== ans ? '<span>选了' + no(S.pick) + '，差在：' + lack(S.pick).map(esc).join('；') + '</span>' : '') +
+        side = U.head('是' + no(ans), S.pick !== ans ? '<span>选了' + no(S.pick) + '，' + short(S.pick) + '</span>' : '') +
           '<ul class="dt-cond"><li class="hd"><span class="bs">' + NO.map(function (n) { return '<i>' + n + '</i>'; }).join('') + '</span></li>' + c.conds.map(function (k) {
             return '<li>' + esc(k.t) + '<span class="bs">' + c.options.map(function (o) { var y = k.ok.indexOf(o.id) >= 0; return '<i' + (y ? ' class="y"' : '') + '>' + (y ? '合' : '—') + '</i>'; }).join('') + '</span></li>';
           }).join('') + '</ul>' +
@@ -61,9 +65,9 @@
         return '<button type="button" data-aid="' + a[0] + '" aria-pressed="' + !!S.aid[a[0]] + '"' + (S.aid[a[0]] ? ' class="on"' : '') + '>' + a[1] + '</button>';
       }).join('') + '</div>' : '<small class="end">铺底的是阳宫</small>';
       return '<div class="xp-ph"><p class="xp-ask">' + esc(c.prompt) + '</p>' + aids + '</div><div class="dt-four">' + c.options.map(function (o, i) {
-        var out = S.out[o.id] && !done, l = lack(o.id);
+        var out = S.out[o.id] && !done;
         return '<div class="dt-one' + (out ? ' out' : '') + (done && o.id === ans ? ' yes' : '') + '"><span class="no">' + NO[i] + '</span>' + plate(o) +
-          (done ? '<p class="say">' + (l.length ? '差在：' + l.map(esc).join('；') : '句句都合') + '</p>'
+          (done ? '<p class="say">' + (lack(o.id).length ? short(o.id) : '句句都合') + '</p>'
             : '<div class="act"><button type="button" data-out="' + o.id + '">' + (out ? '恢复' : '划去') + '</button><button type="button" class="this" data-this="' + o.id + '">就是这张</button></div>') + '</div>';
       }).join('') + '</div>' + (done ? '<div class="xp-ph"><button type="button" class="xp-link end" data-again="1">重来</button></div>' : '') + '\u0000' + side;
     }
