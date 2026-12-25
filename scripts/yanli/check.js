@@ -267,6 +267,20 @@ function hear(where, html) { said.push([where, plain(html)]); }
 });
 check(off.length === 0, '断年、证事说的扶、克、只是动，与引擎判的一致', off.slice(0, 3).join('；'));
 
+// 盘上的星让位归让位，不许挪出自己那一宫；常见的盘上也不许叠着
+let strayed = 0, piled = 0, seats = 0;
+[sampleC, sampleB].concat([[1991, 5, 7, 8], [2020, 6, 1, 10], [1962, 2, 5, 0], [1925, 3, 9, 23]].map(t => QZ.chart({ y: t[0], mo: t[1], d: t[2], h: t[3], mi: 30, tz: 8, lat: 31.2, lon: 121.5 }))).forEach((c, i) => {
+  [[66, x => x.yu ? 9 : 14.5], [103, x => x.id === c.mingZhu ? 14.5 : 9]].forEach(w => {
+    const a = U.seat(c.stars.map(x => ({ lon: x.lon, zhi: x.zhi, big: w[1](x) })), 113, w[0], 119);
+    a.forEach((p, k) => {
+      seats++;
+      if (QZ.gongOf(U.lonAt(p.x, p.y)).zhi !== p.zhi) strayed++;
+      if (i !== 4) a.slice(k + 1).forEach(q => { if (Math.hypot(p.x - q.x, p.y - q.y) < p.big + q.big - 3) piled++; });   // 1962 年正月初一七曜聚一宫，挤是真挤
+    });
+  });
+});
+check(!strayed && !piled, '盘上的星都画在自己那一宫里，不叠着', `(${seats} 颗，出宫 ${strayed}，叠 ${piled})`);
+
 // 话里不许有没填上的空、带小数的分数、旧口气
 const OLD = /undefined|NaN|null|\d\.\d|反事实|沙盘|盲推|溯盘|力学|受力|留白|强信号|托底|实压|活跃度|高峰|结构检视|诱因|对照组|附会|屏蔽|封存|展卷|骨架|权重|主干|[★✓△✕！]|恭喜/;
 const slips = said.filter(x => !x[1] || OLD.test(x[1]));

@@ -76,12 +76,22 @@
       (text ? `<text class="lt ${kind}" x="${f1(t[0])}" y="${f1(t[1])}">${text}</text>` : '');
   }
 
-  /* 挨得太近的星沿圈让开 */
-  function spread(items, gap) {
-    var a = items.map(function (it) { return Object.assign({}, it, { pos: it.lon }); }).sort(function (x, y) { return x.pos - y.pos; });
-    for (var n = 0; n < 10; n++) for (var k = 0; k < a.length && a.length > 1; k++) {
-      var p = a[k], q = a[(k + 1) % a.length], g = mod(q.pos - p.pos, 360);
-      if (g < gap) { p.pos = mod(p.pos - (gap - g) / 2, 360); q.pos = mod(q.pos + (gap - g) / 2, 360); }
+  /* 星各就各位：挨得太近就互相让开，沿圈、进退都行，只是不出自己那一宫。
+     items [{ lon, big }]，big 是占多大（半径）；r 平常站的那一圈，lo、hi 进退的限度 */
+  function seat(items, r, lo, hi) {
+    var a = items.map(function (it, i) { var p = pt(it.lon, r + i * .3); return Object.assign({}, it, { x: p[0], y: p[1], home: Math.floor(mod(it.lon, 360) / 30) * 30 }); });
+    for (var n = 0, hit = true; hit && n < 200; n++) {
+      hit = false;
+      a.forEach(function (p, i) {
+        a.slice(i + 1).forEach(function (q) {
+          var dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, k = (p.big + q.big - d) / d / 2;
+          if (k > .005) { hit = true; p.x -= dx * k; p.y -= dy * k; q.x += dx * k; q.y += dy * k; }
+        });
+      });
+      if (hit) a.forEach(function (s) {
+        var w = mod(lonAt(s.x, s.y) - s.home + 165, 360) - 165, c = pt(s.home + clamp(w, 3, 27), clamp(Math.hypot(s.x - C, s.y - C), lo, hi));
+        s.x = c[0]; s.y = c[1];
+      });
     }
     return a;
   }
@@ -222,7 +232,7 @@
 
   root.YL_UI = {
     C: C, mod: mod, clamp: clamp, f1: f1, pad2: pad2, esc: esc,
-    pt: pt, lonAt: lonAt, arc: arc, rings: rings, star: star, link: link, spread: spread, svgAt: svgAt, draggable: draggable, nearest: nearest, WXC: WXC,
+    pt: pt, lonAt: lonAt, arc: arc, rings: rings, star: star, link: link, seat: seat, svgAt: svgAt, draggable: draggable, nearest: nearest, WXC: WXC,
     GEN: GEN, KE: KE, X: { sheng: X_SHENG, ke: X_KE, tong: X_TONG, xie: X_XIE, hao: X_HAO, guan: X_GUAN }, HOUSE: HOUSE, HOW: HOW,
     role: role, wu: wu, say: say, xiang: xiang,
     sec: sec, head: head, quote: quote, fromData: fromData, SRC: SRC, atHouse: atHouse, EN_AT: EN_AT, NAN_AT: NAN_AT, load: load, save: save
@@ -246,9 +256,10 @@
      tr 流年的星 [{ k, id, lon, xiu, cls, attr }]；ties 箭头 [{ from, to, kind, text }]（id、tr 的 k、'宫'+支序）；mid 当中三行字；tip、label */
   function disc(o) {
     var c = o.chart, at = {}, s = '', house = c.gongs.map(function (g) { return g.house; });
-    var N = U.spread(c.stars.map(function (x) { return { lon: x.lon, st: x }; }), 15), T = U.spread(o.tr || [], 27);
-    N.forEach(function (x) { at[x.st.id] = U.pt(x.pos, RN); });
-    T.forEach(function (x) { at[x.k] = U.pt(x.pos, RT); });
+    var tr = o.tr || [], N = U.seat(c.stars.map(function (x) { return { lon: x.lon, st: x, big: (o.natal || {})[x.id] ? 14.5 : 9 }; }), RN, tr.length ? 103 : 66, 119);
+    var T = U.seat(tr.map(function (x) { return Object.assign({ big: 14.5 }, x); }), RT, 40, 72);
+    N.forEach(function (x) { at[x.st.id] = [x.x, x.y]; });
+    T.forEach(function (x) { at[x.k] = [x.x, x.y]; });
     function where(k) { return at[k] || U.pt(mid(+String(k).slice(1)), RING[2]); }
     if (T.length) s += `<circle class="cr" cx="${C}" cy="${C}" r="88"/>`;
     var said = [], words = '';
@@ -263,7 +274,7 @@
     });
     s += words;
     if (o.mid) s += `<text class="fine" x="${C}" y="${C - 27}">${o.mid[0]}</text><text class="huge" x="${C}" y="${C}">${o.mid[1]}</text><text class="fine" x="${C}" y="${C + 28}">${o.mid[2]}</text>`;
-    N.forEach(function (x) {
+    N.sort(function (x, y) { return x.big - y.big; }).forEach(function (x) {   // 要点的、说到的那几颗画在上头
       var a = (o.natal || {})[x.st.id], p = at[x.st.id];
       s += U.star({ id: x.st.id, x: p[0], y: p[1], r: a ? 14 : 0, hit: a && /pick/.test(a.cls) ? 22 : 0, cls: 'sm ' + (a ? a.cls : 'dim'),
         attr: `data-k="${x.st.id}" data-xiu="${x.st.xiu}" ${a && a.attr || ''}` });
@@ -392,11 +403,11 @@
     var d = el.getBoundingClientRect().top - document.getElementById('skyPane').offsetHeight - 8;
     if (d < 0) scrollBy(0, d);
   }
-  /* 重画右栏之后，键盘焦点还回原来那个钮 */
+  /* 重画右栏之后，键盘焦点还回原来那个钮；那个钮没了，就到接着该按的那个 */
   function repaint(box, html) {
     var a = document.activeElement, k = a && box.contains(a) && [].slice.call(a.attributes).filter(function (x) { return /^data-/.test(x.name); })[0];
     box.innerHTML = html;
-    if (k) { var b = box.querySelector(`[${k.name}="${k.value.replace(/"/g, '\\"')}"]`); if (b) b.focus({ preventScroll: true }); }
+    if (k) { var b = box.querySelector(`[${k.name}="${k.value.replace(/"/g, '\\"')}"]`); b = b || box.querySelector('.yl-pick, .yl-next button, .yl-memo button'); if (b) b.focus({ preventScroll: true }); }
   }
 
   /* 一个月里来的星，画到里圈，箭头指着宫主或那一宫 */
@@ -556,7 +567,7 @@
       if (s.step === 2) P.forEach(function (x) {
         var k = s.ans[x.key] ? truth(x) : '', cls = 'pick' + (k ? ' is-' + k : '') + (s.at === x.key ? ' at' : ''), attr = `data-act="${x.key}" tabindex="0" role="button" aria-label="${nameOf(x)}"`;
         if (x.source === 'transit') tr.push({ k: x.key, id: x.id, lon: x.lon, xiu: x.xiu, cls: cls, attr: attr }); else natal[x.id] = { cls: cls, attr: attr };
-        if (k && x.isCorrect) ties.push({ from: x.source === 'transit' ? x.key : x.id, to: L.id, kind: k === 'en' ? 'sheng' : k === 'nan' ? 'ke' : 'dong', text: k === 'en' ? '生' : k === 'nan' ? '克' : '动' });
+        if (k && x.isCorrect) ties.push({ from: x.source === 'transit' ? x.key : x.id, to: k === 'no' && !/限主/.test(x.label || '') ? '宫' + F.zhi : L.id, kind: k === 'en' ? 'sheng' : k === 'nan' ? 'ke' : 'dong', text: k === 'en' ? '生' : k === 'nan' ? '克' : '动' });
         if (s.at === x.key) on[x.xiu] = true;
       });
       if (s.step === 3 && m) { var M = U.monthStars(m, L.id, F.zhi); tr = M.tr; ties = ties.concat(M.ties); }
