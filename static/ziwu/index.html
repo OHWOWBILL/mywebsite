@@ -21,267 +21,274 @@
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <style>
-    [data-wx="木"] { --wc: var(--wx-mu); }
-    [data-wx="火"] { --wc: var(--wx-huo); }
-    [data-wx="土"] { --wc: var(--wx-tu); }
-    [data-wx="金"] { --wc: var(--wx-jin); }
-    [data-wx="水"] { --wc: var(--wx-shui); }
+/* 子午流注 · 流注钟、四法、十二时辰（外框、一叶盘的版面见 /fabao/fabao.css） */
+[data-wx="木"] { --wc: var(--wx-mu); } [data-wx="火"] { --wc: var(--wx-huo); } [data-wx="土"] { --wc: var(--wx-tu); } [data-wx="金"] { --wc: var(--wx-jin); } [data-wx="水"] { --wc: var(--wx-shui); }
 
-    .lz-four { display: flex; gap: 6px; flex-wrap: wrap; }
-    .lz-four .fb-pillar { min-width: 64px; }
-    .lz-four .fb-pillar b { font-size: 15px; }
-    .lz-step { display: flex; gap: 8px; }
-    .lz-step .fb-btn { flex: 1; padding: 7px 10px; font-size: 13px; letter-spacing: .1em; }
+/* 穴名；十总穴、天星十二穴里有的，点得进去看取穴 */
+.pt { font-family: var(--font-title); font-weight: 600; color: var(--fg); text-decoration: none; white-space: nowrap; }
+a.pt { border-bottom: 1px dotted var(--zi-2); }
+a.pt:hover { color: var(--zi-2); }
+.pt sup { margin-left: 2px; font-size: 12px; font-weight: 400; line-height: 0; vertical-align: super; color: var(--zi-2); }
 
-    .lz-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
-    .lz-grid.wide-left { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-    .lz-card { padding: 18px 20px; min-width: 0; }
-    .lz-card h2 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .25em; margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .lz-card h2 small { font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: .1em; }
-    .lz-card h3 { font-family: var(--font-title); font-weight: 600; font-size: 14px; letter-spacing: .2em; color: var(--fg-2); margin: 14px 0 8px; }
+/* ---------- 盘：左流注钟，右四法此刻各开什么 ---------- */
+.zw-pan .fb-step b { min-width: 3.6em; }
+.zw-pan #dtInput { background: none; padding: 4px 6px; color: var(--muted); }
+.zw-pan #dtInput:hover, .zw-pan #dtInput:focus { background: var(--bg-4); color: var(--fg); }
+.zw-pan #dtInput::-webkit-calendar-picker-indicator { opacity: .5; }
+.zw-name { margin-left: 8px; font-size: 20px; font-weight: 600; white-space: nowrap; color: var(--jin); }
+.zw-body { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 1px; margin: 0 -13px; background: var(--rule); border: solid var(--rule); border-width: 1px 0; }
+.zw-body > * { background: var(--bg-2); }
 
-    /* 穴名；十总穴、天星十二穴里有的，点得进去看取穴 */
-    .pt { font-family: var(--font-title); font-weight: 600; color: var(--fg); letter-spacing: .06em; text-decoration: none; white-space: nowrap; }
-    a.pt { border-bottom: 1px dotted var(--zi-2); }
-    a.pt:hover { color: var(--zi-2); }
-    .pt sup { font-family: var(--font-body); font-weight: 400; font-size: 12px; color: var(--zi-2); margin-left: 2px; letter-spacing: 0; vertical-align: super; line-height: 0; }
+.lz-clock { display: grid; place-items: center; padding: 8px; }
+.lz-clock svg { display: block; width: 100%; max-width: 384px; height: auto; overflow: visible; }
+.lz-clock .sec { fill: color-mix(in oklab, var(--wc, var(--zi)) 7%, var(--bg-2)); stroke: var(--rule); stroke-width: 1; cursor: pointer; transition: fill .3s; }
+.lz-clock .sec.ring-a { fill: var(--bg-2); }
+.lz-clock g:hover > .sec { fill: var(--bg-4); }
+.lz-clock .sec.cur { fill: color-mix(in oklab, var(--zi) 34%, var(--bg-2)); stroke: var(--zi-2); }
+.lz-clock text { font-family: var(--font-title); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.lz-clock .t-zhi { font-size: 19px; font-weight: 600; fill: var(--fg-2); }
+.lz-clock .t-hr { font-size: 11.2px; fill: var(--faint); }
+.lz-clock .t-jing { font-size: 13px; font-weight: 600; fill: var(--wc); }
+.lz-clock .t-pt { font-size: 11.2px; fill: var(--fg-2); }
+.lz-clock .t-pt.he { fill: var(--muted); font-weight: 400; }
+.lz-clock .t-pt.bi { fill: var(--faint); font-weight: 400; }
+.lz-clock .cur-t .t-zhi, .lz-clock .cur-t .t-pt { fill: var(--fg); }
+.lz-clock .cur-t .t-hr { fill: var(--fg-2); }
+/* 指针从字底下过：当前这一格的字描一圈底色 */
+.lz-clock .cur-t text { paint-order: stroke; stroke: color-mix(in oklab, var(--zi) 34%, var(--bg-2)); stroke-width: 4; stroke-linejoin: round; }
+.lz-clock .flow { fill: none; stroke: var(--zi-2); stroke-width: 1.4; stroke-dasharray: 1.5 13.2; stroke-linecap: round; opacity: .7; pointer-events: none; }
+.lz-clock .hub { fill: var(--bg-3); stroke: var(--rule-2); }
+.lz-clock .hub-zhi { font-size: 27px; font-weight: 900; fill: var(--fg); }
+.lz-clock .hub-jing { font-size: 12px; fill: var(--zi-2); }
+.lz-clock .hub-hr { font-size: 11.2px; fill: var(--muted); }
+.lz-clock .hand { transition: transform .9s cubic-bezier(.3, .7, .2, 1); pointer-events: none; }
+.lz-clock .hand line { stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; }
+.lz-clock .hand circle { fill: var(--zi-2); stroke: var(--fg); stroke-width: 1.2; }
+@media (prefers-reduced-motion: no-preference) { .lz-clock .flow { animation: lzFlow 6s linear infinite; } }
+@keyframes lzFlow { to { stroke-dashoffset: -73.5; } }
 
-    /* —— 流注钟 —— */
-    .lz-clock { display: grid; place-items: center; }
-    .lz-clock svg { width: 100%; max-width: 430px; height: auto; display: block; overflow: visible; }
-    .lz-clock .sec { fill: color-mix(in oklab, var(--wc, var(--zi)) 7%, var(--bg-2)); stroke: var(--rule); stroke-width: 1; cursor: pointer; transition: fill .3s; }
-    .lz-clock .sec.ring-a { fill: var(--bg-2); }
-    .lz-clock .sec:hover { fill: var(--bg-3); }
-    .lz-clock .sec.cur { fill: color-mix(in oklab, var(--zi) 34%, var(--bg-2)); stroke: var(--zi-2); }
-    .lz-clock text { font-family: var(--font-title); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-    .lz-clock .t-zhi { font-size: 19px; font-weight: 600; fill: var(--fg-2); }
-    .lz-clock .t-hr { font-size: 8.5px; fill: var(--faint); font-family: var(--font-mark); letter-spacing: .02em; }
-    .lz-clock .t-jing { font-size: 13px; font-weight: 600; fill: var(--wc); }
-    .lz-clock .t-pt { font-size: 10px; fill: var(--fg-2); letter-spacing: .02em; }
-    .lz-clock .t-pt.he { fill: var(--muted); font-weight: 400; }
-    .lz-clock .t-pt.bi { fill: var(--faint); font-weight: 400; }
-    .lz-clock .cur-t .t-zhi, .lz-clock .cur-t .t-pt { fill: var(--fg); }
-    .lz-clock .flow { fill: none; stroke: var(--zi-2); stroke-width: 1.4; stroke-dasharray: 1.5 13.2; stroke-linecap: round; opacity: .7; }
-    .lz-clock .hub { fill: var(--bg-3); stroke: var(--rule-2); }
-    .lz-clock .hub-zhi { font-size: 27px; font-weight: 900; fill: var(--fg); }
-    .lz-clock .hub-jing { font-size: 10.5px; fill: var(--zi-2); letter-spacing: .12em; }
-    .lz-clock .hub-hr { font-size: 9.5px; fill: var(--muted); font-family: var(--font-mark); }
-    .lz-clock .hand { transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
-    .lz-clock .hand line { stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; }
-    .lz-clock .hand circle { fill: var(--zi-2); stroke: var(--fg); stroke-width: 1.2; }
-    .lz-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
-    .lz-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .lz-legend i { width: 9px; height: 9px; border-radius: 2px; background: var(--wc); }
-    @media (prefers-reduced-motion: no-preference) {
-      .lz-clock .flow { animation: lzFlow 6s linear infinite; }
-    }
-    @keyframes lzFlow { to { stroke-dashoffset: -73.5; } }
+.zw-fa { display: grid; align-content: stretch; }
+.zw-fa > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: center; padding: 8px 16px; }
+.zw-fa > div + div { border-top: 1px solid var(--rule); }
+.zw-fa h2 { font-size: 14px; font-weight: 400; line-height: 32px; color: var(--muted); }
+.zw-fa .hang { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; line-height: 32px; }
+.zw-fa .pt { font-size: 20px; line-height: 28px; }
+.zw-fa .k, .zw-fa .mai, .zw-fa .he, .lz-why { font-size: 12px; color: var(--muted); }
+.zw-fa .he, .lz-why span { display: block; line-height: 20px; }
+#nz4 .hang .pt:not(:last-child) { margin-right: 4px; }
+.zw-fa .u { display: inline-flex; align-items: baseline; gap: 6px; }
+.zw-fa .jg { font-size: 14px; line-height: 24px; color: var(--fg-2); }
+.zw-fa .jg i { margin-left: 6px; font-style: normal; color: var(--wc); }
+.zw-fa .f { font-size: 14px; color: var(--muted); }
+.xie { color: var(--zhu) !important; }
+.bu { color: var(--lv) !important; }
+.lz-res .more { font-size: 16px; }
+.lz-res .bi { font-size: 20px; color: var(--muted); }
 
-    /* —— 纳子法 —— */
-    .lz-jing { font-family: var(--font-title); font-size: 15px; letter-spacing: .1em; color: var(--fg-2); margin-bottom: 12px; }
-    .lz-jing b { color: var(--fg); font-weight: 600; }
-    .lz-jing i { font-style: normal; color: var(--wc); margin-left: 6px; }
-    .lz-rows { display: flex; flex-direction: column; gap: 8px; }
-    .lz-rows > div { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 12px; background: var(--bg-3); border-radius: var(--r-sm); }
-    .lz-rows dt { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 4px; font-family: var(--font-title); font-weight: 900; font-size: 17px; color: #fff; background: var(--zi); }
-    .lz-rows dt.xie { background: color-mix(in oklab, var(--zhu) 75%, var(--bg)); }
-    .lz-rows dt.bu { background: color-mix(in oklab, var(--lv) 60%, var(--bg)); }
-    .lz-rows dt.ping { background: var(--rule-2); }
-    .lz-rows dd { font-size: 14px; line-height: 1.7; color: var(--fg-2); }
-    .lz-rows dd .pt { font-size: 17px; margin-right: 6px; }
-    .lz-rows dd p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+/* 当日十二时辰：一行十二列，点一列换到那个时辰 */
+.zw-day { display: grid; grid-template-columns: 48px repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); gap: 0 1px; margin: 0 -13px; background: var(--rule); border-bottom: 1px solid var(--rule); font-size: 14px; line-height: 20px; }
+.zw-day > * { position: relative; display: grid; grid-row: 1 / -1; grid-template-rows: 30px 44px 24px 30px; grid-template-rows: subgrid; justify-items: center; min-width: 0; padding: 0; background: var(--bg-2); color: var(--fg-2); }
+.zw-day > * > * { padding: 2px 0; }
+.zw-day > * > :first-child { padding-top: 8px; line-height: 24px; }
+.zw-day > * > :last-child { padding-bottom: 8px; }
+.zw-day .lab { justify-items: end; padding-right: 8px; font-size: 12px; color: var(--faint); }
+.zw-day .lab > * { white-space: nowrap; }
+.zw-day button { font-family: var(--font-title); font-size: 14px; transition: background-color .16s; }
+.zw-day button:hover { background: var(--bg-4); }
+.zw-day .z { font-size: 20px; font-weight: 500; color: var(--fg); }
+.zw-day .z i { margin-right: 1px; font-size: 14px; font-style: normal; font-weight: 400; color: var(--muted); }
+.zw-day .nj b { display: block; font-weight: 600; color: var(--fg); }
+.zw-day .nj .he { font-weight: 400; color: var(--muted); }
+.zw-day .bi { color: var(--faint); }
+.zw-day .on { background: var(--bg-3); }
+.zw-day .on::after { content: ""; position: absolute; inset: 3px; padding: 0; border: 1px solid var(--zi-2); pointer-events: none; }
+.zw-pan .fb-pf p { margin-left: auto; color: var(--faint); }
+.zw-pan .fb-pf p span { margin-left: 2px; color: var(--wc); }
+.zw-pan .fb-pf p .he { color: var(--muted); }
 
-    /* —— 纳甲法 —— */
-    .lz-res { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 6px; }
-    .lz-res .pt { font-size: 26px; }
-    .lz-res .pt.more { font-size: 19px; color: var(--fg-2); }
-    .lz-res .k { font-size: 13px; color: var(--muted); letter-spacing: .08em; }
-    .lz-res.shut .bi { font-family: var(--font-title); font-size: 22px; letter-spacing: .3em; color: var(--muted); }
-    .lz-why { font-size: 13px; line-height: 1.8; color: var(--fg-2); margin-bottom: 12px; }
-    .lz-why span { display: block; }
-    .lz-why span::before { content: "· "; color: var(--faint); }
-    .lz-seq { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
-    .lz-seq li { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px 6px; border-radius: var(--r-sm); background: var(--bg-3); border: 1px solid transparent; text-align: center; min-width: 0; }
-    .lz-seq li.on { border-color: var(--zi-2); background: color-mix(in oklab, var(--zi) 22%, var(--bg-3)); }
-    .lz-seq .h { font-family: var(--font-title); font-size: 13px; color: var(--muted); letter-spacing: .05em; }
-    .lz-seq .h em { font-style: normal; font-size: 12px; color: var(--faint); margin-left: 2px; }
-    .lz-seq .p { font-family: var(--font-title); font-weight: 600; font-size: 14px; color: var(--fg); line-height: 1.35; }
-    .lz-seq .p small { display: block; font-weight: 400; font-size: 12px; color: var(--fg-2); }
-    .lz-seq .s { font-size: 12px; color: var(--faint); letter-spacing: .1em; }
-    .lz-ge { padding: 10px 14px; border-left: 2px solid var(--rule-2); font-family: var(--font-body); font-size: 14px; line-height: 1.9; color: var(--muted); }
-    .lz-ge .src { display: block; font-size: 12px; color: var(--faint); letter-spacing: .12em; margin-bottom: 2px; }
-    .lz-ge span.l { display: inline-block; margin-right: .9em; }
-    .lz-ge span.l.on { color: var(--fg); }
-    .lz-ge mark { background: none; color: var(--zi-2); font-weight: 600; }
+/* ---------- 四法细目：一张卡片里用细线分段 ---------- */
+.zw-xi { font-family: var(--font-title); }
+.zw-xi > div { padding: 12px 16px 14px; }
+.zw-xi > * + * { border-top: 1px solid var(--rule); }
+.zw-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-bottom: 8px; line-height: 24px; }
+.zw-h h2 { font-size: 16px; font-weight: 600; letter-spacing: .08em; }
+.zw-h small { font-size: 12px; color: var(--muted); }
+.zw-h .end { margin-left: auto; }
 
-    /* —— 灵龟 · 飞腾 —— */
-    .lz-calc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-    .lz-calc .n { display: inline-flex; flex-direction: column; align-items: center; padding: 3px 8px 4px; background: var(--bg-3); border-radius: var(--r-sm); line-height: 1.25; }
-    .lz-calc .n small { font-size: 12px; color: var(--faint); letter-spacing: .15em; }
-    .lz-calc .n b { font-family: var(--font-title); font-weight: 600; font-size: 15px; color: var(--fg-2); }
-    .lz-calc .n b i { font-style: normal; color: var(--zi-2); margin-left: 4px; }
-    .lz-calc .op { color: var(--faint); }
-    .lz-calc .eq { color: var(--fg-2); font-family: var(--font-title); }
-    .lz-lg { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
-    .lz-lg .lz-pair { flex: 1 1 200px; }
-    .lz-gong { display: grid; grid-template-columns: repeat(3, 62px); grid-auto-rows: 58px; gap: 4px; }
-    .lz-gong div { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 5px; background: var(--bg-3); line-height: 1.25; border: 1px solid transparent; }
-    .lz-gong div small { font-size: 12px; color: var(--faint); letter-spacing: .1em; }
-    .lz-gong div b { font-family: var(--font-title); font-weight: 600; font-size: 13px; color: var(--fg-2); }
-    .lz-gong div.off { opacity: .35; }
-    .lz-gong div.on { border-color: var(--zi-2); background: color-mix(in oklab, var(--zi) 30%, var(--bg-3)); }
-    .lz-gong div.on b { color: var(--fg); }
-    .lz-pair { font-size: 13.5px; line-height: 1.85; color: var(--fg-2); }
-    .lz-pair .pt { font-size: 18px; }
-    .lz-pair .mai { color: var(--muted); font-size: 12px; margin-left: 4px; }
-    .lz-pair .he { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-    .lz-ft { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin-bottom: 14px; }
-    .lz-ft div { display: flex; flex-direction: column; align-items: center; padding: 6px 0 5px; border-radius: 5px; background: var(--bg-3); border: 1px solid transparent; line-height: 1.3; min-width: 0; }
-    .lz-ft div b { font-family: var(--font-title); font-size: 15px; font-weight: 600; color: var(--fg-2); }
-    .lz-ft div span { font-family: var(--font-title); font-size: 12px; color: var(--muted); writing-mode: vertical-rl; letter-spacing: .1em; margin-top: 3px; min-height: 3.3em; }
-    .lz-ft div small { font-size: 12px; color: var(--faint); }
-    .lz-ft div.on { border-color: var(--zi-2); background: color-mix(in oklab, var(--zi) 30%, var(--bg-3)); }
-    .lz-ft div.on b, .lz-ft div.on span { color: var(--fg); }
-    .lz-bm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .lz-bm div { padding: 8px 10px; border-radius: var(--r-sm); background: var(--bg-3); font-size: 13px; line-height: 1.6; color: var(--muted); border: 1px solid transparent; }
-    .lz-bm div b { font-family: var(--font-title); font-weight: 600; color: var(--fg-2); font-size: 14px; }
-    .lz-bm div.on { border-color: var(--zi-2); }
-    .lz-bm div.on b { color: var(--fg); }
+.lz-seq { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.lz-seq li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 8px 2px; background: var(--bg-2); text-align: center; line-height: 20px; }
+.lz-seq .h { font-size: 14px; color: var(--muted); }
+.lz-seq .h em { margin-left: 2px; font-style: normal; font-size: 12px; color: var(--faint); }
+.lz-seq .p { flex: 1; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--fg); }
+.lz-seq .p small { display: block; font-size: 12px; font-weight: 400; line-height: 18px; color: var(--fg-2); }
+.lz-seq .s { font-size: 12px; color: var(--faint); }
+.lz-seq .on, .lz-ft .on, .lz-gong .on { background: var(--bg-4); }
+.lz-seq .on::after, .lz-ft .on::after, .lz-gong .on::after { content: ""; position: absolute; inset: 2px; border: 1px solid var(--zi-2); pointer-events: none; }
 
-    /* —— 当日十二时辰 —— */
-    .lz-day { padding: 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
-    .lz-day-h { padding: 12px 14px 4px; }
-    .lz-tab { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 0 3px; font-size: 13.5px; }
-    .lz-tab th { font-family: var(--font-title); font-weight: 400; font-size: 12px; letter-spacing: .2em; color: var(--faint); text-align: left; padding: 6px 10px; white-space: nowrap; }
-    .lz-tab td { padding: 8px 10px; background: var(--bg-3); color: var(--fg-2); white-space: nowrap; }
-    .lz-tab td:first-child { border-radius: 5px 0 0 5px; position: sticky; left: 0; z-index: 1; }
-    .lz-tab td:last-child { border-radius: 0 5px 5px 0; }
-    .lz-tab tr { cursor: pointer; }
-    .lz-tab tr:hover td { background: color-mix(in oklab, var(--zi) 12%, var(--bg-3)); }
-    .lz-tab tr.cur td { background: color-mix(in oklab, var(--zi) 28%, var(--bg-3)); color: var(--fg); }
-    .lz-tab .z { font-family: var(--font-title); font-weight: 600; font-size: 16px; color: var(--fg); }
-    .lz-tab .z small { font-family: var(--font-mark); font-weight: 500; font-size: 12px; color: var(--faint); margin-left: 6px; letter-spacing: .02em; }
-    .lz-tab .j { color: var(--wc); font-family: var(--font-title); }
-    .lz-tab .bi { color: var(--faint); }
-    .lz-tab .he { color: var(--muted); }
-    .lz-tab .he em { font-style: normal; font-size: 12px; color: var(--faint); margin-left: 3px; }
-    .lz-tab .pt { font-weight: 600; font-size: 14px; }
-    .lz-tab .pair { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.lz-lg { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px 24px; align-items: center; }
+.lz-calc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 28px; color: var(--muted); }
+.lz-calc small { margin-right: 4px; font-size: 12px; color: var(--faint); }
+.lz-calc b { font-size: 16px; font-weight: 600; color: var(--fg); }
+.lz-calc b i { margin-left: 2px; font-style: normal; color: var(--zi-2); }
+.lz-calc .op { color: var(--faint); }
+.lz-calc .eq { color: var(--fg-2); }
+.lz-calc .hh { flex: 1 1 100%; }
+.lz-calc .hh .op { margin: 0 6px; }
+.zw-xi .he { display: block; font-size: 12px; line-height: 20px; color: var(--muted); }
+.lz-gong { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.lz-gong div { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 6px; background: var(--bg-2); line-height: 36px; }
+.lz-gong small { font-size: 12px; color: var(--faint); }
+.lz-gong b { font-size: 14px; font-weight: 600; color: var(--fg-2); }
+.lz-gong .off > * { opacity: .45; }
+.lz-gong .on b { color: var(--fg); }
+.lz-ft { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.lz-ft div { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 6px 0; background: var(--bg-2); line-height: 22px; }
+.lz-ft b { font-size: 16px; font-weight: 600; color: var(--fg-2); }
+.lz-ft span { font-size: 14px; color: var(--muted); }
+.lz-ft small { font-size: 12px; color: var(--faint); }
+.lz-ft .on b, .lz-ft .on span { color: var(--fg); }
 
-    .lz-notes { font-size: 13.5px; line-height: 1.95; color: var(--fg-2); }
-    .lz-notes li { list-style: none; padding-left: 14px; position: relative; }
-    .lz-notes li::before { content: ""; position: absolute; left: 0; top: .95em; width: 5px; height: 5px; border-radius: 50%; background: var(--zi-2); }
-    .lz-notes b { font-family: var(--font-title); color: var(--fg); font-weight: 600; margin-right: 4px; }
-    .lz-warn { margin-top: 12px; padding: 10px 14px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--zhu) 10%, var(--bg-3)); color: var(--fg-2); font-size: 13px; line-height: 1.8; }
-    .lz-rel { margin-top: 12px; font-size: 13px; color: var(--muted); line-height: 1.9; }
+.zw-ge { display: grid; gap: 12px; padding: 0 16px 16px; font-family: var(--font-body); font-size: 14px; line-height: 26px; color: var(--muted); }
+.zw-ge h3 { font-family: var(--font-title); font-size: 12px; font-weight: 400; line-height: 20px; color: var(--faint); }
+.zw-ge .l { display: inline-block; margin-right: 1em; }
+.zw-ge .l.on { color: var(--fg); }
+.zw-ge mark { background: none; color: var(--zi-2); font-weight: 600; }
+.zw-ge p { text-wrap: pretty; }
+.zw-ge p b { margin-right: 8px; font-family: var(--font-title); font-weight: 600; color: var(--fg-2); }
 
-    @media (max-width: 860px) {
-      .lz-grid, .lz-grid.wide-left { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
-      .lz-card { padding: 16px; }
-      .lz-seq { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .lz-gong { grid-template-columns: repeat(3, 66px); }
-      .lz-ft { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-      .lz-bm { grid-template-columns: 1fr; }
-      .lz-tab { min-width: 560px; }
-    }
+/* ---------- 旁注 ---------- */
+.zw-zi .fb-fine { text-wrap: pretty; }
+.lz-jing { font-family: var(--font-title); }
+.lz-jing b { font-weight: 600; color: var(--fg); }
+.lz-jing i { margin-left: 6px; font-style: normal; color: var(--wc); }
+.lz-rows { margin-top: 4px; }
+.lz-rows > div { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 5px 0; }
+.lz-rows dt { font-family: var(--font-title); font-size: 16px; font-weight: 600; line-height: 24px; color: var(--muted); }
+.lz-rows dd { font-size: 12px; line-height: 24px; color: var(--fg-2); }
+.lz-rows .pt { margin-right: 4px; font-size: 16px; }
+.lz-rows p { line-height: 20px; color: var(--muted); }
+.lz-bm div { position: relative; padding: 5px 0 5px 10px; font-size: 12px; line-height: 20px; color: var(--muted); }
+.lz-bm .pt { font-size: 14px; color: var(--fg-2); }
+.lz-bm .on::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2px; background: var(--zi-2); }
+.lz-bm .on .pt { color: var(--fg); }
+
+@media (max-width: 1080px) {
+  /* 次序：盘、补母泻子、四法细目、八脉 */
+  .zw-pan { order: 1; } .zw-zi { order: 2; } .zw-xi { order: 3; } .zw-bm { order: 4; }
+  .fb-side > .zw-bm { padding-top: 0; border-top: 0; }
+  .lz-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 24px; }
+  .lz-bm { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 24px; }
+}
+@media (max-width: 860px) {
+  .zw-pan .fb-ph { flex-wrap: wrap; gap: 0 4px; margin-bottom: 4px; }
+  .zw-pan .fb-step b { min-width: 3.2em; }
+  .zw-pan .fb-ph > .end { order: 1; }
+  .zw-pan #copyBtn { order: 2; }
+  .zw-name { order: 3; flex: 1 0 auto; margin-left: 9px; line-height: 40px; }
+  .zw-pan #dtInput { order: 4; flex: 0 1 216px; margin-right: -4px; }
+  .zw-body, .zw-day { margin: 0 -5px; }
+}
+@media (max-width: 760px) {
+  .zw-body { grid-template-columns: minmax(0, 1fr); }
+  .lz-clock { padding: 6px 0; }
+  .lz-clock svg { max-width: 308px; }
+  .zw-fa > div { grid-template-columns: 36px minmax(0, 1fr); padding: 6px 8px; }
+  .zw-fa .hang, .zw-fa h2 { line-height: 28px; }
+  .lz-lg { grid-template-columns: minmax(0, 1fr); }
+  .zw-xi > div { padding: 10px 8px 12px; }
+  .zw-ge { padding: 0 8px 12px; }
+  .zw-xi > .fb-more > summary { padding: 0 8px; }
+  /* 十二时辰一屏排完：格子窄，字竖写 */
+  .zw-day { grid-template-columns: 18px repeat(12, minmax(0, 1fr)); font-size: 12px; line-height: 16px; }
+  .zw-day > * { grid-template-rows: 60px 64px 46px 50px; grid-template-rows: subgrid; }
+  .zw-day > * > * { padding: 4px 0; writing-mode: vertical-rl; }
+  .zw-day > * > :first-child { padding: 7px 0 2px; line-height: 20px; }
+  .zw-day > * > :last-child { padding-bottom: 7px; }
+  .zw-day .lab { justify-items: center; padding: 0; }
+  .zw-day button { font-size: 12px; }
+  .zw-day .z { font-size: 16px; }
+  .zw-day .z i { margin: 0; font-size: 12px; }
+  .zw-day .nj b { display: inline; }
+  .zw-day .nj b + b { margin-top: 5px; }
+  .zw-day .on::after { inset: 1px; }
+  .lz-seq .p { font-size: 14px; line-height: 20px; }
+  .lz-seq .h em { display: block; margin: 0; line-height: 14px; }
+  .lz-ft span { font-size: 12px; writing-mode: vertical-rl; min-height: 3.2em; }
+}
   </style>
 </head>
 <body data-tool="ziwu">
-
 <main class="fb-main">
-  <div class="fb-head">
-    <div class="fb-seal">注</div>
-    <div>
-      <h1 class="fb-title">子午流注</h1>
-      <div class="fb-sub">纳子、纳甲、灵龟、飞腾，四法按时开穴</div>
+  <header class="fb-head"><div class="fb-seal" aria-hidden="true">注</div><h1 class="fb-title">子午流注</h1></header>
+
+  <div class="fb-leaf">
+    <div class="fb-leaf-main">
+      <section class="fb-card fb-pan zw-pan" aria-label="此时开穴">
+        <div class="fb-ph">
+          <span class="fb-step" data-unit="时辰" id="step"></span>
+          <button type="button" class="fb-btn ghost" id="nowBtn">此刻</button>
+          <input type="datetime-local" id="dtInput" aria-label="查看时间">
+          <b class="zw-name" id="name"></b>
+          <span class="end"></span>
+          <button type="button" class="fb-btn primary" id="copyBtn">复制</button>
+        </div>
+        <div class="zw-body">
+          <div class="lz-clock" id="clock"></div>
+          <div class="zw-fa" data-gloss>
+            <div><h2>纳子</h2><div id="nz4"></div></div>
+            <div><h2>纳甲</h2><div><div class="hang lz-res" id="njRes"></div><p class="lz-why" id="njWhy"></p></div></div>
+            <div><h2>灵龟</h2><div id="lgPair"></div></div>
+            <div><h2>飞腾</h2><div id="ftPair"></div></div>
+          </div>
+        </div>
+        <div class="zw-day" id="day" role="group" aria-label="当日十二时辰"></div>
+        <div class="fb-pf">
+          <button type="button" class="fb-btn ghost" id="shareBtn">分享图</button>
+          <p class="fb-fine">内圈五行<span data-wx="木">木</span><span data-wx="火">火</span><span data-wx="土">土</span><span data-wx="金">金</span><span data-wx="水">水</span>　外圈开穴 <span class="he">合日</span> 闭　23 点换日</p>
+        </div>
+      </section>
+
+      <section class="fb-card zw-xi" aria-label="四法细目">
+        <div>
+          <div class="zw-h"><h2>纳甲法</h2><small>徐凤 · 逐日按时定穴</small><small id="njDay"></small><small class="end" id="njNext"></small></div>
+          <ol class="lz-seq" id="njSeq"></ol>
+        </div>
+        <div>
+          <div class="zw-h"><h2>灵龟八法</h2><small>四数相加，阳日除九，阴日除六</small></div>
+          <div class="lz-lg">
+            <div><div class="lz-calc" id="lgCalc"></div><div id="lgNote"></div></div>
+            <div class="lz-gong" id="lgGong"></div>
+          </div>
+        </div>
+        <div>
+          <div class="zw-h"><h2>飞腾八法</h2><small>只看时干</small><small class="end" id="ftNote"></small></div>
+          <div class="lz-ft" id="ftRow"></div>
+        </div>
+        <details class="fb-more" data-keep="zw-ge"><summary>歌诀</summary>
+          <div class="zw-ge">
+            <div id="njGe"></div>
+            <div><h3>飞腾八法歌</h3><span id="ftGe"></span></div>
+            <div><h3>八脉交会八穴歌</h3><span id="bmGe"></span></div>
+            <p><b>纳子法</b>寅肺卯大辰胃宫，脾巳心午小未中，申胱酉肾心包戌，亥焦子胆丑肝通。实则泻其子，于本经之时泻其子穴；虚则补其母，于本经之时刚过补其母穴。</p>
+            <p><b>纳甲法</b>日干值经，于同干之时开其井穴（甲戌、乙酉、丙申……逐日日干进一、时支退一）；此后隔一时辰，时干所属之经依次开荥、输、经、合，经生经，穴生穴；开输穴时并开值日经原穴；第六步阳日气纳三焦、阴日血归包络。闭穴时取合日（甲己、乙庚、丙辛、丁壬、戊癸）同一时辰所开之穴。</p>
+            <p><b>灵龟八法</b>日干、日支、时干、时支各按歌诀取数，四数相加，阳日除以九，阴日除以六，余数入九宫开穴（整除取九或六）；中五寄坤取照海，一说女子寄艮取内关。开穴为主，配其相合之穴为客。</p>
+            <p><b>飞腾八法</b>不论日，只按时干开穴，配穴同上。</p>
+          </div>
+        </details>
+      </section>
     </div>
+
+    <aside class="fb-side" aria-label="旁注">
+      <section class="zw-zi">
+        <h3>纳子法<small>一时一经，补母泻子</small></h3>
+        <div class="lz-jing" id="nzJing"></div>
+        <dl class="lz-rows" id="nzRows"></dl>
+        <p class="fb-fine" id="nzLater"></p>
+      </section>
+      <section class="zw-bm"><h3>八脉交会<small>八法所开，皆在此八穴</small></h3><div class="lz-bm" id="bmGrid"></div></section>
+    </aside>
   </div>
-
-  <section class="fb-now">
-    <div class="fb-now-info" id="nowInfo" data-gloss></div>
-    <div class="fb-now-ctrl">
-      <div class="fb-row">
-        <input type="datetime-local" id="dtInput" class="grow" aria-label="查看时间">
-        <button type="button" class="fb-btn" id="nowBtn">此刻</button>
-      </div>
-      <div class="lz-step">
-        <button type="button" class="fb-btn" id="prevBtn">‹ 前一时辰</button>
-        <button type="button" class="fb-btn" id="nextBtn">后一时辰 ›</button>
-      </div>
-      <button type="button" class="fb-btn ghost" id="shareBtn" title="把这一页的结论画成一张图，可存可分享" onclick="Fabao.share()">分享图</button>
-      <div class="fb-fine">点流注钟或下方时辰表，可改看当日别的时辰</div>
-    </div>
-  </section>
-
-  <div class="lz-grid">
-    <section class="fb-card lz-card">
-      <h2>流注钟 <small>内圈经脉 · 中圈时辰 · 外圈当日纳甲开穴</small></h2>
-      <div class="lz-clock" id="clock"></div>
-      <div class="lz-legend" id="legend"></div>
-    </section>
-    <section class="fb-card lz-card">
-      <h2>纳子法 <small>一时一经，补母泻子</small></h2>
-      <div class="lz-jing" id="nzJing"></div>
-      <dl class="lz-rows" id="nzRows"></dl>
-      <p class="fb-fine" id="nzLater" style="margin-top:10px"></p>
-    </section>
-  </div>
-
-  <div class="lz-grid wide-left">
-    <section class="fb-card lz-card">
-      <h2>纳甲法 <small>徐凤 · 逐日按时定穴</small></h2>
-      <div class="lz-res" id="njRes"></div>
-      <p class="lz-why" id="njWhy" data-gloss></p>
-      <ol class="lz-seq" id="njSeq"></ol>
-      <div class="lz-ge" id="njGe"></div>
-      <p class="fb-fine" id="njNext" style="margin-top:10px"></p>
-    </section>
-    <section class="fb-card lz-card">
-      <h2>灵龟八法 <small>四数相加，阳日除九，阴日除六</small></h2>
-      <div class="lz-calc" id="lgCalc"></div>
-      <div class="lz-lg">
-        <div class="lz-gong" id="lgGong"></div>
-        <div class="lz-pair" id="lgPair"></div>
-      </div>
-    </section>
-  </div>
-
-  <div class="lz-grid">
-    <section class="fb-card lz-card">
-      <h2>飞腾八法 <small>只看时干</small></h2>
-      <div class="lz-ft" id="ftRow"></div>
-      <div class="lz-pair" id="ftPair"></div>
-      <div class="lz-ge" style="margin-top:12px"><span class="src">飞腾八法歌</span><span id="ftGe"></span></div>
-    </section>
-    <section class="fb-card lz-card">
-      <h2>八脉交会 <small>八法所开，皆在此八穴</small></h2>
-      <div class="lz-bm" id="bmGrid"></div>
-      <div class="lz-ge" style="margin-top:12px"><span class="src">八脉交会八穴歌</span><span id="bmGe"></span></div>
-    </section>
-  </div>
-
-  <section class="fb-card" style="margin-top:18px">
-    <div class="lz-card lz-day-h" style="padding-bottom:0"><h2 id="dayTitle" style="margin-bottom:0">当日十二时辰</h2></div>
-    <div class="lz-day">
-      <table class="lz-tab" id="dayTab">
-        <thead><tr><th>时辰</th><th>时柱</th><th>纳子 · 流注</th><th>纳甲开穴</th><th>灵龟八法</th><th>飞腾八法</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="fb-card lz-card" style="margin-top:18px">
-    <h2>口诀 <small>四法怎么算</small></h2>
-    <ul class="lz-notes">
-      <li><b>纳子法</b>寅肺卯大辰胃宫，脾巳心午小未中，申胱酉肾心包戌，亥焦子胆丑肝通。实则泻其子，于本经之时泻其子穴；虚则补其母，于本经之时刚过补其母穴。</li>
-      <li><b>纳甲法</b>日干值经，于同干之时开其井穴（甲戌、乙酉、丙申……逐日日干进一、时支退一）；此后隔一时辰，时干所属之经依次开荥、输、经、合，经生经，穴生穴；开输穴时并开值日经原穴；第六步阳日气纳三焦、阴日血归包络。闭穴时取合日（甲己、乙庚、丙辛、丁壬、戊癸）同一时辰所开之穴。</li>
-      <li><b>灵龟八法</b>日干、日支、时干、时支各按歌诀取数，四数相加，阳日除以九，阴日除以六，余数入九宫开穴（整除取九或六）；中五寄坤取照海，一说女子寄艮取内关。开穴为主，配其相合之穴为客。</li>
-      <li><b>飞腾八法</b>不论日，只按时干开穴，配穴同上。</li>
-      <li><b>时辰</b>按此处钟表时间划分，23 点起算次日子时；未作真太阳时校正，要细算可自行调时间。</li>
-    </ul>
-    <div class="lz-warn">仅供学习参考，不是医疗建议。针灸须由合格医师施行，身体不适请就医。</div>
-    <p class="lz-rel">相关：<a href="/posts/bi-bei-er-shi-zong-xue-tian-xing-shi-er-xue/">必背（二）——十总穴+天星十二穴</a>（上文带「总」「星」小字的穴，点开即到取穴法）· <a href="/wushu/#men-%E5%8C%BB">五术门庭 · 医门</a></p>
-  </section>
+  <p class="fb-foot">不是医疗建议，身体不适请就医</p>
 </main>
 
 <script src="/fabao/fabao.js?v=31"></script>
@@ -326,35 +333,13 @@
     return { dh, dg, dz, hg, hz, nz: L.nazi(hz), nj: L.najia(dg, hz), lg: L.linggui(dg, dz, hg, hz), ft: L.feiteng(hg) };
   }
 
-  // ---------- 此刻 ----------
-  function renderNow(c) {
-    const { dh, nz, nj, lg, ft } = c;
-    const njTxt = nj.open ? nj.open.points[0].name : nj.heOpen ? nj.heOpen.points[0].name : '闭';
-    let key;
-    if (nj.open) {
-      const more = nj.open.points.slice(1).map(p => p.name).join('、');
-      key = `${ZHI[c.hz]}时 纳甲开 <strong>${nj.open.points[0].name}</strong>` + (more ? `<span class="sep">·</span><span style="font-size:.8em">并开${more}</span>` : '');
-    } else if (nj.heOpen) {
-      key = `${ZHI[c.hz]}时 纳甲闭<span class="sep">→</span>合日取 <strong>${nj.heOpen.points[0].name}</strong>`;
-    } else {
-      key = `${ZHI[c.hz]}时 纳甲闭<span class="sep">→</span>灵龟开 <strong>${lg.point}</strong>`;
-    }
-    document.getElementById('nowInfo').innerHTML = `
-      <div class="fb-when"><span class="fb-tag">${live ? '此刻' : '所查'}</span><span>${Fabao.fmt(when)}</span></div>
-      <div class="fb-key">${key}</div>
-      <div class="fb-note">气血流注${nz.full}（${ZHI[c.hz]}时 ${HR(c.hz)}）· ${GAN[c.dg]}日值${L.GAN_JING[c.dg]}经</div>
-      <div class="lz-four">
-        <span class="fb-pillar"><small>日</small><b>${dh.day.name}</b></span>
-        <span class="fb-pillar"><small>时</small><b>${dh.hour.name}</b></span>
-        <span class="fb-pillar"><small>纳子</small><b>${nz.jing}经</b></span>
-        <span class="fb-pillar"><small>纳甲</small><b>${njTxt}</b></span>
-        <span class="fb-pillar"><small>灵龟</small><b>${short(lg.point)}·${short(lg.pair)}</b></span>
-        <span class="fb-pillar"><small>飞腾</small><b>${short(ft.point)}·${short(ft.pair)}</b></span>
-      </div>`;
-  }
+  const $ = id => document.getElementById(id);
+  const kindOf = p => `${p.jing}经${p.kind}${p.wx ? '·' + p.wx : ''}`;
+  const heOf = c => `${GAN[c.nj.he]}日`;
+  const baseYmd = () => Fabao.toLocalInput(baseDate(when)).slice(0, 10);
 
   // ---------- 流注钟 ----------
-  const RA = [154, 124], RB = [124, 92], RC = [92, 62];
+  const RA = [157, 126], RB = [126, 88], RC = [88, 59];
   const pol = (r, a) => [+(r * Math.sin(a * Math.PI / 180)).toFixed(2), +(-r * Math.cos(a * Math.PI / 180)).toFixed(2)];
   function arc(r0, r1, a0, a1) {
     const [x0, y0] = pol(r1, a0), [x1, y1] = pol(r1, a1), [x2, y2] = pol(r0, a1), [x3, y3] = pol(r0, a0);
@@ -362,79 +347,89 @@
   }
   function handAngle(d) { return ((d.getHours() + d.getMinutes() / 60) / 24 * 360) % 360; }
   function renderClock(c) {
-    let s = '';
+    let s = '', t = '';                       // 先铺格子，再放指针，字写在最上面
     for (let z = 0; z < 12; z++) {
       const a0 = z * 30 - 15, a1 = z * 30 + 15, cur = z === c.hz ? ' cur' : '';
       const j = L.NAZI[z], wx = JING[j].wx, nj = L.najia(c.dg, z);
       const ptName = nj.open ? short(nj.open.points[0].name) + (nj.open.points.length > 1 ? '+' : '') : nj.heOpen ? short(nj.heOpen.points[0].name) : '闭';
       const ptCls = nj.open ? '' : nj.heOpen ? ' he' : ' bi';
-      const [xa, ya] = pol(139, z * 30), [xb, yb] = pol(108, z * 30), [xc, yc] = pol(77, z * 30);
-      s += `<g data-z="${z}" class="${cur ? 'cur-t' : ''}">
+      const [xa, ya] = pol(141.5, z * 30), [xb, yb] = pol(105.5, z * 30), [xc, yc] = pol(73.5, z * 30);
+      s += `<g data-z="${z}">
         <path class="sec ring-a${cur}" d="${arc(RA[1], RA[0], a0, a1)}"/>
         <path class="sec${cur}" d="${arc(RB[1], RB[0], a0, a1)}"/>
         <path class="sec${cur}" data-wx="${wx}" d="${arc(RC[1], RC[0], a0, a1)}"/>
+      </g>`;
+      t += `<g${cur ? ' class="cur-t"' : ''}>
         <text class="t-pt${ptCls}" x="${xa}" y="${ya}">${ptName}</text>
-        <text class="t-zhi" x="${xb}" y="${yb - 5}">${ZHI[z]}</text>
+        <text class="t-zhi" x="${xb}" y="${yb - 6}">${ZHI[z]}</text>
         <text class="t-hr" x="${xb}" y="${yb + 11}">${HR(z)}</text>
         <text class="t-jing" data-wx="${wx}" x="${xc}" y="${yc}">${j}</text>
       </g>`;
     }
-    const ang = handAngle(when);
-    document.getElementById('clock').innerHTML = `
-      <svg viewBox="-160 -160 320 320" role="img" aria-label="流注钟：此刻${ZHI[c.hz]}时，气血流注${c.nz.full}">
+    $('clock').innerHTML = `
+      <svg viewBox="-164 -165 328 330" role="img" aria-label="流注钟：${ZHI[c.hz]}时，气血流注${c.nz.full}">
         ${s}
         <circle class="flow" r="${RB[0]}"/>
         <circle class="hub" r="${RC[1] - 3}"/>
-        <text class="hub-zhi" y="-12">${ZHI[c.hz]}时</text>
+        <g class="hand" style="transform:rotate(${handAngle(when)}deg)"><line y1="-${RC[1] - 1}" y2="-160"/><circle cy="-160" r="3.6"/></g>
+        ${t}
+        <text class="hub-zhi" y="-13">${ZHI[c.hz]}时</text>
         <text class="hub-jing" y="13">${c.nz.full}</text>
-        <text class="hub-hr" y="28">${HR(c.hz)}</text>
-        <g class="hand" style="transform:rotate(${ang}deg)"><line y1="-${RC[1] - 1}" y2="-157"/><circle cy="-157" r="3.6"/></g>
+        <text class="hub-hr" y="30">${HR(c.hz)}</text>
       </svg>`;
-    document.querySelectorAll('#clock [data-z]').forEach(g => g.addEventListener('click', () => go(at(+g.dataset.z))));
+  }
+
+  // ---------- 四法此刻各开什么 ----------
+  const ptsHTML = pts => pts.map((p, i) => `<span class="u">${P(p.name, i ? 'more' : '')}<span class="k">${kindOf(p)}</span></span>`).join('');
+  function pairHTML(point, pair) {
+    const a = L.BAMAI[point], b = L.BAMAI[pair];
+    return `<div class="hang">${P(point)}<span class="mai">通${a.mai}</span><span class="f">配</span>${P(pair)}<span class="mai">通${b.mai}</span></div>
+      <span class="he">主客相应，合于${a.he}</span>`;
+  }
+  function renderFour(c) {
+    const { nz: n, nj, lg, ft } = c, B = x => `<b class="pt">${x}</b>`;
+    $('name').textContent = `${ZHI[c.hz]}时 · ${nj.open ? short(nj.open.points[0].name) : '闭'}`;
+    $('nz4').innerHTML = `<div class="hang"><span class="f xie">泻</span>${B(n.xie.name)}<span class="f bu">补</span>${B(n.bu.name)}<span class="f">平</span>${B(n.ben.name)}${B(n.yuan.name)}</div>
+      <div class="jg">${n.full}<i data-wx="${n.wx}">${n.wx}</i></div>`;
+    let why;
+    if (nj.open) {
+      $('njRes').innerHTML = ptsHTML(nj.open.points);
+      why = nj.open.why.concat(nj.open.day !== c.dg ? [`此穴承${GAN[nj.open.day]}日之序，跨过子夜而来`] : []);
+    } else if (nj.heOpen) {
+      $('njRes').innerHTML = `<span class="bi">闭穴</span><span class="k">合日互用 →</span>${ptsHTML(nj.heOpen.points)}`;
+      why = [`${GAN[c.dg]}${GAN[nj.he]}相合，取${heOf(c)}同一时辰（${nj.heOpen.hour}）所开之穴`].concat(nj.heOpen.why);
+    } else {
+      $('njRes').innerHTML = `<span class="bi">闭穴</span><span class="k">合日（${heOf(c)}）此时亦闭</span>`;
+      why = ['纳甲无穴可开，可取纳子法本经之穴，或用灵龟、飞腾八法'];
+    }
+    $('njWhy').innerHTML = why.map(w => `<span>${w}</span>`).join('');
+    $('lgPair').innerHTML = pairHTML(lg.point, lg.pair);
+    $('ftPair').innerHTML = pairHTML(ft.point, ft.pair);
   }
 
   // ---------- 纳子法 ----------
   function renderNazi(c) {
     const n = c.nz;
-    document.getElementById('nzJing').innerHTML = `${ZHI[c.hz]}时 气血流注 <b>${n.full}</b><i data-wx="${n.wx}">${n.wx}</i>`;
-    document.getElementById('nzRows').innerHTML = `
+    $('nzJing').innerHTML = `${ZHI[c.hz]}时 气血流注 <b>${n.full}</b><i data-wx="${n.wx}">${n.wx}</i>`;
+    $('nzRows').innerHTML = `
       <div><dt class="xie">泻</dt><dd>${P(n.xie.name)}${n.jing}经子穴（${n.xie.kind}·${n.xie.wx}）<p>${n.jing}经实证：经气方盛，实则泻其子，迎而夺之</p></dd></div>
       <div><dt class="bu">补</dt><dd>${P(n.bu.name)}${n.bu.jing}经母穴（${n.bu.kind}·${n.bu.wx}）<p>${n.bu.jing}经虚证：其时（${ZHI[(c.hz + 11) % 12]}时）刚过，虚则补其母，随而济之</p></dd></div>
-      <div><dt class="ping">平</dt><dd>${P(n.ben.name)}本穴（${n.ben.kind}·${n.ben.wx}）　${P(n.yuan.name)}原穴<p>不虚不实，以经取之</p></dd></div>`;
-    document.getElementById('nzLater').innerHTML =
-      `${n.jing}经若虚，候下一时辰（${ZHI[(c.hz + 1) % 12]}时，气注${n.next}经）补其母穴 ${n.buLater.name}。`;
+      <div><dt>平</dt><dd>${P(n.ben.name)}本穴（${n.ben.kind}·${n.ben.wx}）　${P(n.yuan.name)}原穴<p>不虚不实，以经取之</p></dd></div>`;
+    $('nzLater').textContent = `${n.jing}经若虚，候下一时辰（${ZHI[(c.hz + 1) % 12]}时，气注${n.next}经）补其母穴 ${n.buLater.name}。`;
   }
 
   // ---------- 纳甲法 ----------
   function renderNajia(c) {
-    const nj = c.nj, res = document.getElementById('njRes'), why = document.getElementById('njWhy');
-    let step = nj.open || nj.heOpen, seqDay = step ? step.day : c.dg;
-    const kindOf = p => `${p.jing}经${p.kind}${p.wx ? '·' + p.wx : ''}`;
-    if (nj.open) {
-      res.className = 'lz-res';
-      res.innerHTML = nj.open.points.map((p, i) => `${P(p.name, i ? 'more' : '')}<span class="k">${kindOf(p)}</span>`).join('');
-      why.innerHTML = nj.open.why.map(w => `<span>${w}</span>`).join('') +
-        (nj.open.day !== c.dg ? `<span>此穴承${GAN[nj.open.day]}日之序，跨过子夜而来</span>` : '');
-    } else if (nj.heOpen) {
-      res.className = 'lz-res shut';
-      res.innerHTML = `<span class="bi">闭穴</span><span class="k">合日互用 →</span>` +
-        nj.heOpen.points.map((p, i) => `${P(p.name, i ? 'more' : '')}<span class="k">${kindOf(p)}</span>`).join('');
-      why.innerHTML = `<span>${GAN[c.dg]}${GAN[nj.he]}相合，取${GAN[nj.he]}日同一时辰（${nj.heOpen.hour}）所开之穴</span>` +
-        nj.heOpen.why.map(w => `<span>${w}</span>`).join('');
-    } else {
-      res.className = 'lz-res shut';
-      res.innerHTML = `<span class="bi">闭穴</span><span class="k">合日（${GAN[nj.he]}日）此时亦闭</span>`;
-      why.innerHTML = `<span>纳甲无穴可开，可取纳子法本经之穴，或用灵龟、飞腾八法</span><span>下表为${GAN[c.dg]}日值${L.GAN_JING[c.dg]}经的六穴</span>`;
-    }
-    const seq = L.najiaSeq(seqDay);
-    document.getElementById('njSeq').innerHTML = seq.map(s => `
+    const step = c.nj.open || c.nj.heOpen, seqDay = step ? step.day : c.dg;
+    $('njDay').textContent = `${GAN[seqDay]}日值${L.GAN_JING[seqDay]}经`;
+    $('njSeq').innerHTML = L.najiaSeq(seqDay).map(s => `
       <li class="${step && step.day === s.day && step.k === s.k ? 'on' : ''}">
         <span class="h">${s.hour}${s.nextDay ? '<em>次日</em>' : ''}</span>
         <span class="p">${short(s.points[0].name)}${s.points.length > 1 ? `<small>${s.points.slice(1).map(p => p.name).join(' ')}</small>` : ''}</span>
         <span class="s">${s.k === 5 ? (s.day % 2 ? '归包络' : '纳三焦') : L.SHU[s.k] + (s.k === 2 ? '·原' : '')}</span>
       </li>`).join('');
     const ge = L.geSteps(seqDay), names = step ? step.points.map(p => short(p.name)) : [];
-    document.getElementById('njGe').innerHTML = `<span class="src">子午流注逐日按时定穴歌 · ${GAN[seqDay]}日</span>` +
+    $('njGe').innerHTML = `<h3>子午流注逐日按时定穴歌 · ${GAN[seqDay]}日</h3>` +
       ge.map(g => {
         let t = g.line;
         const on = step && g.k === step.k;
@@ -442,106 +437,114 @@
         return `<span class="l${on ? ' on' : ''}">${t}</span>`;
       }).join('');
     const nx = L.najiaNext(c.dg, c.hz);
-    document.getElementById('njNext').textContent = nx
+    $('njNext').textContent = nx
       ? `下一开穴：${nx.nextDay ? '次日' : ''}${ZHI[nx.hz]}时（${nx.step.hour}，${nx.after * 2} 小时后）开 ${nx.step.points.map(p => p.name).join('、')}。`
       : '';
   }
 
   // ---------- 灵龟 · 飞腾 · 八脉 ----------
   const LOSHU = [4, 9, 2, 3, 5, 7, 8, 1, 6];
-  function pairHTML(point, pair) {
-    const a = L.BAMAI[point], b = L.BAMAI[pair];
-    return `开 ${P(point)}<span class="mai">通${a.mai}</span>　配 ${P(pair)}<span class="mai">通${b.mai}</span>
-      <span class="he">主客相应，合于${a.he}</span>`;
-  }
   function renderBafa(c) {
-    const lg = c.lg, ft = c.ft, dh = c.dh;
+    const lg = c.lg, ft = c.ft, dh = c.dh, op = '<span class="op">+</span>';
     const n = (k, ch, v) => `<span class="n"><small>${k}</small><b>${ch}<i>${v}</i></b></span>`;
-    document.getElementById('lgCalc').innerHTML =
-      n('日干', dh.day.name[0], lg.nums[0]) + '<span class="op">+</span>' + n('日支', dh.day.name[1], lg.nums[1]) + '<span class="op">+</span>' +
-      n('时干', dh.hour.name[0], lg.nums[2]) + '<span class="op">+</span>' + n('时支', dh.hour.name[1], lg.nums[3]) +
-      `<span class="eq">= ${lg.sum}</span><span class="op">·</span><span class="eq">${lg.div === 9 ? '阳日除九' : '阴日除六'}，${lg.rem ? '余 ' + lg.rem : '整除取 ' + lg.div}</span>`;
-    document.getElementById('lgGong').innerHTML = LOSHU.map(g =>
-      `<div class="${g === lg.gong ? 'on' : ''}${g > lg.div ? ' off' : ''}"><small>${L.GONG_GUA[g]}${'〇一二三四五六七八九'[g]}</small><b>${short(L.GONG[g])}</b></div>`).join('');
-    document.getElementById('lgPair').innerHTML = pairHTML(lg.point, lg.pair) +
-      (lg.div === 6 ? '<span class="he">阴日除六，七、八、九宫不开</span>' : '') +
+    $('lgCalc').innerHTML =
+      n('日干', dh.day.name[0], lg.nums[0]) + op + n('日支', dh.day.name[1], lg.nums[1]) + op +
+      n('时干', dh.hour.name[0], lg.nums[2]) + op + n('时支', dh.hour.name[1], lg.nums[3]) +
+      `<span class="eq hh">= ${lg.sum}<span class="op">·</span>${lg.div === 9 ? '阳日除九' : '阴日除六'}，${lg.rem ? '余 ' + lg.rem : '整除取 ' + lg.div}</span>`;
+    $('lgNote').innerHTML = (lg.div === 6 ? '<span class="he">阴日除六，七、八、九宫不开</span>' : '') +
       (lg.gong === 5 ? '<span class="he">中五寄坤取照海；一说女子寄艮，取内关</span>' : '');
+    $('lgGong').innerHTML = LOSHU.map(g =>
+      `<div class="${g === lg.gong ? 'on' : ''}${g > lg.div ? ' off' : ''}"><small>${L.GONG_GUA[g]}${'〇一二三四五六七八九'[g]}</small><b>${short(L.GONG[g])}</b></div>`).join('');
 
-    document.getElementById('ftRow').innerHTML = [...GAN].map((g, i) =>
+    $('ftNote').textContent = `${dh.hour.name}时，时干${GAN[c.hg]}属${ft.gua}`;
+    $('ftRow').innerHTML = [...GAN].map((g, i) =>
       `<div class="${i === c.hg ? 'on' : ''}"><b>${g}</b><span>${short(L.FT[i])}</span><small>${L.FT_GUA[i]}</small></div>`).join('');
-    document.getElementById('ftPair').innerHTML = `${dh.hour.name}时，时干${GAN[c.hg]}属${ft.gua}<br>` + pairHTML(ft.point, ft.pair);
     const ftLine = L.FT_GE.findIndex(l => l.indexOf(GAN[c.hg]) >= 0 && l.indexOf(short(ft.point)) >= 0);
-    document.getElementById('ftGe').innerHTML = L.FT_GE.map((l, i) => `<span class="l${i === ftLine ? ' on' : ''}">${l}</span>`).join('');
+    $('ftGe').innerHTML = L.FT_GE.map((l, i) => `<span class="l${i === ftLine ? ' on' : ''}">${l}</span>`).join('');
 
     const pairs = [['公孙', '内关'], ['后溪', '申脉'], ['足临泣', '外关'], ['列缺', '照海']];
     const hot = [lg.point, ft.point];
-    document.getElementById('bmGrid').innerHTML = pairs.map(([a, b]) => {
+    $('bmGrid').innerHTML = pairs.map(([a, b]) => {
       const on = hot.indexOf(a) >= 0 || hot.indexOf(b) >= 0;
       return `<div class="${on ? 'on' : ''}">${P(a)} <span>${L.BAMAI[a].mai}</span> · ${P(b)} <span>${L.BAMAI[b].mai}</span><br>合于${L.BAMAI[a].he}</div>`;
     }).join('');
-    document.getElementById('bmGe').innerHTML = L.BAMAI_GE.map(l => {
+    $('bmGe').innerHTML = L.BAMAI_GE.map(l => {
       const on = hot.some(p => l.indexOf(short(p)) >= 0);
       return `<span class="l${on ? ' on' : ''}">${l}</span>`;
     }).join('');
   }
 
   // ---------- 当日十二时辰 ----------
+  const dayOf = c => ZHI.split('').map((_, z) => { const hg = hourGan(c.dg, z); return { z, hg, nj: L.najia(c.dg, z), lg: L.linggui(c.dg, c.dz, hg, z), ft: L.feiteng(hg) }; });
   function renderDay(c) {
-    const b = baseDate(when);
-    document.getElementById('dayTitle').innerHTML =
-      `当日十二时辰 <small>${b.getFullYear()}-${String(b.getMonth() + 1).padStart(2, '0')}-${String(b.getDate()).padStart(2, '0')} · ${c.dh.day.name}日 · 点一行看那个时辰</small>`;
-    let rows = '';
-    for (let z = 0; z < 12; z++) {
-      const hg = hourGan(c.dg, z), nj = L.najia(c.dg, z), lg = L.linggui(c.dg, c.dz, hg, z), ft = L.feiteng(hg);
-      const j = L.NAZI[z];
-      const njCell = nj.open
-        ? nj.open.points.map(p => P(p.name)).join(' ')
-        : nj.heOpen ? `<span class="he">${nj.heOpen.points.map(p => p.name).join(' ')}<em>合日</em></span>` : '<span class="bi">闭</span>';
-      rows += `<tr class="${z === c.hz ? 'cur' : ''}" data-z="${z}">
-        <td><span class="z">${ZHI[z]}<small>${HR(z)}</small></span></td>
-        <td>${GAN[hg]}${ZHI[z]}</td>
-        <td><span class="j" data-wx="${JING[j].wx}">${JING[j].full}</span></td>
-        <td>${njCell}</td>
-        <td>${P(lg.point)}<span class="pair">配${lg.pair}</span></td>
-        <td>${P(ft.point)}<span class="pair">配${ft.pair}</span></td>
-      </tr>`;
-    }
-    const tb = document.querySelector('#dayTab tbody');
-    tb.innerHTML = rows;
-    tb.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', e => {
-      if (e.target.closest('a')) return;
-      go(at(+tr.dataset.z));
-    }));
+    $('day').innerHTML = `<div class="lab"><span>${c.dh.day.name}日</span><span>纳甲</span><span>灵龟</span><span>飞腾</span></div>` + dayOf(c).map(x => {
+      const p = x.nj.open || x.nj.heOpen;
+      return `<button type="button" data-z="${x.z}"${x.z === c.hz ? ' class="on" aria-current="true"' : ''} title="${GAN[x.hg]}${ZHI[x.z]}时 ${HR(x.z)} · ${L.NAZI[x.z]}经${x.nj.heOpen ? ' · 纳甲闭，合日互用' : ''}">
+        <span class="z"><i>${GAN[x.hg]}</i>${ZHI[x.z]}</span>
+        <span class="nj">${p ? p.points.map(q => `<b${x.nj.open ? '' : ' class="he"'}>${q.name}</b>`).join('') : '<span class="bi">闭</span>'}</span>
+        <span class="lg">${x.lg.point}</span><span class="ft">${x.ft.point}</span></button>`;
+    }).join('');
   }
 
+  // ---------- 复制、分享图 ----------
+  const pairText = x => `${x.point}（${L.BAMAI[x.point].mai}）配 ${x.pair}（${L.BAMAI[x.pair].mai}）`;
+  const njText = nj => nj.open ? nj.open.points.map(p => `${p.name}（${kindOf(p)}）`).join(' ')
+    : nj.heOpen ? `闭，合日取 ${nj.heOpen.points.map(p => `${p.name}（${kindOf(p)}）`).join(' ')}` : '闭，合日亦闭';
+  const nzText = n => `${n.full}　泻 ${n.xie.name}　补 ${n.bu.name}　平 ${n.ben.name}、${n.yuan.name}`;
+  function text() {
+    const c = compute(when);
+    const row = x => { const p = x.nj.open || x.nj.heOpen; return `${GAN[x.hg]}${ZHI[x.z]} ${p ? p.points.map(q => q.name).join('、') + (x.nj.open ? '' : '（合日）') : '闭'}`; };
+    const D = dayOf(c).map(row);
+    return [
+      `子午流注 · ${baseYmd()} ${ZHI[c.hz]}时`,
+      `${c.dh.day.name}日 ${c.dh.hour.name}时`,
+      `纳子　${nzText(c.nz)}`,
+      `纳甲　${njText(c.nj)}`,
+      `灵龟　${pairText(c.lg)}`,
+      `飞腾　${pairText(c.ft)}`,
+      '',
+      '当日十二时辰纳甲开穴',
+      ...[0, 3, 6, 9].map(i => D.slice(i, i + 3).join('　'))
+    ].join('\n');
+  }
+  function shareNow() {
+    const c = compute(when), pts = s => s.points.map(p => p.name).join('、');
+    Fabao.share({
+      title: `${baseYmd()} ${ZHI[c.hz]}时`,
+      key: c.nj.open ? `${ZHI[c.hz]}时，纳甲开${pts(c.nj.open)}` : c.nj.heOpen ? `${ZHI[c.hz]}时，纳甲闭，合日取${pts(c.nj.heOpen)}` : `${ZHI[c.hz]}时，纳甲闭，灵龟开${c.lg.point}`,
+      lines: [['干支', `${c.dh.day.name}日 ${c.dh.hour.name}时`], ['纳子', nzText(c.nz)], ['纳甲', njText(c.nj)], ['灵龟', pairText(c.lg)], ['飞腾', pairText(c.ft)]],
+      meta: '潜蛟阁医部 · 子午流注', url: `${location.origin}${location.pathname}?t=${Fabao.toLocalInput(when)}`, qrLabel: '扫码看这一时'
+    });
+  }
+
+  // ---------- 起与翻 ----------
+  const lab = Fabao.stepper($('step'), n => go(new Date(when.getTime() + n * 7200e3)));
   function render() {
     const c = compute(when);
     shownKey = Fabao.dayHour(when).hour.name + baseDate(when).toDateString();
-    renderNow(c); renderClock(c); renderNazi(c); renderNajia(c); renderBafa(c); renderDay(c);
+    lab(c.dh.hour.name + '时');
+    renderClock(c); renderFour(c); renderNazi(c); renderNajia(c); renderBafa(c); renderDay(c);
   }
   function go(d, isNow) {
     when = d; live = !!isNow;
-    document.getElementById('dtInput').value = Fabao.toLocalInput(d);
+    $('dtInput').value = Fabao.toLocalInput(d);
+    Fabao.keepWhen(isNow ? null : d);
     render();
   }
-
-  document.getElementById('legend').innerHTML = ['木', '火', '土', '金', '水'].map(w => `<span data-wx="${w}"><i></i>${w}</span>`).join('') +
-    '<span>外圈：开穴 · <span style="color:var(--muted)">合日</span> · <span style="color:var(--faint)">闭</span></span>';
-  document.getElementById('prevBtn').addEventListener('click', () => go(new Date(when.getTime() - 7200e3)));
-  document.getElementById('nextBtn').addEventListener('click', () => go(new Date(when.getTime() + 7200e3)));
-  when = Fabao.bindWhen(document.getElementById('dtInput'), document.getElementById('nowBtn'), (d, isNow) => go(d, isNow));
+  ['clock', 'day'].forEach(id => $(id).addEventListener('click', e => { const g = e.target.closest('[data-z]'); if (g) go(at(+g.dataset.z)); }));
+  $('copyBtn').addEventListener('click', () => Fabao.copy(text(), '此时开穴已复制'));
+  $('shareBtn').addEventListener('click', shareNow);
+  when = Fabao.bindWhen($('dtInput'), $('nowBtn'), go);
   render();
 
   // 停在「此刻」时，表针跟着走，换了时辰整页重排
   setInterval(() => {
     if (!live) return;
     when = new Date(); when.setSeconds(0, 0);
-    const key = Fabao.dayHour(when).hour.name + baseDate(when).toDateString();
-    if (key !== shownKey) { document.getElementById('dtInput').value = Fabao.toLocalInput(when); render(); return; }
+    if (document.activeElement !== $('dtInput')) $('dtInput').value = Fabao.toLocalInput(when);
+    if (Fabao.dayHour(when).hour.name + baseDate(when).toDateString() !== shownKey) { render(); return; }
     const h = document.querySelector('#clock .hand');
     if (h) h.style.transform = `rotate(${handAngle(when)}deg)`;
-    const w = document.querySelector('#nowInfo .fb-when span:last-child');
-    if (w) w.textContent = Fabao.fmt(when);
   }, 30000);
 })();
 </script>
