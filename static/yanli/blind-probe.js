@@ -1,4 +1,217 @@
 /* =========================================================
+   观象演理台 · 三个阶段共用的一份（YL_UI），接着是「断年」（QZ_BLIND_UI）
+   ---------------------------------------------------------
+   共用的一份只管画和说：圆盘的环、星、生克的箭头，五行的象，右栏三段。
+   星位、恩难、通关、月度都由 qizheng-logic.js、natal-engine.js 算好拿来，这里一个数都不算。
+   ========================================================= */
+(function (root) {
+  'use strict';
+
+  var need = typeof require === 'function' ? require : function () { return null; };
+  var QZ = root.QZ || need('../qizheng/qizheng.js');
+  var LOGIC = root.QZ_LOGIC || need('./qizheng-logic.js');
+
+  var C = 210, RAD = Math.PI / 180;
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function f1(x) { return x.toFixed(1); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ================ 一、圆盘 ================
+     与七政正盘同向：午在上、卯在左，黄经增则逆时针 */
+  function pt(lon, r) { var a = (lon - 45) * RAD; return [C + r * Math.cos(a), C - r * Math.sin(a)]; }
+  function lonAt(x, y) { return mod(Math.atan2(C - y, x - C) / RAD + 45, 360); }
+  function arc(a0, a1, r1, r2) {
+    var p0 = pt(a0, r1), p1 = pt(a1, r1), p2 = pt(a1, r2), p3 = pt(a0, r2), big = mod(a1 - a0, 360) > 180 ? 1 : 0;
+    return `M${f1(p0[0])} ${f1(p0[1])}A${r1} ${r1} 0 ${big} 0 ${f1(p1[0])} ${f1(p1[1])}L${f1(p2[0])} ${f1(p2[1])}A${r2} ${r2} 0 ${big} 1 ${f1(p3[0])} ${f1(p3[1])}Z`;
+  }
+  var QUAD = { '青龙': 0, '玄武': 1, '白虎': 2, '朱雀': 3 };
+  var WXC = { '木': 'wm', '火': 'wh', '土': 'wt', '金': 'wj', '水': 'ws' };
+
+  /* 二十八宿环 + 十二宫环。o：utc；r=[外,宿内,宫内]；on 亮的宿；key 金色的宫；two 紫色的宫；house 各宫名 */
+  function rings(o) {
+    var R1 = o.r[0], R2 = o.r[1], R3 = o.r[2], st = QZ.xiuStarts(o.utc), s = '', i, k, p;
+    for (i = 0; i < 28; i++) {
+      var w = mod(st[(i + 1) % 28] - st[i], 360), on = o.on && o.on[i] ? ' on' : '', X = QZ.XIU[i];
+      s += `<path class="xs x${QUAD[X.xiang] || 0}${on}" data-xiu="${i}" d="${arc(st[i], st[i] + w, R1, R2)}"><title>${X.full}</title></path>`;
+      p = pt(st[i] + w / 2, w < 3 ? R1 + 9 : (R1 + R2) / 2);
+      s += `<text class="xn${on}" x="${f1(p[0])}" y="${f1(p[1])}">${X.n}</text>`;
+    }
+    for (k = 0; k < 12; k++) {
+      var z = mod(10 - k, 12), c = o.key === z ? ' key' : o.two && o.two[z] ? ' two' : '';
+      s += `<path class="gs${c}" data-zhi="${z}" d="${arc(k * 30, k * 30 + 30, R2, R3)}"/>`;
+      if (o.house) {
+        p = pt(k * 30 + 15, R2 - (R2 - R3) * .32); s += `<text class="gz${c}" x="${f1(p[0])}" y="${f1(p[1] - 2)}">${QZ.ZHI[z]}</text>`;
+        s += `<text class="gh${c}" x="${f1(p[0])}" y="${f1(p[1] + 14)}">${esc(o.house[z])}</text>`;
+      } else {
+        p = pt(k * 30 + 15, (R2 + R3) / 2); s += `<text class="gz${c}" x="${f1(p[0])}" y="${f1(p[1])}">${QZ.ZHI[z]}</text>`;
+      }
+    }
+    return s;
+  }
+
+  /* 一颗星。o：id 或 s/wx，x y，r 圈的大小（0 不画圈），cls，tag 星下小字，attr */
+  function star(o) {
+    var S = o.id ? QZ.STAR[o.id] : o;
+    return `<g class="st ${o.cls || ''}" transform="translate(${f1(o.x)},${f1(o.y)})" ${o.attr || ''}>` +
+      (o.hit ? `<circle class="hit" r="${o.hit}"/>` : '') +
+      (o.halo ? `<circle class="halo" r="${f1(o.halo)}"/>` : '') +
+      (o.r ? `<circle class="body" r="${o.r}"/>` : '') +
+      `<text class="g ${WXC[S.wx] || ''}">${S.s}</text>` +
+      (o.tag ? `<text class="t" y="${(o.r || 12) + 12}">${esc(o.tag)}</text>` : '') + '</g>';
+  }
+
+  /* 从 p 到 q 一支箭：sheng 绿、ke 朱、dong 灰。bend 弯多少，r0 r1 两头让开星 */
+  function link(p, q, kind, text, o) {
+    o = o || {};
+    var r0 = o.r0 == null ? 23 : o.r0, r1 = o.r1 == null ? 25 : o.r1, dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
+    if (L < r0 + r1 + 10) return '';
+    var b = o.bend || 0, m = [(p[0] + q[0]) / 2 - dy / L * b, (p[1] + q[1]) / 2 + dx / L * b];
+    function to(a, r) { var l = Math.hypot(m[0] - a[0], m[1] - a[1]) || 1; return [a[0] + (m[0] - a[0]) * r / l, a[1] + (m[1] - a[1]) * r / l]; }
+    var s = to(p, r0), e = to(q, r1), l = Math.hypot(e[0] - m[0], e[1] - m[1]) || 1, u = [(e[0] - m[0]) / l, (e[1] - m[1]) / l];
+    var h = [e[0] - u[0] * 9, e[1] - u[1] * 9], t = [.25 * s[0] + .5 * m[0] + .25 * h[0], .25 * s[1] + .5 * m[1] + .25 * h[1]];
+    return `<path class="lk ${kind}" d="M${f1(s[0])} ${f1(s[1])}Q${f1(m[0])} ${f1(m[1])} ${f1(h[0])} ${f1(h[1])}"/>` +
+      `<path class="ah ${kind}" d="M${f1(e[0])} ${f1(e[1])}L${f1(h[0] - u[1] * 4.5)} ${f1(h[1] + u[0] * 4.5)}L${f1(h[0] + u[1] * 4.5)} ${f1(h[1] - u[0] * 4.5)}Z"/>` +
+      (text ? `<text class="lt ${kind}" x="${f1(t[0])}" y="${f1(t[1])}">${text}</text>` : '');
+  }
+
+  /* 挨得太近的星沿圈让开 */
+  function spread(items, gap) {
+    var a = items.map(function (it) { return Object.assign({}, it, { pos: it.lon }); }).sort(function (x, y) { return x.pos - y.pos; });
+    for (var n = 0; n < 10; n++) for (var k = 0; k < a.length && a.length > 1; k++) {
+      var p = a[k], q = a[(k + 1) % a.length], g = mod(q.pos - p.pos, 360);
+      if (g < gap) { p.pos = mod(p.pos - (gap - g) / 2, 360); q.pos = mod(q.pos + (gap - g) / 2, 360); }
+    }
+    return a;
+  }
+
+  function svgAt(svg, ev) {
+    var r = svg.getBoundingClientRect(), v = svg.viewBox.baseVal;
+    return [v.x + (ev.clientX - r.left) / r.width * v.width, v.y + (ev.clientY - r.top) / r.height * v.height];
+  }
+  /* 拖：鼠标、手指同一套。手指按在星上时不让页面跟着滚 */
+  function draggable(el, svg, h) {
+    var on = false;
+    function end() { if (!on) return; on = false; if (h.end) h.end(); }
+    el.classList.add('drag');
+    el.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      on = true; try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      e.preventDefault(); e.stopPropagation();
+      if (h.start) h.start(svgAt(svg, e), e);
+    });
+    el.addEventListener('pointermove', function (e) { if (on) h.move(svgAt(svg, e), e); });
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  /* 点盘：认离手指最近的那颗（28 个单位以内，手机上也有 40px） */
+  function nearest(pts, p, max) {
+    var hit = null, d = max || 28;
+    pts.forEach(function (o) { var k = Math.hypot(o.x - p[0], o.y - p[1]); if (k < d) { d = k; hit = o; } });
+    return hit;
+  }
+
+  /* ================ 二、五行的话 ================
+     先是物，再是事。生、克、同、泄（主去生它）、耗（主去克它）各五样，通关五样 */
+  var GEN = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+  var KE = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+  var X_SHENG = {
+    '木火': '添一把柴，火就旺', '火土': '烧过的灰落下来，成了土', '土金': '矿埋在土里，一点点养成',
+    '金水': '石缝里渗出一线水，细，但不断', '水木': '水渗到根底，枝叶自己往上长'
+  };
+  var X_KE = {
+    '木土': '树根往土里钻，把地撑裂', '土水': '筑一道堤，水走不动，越积越浑', '水火': '水绕过来，往缝里渗，火从底下灭起',
+    '火金': '炉火舔着金，先软后化，冒一股毒烟', '金木': '斧子落在树上，断口齐整'
+  };
+  var X_TONG = {
+    '木': '两棵树争一块天，枝叶缠在一起', '火': '两堆火并到一处，火头更高', '土': '土上加土，厚了，也沉了',
+    '金': '两把刀碰在一起，响，也卷刃', '水': '两股水汇到一处，涨得快'
+  };
+  var X_XIE = {
+    '木火': '自家的柴添进去，火旺了，柴也短了', '火土': '烧得旺，落下的灰也厚，火自己先矮了', '土金': '土里长出矿来，土就松了',
+    '金水': '刃上凝了露，摸着就凉', '水木': '水都叫树吸走了，塘面低下去'
+  };
+  var X_HAO = {
+    '木土': '树根扎进土里，抓得牢，也扎得费力', '土水': '堤拦着水，水要漫，堤要补', '水火': '水火一处，拿水看着火',
+    '火金': '炉子里有金，烧着它，火也耗着', '金木': '斧子有木可砍，出活，也磨刃'
+  };
+  var X_GUAN = {
+    '木火土': '柴先烧成灰，灰落回地里，土没裂，反厚了', '火土金': '炉火先烧成了灰土，土里又养出金来',
+    '土金水': '土里养出矿，矿缝里渗出水来，水没堵死', '金水木': '斧刃上先凝了露，露水渗到根底，树又抽了枝',
+    '水木火': '水先叫树吸了去，树成了柴，火没灭'
+  };
+  /* 各宫的事：扶、克、只是动 */
+  var HOUSE = {
+    '命宫': ['自己站得住', '自己先扛着', '自己要挪一步'],
+    '财帛': ['钱有处来', '钱往外走', '钱要动一动'],
+    '兄弟': ['同辈搭手', '同辈来分', '同辈的事找上门'],
+    '田宅': ['家里添一层', '家里不安生', '家里要变一变'],
+    '男女': ['儿女、手上的作品有进展', '为儿女、作品操心', '儿女、作品的事提上来'],
+    '奴仆': ['底下人得力', '底下人拖累，杂事缠手', '手头杂事多起来'],
+    '夫妻': ['对面那个人肯帮', '跟对面那个人较劲', '两个人的事摆上桌面'],
+    '疾厄': ['身子缓过来', '身子先叫停', '身子的事提上来'],
+    '迁移': ['出门有人接', '路上绊脚', '要出门'],
+    '官禄': ['职事有人托', '职事上被人压着', '职事上有变动'],
+    '福德': ['心里宽', '心里不静', '心思活了'],
+    '相貌': ['脸上有光彩', '脸面上挂不住', '样子要改一改']
+  };
+  /* 怎么来、怎么去，看来的那颗是什么 */
+  var HOW = {
+    en: { '木': '一添就旺', '火': '忙过一场才落下来', '土': '慢，是实的', '金': '细，但不断', '水': '不声不响，自己往上长' },
+    nan: { '火': '来得急，退得也快', '水': '不声不响，慢慢渗', '木': '一点点占进来，压下去又弹回来', '金': '一刀两断，干脆', '土': '压着不动，日子一长就埋下去了' },
+    dong: { '木': '往外伸', '火': '说来就来', '土': '来得慢，去得也慢', '金': '定下来就不改', '水': '来来回回' }
+  };
+  /* 来的星与宫主：en 生它、nan 克它、bi 同类、xie 它去生、cai 它去克 */
+  function role(lordWx, wx) {
+    if (GEN[wx] === lordWx) return 'en';
+    if (KE[wx] === lordWx) return 'nan';
+    if (wx === lordWx) return 'bi';
+    return GEN[lordWx] === wx ? 'xie' : 'cai';
+  }
+  function wu(lordWx, wx) {
+    var r = role(lordWx, wx);
+    return r === 'en' ? X_SHENG[wx + lordWx] : r === 'nan' ? X_KE[wx + lordWx] : r === 'bi' ? X_TONG[wx] : r === 'xie' ? X_XIE[lordWx + wx] : X_HAO[lordWx + wx];
+  }
+  /* 「木生火」「火克金」「同是土」 */
+  function say(lordWx, wx) {
+    var r = role(lordWx, wx);
+    return r === 'en' ? wx + '生' + lordWx : r === 'nan' ? wx + '克' + lordWx : r === 'bi' ? '同是' + wx : r === 'xie' ? lordWx + '生' + wx : lordWx + '克' + wx;
+  }
+  /* 象：物一句，事一句 */
+  function xiang(lordWx, wx, house) {
+    var r = role(lordWx, wx), h = HOUSE[house] || HOUSE['命宫'], k = r === 'en' ? 'en' : r === 'nan' ? 'nan' : 'dong';
+    return wu(lordWx, wx) + '。应在' + house + '：' + h[k === 'en' ? 0 : k === 'nan' ? 1 : 2] + '，' + HOW[k][wx] + '。';
+  }
+
+  /* ================ 三、右栏 ================ */
+  function sec(name, html, cls) { return `<section class="yl-sec${cls ? ' ' + cls : ''}"><h3>${name}</h3><div>${html}</div></section>`; }
+  function head(title, rows) {
+    return `<div class="yl-head"><h2>${title}</h2>${rows && rows.length ? '<p>' + rows.map(function (r) { return `<span${r[2] ? ` title="${esc(r[2])}"` : ''}>${r[0]}${r[1] ? `<b>${r[1]}</b>` : ''}</span>`; }).join('') + '</p>' : ''}</div>`;
+  }
+  /* 原文：照录，出处点开到古籍页那一段 */
+  var SRC = {
+    gongzhu: { t: '五星起例、先看三星', href: '/guji/xing-ping-hui-hai/019/#019-002', text: '子丑宫属土，寅亥木位真。卯戌原为火，辰酉本属金。巳申寻居水，午位太阳星，巨蟹无所配，未上对太阴。' },
+    liunian: { t: '流年论', href: '/guji/xing-ping-hui-hai/053/#053-002', text: '凡流年祸福，必从当生祸福为究，止以命宫为定，方判吉凶。且如一般行限，一般流年星辰到而祸福并不同者，何也？必须先看身命限度，当生有无吉凶星守照，方可言之。' },
+    keying: { t: '流星克应论', href: '/guji/xing-ping-hui-hai/054/#054-001', text: '恩煞流星，流照命限，为祸为福，克应之期。有以日时守照而应者，如某日恩星来守限，某日煞来照命之类。有以年月日时而应类者，如木星应亥卯未寅年月日时，火星应寅午戌巳年月日时之类。' }
+  };
+  function quote(q) { return `<p class="q">${esc(q.text)}</p><p class="s"><a href="${q.href}">《星平会海 · ${esc(q.t)}》</a></p>`; }
+  function fromData(q) { return { t: q.title, href: `/guji/xing-ping-hui-hai/${q.pian}/#${q.anchor}`, text: q.text }; }
+
+  /* 本机记着的几本 */
+  function load(key) { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; } }
+  function save(key, all) { try { localStorage.setItem(key, JSON.stringify(all)); } catch (e) {} }
+
+  root.YL_UI = {
+    C: C, mod: mod, clamp: clamp, f1: f1, pad2: pad2, esc: esc,
+    pt: pt, lonAt: lonAt, arc: arc, rings: rings, star: star, link: link, spread: spread, svgAt: svgAt, draggable: draggable, nearest: nearest, WXC: WXC,
+    GEN: GEN, KE: KE, X: { sheng: X_SHENG, ke: X_KE, tong: X_TONG, xie: X_XIE, hao: X_HAO, guan: X_GUAN }, HOUSE: HOUSE, HOW: HOW,
+    role: role, wu: wu, say: say, xiang: xiang,
+    sec: sec, head: head, quote: quote, fromData: fromData, SRC: SRC, load: load, save: save
+  };
+})(this);
+
+/* =========================================================
    观象演理台 · Phase 2 模块 B「以盘盲推」（真实生辰的苏格拉底探案）
    ---------------------------------------------------------
    Stage 1 重构：

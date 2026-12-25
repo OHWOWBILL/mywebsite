@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17131F">
-<title>观象演理台 · 七政四余交互演理</title>
-<meta name="description" content="七政四余可探索式观象演理台：抬头见真实二十八宿星官夜空，低头见暗暖宣纸盘面；涵盖反事实理法沙盘、真实生辰以盘盲推与带对照组反问的以事溯盘三阶闭环。">
+<title>观象演理台 · 七政四余：拨星、断年、证事</title>
+<meta name="description" content="上面是照实历推的二十八宿夜空，下面是七政四余的盘。拖动一颗星，看通关、顺逆伏留、晨见夕伏怎么变；换上自己的生辰，一年一年定宫主、辨恩难、看应在哪月。">
 <!-- seo:begin 由 scripts/seo/tool-meta.js 生成，勿手改 -->
 <link rel="canonical" href="https://ohwowbill.com/yanli/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="潜蛟阁" />
-<meta property="og:title" content="观象演理台 · 七政四余交互演理" />
-<meta property="og:description" content="七政四余可探索式观象演理台：抬头见真实二十八宿星官夜空，低头见暗暖宣纸盘面；涵盖反事实理法沙盘、真实生辰以盘盲推与带对照组反问的以事溯盘三阶闭环。" />
+<meta property="og:title" content="观象演理台 · 七政四余：拨星、断年、证事" />
+<meta property="og:description" content="上面是照实历推的二十八宿夜空，下面是七政四余的盘。拖动一颗星，看通关、顺逆伏留、晨见夕伏怎么变；换上自己的生辰，一年一年定宫主、辨恩难、看应在哪月。" />
 <meta property="og:url" content="https://ohwowbill.com/yanli/" />
 <meta property="og:image" content="https://ohwowbill.com/img/og-card.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -20,111 +20,80 @@
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
 <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/qizheng/qz-perspective.css?v=1">
-<link rel="stylesheet" href="/yanli/yanli.css?v=6">
+<link rel="stylesheet" href="/yanli/yanli.css?v=7">
 </head>
 <body>
 
-<div class="yl-shell" id="ylShell">
-  <!-- 上半视口：真实二十八宿与星官连线的暗夜天幕 -->
-  <section class="yl-sky" id="skyPane" aria-label="天幕穹顶">
-    <canvas id="skyCanvas" aria-label="实时二十八宿与星官夜空"></canvas>
+<!-- 上半：真实二十八宿的夜空。顶栏压在它上面，两样一起贴住页顶，往下翻时天还在 -->
+<section class="yl-sky" id="skyPane" aria-label="天幕">
+  <canvas id="skyCanvas" aria-label="二十八宿夜空"></canvas>
+  <svg class="yl-tether" id="tetherSky" aria-hidden="true"></svg>
 
-    <header class="yl-topbar">
-      <div class="yl-brand">
-        <a class="yl-back" id="backLink" href="/qizheng/">← 七政排盘</a>
-        <h1 class="yl-title">观象演理台<small>七政四余</small></h1>
-      </div>
+  <header class="yl-top">
+    <a class="yl-back" id="backLink" href="/qizheng/">← 七政</a>
+    <h1 class="yl-name">观象演理台</h1>
+    <nav class="yl-tabs" aria-label="三个阶段">
+      <button type="button" class="on" data-phase="sandbox" aria-current="page">拨星</button>
+      <button type="button" data-phase="blind">断年</button>
+      <button type="button" data-phase="retro">证事</button>
+    </nav>
+    <div class="yl-acts">
+      <button type="button" id="skyToggle" aria-pressed="true">收天幕</button>
+      <a id="scrollModeLink" href="/guji/xing-ping-hui-hai/056/">读原文</a>
+      <button type="button" id="nvToggle" aria-pressed="false" title="整页转成暗红，夜里看星不伤眼">夜视</button>
+    </div>
+  </header>
 
-      <nav class="yl-phases" id="phaseNavDesktop" aria-label="三阶演理">
-        <button type="button" class="yl-phase-btn on" data-phase="sandbox" aria-current="page">一 · 反事实沙盘</button>
-        <button type="button" class="yl-phase-btn" data-phase="blind">二 · 以盘盲推</button>
-        <button type="button" class="yl-phase-btn" data-phase="retro">三 · 以事溯盘</button>
-      </nav>
+  <div class="yl-cap" id="skyCaption" aria-live="polite"></div>
+  <div class="yl-split" id="splitHandle" role="separator" aria-orientation="horizontal" aria-label="天幕高低，上下拖" title="上下拖，改天幕高低；双击复原" tabindex="0"></div>
+</section>
 
-      <div class="yl-top-actions">
-        <button type="button" class="yl-nv-btn" id="skyToggle" aria-pressed="true" title="收起或展开上方天幕穹顶，让出更多推演空间">收起天幕</button>
-        <a class="yl-back" id="scrollModeLink" href="/guji/xing-ping-hui-hai/023/" title="切回古籍精读展卷模式">展卷模式</a>
-        <button type="button" class="yl-nv-btn" id="nvToggle" aria-pressed="false" title="切换暗红夜视微调态（保护暗适应视力）">
-          <span class="yl-nv-dot" aria-hidden="true"></span>暗红夜视
-        </button>
-      </div>
-    </header>
-
-    <div class="yl-sky-caption" id="skyCaption" aria-live="polite"></div>
-  </section>
-
-  <!-- 拖拽分栏手柄：想观星时压低案头，想推演时拉高草纸 -->
-  <div class="yl-splitter" id="splitHandle" role="separator" aria-orientation="horizontal" aria-label="拖拽调节天幕与案头比例" tabindex="0">
-    <span class="yl-grip"><span>观星</span><span class="yl-grip-bars" aria-hidden="true"></span><span>推演</span></span>
-  </div>
-
-  <!-- 下半视口：暗暖宣纸 / 竹简案头 -->
-  <main class="yl-paper" id="paperPane">
-    <div class="yl-paper-inner">
-      <!-- 窄屏三阶切换条（桌面端隐藏，复用顶栏） -->
-      <nav class="yl-mobile-phases" id="phaseNavMobile" aria-label="三阶演理">
-        <button type="button" class="yl-mphase-btn on" data-phase="sandbox">一 · 反事实沙盘</button>
-        <button type="button" class="yl-mphase-btn" data-phase="blind">二 · 以盘盲推</button>
-        <button type="button" class="yl-mphase-btn" data-phase="retro">三 · 以事溯盘</button>
-      </nav>
-
-      <!-- Phase 1 卷首实验切换条 -->
-      <div class="yl-exp-bar" id="expBar">
-        <div class="yl-exp-tabs" id="expTabs" role="tablist" aria-label="反事实实验">
-          <button type="button" role="tab" class="yl-exp-tab on" data-exp="tongguan" aria-selected="true">
-            <span class="yl-exp-num">壹</span>通关与贪生忘克
-          </button>
-          <button type="button" role="tab" class="yl-exp-tab" data-exp="chandu" aria-selected="false">
-            <span class="yl-exp-num">贰</span>顺逆伏留与缠度
-          </button>
-          <button type="button" role="tab" class="yl-exp-tab" data-exp="chenxi" aria-selected="false">
-            <span class="yl-exp-num">叁</span>晨见夕伏与灼烧
-          </button>
-        </div>
-        <span class="yl-mode-stamp" id="modeStamp">反事实沙盘态</span>
-      </div>
-
-      <!-- Phase 2 & Phase 3 共用：克制可折叠的真实生辰卷首栏 -->
-      <section class="yl-birth-bar" id="birthStrip" aria-label="真实生辰" hidden>
-        <div class="yl-birth-summary" id="birthSummary"></div>
-        <form class="yl-birth-form" id="birthForm" hidden>
-          <div class="yl-birth-fields">
-            <label class="yl-field"><span>出生时刻</span><input type="datetime-local" id="ylBirthWhen" min="1920-01-01T00:00" max="2020-12-31T23:59" required></label>
-            <label class="yl-field"><span>出生地</span><select id="ylBirthCity"></select></label>
-            <label class="yl-field"><span>罗计口径</span>
-              <select id="ylBirthLuoji">
-                <option value="qing">罗睺升交 · 计都降交</option>
-                <option value="ming">罗睺降交 · 计都升交</option>
-              </select>
-            </label>
-            <label class="yl-field yl-field-chk"><input type="checkbox" id="ylBirthDst"><span>夏令时</span></label>
-          </div>
-          <div class="yl-birth-actions">
-            <button type="submit" class="yl-chip on">按此生辰起盘</button>
-            <button type="button" class="yl-chip" data-sample="0">载入示例甲（1994·北京）</button>
-            <button type="button" class="yl-chip" data-sample="1">载入示例乙（1990·上海）</button>
-            <button type="button" class="yl-chip" id="ylBirthCancel">收起</button>
-          </div>
-          <p class="yl-birth-fine">全部星历与十年扫描均在本机浏览器完成，生辰与复盘笔记绝不上传。</p>
-        </form>
-      </section>
-
-      <div class="yl-workspace">
-        <!-- 左侧：宣纸盘面 / 日晷仪器 -->
-        <div class="yl-stage-col">
-          <div class="yl-svg-wrap" id="paperStage"></div>
-          <div class="yl-controls" id="paperControls"></div>
-        </div>
-
-        <!-- 右侧：力学理法与古籍题跋 -->
-        <aside class="yl-note-col" id="paperNote" aria-live="polite"></aside>
+<!-- 下半：盘在左，理、象、原文在右 -->
+<main class="yl-paper" id="paperPane">
+  <div class="yl-in">
+    <div class="yl-exps" id="expBar">
+      <div id="expTabs" role="tablist" aria-label="拨星三题">
+        <button type="button" role="tab" class="yl-exp-tab on" data-exp="tongguan" aria-selected="true">通关与贪生忘克</button>
+        <button type="button" role="tab" class="yl-exp-tab" data-exp="chandu" aria-selected="false">顺逆伏留</button>
+        <button type="button" role="tab" class="yl-exp-tab" data-exp="chenxi" aria-selected="false">晨见夕伏</button>
       </div>
     </div>
-  </main>
-</div>
 
-<!-- 跨视口「天人连线」微光引线覆层 -->
-<svg id="tetherOverlay" aria-hidden="true"></svg>
+    <!-- 断年、证事共用的生辰：平时只一句，点「换生辰」才出输入 -->
+    <section class="yl-birth" id="birthStrip" aria-label="生辰" hidden>
+      <div class="yl-birth-line" id="birthSummary"></div>
+      <form class="yl-birth-form" id="birthForm" hidden>
+        <div class="yl-row">
+          <input type="datetime-local" id="ylBirthWhen" aria-label="出生时刻" min="1920-01-01T00:00" max="2020-12-31T23:59" required>
+          <select id="ylBirthCity" aria-label="出生地"></select>
+          <select id="ylBirthLuoji" aria-label="罗计" title="罗睺、计都哪个算升交点">
+            <option value="qing">罗升计降</option>
+            <option value="ming">罗降计升</option>
+          </select>
+          <label class="yl-chk"><input type="checkbox" id="ylBirthDst"><span>夏令时</span></label>
+        </div>
+        <div class="yl-row">
+          <button type="submit" class="yl-btn primary">起盘</button>
+          <button type="button" class="yl-btn" data-sample="0">示例甲</button>
+          <button type="button" class="yl-btn" data-sample="1">示例乙</button>
+          <button type="button" class="yl-btn ghost" id="ylBirthCancel">收起</button>
+          <small>只在这台设备上算，不上传</small>
+        </div>
+      </form>
+    </section>
+
+    <div class="yl-ws">
+      <div class="yl-stage" id="paperStage"></div>
+      <div class="yl-side">
+        <div class="yl-ctrl" id="paperControls"></div>
+        <div class="yl-note" id="paperNote" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- 盘上那颗星与天上那颗星之间的牵线：天幕里一段，这里一段，压在字的底下 -->
+<svg class="yl-tether" id="tetherOverlay" aria-hidden="true"></svg>
 
 <script src="/xingpan/xingpan.js?v=4"></script>
 <script src="/qizheng/qizheng.js?v=4"></script>
@@ -137,9 +106,9 @@
 <script src="/yanli/chandu-data.js?v=1"></script>
 <script src="/yanli/qizheng-logic.js?v=2"></script>
 <script src="/yanli/natal-engine.js?v=5"></script>
-<script src="/yanli/sky-dome.js?v=3"></script>
-<script src="/yanli/blind-probe.js?v=5"></script>
-<script src="/yanli/retrospect.js?v=5"></script>
-<script src="/yanli/sandbox.js?v=6"></script>
+<script src="/yanli/sky-dome.js?v=4"></script>
+<script src="/yanli/blind-probe.js?v=6"></script>
+<script src="/yanli/retrospect.js?v=6"></script>
+<script src="/yanli/sandbox.js?v=7"></script>
 </body>
 </html>

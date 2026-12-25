@@ -306,7 +306,7 @@
           ctx.arc(juPt[0], juPt[1], 6.5 + Math.sin(timeSec * 2.4) * 1.1, 0, Math.PI * 2);
           ctx.stroke();
         }
-        ctx.font = (isMain ? '600 13px ' : '400 11px ') + '"Noto Serif SC", "Songti SC", serif';
+        ctx.font = (isMain ? '600 14px ' : '400 12px ') + '"Noto Serif SC", "Songti SC", serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = isMain
           ? (nv ? 'rgba(244,178,162,0.96)' : 'rgba(236,204,136,0.96)')
@@ -556,7 +556,7 @@
         { az: 0, n: '北' }, { az: 45, n: '东北' }, { az: 90, n: '东' }, { az: 135, n: '东南' },
         { az: 180, n: '南' }, { az: 225, n: '西南' }, { az: 270, n: '西' }, { az: 315, n: '西北' }
       ];
-      ctx.font = '500 11px "Noto Serif SC", serif';
+      ctx.font = '400 12px "Noto Serif SC", "Songti SC", serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = nv ? 'rgba(204, 114, 100, 0.68)' : 'rgba(169, 148, 224, 0.72)';
       var self = this;
