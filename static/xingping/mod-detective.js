@@ -38,7 +38,7 @@
         }).replace('xp-disc', 'xp-disc dt-disc');
       }
       return U.pillars(o.pillars.map(function (g, i) { return { hd: HD[i], gz: g, isDay: i === 2 }; }), { day: o.pillars[2][0], lab: false, rows: { ss: S.aid.ss, cg: S.aid.cg } }) +
-        (S.aid.rel ? '<p class="rel">' + (rels(o.pillars).join('　') || '无冲无合') + '</p>' : '');
+        (S.aid.rel ? '<p class="rel">' + (rels(o.pillars).map(function (t) { return '<span>' + t + '</span>'; }).join(' ') || '无冲无合') + '</p>' : '');
     }
 
     function pick(c) {
