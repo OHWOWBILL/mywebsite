@@ -193,22 +193,22 @@
 #sMiss { text-align: left; }
 #sMiss.bad { color: var(--zhu); }
 @media (max-width: 860px) {
-  .it-v button { min-height: 32px; }
-  .it-f button, .pg-add, .fc-f button, .pg-top .lk, .pg-m .lk, .pg-s { min-height: 32px; }
+  .it-v button { min-height: 40px; }
+  .it-f button, .pg-add, .fc-f button, .pg-top .lk, .pg-m .lk, .pg-s { min-height: 40px; }
   .pg-top { gap: 4px 8px; }
-  .pg-top .sg button { min-height: 32px; padding: 0 8px; }
-  .x { min-width: 32px; min-height: 32px; }
+  .pg-top .sg button { padding: 0 8px; }
+  .x { min-width: 40px; min-height: 40px; }
   .tc-form .two { grid-template-columns: 1fr; }
   .tc-form input:not([type=checkbox]):not([type=radio]), .tc-form textarea, .tc-form select, .tc-form .ef-at input[type=text], .tc-form .ef-at select, .tc-form .cap, .tc-form .sp-h select, .tc-form .sp-h input, .it-fb textarea, .it-fb input { font-size: 16px; }      /* 小于 16px 时 iOS 会自己放大页面 */
   #dForm .sp-h input { flex: 1 1 calc(100% - 80px); }
   #dForm .sp-h > :not(b, input) { order: 1; }
   #dForm .sp-h .x { order: 0; }
-  .sg label, .sg button { min-height: 36px; }
-  .tg label, .tg button, .fc-d button { min-height: 36px; }
+  .sg label, .sg button { min-height: 40px; }
+  .tg label, .tg button, .fc-d button { min-height: 40px; }
   /* 簿记的头：头一行名字与两个「＋」，第二行四样文字按钮，不再往下折 */
   .mb { padding: 8px 12px 12px; }
   .mb-h { flex-wrap: wrap; }
-  .mb-h .fb-btn { min-height: 36px; padding: 0 10px; }
+  .mb-h .fb-btn { min-height: 40px; padding: 0 10px; }
   .mb-as { display: flex; flex: 1 0 100%; margin: 2px -8px 0; }
   .mb-as .fb-btn.ghost { padding: 0 8px; }
   .mb-as [data-shut] { margin-left: auto; }

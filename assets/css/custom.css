@@ -744,6 +744,8 @@ html.qj-kai:not(.qj-yu) .qj-pan-skip { opacity: 1; visibility: visible; pointer-
   .qj-item { padding-left: .9rem; }
   .qj-brand { gap: .45rem; }
   .qj-brand-mark { height: 2rem; }
+  .qj-brand { position: relative; }
+  .qj-brand::after { content: ""; position: absolute; inset: -4px 0; }
   .qj-brand-lat, .qj-brand-zh { font-size: .95rem; }
 }
 
@@ -985,7 +987,7 @@ main > header h1 {
 .qj-end a { color: var(--ge-zi); text-decoration: none; }
 .qj-end a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.qj-404 a { display: inline-block; margin-top: 1.2rem; color: var(--ge-zi); text-underline-offset: 3px; }
+.qj-404 a { display: inline-block; margin-top: .8rem; padding: .4rem 0; color: var(--ge-zi); text-underline-offset: 3px; }
 
 /* 宽表格（工具页、医案）在窄屏上横滑，不撑破版面 */
 .prose table {

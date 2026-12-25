@@ -19,7 +19,7 @@
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/fabao/fabao.css?v=13">
+  <link rel="stylesheet" href="/fabao/fabao.css?v=14">
   <style>
 /* 流年 · 九宫、方位、生肖、节令（外框、一叶盘的版面见 /fabao/fabao.css） */
 .s1 { color: var(--wx-shui); } .s2, .s8 { color: var(--wx-tu); } .s3, .s4 { color: var(--wx-mu); } .s5 { color: var(--zhu); } .s6, .s7 { color: var(--wx-jin); } .s9 { color: #E8A2C9; }
@@ -106,6 +106,7 @@
 .fest { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .fest a { display: inline-flex; align-items: baseline; gap: 4px; line-height: 28px; font-family: var(--font-title); font-size: 14px; color: var(--fg-2); text-decoration: none; white-space: nowrap; }
 .fest a:hover { color: var(--zi-2); }
+@media (max-width: 860px) { .fest a { line-height: 40px; } }
 .fest a span { min-width: 30px; font-size: 12px; color: var(--faint); }
 .fest .k { color: var(--lv); }
 
@@ -202,7 +203,7 @@
   </div>
 </main>
 
-<script src="/fabao/fabao.js?v=33"></script>
+<script src="/fabao/fabao.js?v=34"></script>
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/fabao/kyureki.js?v=1"></script>

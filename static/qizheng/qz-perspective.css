@@ -134,7 +134,6 @@
 }
 @media (max-width: 860px) {
   .qzl-years { margin: 0 -12px; }
-  .qzl-topic button { min-height: 36px; }
   .qzl-w { grid-template-columns: 88px minmax(0, 1fr); }
   .qzl-src { padding-left: 0; }
   .qzl-sha button { min-height: 40px; }

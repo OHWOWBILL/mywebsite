@@ -303,7 +303,7 @@
     if (bookP) return bookP;
     if (!lsGet('lock_key_mingbu')) return Promise.resolve(null);
     const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = '/tongcan/pan.css?v=6';
+    css.rel = 'stylesheet'; css.href = '/tongcan/pan.css?v=7';
     document.head.appendChild(css);
     const need = (has, src) => has ? Promise.resolve() : loadScript(src);
     bookP = Promise.all([need(window.QM_JIEQI, '/qimen/jieqi.js?v=1'), need(window.QJ_LUNAR, '/fabao/lunar.js?v=1')])
