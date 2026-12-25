@@ -185,8 +185,8 @@
 
 <script src="/meihua/data/hexagrams.js"></script>
 <script src="/meihua/data/yao.js"></script>
-<script src="/dayan/dayan.js?v=1"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/dayan/dayan.js?v=2"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -366,7 +366,7 @@ function show(r) {
   history.replaceState(null, '', u.pathname + u.search.replace(/%3A/g, ':'));
 }
 const ask = () => $('askIn').value.trim();
-const txt = () => DY.text(res, { ask: ask(), when: castAt ? F.fmt(castAt) : '' });
+const txt = () => DY.text(res, { ask: ask(), when: castAt ? F.stamp(castAt) : '' });
 $('copyBtn').onclick = () => { if (res) F.copy(txt(), '卦已复制'); };
 $('aiBtn').onclick = () => { if (res) F.askAI('大衍筮法', txt(), DY.RULES.map(r => `· ${r[0]}：${r[1]}`).join('\n')); };
 $('linkBtn').onclick = () => { if (res) F.copy(location.href, '此卦链接已复制'); };

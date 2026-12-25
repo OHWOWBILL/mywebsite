@@ -273,7 +273,7 @@
   </div>
 </main>
 
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/fabao/kyureki.js?v=1"></script>
@@ -408,7 +408,7 @@
   }
   function dayText(r) {
     const hrs = TS.hours(r).filter(h => h.huang).map(h => h.name).join('、'), H = r.hou;
-    return [`${r.y}年${r.m}月${r.d}日 ${r.week} · 农历${r.lunarText}`,
+    return [`黄历 · ${r.key} ${r.week} 农历${r.lunarText}`,
       `${r.year.name}年 ${r.month.name}月 ${r.gz.name}日（${r.nayin}）`,
       `${r.jianchu}日 · 值神${r.shen}（${r.huang ? '黄道' : '黑道'}） · 冲${r.chong.sx}（${r.chong.gz}）煞${r.chong.sha}`,
       `宜：${r.yi.join('、') || '无'}`, `忌：${r.ji.join('、') || '无'}${r.notes.length ? '（' + r.notes.map(n => n.n).join('、') + '）' : ''}`,

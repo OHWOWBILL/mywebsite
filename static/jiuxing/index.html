@@ -189,7 +189,7 @@
 <script src="/fabao/tongshu.js?v=3"></script>
 <script src="/kanyu/kanyu.js?v=2"></script>
 <script src="/jiuxing/jiuxing.js?v=1"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -426,10 +426,10 @@ const monLab = F.stepper($('step'), step), yearLab = F.stepper($('yStep'), dir =
 /* ================ 复制 · 问 AI ================ */
 function summaryText() {
   const { W, N, info, Lt } = cur, out = [];
-  out.push('九星气学' + (N ? ` · ${W.k === 'other' ? '' : W.name + '，'}${W.when.replace('T', ' ')} 生` : ' · 未填生日（只看人人皆忌的方位）'));
+  out.push(F.headline('九星气学', ...(N ? [W.k !== 'other' && W.name, W.when.replace('T', ' ')] : [`${ymd(target)} 周${'日一二三四五六'[new Date(target.y, target.m - 1, target.d).getDay()]}`])));
   if (N) out.push(`本命星 ${S[N.honmei].full}（${S[N.honmei].wx}）· 月命星 ${S[N.getsumei].full}（${S[N.getsumei].wx}）· ${N.gz}年${N.month}生`);
   const ms = JX.span(info.month.from, info.month.to);
-  out.push(`所看日期 ${ymd(target)}：${info.year.gz}年（${S[info.year.center].n}入中）· ${info.month.name}（${S[info.month.center].n}入中${ms ? '，' + ms.text : ''}）`);
+  out.push(`${N ? `所看日期 ${ymd(target)}：` : ''}${info.year.gz}年（${S[info.year.center].n}入中）· ${info.month.name}（${S[info.month.center].n}入中${ms ? '，' + ms.text : ''}）`);
   out.push('');
   [Lt.month, Lt.year, Lt.move].forEach(x => out.push(JX.lineText(x)));
   if (N) {

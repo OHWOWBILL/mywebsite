@@ -304,7 +304,7 @@
 <script src="/ziwei/ziwei.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=3"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -939,13 +939,13 @@ $('libSel').onchange = () => {
 // 盘面文字：「复制」与「问 AI」共用
 function chartText() {
   const I = C.info, L = [];
-  L.push(`紫微斗数 · ${C.name || '命盘'} · ${I.yinyang}`);
-  L.push(`公历 ${C.form.raw ? toLocalInput(C.form.raw).replace('T', ' ') : I.solar}${C.form.sun ? `（真太阳时 ${pad(C.form.clock.getHours())}:${pad(C.form.clock.getMinutes())}）` : ''} · 农历 ${I.lunar}`);
-  L.push(`四柱 ${I.gz.join(' ')} · ${I.ju} · 命主${I.soul} 身主${I.body}`);
+  L.push(Fabao.headline('紫微斗数', C.name, /男/.test(I.yinyang) ? '乾造' : '坤造', C.form.raw ? toLocalInput(C.form.raw).replace('T', ' ') : I.solar.split('-').map(x => x.padStart(2, '0')).join('-')));
+  L.push(Fabao.headline(C.form.sun && `真太阳时 ${pad(C.form.clock.getHours())}:${pad(C.form.clock.getMinutes())}`, `农历 ${I.lunar}`, '四柱 ' + I.gz.join(' ')));
+  L.push(`${I.yinyang} · ${I.ju} · 命主${I.soul} 身主${I.body}`);
   for (let k = 0; k < 12; k++) {
     const br = (C.ming - k + 12) % 12, p = C.palaces[br];
     const st = list => list.map(s => s.name + (s.bright || '') + (s.hua ? '化' + s.hua : '') + (s.self ? '(自化' + s.self + ')' : '')).join(' ');
-    L.push(`${p.name}${p.body ? '(身)' : ''} ${p.gan}${p.zhi} ${p.dx[0]}-${p.dx[1]}｜${st(p.major) || '空宫'}｜${st(p.minor)}`);
+    L.push(`${p.name}${p.body ? '(身)' : ''} ${p.gan}${p.zhi} ${p.dx[0]}-${p.dx[1]}｜${[st(p.major) || '空宫', st(p.minor)].filter(Boolean).join('｜')}`);
   }
   return L.join('\n');
 }

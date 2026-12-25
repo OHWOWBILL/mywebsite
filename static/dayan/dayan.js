@@ -70,8 +70,7 @@
 
   function text(r, extra) {
     extra = extra || {};
-    var lines = ['大衍筮法（揲蓍）'];
-    if (extra.when) lines.push('起卦：' + extra.when);
+    var lines = ['大衍筮法' + (extra.when ? ' · ' + extra.when : '')];
     if (extra.ask) lines.push('所问：' + extra.ask);
     lines.push('六爻（初→上）：' + r.vals.map(function (v, i) { return POS[i] + ' ' + v + V_NAME[v]; }).join('，'));
     lines.push('本卦：' + (r.ben ? r.ben.name : '—') + (r.zhi ? '　之卦：' + r.zhi.name : '') + (r.bian.length ? '　变爻：' + r.bian.map(function (i) { return POS[i]; }).join('、') : '　无变爻'));

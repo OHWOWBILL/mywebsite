@@ -398,7 +398,7 @@
   // 一段纯文字（复制、问 AI 用）
   function text(c) {
     var M = c.M, L = [];
-    L.push('太乙神数 · ' + KIND[c.kind] + (c.date ? ' · ' + fmtT(+c.date) : ''));
+    L.push('太乙神数' + (c.date ? ' · ' + fmtT(+c.date) + ' 周' + '日一二三四五六'[new Date(+c.date).getDay()] : '') + ' · ' + KIND[c.kind]);
     if (M) L.push('四柱：' + M.pillars.join(' '));
     L.push(KIND_JI[c.kind] + ' ' + fmtN(c.ji) + '（依《太乙金镜式经》）· 第' + cnNum(c.jiNo) + '纪 ' + c.yuan + '元 · ' + (c.yin ? '阴遁' : '阳遁') + cnNum(c.k) + '局');
     L.push('太乙在' + gongName(c.T) + '（' + GONG[c.T].dir + '），入宫第' + cnNum(c.ruGong) + KIND_UNIT[c.kind] + '（' + c.li + '）' + (c.jue ? '，' + c.jue : '') + '；' + (c.help === '主' ? '地内助主' : '天外助客'));

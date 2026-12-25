@@ -517,6 +517,15 @@
   const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
+  // —— 复制出去的头一行：「术名 · 时刻」，命部是「术名 · 名 · 乾造 · 生时」；没有的一段不写 ——
+  const headline = (...parts) => parts.filter(Boolean).join(' · ');
+  // 2026-12-25 12:52 周五 农历冬月十七（页面引了农历月表 /fabao/lunar.js 才带农历）
+  function stamp(d) {
+    const N = window.QJ_LUNAR, L = N && N.toLunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    return `${fmt(d)} 周${'日一二三四五六'[d.getDay()]}${L ? ' 农历' + N.text(L) : ''}`;
+  }
+  const geo = (lat, lon) => `${lat < 0 ? '南' : '北'}纬${Math.abs(lat)} ${lon < 0 ? '西' : '东'}经${Math.abs(lon)}`;
+
   // 网址带 ?t=2024-09-11T12:00 时，开页就排那一刻（文章的发文日卦印从这里链进来）
   function linkedTime() {
     try {
@@ -878,7 +887,7 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
   }
 
   window.Fabao = {
-    GAN, ZHI, dayHour, toLocalInput, fmt, bindWhen, keepWhen, linkedTime, stepper, sum, openFold, unlocked, toast, copy, askAI, FAMILIES, TOOLS,
+    GAN, ZHI, dayHour, toLocalInput, fmt, headline, stamp, geo, bindWhen, keepWhen, linkedTime, stepper, sum, openFold, unlocked, toast, copy, askAI, FAMILIES, TOOLS,
     loadScript, share, qr, shake, gloss: () => { gloDirty.add(document.body); glossFlush(); },
     birth: { save: saveBirth, replace: replaceBirth, load: loadBirth, page: pageBirth, query: birthQuery, minusHour, yearOf: birthYearOf },
     book, focus,

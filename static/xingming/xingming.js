@@ -446,14 +446,14 @@
   }
   function toText(R, cands) {
     var out = [];
-    out.push('姓名：' + R.tname + (R.tname !== R.name ? '（' + R.name + '）' : '') + ' · ' + R.kind);
+    out.push('姓名 · ' + R.tname + (R.tname !== R.name ? '（' + R.name + '）' : '') + ' · ' + R.kind);
     out.push('康熙笔画：' + charLine(R));
     if (R.ok) {
       out.push('');
       GE.forEach(function (g) { var x = R.ge[g.k]; out.push(x.name + '（' + x.role + '）' + x.n + (x.num !== x.n ? '→' + x.num : '') + '，' + x.wx + '，' + x.lv + '：' + x.text + '　[' + x.formula + ']'); });
       out.push('三才：' + R.sancai.key + '，' + R.sancai.lv + '。' + R.sancai.up + '；' + R.sancai.down + '。');
       out.push('');
-      out.push('总评：' + R.say.head + '——' + R.say.tail + '（参考分 ' + R.score + '）');
+      out.push('总评：' + R.say.head + '。' + R.say.tail + '（参考分 ' + R.score + '）');
       R.say.lines.forEach(function (l) { out.push(l[0] + '：' + l[1]); });
     }
     var ok = (cands || []).filter(function (c) { return c.ok; });

@@ -125,15 +125,17 @@
   function text(D, L, extra) {
     extra = extra || {};
     var g = D.scale ? L.g : '倾向' + L.t + '（本站据诗意所标，原签不标等级）';
-    var out = ['灵签 · ' + D.name + ' ' + label(D, L.n) + (L.gz ? '（' + L.gz + '）' : '') + ' · ' + g];
+    var no = D.name + ' ' + label(D, L.n) + (L.gz ? '（' + L.gz + '）' : '') + ' · ' + g;
+    var out = extra.when ? ['灵签 · ' + extra.when] : ['灵签 · ' + no];
+    if (extra.q) out.push('所问：' + extra.q);
+    if (extra.when) out.push(no);
     if (L.s) out.push('典故：' + L.s);
     if (L.st && L.st.length) out.push('典故：' + L.st.join('；'));
     out.push('签诗：' + L.p.join('，') + '。');
     if (L.gua) out.push('卦象：' + L.gua + (L.el ? ' · ' + L.el : ''));
     if (L.it && L.it.length) out.push('断语（原签）：' + L.it.map(function (x) { return x[0] + ' ' + x[1]; }).join('；'));
     out.push('白话（本站解）：' + L.j);
-    if (extra.q) out.push('所问：' + extra.q);
-    var meta = [extra.when, extra.how, extra.ok].filter(Boolean).join(' · ');
+    var meta = [extra.how, extra.ok].filter(Boolean).join(' · ');
     if (meta) out.push('求签：' + meta);
     return out.join('\n');
   }

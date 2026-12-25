@@ -190,7 +190,7 @@ eq(T.Q.filter(q => !/吗？(（限[男女]性回答）)?$/.test(q.t) || /[()?,]/
 
 /* —— 十二、复制文字 —— */
 const txt = T.summary({ v: vMix, ans: make(1, { C1: 5, C2: 5, C3: 5, C6: 5, C7: 5, B2: 4, B3: 4, B4: 4, B6: 3, B8: 3, E1: 3, E2: 3, E3: 3, E4: 3, E5: 3 }), sex: 'f', date: '2026-11-04' });
-eq([txt.includes('结论：主体质：阳虚质。'), txt.includes('九型转化分：平和 75（否）｜气虚 41（是）｜阳虚 71（是）'), txt.includes('（8 条）'), txt.includes('您手脚发凉吗？——总是')], [true, true, true, true], '复制文字含结论、九型分数与答「经常」「总是」的条目');
+eq([txt.includes('结论：主体质：阳虚质。'), txt.includes('九型转化分：平和 75（否）｜气虚 41（是）｜阳虚 71（是）'), txt.includes('（8 条）'), txt.includes('您手脚发凉吗？（总是）')], [true, true, true, true], '复制文字含结论、九型分数与答「经常」「总是」的条目');
 
 console.log(bad ? `\n${bad} 项不合，${ok} 项相合` : `\n全部相合（${ok} 项）`);
 process.exit(bad ? 1 : 0);

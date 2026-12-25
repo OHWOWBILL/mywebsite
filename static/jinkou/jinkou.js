@@ -156,8 +156,7 @@
     extra = extra || {};
     var W = c.wei, pad = function (n) { return String(n).padStart(2, '0'); }, d = c.date;
     var lines = [];
-    lines.push('大六壬金口诀');
-    if (d) lines.push('起课：' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()));
+    lines.push('金口诀' + (d ? ' · ' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 周' + '日一二三四五六'[d.getDay()] + (c.lunarText ? ' 农历' + c.lunarText : '') : ''));
     if (c.pillars) lines.push('四柱：' + c.pillars.map(function (p) { return p ? p.name : '—'; }).join(' '));
     lines.push(ZHI[c.jiang] + '将（' + c.jiangName + '）加' + ZHI[c.hour] + '时；地分 ' + ZHI[c.difen] + '（' + FANG[c.difen] + '）' + (c.difenAuto ? '，以占时为地分' : ''));
     lines.push((c.gui.day ? '昼' : '夜') + '贵' + ZHI[c.gui.zhi] + '，地盘' + (c.gui.shun ? '顺' : '逆') + '布；旬空 ' + c.xun.kong.map(function (z) { return ZHI[z]; }).join(''));

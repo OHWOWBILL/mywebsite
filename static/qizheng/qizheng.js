@@ -155,7 +155,8 @@
   function text(C, extra) {
     var L = [];
     var gz = function (z) { return ZHI[z] + '宫' + CI[z]; };
-    L.push('七政四余（果老星宗）');
+    var t = extra && extra.title != null ? extra.title : '七政四余';
+    if (t) L.push(t);
     if (extra && extra.head) L.push(extra.head);
     L.push('命宫：' + gz(C.ming.zhi) + '，命度' + xiuText(C.ming.xiu, C.ming.xdeg) + '（' + dm(C.ming.xdeg) + '）；命主' + STAR[C.mingZhu].n + '，度主' + STAR[C.duZhu].n);
     L.push('身宫：' + gz(C.shen.zhi) + '，身主' + STAR[C.shenZhu].n + '；' + (C.day ? '昼生' : '夜生'));
