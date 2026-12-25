@@ -10,12 +10,14 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..', '..'), STATIC = path.join(ROOT, 'static'), SW = path.join(STATIC, 'sw.js');
 const EXTRA = [
   '/tools/', '/fabao/wenti.js', '/fabao/app.webmanifest', '/xingpan/glyph.woff2?v=1',
-  '/fabao/share.js?v=3', '/fabao/backup.js?v=1', '/fabao/cidian.js?v=1', '/fabao/vendor/qrcode.js?v=1.4.4',
+  '/fabao/share.js?v=3', '/fabao/backup.js?v=2', '/fabao/cidian.js?v=1', '/fabao/vendor/qrcode.js?v=1.4.4',
   '/android-chrome-192x192.png', '/android-chrome-512x512.png', '/apple-touch-icon.png', '/favicon-32x32.png'
 ];
 const fileOf = u => { const p = u.split('?')[0]; return path.join(STATIC, p.endsWith('/') ? p + 'index.html' : p); };
 const local = s => s && !/^(https?:)?\/\//.test(s) && !/^(data|mailto|javascript):/.test(s) && !s.startsWith('#');
 
+// 不收录、外框里也没有登记的页（noindex），不写进清单：清单人人能看
+const shell = fs.readFileSync(path.join(STATIC, 'fabao', 'fabao.js'), 'utf8');
 const pre = new Set(EXTRA), pages = [];
 for (const d of fs.readdirSync(STATIC, { withFileTypes: true })) {
   if (!d.isDirectory() || d.name === 'img') continue;
@@ -23,6 +25,7 @@ for (const d of fs.readdirSync(STATIC, { withFileTypes: true })) {
   if (!fs.existsSync(f)) continue;
   const html = fs.readFileSync(f, 'utf8');
   if (!html.includes('/fabao/fabao.js')) continue;
+  if (/<meta name="robots"[^>]*noindex/.test(html) && !shell.includes("'/" + d.name + "/'")) continue;
   const base = 'https://x/' + d.name + '/', page = '/' + d.name + '/';
   pages.push(page); pre.add(page);
   const add = s => { if (!local(s)) return; const u = new URL(s, base); pre.add(u.pathname + u.search); };

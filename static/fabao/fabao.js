@@ -816,7 +816,7 @@ ${body}${rules ? '\n\n【口径】\n' + rules : ''}`;
     return people || recs ? `存着${people ? ` ${people} 个人` : ''}${people && recs ? '、' : ''}${recs ? ` ${recs} 条盘例与记录` : ''}` : '这台设备上还没存过盘';
   }
   function withBackup(fn) {
-    return loadScript('/fabao/backup.js?v=1').then(() => fn(window.FabaoBackup), () => toast('存档工具没载入，联网后再试'));
+    return loadScript('/fabao/backup.js?v=2').then(() => fn(window.FabaoBackup), () => toast('存档工具没载入，联网后再试'));
   }
   function mountKu() {
     const box = document.getElementById('fbKu');
