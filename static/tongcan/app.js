@@ -7,7 +7,6 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* 无痕模式 */ } };
 const lsJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 
-const LOCK_SRC = '/xingpan/dupan.json';
 const GAN_WX = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4], ZHI_WX = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];      // 四柱着色：木火土金水
 
 const ST = MB.store;
@@ -16,7 +15,6 @@ const view = { pid: '', kind: '', tag: '', q: '', rq: '', tab: 'dz' };
 ST.on((s, soft) => { S = s; if (!soft && !$('book').hidden) render(); });
 
 /* ================ 开簿 ================ */
-async function fetchJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('fetch'); return r.json(); }
 // 亮出（或收起）这一页的名字：印、题头、标签页标题、家族条里的那一格。不记住口诀的设备也当场亮，不必刷新
 function showName(on) {
   mbName(on);
@@ -29,7 +27,7 @@ async function openBook() {
   showName(true);
   await ST.load();
   if (ST.offline && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) toast('命簿没取到，先显示本机未入簿的几笔');
-  if (ST.bad) toast(ST.bad + ' 份解不开（钥匙不同？）');
+  if (ST.bad) toast(ST.bad + ' 份是旧口诀封的，到「簿务」里换口诀补上');
   $('opening').hidden = true; $('book').hidden = false;
   const cur = matchBirth(window.Fabao && Fabao.birth.page());      // 开簿先翻到命部正看的那位
   if (cur) view.pid = cur.id;
@@ -39,6 +37,7 @@ async function openBook() {
 async function boot() {
   try { if (await ST.useSaved()) { await openBook(); return; } } catch (e) { /* 再输口诀 */ }
   $('lock').hidden = false; $('opening').hidden = true;
+  $('msg').textContent = ST.stale ? '口诀换过了，输新的' : '';
   showName(false);
   setTimeout(() => $('pw').focus(), 50);
 }
@@ -46,8 +45,7 @@ $('lock').addEventListener('submit', async e => {
   e.preventDefault();
   $('go').disabled = true; $('msg').textContent = '';
   try {
-    const lock = await fetchJSON(LOCK_SRC);
-    const R = await TC.deriveKey($('pw').value, lock);
+    const R = await TC.deriveKey($('pw').value, await ST.lock());
     await ST.useRaw(R.raw, $('keep').checked);
     $('pw').value = '';
     await openBook();
@@ -377,6 +375,61 @@ $('dump').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 $('forget').onclick = () => { if (confirm('此设备忘掉口诀？（八字、占星读盘也一并锁上）')) { lsSet(TC.KEY_LS, null); location.reload(); } };
+
+/* —— 换口诀：引擎在 huankou.js。换完等站点重建，再把这台设备记着的几把钥匙一起换掉 —— */
+const K_ERR = { pw: '旧口诀不对', same: '都已经是新口诀，没有要换的', net: '没联上 GitHub，什么都没动', busy: '仓库正有别的改动，过会儿再换', seal: '有一份没封好，什么都没动', pend: '有几笔还没送出去，先送出再换' };
+const kErr = e => K_ERR[e.message] || (/^40[134]$/.test(e.status) ? 'GitHub 钥匙不认（过期或没给读写权限），什么都没动' : '没换成' + (e.status ? '（' + e.status + '）' : '') + '，什么都没动');
+const kSay = (s, no) => { $('kSay').textContent = s; $('kSay').classList.toggle('no', !!no); };
+let kRun = '';      // '' 没在换，'go' 正在换（不许关），'wait' 换完等站点重建，'done' 都好了
+function kState(v) {
+  kRun = v;
+  $('kForm').querySelectorAll('input, button').forEach(x => { x.disabled = v === 'go'; });
+  $('kForm').classList.toggle('done', v === 'wait' || v === 'done');
+  $('kNo').textContent = v === 'wait' || v === 'done' ? '关上' : '取消';
+}
+$('kBtn').onclick = () => {
+  if (!ST.token()) { toast('先存好 GitHub 钥匙'); $('tok').focus(); return; }
+  if (kRun === 'done') kState('');
+  if (!kRun) kSay(ST.bad ? `有 ${ST.bad} 份还是旧口诀封的。新口诀填现在用的，就只补这几份` : '');
+  modal('kModal', true);
+  setTimeout(() => $('kOld').focus(), 60);
+};
+function kClose() { if (kRun !== 'go') { modal('kModal', false); $('kForm').reset(); } }
+$('kNo').onclick = kClose;
+$('kModal').addEventListener('keydown', e => { if (e.key === 'Escape') kClose(); });
+$('kForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const was = $('kOld').value, now = $('kNew').value, bad = HK.weak(now);
+  const no = (s, id) => { kSay(s, true); $(id).focus(); };
+  if (bad) return no('新口诀' + bad, 'kNew');
+  if (now !== $('kTwo').value) return no('两遍写得不一样', 'kTwo');
+  if (now === was) return no('新旧一样', 'kNew');
+  kState('go'); kSay(ST.st || ST.unsent() ? '先把手上的几笔送出去' : '读仓库');
+  let R;
+  try {
+    await ST.flush();
+    if (ST.unsent()) await ST.resend();
+    if (ST.unsent()) throw new Error('pend');
+    R = await HK.change({ token: ST.token(), was: was, now: now, say: kSay });
+  } catch (e) { kState(''); return no(kErr(e), 'kOld'); }
+  $('kForm').reset(); ST.bad = 0;
+  const n = [R.page && `锁屏 ${R.page} 张`, R.data && `读盘 ${R.data} 份`, R.note && `命簿 ${R.note} 份`].filter(Boolean).join('、') + (R.other ? `；另有 ${R.other} 份两个口诀都打不开，没动` : '');
+  const mine = R.sites.find(s => s.ls === TC.KEY_LS);
+  if (!mine) { kState('done'); kSay(`补换了${n}，一两分钟后各设备可见`); return; }
+  kState('wait');
+  ST.key = await TC.importKey(TC.b64d(mine.raw)); ST.ahead = true;      // 从这里起落的笔用新钥匙封
+  kSay(`换好了：${n}。站点重建要一两分钟，这一页先开着；关掉也行，下回打开时输一次新口诀`);
+  let ok = false;
+  for (let i = 0; i < 60 && !ok; i++) { await new Promise(f => setTimeout(f, 8000)); ok = await HK.live(R.sites); }
+  if (ok) {
+    R.sites.forEach(s => { if (lsGet(s.ls)) lsSet(s.ls, s.raw); });
+    ST.ahead = false; await ST.load();
+  }
+  kState('done');
+  const end = ok ? '口诀换好了，别的设备下回打开时各输一次' : '换好了，只是站点还没重建完。下回打开时输一次新口诀';
+  kSay(end);
+  if (!$('kModal').classList.contains('on')) toast(end);
+});
 
 /* ================ 从各盘来 ================ */
 // ?add=<bazi|qizheng|xingpan|ziwei>&from=<原盘网址>&sum=<盘的一句>[&scope=dy|ln|ly|lr&at=<年或日>&y=<流年>&ym=<月柱>]

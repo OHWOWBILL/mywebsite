@@ -31,5 +31,18 @@ const tok = /TOK_LS = '([^']+)'/.exec(read('static', 'tongcan', 'tongcan.js'))[1
 ok(['lock_key_mingbu', 'lock_key_xiangbu', tok].every(k => skip.test(k)), '存档不带走解禁口令与 GitHub 钥匙');
 ok(!['mingbu.people.v1', 'fabao.birth.v1', 'tongcan.pending.v1'].some(k => skip.test(k)), '人、生辰、没存进仓库的几笔照旧带走');
 
+// 五、换口诀（命簿「簿务」）照样子认锁：库里凡是锁着的，它都得认得，装回去一个字不差；不然换完会剩下几处还是旧口诀
+globalThis.TC = require(path.join(STATIC, 'tongcan', 'tongcan.js'));
+const HK = require(path.join(STATIC, 'tongcan', 'huankou.js'));
+const files = [];
+const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).forEach(e => e.isDirectory() ? walk(d + '/' + e.name) : /\.(html|json|js|toml|ya?ml|md)$/.test(e.name) && files.push(d + '/' + e.name));
+['static', 'data', 'content', 'layouts', 'assets'].forEach(walk);
+const sealed = files.filter(p => /"iter": ?\d{5,}, ?"salt": ?"[A-Za-z0-9+\/=]+"/.test(read(p)) || p.startsWith(TC.DIR));
+const seen = sealed.map(p => [p, HK.maybe(p) && HK.read(p, read(p))]);
+ok(seen.every(([, L]) => L), `换口诀认得全部 ${sealed.length} 份密文` + seen.filter(([, L]) => !L).map(([p]) => ' ' + p).join(''));
+ok(seen.every(([p, L]) => L && L.wrap(L.box) === read(p)), '拆开再装回去，一字不差');
+const salts = new Set(seen.filter(([, L]) => L && L.kind === 'data').map(([, L]) => L.box.salt + L.box.iter));
+ok(salts.size === 1 && seen.some(([p, L]) => L && L.kind === 'data' && p === 'static' + TC.LOCK), '各处读盘同盐，命簿验钥匙的那一份在内');
+
 console.log(bad ? `${bad} 项不对` : '全部相合');
 process.exit(bad ? 1 : 0);

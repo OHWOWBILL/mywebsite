@@ -86,6 +86,10 @@
     .tc-set .row input { flex: 1 1 220px; }
     .tc-set p, .tc-stat p { font-size: 14px; color: var(--muted); }
     .tc-set p + .row { margin-bottom: 8px; }
+    .tc-form.tc-k { width: min(360px, 100%); }
+    #kSay { min-height: 24px; font-size: 14px; color: var(--fg-2); }
+    #kSay.no { color: var(--zhu); }
+    .tc-k.done .f, .tc-k.done #kGo { display: none; }      /* 换完了，只剩一句话和「关上」 */
     .tc-sw { overflow-x: auto; }
     .tc-stat table { border-collapse: collapse; font-size: 14px; }
     .tc-stat th { font-family: var(--font-title); font-weight: 400; color: var(--muted); }
@@ -227,6 +231,10 @@
         <div class="row">
           <button class="fb-btn" type="button" id="migGo">迁入本机旧记</button>
           <button class="fb-btn" type="button" id="dump">导出明文备份</button>
+        </div>
+        <h3>口诀</h3>
+        <div class="row">
+          <button class="fb-btn" type="button" id="kBtn">换口诀</button>
           <button class="fb-btn ghost" type="button" id="forget">此设备锁上</button>
         </div>
       </section>
@@ -274,12 +282,28 @@
 </div>
 
 
+<div class="fb-modal" id="kModal" role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <form class="fb-modal-card tc-form tc-k" id="kForm">
+    <h2 id="kTitle">换口诀</h2>
+    <p class="fb-fine">相部、命簿、各处读盘一起换</p>
+    <label class="f">旧口诀<input type="password" id="kOld" autocomplete="current-password" required></label>
+    <label class="f">新口诀<input type="password" id="kNew" autocomplete="new-password" required placeholder="十二位以上，混着字母"></label>
+    <label class="f">再写一遍<input type="password" id="kTwo" autocomplete="new-password" required></label>
+    <p class="fb-fine" id="kSay" role="status"></p>
+    <div class="acts">
+      <button class="fb-btn ghost" type="button" id="kNo" data-close>取消</button>
+      <button class="fb-btn primary" id="kGo">换</button>
+    </div>
+  </form>
+</div>
+
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
-<script src="/tongcan/tongcan.js?v=8"></script>
-<script src="/fabao/fabao.js?v=34"></script>
+<script src="/tongcan/tongcan.js?v=9"></script>
+<script src="/fabao/fabao.js?v=36"></script>
 <script src="/tongcan/pan.js?v=7"></script>
-<script src="/tongcan/app.js?v=8"></script>
+<script src="/tongcan/huankou.js?v=1"></script>
+<script src="/tongcan/app.js?v=9"></script>
 </body>
 </html>

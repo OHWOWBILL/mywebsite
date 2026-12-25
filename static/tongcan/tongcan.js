@@ -124,25 +124,27 @@
   };
   function subtle() { return (root.crypto || {}).subtle; }
   function importKey(raw) { return subtle().importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
-  function seal(key, ops) {
+  // 一串字节 ⇄ { iv, data }
+  function sealRaw(key, buf) {
     var iv = root.crypto.getRandomValues(new Uint8Array(12));
-    return subtle().encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(ops)))
-      .then(function (buf) { return { iv: b64e(iv), data: b64e(buf) }; });
+    return subtle().encrypt({ name: 'AES-GCM', iv: iv }, key, buf).then(function (out) { return { iv: b64e(iv), data: b64e(out) }; });
   }
+  function openRaw(key, box) { return subtle().decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.data)); }
+  // 一串笔 ⇄ { iv, data }
+  function seal(key, ops) { return sealRaw(key, new TextEncoder().encode(JSON.stringify(ops))); }
   function open(key, box) {
-    return subtle().decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.data))
-      .then(function (buf) { var v = JSON.parse(new TextDecoder().decode(buf)); return Array.isArray(v) ? v : [v]; });
+    return openRaw(key, box).then(function (buf) { var v = JSON.parse(new TextDecoder().decode(buf)); return Array.isArray(v) ? v : [v]; });
   }
-  // 口诀 → 钥匙：盐与迭代次数取读盘那份密文，并用它验口诀
-  function deriveKey(pw, lock) {
+  // 口诀 → 钥匙：盐与迭代次数写在密文旁边
+  function stretch(pw, lock) {
     var S = subtle();
     return S.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits'])
       .then(function (base) { return S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64d(lock.salt), iterations: lock.iter }, base, 256); })
-      .then(function (raw) {
-        return importKey(raw).then(function (key) {
-          return S.decrypt({ name: 'AES-GCM', iv: b64d(lock.iv) }, key, b64d(lock.data)).then(function () { return { raw: raw, key: key }; });
-        });
-      });
+      .then(function (raw) { return importKey(raw).then(function (key) { return { raw: raw, key: key }; }); });
+  }
+  // 同上，再拿那份密文验一验口诀，不对就报错
+  function deriveKey(pw, lock) {
+    return stretch(pw, lock).then(function (k) { return openRaw(k.key, lock).then(function () { return k; }); });
   }
 
   /* ---------------- 迁入本机旧记 ---------------- */
@@ -416,6 +418,7 @@
   // 钥匙与读盘同一把；未送达仓库的文件先存本机 tongcan.pending.v1；GitHub 钥匙存 tongcan.gh.v1
   var BOOK = '/tongcan/book.json', KEY_LS = 'lock_key_mingbu', PEND_LS = 'tongcan.pending.v1', TOK_LS = 'tongcan.gh.v1';
   var REPO = 'OHWOWBILL/mywebsite', DIR = 'data/tongcan/';
+  var LOCK = '/ziwei/dingshi.json';      // 各处锁着的脚本同盐同口诀，取最小的一份来验钥匙
   function ls(k, v) {
     try {
       if (arguments.length === 1) return localStorage.getItem(k);
@@ -430,16 +433,42 @@
   Store.prototype.on = function (f) { this.subs.push(f); };
   // soft：就地编辑存下的，数据换新了，但画面不必马上重画
   Store.prototype.emit = function (soft) { var S = this.S; this.subs.forEach(function (f) { f(S, !!soft); }); };
-  // 本机记住的钥匙；没有就返回 false
+  // 站上现用的锁。总问一声有没有新的：口诀可能刚在别的设备上换过
+  Store.prototype.lock = function () {
+    return fetch(LOCK, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { throw new Error('fetch'); });
+  };
+  // 这把钥匙还开不开得了现用的锁。没联网、没取到就当开得了；刚在这里换过、站点还没重建的（ahead）也不必问
+  Store.prototype.fits = function (key) {
+    if (this.ahead || (root.navigator || {}).onLine === false) return Promise.resolve(true);
+    return this.lock().then(function (box) { return openRaw(key, box).then(function () { return true; }, function () { return false; }); }, function () { return true; });
+  };
+  // 本机记住的钥匙；没有，或口诀已经换过（stale），就返回 false。旧钥匙先不丢，本机没送出去的几笔还要靠它
   Store.prototype.useSaved = function () {
     var raw = ls(KEY_LS), self = this;
     if (!raw) return Promise.resolve(false);
-    return importKey(b64d(raw).buffer).then(function (k) { self.key = k; return true; }, function () { ls(KEY_LS, null); return false; });
+    return importKey(b64d(raw).buffer).then(function (k) {
+      return self.fits(k).then(function (ok) { self.stale = !ok; if (ok) self.key = k; return ok; });
+    }, function () { ls(KEY_LS, null); return false; });
   };
   Store.prototype.useRaw = function (raw, keep) {
-    var self = this;
-    ls(KEY_LS, keep ? b64e(raw) : null);
-    return importKey(raw).then(function (k) { self.key = k; });
+    var self = this, was = ls(KEY_LS);
+    return importKey(raw).then(function (k) {
+      self.key = k; self.stale = false;
+      return was && was !== b64e(raw) ? self.repend(was, k) : null;
+    }).then(function () { ls(KEY_LS, keep ? b64e(raw) : null); });
+  };
+  // 本机未入簿的几笔若是旧钥匙封的，用新钥匙重封
+  Store.prototype.repend = function (was, key) {
+    return importKey(b64d(was).buffer).then(function (old) {
+      var names = Object.keys(lsJ(PEND_LS, {}));
+      return Promise.all(names.map(function (n) {
+        return openRaw(old, lsJ(PEND_LS, {})[n]).then(function (buf) { return sealRaw(key, buf); }).then(function (b) { return { n: n, b: b }; }, function () { return null; });
+      }));
+    }).then(function (L) {
+      var pend = lsJ(PEND_LS, {});
+      L.forEach(function (x) { if (x && pend[x.n]) { pend[x.n].iv = x.b.iv; pend[x.n].data = x.b.data; } });
+      if (L.length) ls(PEND_LS, JSON.stringify(pend));
+    }, function () { /* 旧钥匙坏了：几笔照旧留着 */ });
   };
   Store.prototype.load = function () {
     var self = this;
@@ -522,8 +551,12 @@
   Store.prototype.send = function (name, box) {
     var self = this, t = self.token();
     if (t) {
-      // 一份一份送：同一条分支上两个提交撞在一起，GitHub 会退回后到的
-      return (self.line = (self.line || Promise.resolve()).then(function () { return put(1); }));
+      // 一份一份送：同一条分支上两个提交撞在一起，GitHub 会退回后到的。
+      // 送之前看一眼锁：页开着的时候口诀在别处换了，这笔拿旧钥匙封的就先别送
+      return (self.line = (self.line || Promise.resolve()).then(function () { return self.fits(self.key); }).then(function (ok) {
+        if (ok) return put(1);
+        say('口诀在别处换过了。这笔先存本机，刷新后输一次新口诀就送得出去'); self.emit(); return false;
+      }));
     }
     function put(again) {
       return fetch('https://api.github.com/repos/' + REPO + '/contents/' + DIR + name + '.json', {
@@ -568,6 +601,6 @@
 
   var api = { KIND: KIND, KIND_ORDER: KIND_ORDER, TAGS: TAGS, TAG_N: TAG_N, LEI: LEI, LEI_N: LEI_N, VERDICT: VERDICT, JX: JX, PING: PING, PING_SYS: PING_SYS, DIMS: DIMS, shi: shi, hindsight: hindsight, stats: stats, pieces: pieces, missing: missing, parseDraft: parseDraft, tagsIn: tagsIn, hasTag: hasTag, proofs: proofs, leiOf: leiOf, byAt: byAt,
     uid: uid, fileName: fileName, normAt: normAt, parseAt: parseAt, fmtAt: fmtAt, atKey: atKey, overdue: overdue,
-    merge: merge, matchBirth: matchBirth, flowOf: flowOf, flowLabel: flowLabel, monthDays: monthDays, yearNotes: yearNotes, monthNotes: monthNotes, dayNotes: dayNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, seal: seal, open: open, importKey: importKey, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
+    merge: merge, matchBirth: matchBirth, flowOf: flowOf, flowLabel: flowLabel, monthDays: monthDays, yearNotes: yearNotes, monthNotes: monthNotes, dayNotes: dayNotes, dyNotes: dyNotes, strip: strip, Store: Store, KEY_LS: KEY_LS, REPO: REPO, DIR: DIR, LOCK: LOCK, seal: seal, open: open, sealRaw: sealRaw, openRaw: openRaw, fileText: fileText, importKey: importKey, stretch: stretch, deriveKey: deriveKey, migrate: migrate, b64e: b64e, b64d: b64d };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.TC = api;
 })(typeof window !== 'undefined' ? window : globalThis);

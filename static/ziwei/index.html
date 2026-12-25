@@ -306,7 +306,7 @@
 <script src="/ziwei/ziwei.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=4"></script>
-<script src="/fabao/fabao.js?v=34"></script>
+<script src="/fabao/fabao.js?v=36"></script>
 <script>
 (function () {
 'use strict';
@@ -795,7 +795,7 @@ const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64e = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
 const dsGet = () => { try { return localStorage.getItem(DS_KEY); } catch (e) { return null; } };
 const dsSet = v => { try { v ? localStorage.setItem(DS_KEY, v) : localStorage.removeItem(DS_KEY); } catch (e) { /* 无痕模式 */ } };
-async function dsLoad() { if (!dsBox) { const r = await fetch('/ziwei/dingshi.json'); if (!r.ok) throw new Error('fetch'); dsBox = await r.json(); } return dsBox; }
+async function dsLoad() { if (!dsBox) { const r = await fetch('/ziwei/dingshi.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('fetch'); dsBox = await r.json(); } return dsBox; }
 async function dsOpen(raw) {
   const B = await dsLoad();
   const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
@@ -814,7 +814,7 @@ function renderDingshi(rows, R) {
   if (!saved || dsBusy) { if (!dsBusy) { box.innerHTML = dsLockHTML(); bindDsLock(); } return; }
   dsBusy = true; box.innerHTML = '<p class="fb-fine">解禁中…</p>';
   dsOpen(b64d(saved).buffer).then(() => { dsBusy = false; window.ZW_DINGSHI.render($('dsBox'), dsCtx); })
-    .catch(e => { dsBusy = false; if (!(e && e.message === 'fetch')) dsSet(null); $('dsBox').innerHTML = dsLockHTML(e && e.message === 'fetch' ? '经文没取到，联网后再试' : ''); bindDsLock(); });
+    .catch(e => { dsBusy = false; $('dsBox').innerHTML = dsLockHTML(e && e.message === 'fetch' ? '经文没取到，联网后再试' : '口诀换过了，输新的'); bindDsLock(); });
 }
 function bindDsLock() {
   const f = $('dsLock'); if (!f) return;

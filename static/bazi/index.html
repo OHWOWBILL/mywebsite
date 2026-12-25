@@ -474,7 +474,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=34"></script>
+<script src="/fabao/fabao.js?v=36"></script>
 <script>
 (function () {
 'use strict';
@@ -1521,7 +1521,7 @@ const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64e = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
 const dpGet = () => { try { return localStorage.getItem(DP_KEY); } catch (e) { return null; } };
 const dpSet = v => { try { v ? localStorage.setItem(DP_KEY, v) : localStorage.removeItem(DP_KEY); } catch (e) { /* 无痕模式 */ } };
-async function dpLoad() { if (!dpBox) { const r = await fetch('/bazi/dupan.json'); if (!r.ok) throw new Error('fetch'); dpBox = await r.json(); } return dpBox; }
+async function dpLoad() { if (!dpBox) { const r = await fetch('/bazi/dupan.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('fetch'); dpBox = await r.json(); } return dpBox; }
 async function dpOpen(raw) {
   const X = await dpLoad();
   const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
@@ -1548,7 +1548,7 @@ function renderDupan() {
   if (!saved || dpBusy) { if (!dpBusy) dpShowLock(); return; }
   dpBusy = true; $('dpLock').hidden = true; $('dpOut').innerHTML = '<p class="fb-fine">解禁中…</p>';
   dpOpen(b64d(saved).buffer).then(() => { dpBusy = false; $('dpOut').innerHTML = ''; renderDupan(); })
-    .catch(e => { dpBusy = false; if (e && e.message === 'fetch') dpShowLock('读盘没取到，联网后再试'); else { dpSet(null); dpShowLock(); } });
+    .catch(e => { dpBusy = false; dpShowLock(e && e.message === 'fetch' ? '读盘没取到，联网后再试' : '口诀换过了，输新的'); });
 }
 $('dpLock').addEventListener('submit', async e => {
   e.preventDefault();

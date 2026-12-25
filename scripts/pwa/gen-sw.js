@@ -47,11 +47,18 @@ for (const d of fs.readdirSync(STATIC, { withFileTypes: true })) {
 const list = [...pre].sort((a, b) => (a.endsWith('/') === b.endsWith('/') ? a.localeCompare(b) : a.endsWith('/') ? -1 : 1));
 const h = crypto.createHash('sha256');
 let bytes = 0;
+// 密文不算进版本号：阁主在命簿「簿务」里换口诀，会直接改锁屏与读盘这几份，不该弄得别的改动过不了 --check。
+// 联网时本来就先取新的，不靠版本号换
+const calm = (u, b) => {
+  if (u.endsWith('/')) return b.toString('utf8').replace(/\bvar BOX = \{"id":.*\};/, 'var BOX;');
+  if (/\.json$/.test(u) && /^\{"id":"\w+","iter":\d+,"salt":/.test(b.toString('latin1', 0, 80))) return '';
+  return b;
+};
 const missing = [];
 for (const u of list) {
   const f = fileOf(u);
   h.update(u + '\0');
-  if (fs.existsSync(f)) { const b = fs.readFileSync(f); h.update(b); bytes += b.length; }
+  if (fs.existsSync(f)) { const b = fs.readFileSync(f); h.update(calm(u, b)); bytes += b.length; }
   else if (u !== '/fabao/wenti.js') missing.push(u);   // wenti.js 由 Hugo 构建时生成
 }
 const V = 'fb-' + h.digest('hex').slice(0, 12);

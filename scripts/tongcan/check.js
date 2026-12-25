@@ -226,5 +226,98 @@ eq(TC.migrate(src, S2.people, 200).filter(o => !S2.byId[o.id]).length, 0, '再�
   eq(await TC.open(key, box), ops, '解回原样');
   const name = TC.fileName(new Date(Date.UTC(2026, 11, 21, 16, 5, 9)));
   ok(/^20261221T160509-[a-z0-9]{1,4}$/.test(name), '文件名 ' + name);
-  console.log('tongcan: ' + (n + 1) + ' 项通过');
+  await huan();
+  console.log('tongcan: ' + n + ' 项通过');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// 换口诀：拿内存里的一座假仓库走一遍（口诀、原文都是编的，迭代次数调小免得慢）
+async function huan() {
+  globalThis.TC = TC;
+  const HK = require(path.join(__dirname, '..', '..', 'static', 'tongcan', 'huankou.js'));
+  const OLD = 'jia-kou-jue', NEW = 'xin de kou jue 12', enc = x => new TextEncoder().encode(x), dec = b => new TextDecoder().decode(b);
+  const lockOf = salt => ({ iter: 1000, salt: TC.b64e(enc(salt)) });
+  const A = lockOf('jia-yan-gong-yong'), P1 = lockOf('jia-yan-suo-ping-1'), P2 = lockOf('jia-yan-suo-ping-2');
+  const keyOf = async (pw, L) => (await TC.stretch(pw, L)).key;
+  const box = async (pw, id, L, txt) => Object.assign({ id: id }, L, await TC.sealRaw(await keyOf(pw, L), enc(txt)));
+  const page = b => '<!DOCTYPE html>\n<script>\n  var BOX = ' + JSON.stringify(b) + ';\n  var K = "$&";\n</script>\n';
+  const note = async (pw, ops) => TC.fileText(await TC.seal(await keyOf(pw, A), ops));
+  const J = b => JSON.stringify(b) + '\n';
+  const make = async () => ({
+    'static/suo1/index.html': page(await box(OLD, 'suo1', P1, '<p>第一张 $1</p>')),
+    'static/suo2/index.html': page(await box(OLD, 'suo2', P2, '<p>第二张</p>')),
+    'static/suo3/index.html': page(await box('ling-yi-ge', 'suo3', P2, '<p>别的口诀</p>')),
+    'static/ziwei/dingshi.json': J(await box(OLD, 'dupan', A, 'window.A = 1')),
+    'static/bazi/dupan.json': J(await box(OLD, 'dupan', A, 'window.B = 2')),
+    'static/bazi/index.html': '<p>没上锁的页</p>\n', 'static/tianci/zi.json': '{"id":1}\n', 'README.md': 'x\n',
+    'data/tongcan/a.json': await note(OLD, [{ op: 'e', id: 'a', t: 1, text: '第一笔' }]),
+    'data/tongcan/b.json': await note(OLD, [{ op: 'e', id: 'b', t: 2, text: '第二笔' }])
+  });
+  // 假仓库：对象按内容编号；trip(方法, 路径, 仓库) 可以在半路使绊子
+  function repo(files, trip) {
+    const sha = x => require('crypto').createHash('sha1').update(x).digest('hex'), O = {}, put = x => { const k = sha(JSON.stringify(x)); O[k] = x; return k; };
+    const R = { files: files, writes: 0, commit(f, m) { R.files = f; R.head = put({ m: m, tree: put(f), up: R.head || '' }); } };
+    R.commit(files, '起头');
+    R.get = async (url, o) => {
+      const at = url.replace('https://api.github.com/repos/' + TC.REPO + '/git/', ''), b = o.body && JSON.parse(o.body);
+      const say = (v, st) => ({ ok: !st, status: st || 200, headers: { get: () => null }, json: async () => v, text: async () => v });
+      const t = trip && trip(o.method, at, R);
+      if (t) return say({}, t);
+      if (o.method !== 'GET') R.writes++;
+      let m;
+      if (at === 'ref/heads/main') return say({ object: { sha: R.head } });
+      if ((m = /^commits\/(\w+)$/.exec(at))) return say({ tree: { sha: O[m[1]].tree } });
+      if ((m = /^trees\/(\w+)\?recursive=1$/.exec(at))) { const T = O[m[1]]; return say({ tree: Object.keys(T).map(p => ({ path: p, mode: '100644', type: 'blob', sha: put(T[p]) })) }); }
+      if ((m = /^blobs\/(\w+)$/.exec(at))) return say(O[m[1]]);
+      if (at === 'trees') { const T = Object.assign({}, O[b.base_tree]); b.tree.forEach(f => { T[f.path] = f.content; }); return say({ sha: put(T) }); }
+      if (at === 'commits') return say({ sha: put({ m: b.message, tree: b.tree, up: b.parents[0] }) });
+      if (at === 'refs/heads/main') { if (O[b.sha].up !== R.head) return say({}, 422); R.head = b.sha; R.files = O[O[b.sha].tree]; return say({}); }
+      throw new Error('没想到的请求 ' + o.method + ' ' + at);
+    };
+    return R;
+  }
+  const run = (R, was, now) => HK.change({ token: 't', was: was, now: now, get: R.get }).catch(e => e.message + (e.status || ''));
+  const plain = async (R, f, pw, L) => { const X = HK.read(f, R.files[f]); return TC.openRaw(await keyOf(pw, L || X.box), X.box).then(dec, () => null); };
+
+  // 一、照常换：五处一起换，原文一字不差，外框与没上锁的不动，别的口诀封的留着
+  const F0 = await make(), R1 = repo(F0), r1 = await run(R1, OLD, NEW);
+  eq([r1.page, r1.data, r1.note, r1.other], [2, 2, 2, 1], '各换几份');
+  eq([await plain(R1, 'static/suo1/index.html', NEW), await plain(R1, 'static/suo2/index.html', NEW), await plain(R1, 'static/bazi/dupan.json', NEW)], ['<p>第一张 $1</p>', '<p>第二张</p>', 'window.B = 2'], '新口诀解得开，原文不变');
+  eq([await plain(R1, 'static/suo1/index.html', OLD), await plain(R1, 'data/tongcan/a.json', OLD, A)], [null, null], '旧口诀打不开了');
+  eq((await TC.open(await keyOf(NEW, A), JSON.parse(R1.files['data/tongcan/b.json'])))[0].text, '第二笔');
+  const shell = t => t.replace(/var BOX = .*/, '');
+  eq(shell(R1.files['static/suo1/index.html']), shell(F0['static/suo1/index.html']), '锁屏外框一字不动');
+  eq(['static/suo3/index.html', 'static/bazi/index.html', 'static/tianci/zi.json', 'README.md'].filter(f => R1.files[f] !== F0[f]), [], '不该动的没动');
+  eq(R1.writes, 3, '一个提交送完');
+  eq(r1.sites.map(s => s.url + ' ' + s.ls).sort(), ['/bazi/dupan.json lock_key_mingbu', '/suo1/ lock_key_suo1', '/suo2/ lock_key_suo2', '/ziwei/dingshi.json lock_key_mingbu'], '这台设备要换的钥匙');
+  const s1 = r1.sites.find(s => s.url === '/suo1/');
+  eq(dec(await TC.openRaw(await TC.importKey(TC.b64d(s1.raw)), HK.read('static/suo1/index.html', R1.files['static/suo1/index.html']).box)), '<p>第一张 $1</p>', '记下的钥匙开得了新锁');
+  const at = f => 'static' + f + (f.endsWith('/') ? 'index.html' : ''), web = F => async u => ({ text: async () => F[at(u)] });
+  eq([await HK.live(r1.sites, web(F0)), await HK.live(r1.sites, web(R1.files))], [false, true], '站点重建前后分得清');
+
+  // 二、口诀不对、没有权限、断线：仓库原样
+  eq([await run(R1, OLD, NEW), await run(R1, 'cuo-de', 'ye shi cuo de 9')], ['same', 'pw'], '再换一遍没有可换的；旧口诀不对就停');
+  const R2 = repo(await make(), (m, at) => m === 'POST' && at === 'trees' ? 403 : 0), h2 = R2.head;
+  eq([await run(R2, OLD, NEW), R2.head === h2], ['gh403', true], '钥匙没给写权限');
+
+  // 三、正换着，别的设备又落了一笔：照新的样子重来，那一笔也换上
+  let once = 0;
+  const late = await note(OLD, [{ op: 'e', id: 'c', t: 3, text: '半路来的' }]);
+  const R3 = repo(await make(), (m, at, R) => { if (m === 'PATCH' && !once++) R.commit(Object.assign({}, R.files, { 'data/tongcan/c.json': late }), '添一笔'); return 0; });
+  eq((await run(R3, OLD, NEW)).note, 3, '三笔都换了');
+  eq((await TC.open(await keyOf(NEW, A), JSON.parse(R3.files['data/tongcan/c.json'])))[0].text, '半路来的');
+
+  // 四、送到了，回话却丢了：认得出其实成了
+  const R4 = repo(await make()), g4 = R4.get;
+  let cut = 0;
+  R4.get = async (u, o) => { const r = await g4(u, o); if (o.method === 'PATCH' && !cut++) throw new Error('断'); return r; };
+  eq((await run(R4, OLD, NEW)).page, 2, '回话丢了也算数');
+
+  // 五、换过以后又来了旧钥匙封的一笔：拿旧口诀与现在的口诀，只补换这一笔
+  R1.commit(Object.assign({}, R1.files, { 'data/tongcan/d.json': await note(OLD, [{ op: 'e', id: 'd', t: 4, text: '迟到的' }]) }), '添一笔');
+  const keep = R1.files['data/tongcan/a.json'], r5 = await run(R1, OLD, NEW);
+  eq([r5.page, r5.data, r5.note, r5.sites.length, R1.files['data/tongcan/a.json'] === keep], [0, 0, 1, 0, true], '只补换迟到的');
+
+  // 六、新口诀的起码要求
+  eq(['12345678', '123456789012', 'aaaaaaaaaaaaaa', ' shi er wei yi shang', '十二位以上的汉字口诀行不行'].map(x => !!HK.weak(x)), [true, true, true, true, true]);
+  eq(HK.weak(NEW), '');
+}
