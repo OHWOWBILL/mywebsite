@@ -109,6 +109,7 @@
     .now > .tc-dot { background: var(--jin); }
     .tc-yn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-left: 20px; }
     .tc-yn > .tc-dot { left: 1px; top: 9px; width: 5px; height: 5px; box-shadow: none; }
+    .tc-yn.bare { padding-left: 0; }      /* 没有生辰的人不分大运，年份顶格 */
     .tc-adds { display: flex; gap: 16px; }
     .tc-years { display: flex; flex-wrap: wrap; gap: 0 2px; margin-left: 12px; }
     .tc-years button { min-width: 42px; padding: 4px 0; border-radius: var(--r-xs); color: var(--faint); font-family: var(--font-title); font-size: 12px; line-height: 1.45; }
@@ -125,6 +126,7 @@
     @media (max-width: 1100px) and (min-width: 861px) {
       .tc-bar { flex-wrap: wrap; }
       .tc-bar input[type=search] { flex-basis: 220px; }
+      #addP { margin-left: auto; }      /* 折成两行时，添人、记一笔靠右 */
     }
     @media (max-width: 860px) {
       #book { grid-template-columns: minmax(0, 1fr); gap: 12px; }

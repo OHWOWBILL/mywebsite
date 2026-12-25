@@ -79,7 +79,7 @@ function itemHTML(e, o) {
     (yu ? `<span class="sp"></span><span class="it-v" role="group" aria-label="验证">${vb('', '未验')}${vb('ying', '应')}${vb('ban', '半应')}${vb('wei', '未应')}</span>` : '');
   return `<article class="it${yu ? ' yu' : ''}${o.on ? ' on' : ''}">${head ? `<div class="it-h">${head}</div>` : ''}` +
     (shi ? layer(yu ? '断' : '事', 'shi', 'edit', e.id, shi) : '') + (e.li ? layer('理', 'li', 'li', e.id, e.li) : '') +
-    (ed ? `<div class="it-fb"><textarea data-fb aria-label="事后实况" placeholder="实况">${esc(ed.note)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="vno">取消</button><button type="button" class="fb-btn primary" data-mb="vgo">入簿</button></div></div>`
+    (ed ? `<div class="it-fb"><textarea data-fb aria-label="事后实况" placeholder="实况">${esc(ed.note)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="vno">取消</button><button type="button" class="fb-btn" data-mb="vgo">入簿</button></div></div>`
       : yu && e.vnote ? layer('验', 'yan', 'vnote', e.id, e.vnote) : '') +
     `<div class="it-f">${e.li ? '' : `<button type="button" class="addli" data-mb="li" data-id="${id}">＋ 补写理法</button>`}${yu && e.verdict && !e.vnote && !ed ? `<button type="button" data-mb="vnote" data-id="${id}">＋ 补写实况</button>` : ''}${canSplit(shi) ? `<button type="button" data-mb="split" data-id="${id}">拆成几条</button>` : ''}${tags ? `<span>${tags}</span>` : ''}${o.foot || ''}</div></article>`;
 }
@@ -171,7 +171,7 @@ let yEd = null;          // 正在写现实印证：{ fid, at, text }
 function proofHTML(f) {
   const ed = yEd && yEd.fid === f.id ? yEd : null;
   return TC.proofs(S, f.id).map(e => `<div class="it-r yan pf"><b>${esc(TC.flowLabel(e) || TC.fmtAt(e.at) || '时日未详')}</b><div data-mb="edit" data-id="${esc(e.id)}">${esc(TC.shi(e) || e.li)}</div></div>`).join('') +
-    (ed ? `<div class="it-fb"><input type="date" data-yat min="1800-01-01" max="2199-12-31" aria-label="日期" value="${esc(ed.at)}"><textarea data-ytx aria-label="现实印证" placeholder="现实印证">${esc(ed.text)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="yno">取消</button><button type="button" class="fb-btn primary" data-mb="ygo">入簿</button></div></div>` : '');
+    (ed ? `<div class="it-fb"><input type="date" data-yat min="1800-01-01" max="2199-12-31" aria-label="日期" value="${esc(ed.at)}"><textarea data-ytx aria-label="现实印证" placeholder="现实印证">${esc(ed.text)}</textarea><div><button type="button" class="fb-btn ghost" data-mb="yno">取消</button><button type="button" class="fb-btn" data-mb="ygo">入簿</button></div></div>` : '');
 }
 const np = o => o._p ? '<span class="tc-np">未入簿</span>' : '';
 const X = (act, id, n) => `<button type="button" class="x" data-mb="${act}" data-id="${esc(id)}" aria-label="${n}" title="${n}">×</button>`;

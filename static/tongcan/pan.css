@@ -172,7 +172,10 @@
 .it-fb input { justify-self: start; }
 .dr { display: grid; gap: 6px; }
 .dr:empty { display: none; }
-.dr summary, details.dr > summary { cursor: pointer; font-family: var(--font-title); font-size: 14px; color: var(--muted); padding: 4px 0; }
+.dr summary { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; list-style: none; font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+.dr summary::-webkit-details-marker { display: none; }
+.dr summary::before { content: "›"; margin-top: -3px; color: var(--zi-2); font-size: 16px; line-height: 1; transition: transform .16s var(--ease); }
+.dr[open] > summary::before, .dr details[open] > summary::before { transform: rotate(90deg); }
 .dr summary:hover { color: var(--fg); }
 .dr-t { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; font-size: 14px; line-height: 1.75; color: var(--fg-2); padding-left: 14px; border-left: 1px solid var(--rule-2); }
 #dSkip { display: block; } #dSkip .dr-t { max-height: 22vh; overflow-y: auto; }
