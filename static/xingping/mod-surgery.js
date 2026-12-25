@@ -48,11 +48,12 @@
       cols.push({ hd: '再添', gz: save && save.label, cls: save ? 'off' : hit ? 'now' : '', attr: save ? ' data-off="save" title="拿掉"' : '' });
 
       var name = function (x) { return U.gz(x.label); };
+      var put1 = function (w, x) { return '<span>' + w + ' ' + name(x) + ' ' + esc(x.tag) + '</span>'; };
       var side;
       if (!put) {
-        side = U.head(c.marks ? '纯一' : '成格', esc(c.subtitle)) + U.sec('理', U.para(c.stand));
+        side = U.head(c.marks ? '纯一' : '成格') + U.sec('理', U.para(c.stand));
       } else if (!save) {
-        side = U.head(hit ? (c.marks ? '混杂' : '破格') : M[1], '添 ' + name(put) + ' ' + esc(put.tag)) + U.sec('理', U.para(c.put[put.id].t));
+        side = U.head(hit ? (c.marks ? '混杂' : '破格') : M[1], put1('添', put)) + U.sec('理', U.para(c.put[put.id].t));
         if (hit) {
           side += U.sec('原文', U.cite(c.refs[c.proof.put[0]], c.proof.put[1])) +
             U.opts(c.candidates.filter(function (x) { return x !== put; }).map(function (x) {
@@ -61,7 +62,7 @@
         }
       } else {
         var says = c.save[put.id], good = c.rescueByBreak[put.id];
-        side = U.head(ok ? '有救' : '救不回', '添 ' + name(put) + ' ' + esc(put.tag) + '，再添 ' + name(save) + ' ' + esc(save.tag)) + U.sec('理', U.para(says[save.id].t));
+        side = U.head(ok ? '有救' : '救不回', put1('添', put) + put1('再添', save)) + U.sec('理', U.para(says[save.id].t));
         if (ok) side += U.sec('原文', U.cite(c.refs[c.proof.save[0]], c.proof.save[1]));
         if (S.seen) {
           side += U.opts(c.candidates.filter(function (x) { return x !== put && x !== save; }).map(function (x) {
@@ -147,7 +148,7 @@
           over: lines + over
         }) +
         '<p class="xp-ask">' + esc(t.ask) + '</p>' +
-        '<div class="xp-tiles" style="--n:' + t.stars.length + '">' + t.stars.map(function (s) {
+        '<div class="xp-tiles few" style="--n:' + t.stars.length + '">' + t.stars.map(function (s) {
           return '<button type="button" class="xp-tile' + (S.sel === s.id ? ' on' : '') + '" data-sel="' + s.id + '" aria-pressed="' + (S.sel === s.id) + '"><b class="wx-' + s.wx + '">' + s.n + '</b><small>' + s.tag + ' · 在' + D.STAR_PALACES[S.pos[s.id]].name + '</small></button>';
         }).join('') + '</div></section><aside class="xp-side" aria-live="polite">' +
         (done ? U.head(esc(t.done)) : U.head('未成', '', true)) +

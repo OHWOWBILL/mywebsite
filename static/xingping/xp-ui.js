@@ -16,7 +16,7 @@
   function wxG(g) { return ENG.GAN_WX[g] || '土'; }
   function wxZ(z) { return ENG.ZHI_WX[z] || '土'; }
   function gan(g) { return '<b class="wx-' + wxG(g) + '">' + esc(g) + '</b>'; }
-  function gz(s) { return '<b class="wx-' + wxG(s[0]) + '">' + esc(s[0]) + '</b><b class="wx-' + wxZ(s[1]) + '">' + esc(s[1]) + '</b>'; }
+  function gz(s) { return '<span class="gz"><b class="wx-' + wxG(s[0]) + '">' + esc(s[0]) + '</b><b class="wx-' + wxZ(s[1]) + '">' + esc(s[1]) + '</b></span>'; }
 
   /* 原文：楷体一句，后面是出处，点出处到古籍页那一段 */
   function src(ref) {
@@ -25,7 +25,7 @@
   function quote(ref, text) {
     var t = text || ref.quote;
     if (!/[。？！]$/.test(t)) t += '。';
-    return '<q>' + esc(t) + '</q>' + src(ref);
+    return '<q>' + esc(t) + '</q> ' + src(ref);
   }
   function lead(ref, text) { return '<blockquote class="xp-lead">' + quote(ref, text) + '</blockquote>'; }
   function cite(ref, text) { return '<blockquote class="xp-cite">' + quote(ref, text) + '</blockquote>'; }
@@ -49,9 +49,10 @@
     return n === '七杀' ? '七煞' : n;
   }
   function cang(z) { return BZ.CANG[BZ.ZHI.indexOf(z)].map(function (i) { return BZ.GAN[i]; }); }
-  function cangHtml(z) { return cang(z).map(function (g) { return '<span class="wx-' + wxG(g) + '">' + g + '</span>'; }).join(''); }
+  function cangHtml(z, lit) { return cang(z).map(function (g) { return '<span class="wx-' + wxG(g) + (lit && lit.indexOf(g) >= 0 ? ' lit' : '') + '">' + g + '</span>'; }).join(''); }
 
-  /* 四柱表。cols: [{hd, gz, role, cls, ss, blank, text}]，rows 挑要哪几行：ss 十神、cg 藏干、role 注 */
+  /* 四柱表。cols: [{hd, gz, role, cls, ss, lit, litk}]，rows 挑要哪几行：ss 十神、cg 藏干、role 注。
+     lit 含 g 点亮天干，含 z 点亮地支；litk 是要点亮的藏干 */
   function pillars(cols, o) {
     o = o || {};
     var rows = o.rows || { ss: 1, cg: 1, role: 1 };
@@ -64,9 +65,9 @@
       h += '<div class="c' + (c.cls ? ' ' + c.cls : '') + (c.isDay ? ' day' : '') + (has ? '' : ' blank') + '"' + (c.attr || '') + ' data-col="' + i + '">' +
         '<i>' + (c.hd || '&nbsp;') + '</i>' +
         (rows.ss ? '<i class="s">' + (day ? '日主' : has ? esc(c.ss || ss(o.day, c.gz[0])) : '&nbsp;') + '</i>' : '') +
-        '<i class="g">' + (has ? '<b class="wx-' + wxG(c.gz[0]) + '">' + esc(c.gz[0]) + '</b>' : '') + '</i>' +
-        '<i class="g">' + (has ? '<b class="wx-' + wxZ(c.gz[1]) + '">' + esc(c.gz[1]) + '</b>' : '') + '</i>' +
-        (rows.cg ? '<i class="k">' + (has ? cangHtml(c.gz[1]) : '&nbsp;') + '</i>' : '') +
+        '<i class="g">' + (has ? '<b class="wx-' + wxG(c.gz[0]) + (/g/.test(c.lit) ? ' lit' : '') + '">' + esc(c.gz[0]) + '</b>' : '') + '</i>' +
+        '<i class="g">' + (has ? '<b class="wx-' + wxZ(c.gz[1]) + (/z/.test(c.lit) ? ' lit' : '') + '">' + esc(c.gz[1]) + '</b>' : '') + '</i>' +
+        (rows.cg ? '<i class="k">' + (has ? cangHtml(c.gz[1], c.litk) : '&nbsp;') + '</i>' : '') +
         (rows.role ? '<i class="r">' + (c.role || '&nbsp;') + '</i>' : '') + '</div>';
     });
     return h + '</div>';
@@ -89,7 +90,7 @@
     Object.keys(ends).forEach(function (c) {
       var L = ends[c].slice().sort(function (a, b) {
         var da = a.to - c, db = b.to - c, sa = da < 0 ? -1 : 1, sb = db < 0 ? -1 : 1;
-        return sa !== sb ? sa - sb : sa < 0 ? da - db : da - db;
+        return sa !== sb ? sa - sb : db - da;
       });
       L.forEach(function (e, i) { off[c + ':' + e.k] = (i - (L.length - 1) / 2) * 12; });
     });

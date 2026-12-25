@@ -1,231 +1,117 @@
 /* =========================================================
-   模块三：残盘破案侦探社（mod-detective.js）
-   含 4 关「四盘鉴真」+ 4 关「残盘补字」
+   三 · 以赋求盘（mod-detective.js）
+   给一句赋文：四张盘里找合得上的一张，或补上缺的一柱、一星。
+   不合的先划去；点「就是这张」，四张各差在哪一齐写出来。
    ========================================================= */
 (function (root) {
   'use strict';
-  var DATA = root.XP_DATA;
-  var ENG = root.XP_ENGINE;
+  var D = root.XP_DATA, ENG = root.XP_ENGINE, U = root.XP_UI, BZ = root.BZ, esc = U.esc;
+  var HD = ['年', '月', '日', '时'], NO = ['一', '二', '三', '四'], WXS = { '日': '火', '月': '水', '气': '木', '孛': '水', '罗': '火', '计': '土' };
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
+  function mount(box, ctx) {
+    var S = { i: 0, pick: null, out: {}, aid: {} };
+    D.DETECTIVE_CASES.forEach(function (c, i) { if (c.id === ctx.caseId) S.i = i; });
 
-  function refHtml(ref) {
-    if (!ref) return '';
-    return '<div class="xp-ref-box">' +
-      '<q>「' + esc(ref.quote) + '」</q>' +
-      '<div class="xp-ref-meta"><span>《星平会海》· ' + esc(ref.title) + '（' + esc(ref.id) + '）</span>' +
-      '<a href="/guji/xing-ping-hui-hai/' + esc(ref.slug) + '/#' + esc(ref.id) + '" target="_blank" rel="noopener">直达原文 →</a></div>' +
-      '</div>';
-  }
-
-  function colorGZ(gz) {
-    if (!gz || gz.length < 2) return esc(gz);
-    var g = gz[0], z = gz[1];
-    return '<span class="wx-' + (ENG.GAN_WX[g] || '土') + '">' + esc(g) + '</span>' +
-      '<span class="wx-' + (ENG.ZHI_WX[z] || '土') + '">' + esc(z) + '</span>';
-  }
-
-  var DetectiveMod = {
-    mount: function (container, ctx) {
-      var state = {
-        idx: 0,
-        activeFilters: {},
-        eliminated: {},
-        picked: null,
-        submitted: false,
-        fillPick: null
-      };
-
-      function resetCase(i) {
-        state.idx = i;
-        state.activeFilters = {};
-        state.eliminated = {};
-        state.picked = null;
-        state.submitted = false;
-        state.fillPick = null;
-      }
-
-      function render() {
-        var cases = DATA.DETECTIVE_CASES;
-        var c = cases[state.idx];
-        var doneList = ctx.getDone('detective');
-
-        var html = '<div class="xp-subtabs">';
-        cases.forEach(function (item, i) {
-          var isDone = doneList.indexOf(item.id) >= 0;
-          html += '<button type="button" class="xp-pill' + (i === state.idx ? ' on' : '') + (isDone ? ' done' : '') + '" data-dt-idx="' + i + '">' +
-            (item.mode === 'pick' ? '鉴真' : '补字') + ' ' + (i + 1) + '</button>';
-        });
-        html += '</div>';
-
-        html += '<section class="xp-card">' +
-          '<div class="xp-card-hd"><h2>' + esc(c.title) + '</h2>' +
-          '<span class="xp-status ' + (c.mode === 'pick' ? 'formed' : 'unchanged') + '">' +
-          (c.system === 'bazi' ? '子平' : '七政') + ' · ' + (c.mode === 'pick' ? '四盘鉴真' : '残盘补字') + '</span></div>' +
-          '<blockquote class="dt-quote">「' + esc(c.quote) + '」</blockquote>' +
-          '<p style="font-size:14.5px;color:var(--fg-2);margin-bottom:12px">' + esc(c.prompt) + '</p>';
-
-        if (c.mode === 'pick') {
-          html += '<div class="dt-filters"><span class="xp-muted" style="align-self:center">透视滤镜：</span>';
-          c.filters.forEach(function (f) {
-            var on = !!state.activeFilters[f.key];
-            html += '<button type="button" class="xp-pill' + (on ? ' on' : '') + '" data-dt-filter="' + esc(f.key) + '">' + esc(f.label) + '</button>';
-          });
-          html += '</div>';
-
-          html += '<div class="dt-opts">';
-          c.options.forEach(function (opt) {
-            var isElim = !!state.eliminated[opt.id];
-            var isSel = state.picked === opt.id;
-            var cls = 'dt-opt';
-            if (state.submitted) {
-              if (opt.id === c.answer) cls += ' correct';
-              else if (isSel) cls += ' wrong';
-            } else {
-              if (isSel) cls += ' selected';
-              if (isElim) cls += ' eliminated';
-            }
-            html += '<div class="' + cls + '" data-dt-opt="' + esc(opt.id) + '" role="button" tabindex="0">';
-            html += '<div class="dt-opt-hd"><b>盘 ' + esc(opt.id) + '</b>';
-            if (!state.submitted) {
-              html += '<button type="button" class="dt-elim-btn" data-dt-elim="' + esc(opt.id) + '">' + (isElim ? '撤销排除' : '标为排除') + '</button>';
-            }
-            html += '</div>';
-
-            if (opt.pillars) {
-              html += '<div class="dt-mini-pillars">' + opt.pillars.map(function (gz) {
-                return '<span>' + colorGZ(gz) + '</span>';
-              }).join('') + '</div>';
-            } else {
-              html += '<p style="font-size:13.5px;line-height:1.65;color:var(--fg)">' + esc(opt.starSummary) + '</p>';
-            }
-
-            var shownTags = c.filters.filter(function (f) { return state.activeFilters[f.key]; });
-            if (shownTags.length) {
-              html += '<div class="dt-filter-tags">' + shownTags.map(function (f) {
-                return '<span>' + esc(f.label) + '：' + esc(opt.tags[f.key]) + '</span>';
-              }).join('') + '</div>';
-            }
-
-            if (state.submitted) {
-              html += '<p class="dt-opt-why">' + (opt.id === c.answer ? '✓ ' : '✗ ') + esc(opt.whyCorrect || opt.whyWrong) + '</p>';
-            }
-            html += '</div>';
-          });
-          html += '</div>';
-
-          html += '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">' +
-            '<button type="button" class="xp-btn xp-btn-main" data-dt-submit="1"' + (!state.picked || state.submitted ? ' disabled' : '') + '>提交锁定</button>' +
-            (state.submitted && state.idx < cases.length - 1 ? '<button type="button" class="xp-btn xp-btn-gold" data-dt-next="1">下一案件 →</button>' : '') +
-            '</div>';
-
-          if (state.submitted) {
-            var ok = state.picked === c.answer;
-            html += '<div class="xp-feedback ' + (ok ? 'ok' : 'bad') + '">' +
-              (ok ? '破案成功！你准确剥离了干扰项，锁定符合古籍结构的真盘。' : '判断偏了：正确答案是「盘 ' + esc(c.answer) + '」。对比各盘透视标签可看清差异。') + '</div>';
-            html += refHtml(c.ref);
-          }
-        } else {
-          // —— 残盘补字 ——
-          var previewLabel = state.fillPick ? (function () {
-            for (var i = 0; i < c.choices.length; i++) if (c.choices[i].id === state.fillPick) return c.choices[i].label;
-            return '？';
-          })() : '？';
-
-          if (c.pillars) {
-            html += '<div class="dt-fill-board">' + c.pillars.map(function (gz, i) {
-              var miss = i === c.missingIndex;
-              return '<div class="dt-fill-slot' + (miss ? ' missing' : '') + '">' + (miss ? esc(previewLabel) : colorGZ(gz)) + '</div>';
-            }).join('') + '</div>';
-          } else if (c.starSlots) {
-            html += '<div class="dt-fill-board" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + c.starSlots.map(function (s, i) {
-              var miss = i === c.starSlots.length - 1;
-              return '<div class="dt-fill-slot' + (miss ? ' missing' : '') + '"><div class="xp-muted" style="font-size:11px;margin-bottom:4px">' + esc(s.slot) + '</div>' + esc(miss ? previewLabel : s.val) + '</div>';
-            }).join('') + '</div>';
-          }
-
-          html += '<div class="dt-fill-choices">';
-          c.choices.forEach(function (ch) {
-            var cls = 'dt-opt';
-            if (state.submitted) {
-              if (ch.correct) cls += ' correct';
-              else if (ch.id === state.fillPick) cls += ' wrong';
-            } else if (ch.id === state.fillPick) {
-              cls += ' selected';
-            }
-            html += '<button type="button" class="' + cls + '" data-dt-fill="' + esc(ch.id) + '">' +
-              '<div class="dt-opt-hd"><b style="font-size:17px">' + esc(ch.label) + '</b><span class="xp-muted">' + esc(ch.note) + '</span></div>' +
-              (state.submitted ? '<p class="dt-opt-why">' + (ch.correct ? '✓ ' : '✗ ') + esc(ch.explain) + '</p>' : '') +
-              '</button>';
-          });
-          html += '</div>';
-
-          html += '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">' +
-            '<button type="button" class="xp-btn xp-btn-main" data-dt-submit="1"' + (!state.fillPick || state.submitted ? ' disabled' : '') + '>核验补字</button>' +
-            (state.submitted && state.idx < cases.length - 1 ? '<button type="button" class="xp-btn xp-btn-gold" data-dt-next="1">下一案件 →</button>' : '') +
-            '</div>';
-
-          if (state.submitted) {
-            var chosen = null;
-            c.choices.forEach(function (ch) { if (ch.id === state.fillPick) chosen = ch; });
-            var fok = chosen && chosen.correct;
-            html += '<div class="xp-feedback ' + (fok ? 'ok' : 'bad') + '">' +
-              (fok ? '还原成功！残盘与古赋条件完全严丝合缝。' : '未能成立古赋条件，请核对上方各候选字的逐条反驳说明。') + '</div>';
-            html += refHtml(c.ref);
-          }
-        }
-
-        html += '</section>';
-        container.innerHTML = html;
-      }
-
-      function onClick(ev) {
-        var elim = ev.target.closest('[data-dt-elim]');
-        if (elim) {
-          ev.stopPropagation();
-          var eid = elim.dataset.dtElim;
-          state.eliminated[eid] = !state.eliminated[eid];
-          if (state.eliminated[eid] && state.picked === eid) state.picked = null;
-          render();
-          return;
-        }
-        var btn = ev.target.closest('[data-dt-idx],[data-dt-filter],[data-dt-opt],[data-dt-fill],[data-dt-submit],[data-dt-next]');
-        if (!btn) return;
-        if (btn.dataset.dtIdx != null) { resetCase(+btn.dataset.dtIdx); render(); }
-        else if (btn.dataset.dtFilter) {
-          var fk = btn.dataset.dtFilter;
-          state.activeFilters[fk] = !state.activeFilters[fk];
-          render();
-        } else if (btn.dataset.dtOpt && !state.submitted) {
-          state.picked = btn.dataset.dtOpt;
-          state.eliminated[state.picked] = false;
-          render();
-        } else if (btn.dataset.dtFill && !state.submitted) {
-          state.fillPick = btn.dataset.dtFill;
-          render();
-        } else if (btn.dataset.dtSubmit) {
-          var c = DATA.DETECTIVE_CASES[state.idx];
-          state.submitted = true;
-          var ok = false;
-          if (c.mode === 'pick') ok = state.picked === c.answer;
-          else c.choices.forEach(function (ch) { if (ch.id === state.fillPick && ch.correct) ok = true; });
-          if (ok) ctx.markDone('detective', c.id);
-          render();
-        } else if (btn.dataset.dtNext) {
-          if (state.idx < DATA.DETECTIVE_CASES.length - 1) { resetCase(state.idx + 1); render(); }
-        }
-      }
-
-      container.addEventListener('click', onClick);
-      render();
-      return function unmount() { container.removeEventListener('click', onClick); };
+    function cases() {
+      var did = ctx.getDone('detective');
+      return '<div class="xp-cases">' + [['pick', '求盘'], ['fill', '补缺']].map(function (g) {
+        return '<div class="grp"><small>' + g[1] + '</small>' + U.tabs(D.DETECTIVE_CASES.map(function (c, i) {
+          return c.mode === g[0] && { k: i, t: c.title, on: i === S.i, done: did.indexOf(c.id) >= 0 };
+        }).filter(Boolean), 'data-case') + '</div>';
+      }).join('') + '</div>';
     }
-  };
+
+    /* 四柱之间的冲与合，照八字引擎列 */
+    function rels(p) {
+      return BZ.relations(p.map(function (g, i) { return { label: HD[i], gan: BZ.GAN.indexOf(g[0]), zhi: BZ.ZHI.indexOf(g[1]) }; }))
+        .filter(function (r) { return /[冲合会]/.test(r.type); })
+        .map(function (r) { return r.text.replace(/[年月日时][干支]/g, '').replace(/[、 ]/g, '').replace(/（.*?）/, ''); })
+        .filter(function (t, i, L) { return L.indexOf(t) === i; });
+    }
+    function plate(o) {
+      if (o.stars) {
+        return U.disc({
+          r1: 122, r2: 176, label: (o.day ? '昼生' : '夜生') + '，' + o.stars.map(function (s) { return s[0] + '在' + BZ.ZHI[s[1]]; }).join('，'),
+          cell: function (z) { return { name: BZ.ZHI[z], cls: z % 2 ? '' : 'yang' }; },
+          over: U.txt([180, 180], o.day ? '昼生' : '夜生', 'big') + o.stars.map(function (s) { return U.star(U.pt(92, U.zhiDeg(s[1])), s[0], WXS[s[0]] || s[0], { r: 24 }); }).join('')
+        }).replace('xp-disc', 'xp-disc dt-disc');
+      }
+      return U.pillars(o.pillars.map(function (g, i) { return { hd: HD[i], gz: g, isDay: i === 2 }; }), { day: o.pillars[2][0], lab: false, rows: { ss: S.aid.ss, cg: S.aid.cg } }) +
+        (S.aid.rel ? '<p class="rel">' + (rels(o.pillars).join('　') || '无冲无合') + '</p>' : '');
+    }
+
+    function pick(c) {
+      var ans = c.answer, done = !!S.pick;
+      var lack = function (id) { return c.conds.filter(function (k) { return k.ok.indexOf(id) < 0; }).map(function (k) { return k.t; }); };
+      var no = function (id) { return '第' + NO[c.options.map(function (o) { return o.id; }).indexOf(id)] + '张'; };
+      var side;
+      if (!done) {
+        side = U.head('要合这几条', '', true) + '<ul class="dt-cond">' + c.conds.map(function (k) { return '<li>' + esc(k.t) + '</li>'; }).join('') + '</ul>';
+      } else {
+        side = U.head('是' + no(ans), S.pick !== ans ? '<span>选了' + no(S.pick) + '，差在：' + lack(S.pick).map(esc).join('；') + '</span>' : '') +
+          '<ul class="dt-cond"><li class="hd"><span class="bs">' + NO.map(function (n) { return '<i>' + n + '</i>'; }).join('') + '</span></li>' + c.conds.map(function (k) {
+            return '<li>' + esc(k.t) + '<span class="bs">' + c.options.map(function (o) { var y = k.ok.indexOf(o.id) >= 0; return '<i' + (y ? ' class="y"' : '') + '>' + (y ? '合' : '—') + '</i>'; }).join('') + '</span></li>';
+          }).join('') + '</ul>' +
+          U.opts([ans].concat(c.options.map(function (o) { return o.id; }).filter(function (id) { return id !== ans; })).map(function (id) {
+            return { n: no(id), t: c.options.filter(function (o) { return o.id === id; })[0].why };
+          }));
+      }
+      var aids = c.system === 'bazi' ? '<div class="dt-aid" role="group" aria-label="看">' + [['ss', '十神'], ['cg', '藏干'], ['rel', '冲合']].map(function (a) {
+        return '<button type="button" data-aid="' + a[0] + '" aria-pressed="' + !!S.aid[a[0]] + '"' + (S.aid[a[0]] ? ' class="on"' : '') + '>' + a[1] + '</button>';
+      }).join('') + '</div>' : '<small class="end">铺底的是阳宫</small>';
+      return '<div class="xp-ph"><p class="xp-ask">' + esc(c.prompt) + '</p>' + aids + '</div><div class="dt-four">' + c.options.map(function (o, i) {
+        var out = S.out[o.id] && !done, l = lack(o.id);
+        return '<div class="dt-one' + (out ? ' out' : '') + (done && o.id === ans ? ' yes' : '') + '"><span class="no">' + NO[i] + '</span>' + plate(o) +
+          (done ? '<p class="say">' + (l.length ? '差在：' + l.map(esc).join('；') : '句句都合') + '</p>'
+            : '<div class="act"><button type="button" data-out="' + o.id + '">' + (out ? '恢复' : '划去') + '</button><button type="button" class="this" data-this="' + o.id + '">就是这张</button></div>') + '</div>';
+      }).join('') + '</div>' + (done ? '<div class="xp-ph"><button type="button" class="xp-link end" data-again="1">重来</button></div>' : '') + '\u0000' + side;
+    }
+
+    function fill(c) {
+      var cur = S.pick && c.choices.filter(function (x) { return x.id === S.pick; })[0], right = c.choices.filter(function (x) { return x.correct; })[0];
+      var word = function (x) { return c.cells ? '<b class="wx-' + x.wx + '">' + esc(x.label) + '</b>' : U.gz(x.label); };
+      var main;
+      if (c.cells) {
+        main = '<div class="xp-gz dt-cells" style="--n:' + c.cells.length + '">' + c.cells.map(function (k) {
+          var x = k.n ? k : cur && { n: cur.label, wx: cur.wx, sub: cur.wx };
+          return '<div class="c' + (k.n ? '' : ' x0' + (x ? ' off' : ' blank now')) + '"' + (!k.n && x ? ' data-again="1"' : '') + '><i>' + k.hd + '</i><i class="g">' + (x ? '<b class="wx-' + x.wx + '">' + x.n + '</b>' : '') + '</i><i>' + (x ? x.sub || '&nbsp;' : '&nbsp;') + '</i></div>';
+        }).join('') + '</div>';
+      } else {
+        main = U.pillars(c.pillars.map(function (g, i) {
+          var blank = !g;
+          return { hd: HD[i] + '柱', gz: g || (cur && cur.label), isDay: i === 2, cls: blank ? (cur ? 'off' : 'now') : '', attr: blank && cur ? ' data-again="1" title="拿掉"' : '' };
+        }), { day: c.pillars[2][0], rows: { ss: 1, cg: 1 } });
+      }
+      var side = !cur ? U.head('缺一' + (c.cells ? '星' : '柱'), '', true)
+        : U.head('补' + esc(right.label), cur !== right ? '<span>放了' + word(cur) + '</span>' : '') + U.sec('理', U.para(cur.explain)) +
+          (c.more || []).map(function (r) { return U.sec('原文', U.cite(r)); }).join('') +
+          U.opts([right].concat(c.choices).filter(function (x, i, L) { return x !== cur && L.indexOf(x) === i; }).map(function (x) { return { n: word(x), mark: x.correct ? '合' : '不合', t: x.explain }; }));
+      return '<div class="xp-ph"><h2>' + esc(c.title) + '</h2>' + (cur ? '<button type="button" class="xp-link end" data-again="1">重来</button>' : '') + '</div>' + main +
+        '<p class="xp-ask">' + esc(c.prompt) + '</p><div class="xp-tiles few" style="--n:4">' + c.choices.map(function (x) {
+          return '<button type="button" class="xp-tile' + (x === cur ? ' on' : '') + '" data-this="' + x.id + '" aria-pressed="' + (x === cur) + '">' + word(x) + '<small>' + (c.cells ? x.wx : U.ss(c.pillars[2][0], x.label[0])) + '</small></button>';
+        }).join('') + '</div>\u0000' + side;
+    }
+
+    function render() {
+      var c = D.DETECTIVE_CASES[S.i], p = (c.mode === 'pick' ? pick(c) : fill(c)).split('\u0000');
+      box.innerHTML = cases() + U.lead(c.ref, c.quote) + '<div class="xp-ws"><section class="xp-pan">' + p[0] + '</section><aside class="xp-side" aria-live="polite">' + p[1] + '</aside></div>';
+    }
+    function onClick(ev) {
+      var e = ev.target.closest('[data-case],[data-aid],[data-out],[data-this],[data-again]');
+      if (!e) return;
+      var k = e.dataset, c = D.DETECTIVE_CASES[S.i];
+      if (k.case != null) { S.i = +k.case; S.pick = null; S.out = {}; ctx.setCase(D.DETECTIVE_CASES[S.i].id); }
+      else if (k.aid) S.aid[k.aid] = !S.aid[k.aid];
+      else if (k.out) S.out[k.out] = !S.out[k.out];
+      else if (k.this) { S.pick = k.this; ctx.markDone('detective', c.id); }
+      else if (k.again) { S.pick = null; S.out = {}; }
+      render();
+    }
+    box.addEventListener('click', onClick);
+    render();
+    return function () { box.removeEventListener('click', onClick); };
+  }
 
   root.XP_MODS = root.XP_MODS || {};
-  root.XP_MODS.detective = DetectiveMod;
+  root.XP_MODS.detective = { mount: mount };
 })(this);
