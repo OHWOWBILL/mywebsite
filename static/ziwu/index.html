@@ -250,7 +250,7 @@ a.pt:hover { color: var(--zi-2); }
 
       <section class="fb-card zw-xi" aria-label="四法细目">
         <div>
-          <div class="zw-h"><h2>纳甲法</h2><small>徐凤 · 逐日按时定穴</small><small class="end" id="njNext"></small></div>
+          <div class="zw-h"><h2>纳甲法</h2><small>徐凤 · 逐日按时定穴</small><small id="njDay"></small><small class="end" id="njNext"></small></div>
           <ol class="lz-seq" id="njSeq"></ol>
         </div>
         <div>
@@ -421,7 +421,7 @@ a.pt:hover { color: var(--zi-2); }
   // ---------- 纳甲法 ----------
   function renderNajia(c) {
     const step = c.nj.open || c.nj.heOpen, seqDay = step ? step.day : c.dg;
-    $('njSeq').setAttribute('aria-label', `${GAN[seqDay]}日值${L.GAN_JING[seqDay]}经的六穴`);
+    $('njDay').textContent = `${GAN[seqDay]}日值${L.GAN_JING[seqDay]}经`;
     $('njSeq').innerHTML = L.najiaSeq(seqDay).map(s => `
       <li class="${step && step.day === s.day && step.k === s.k ? 'on' : ''}">
         <span class="h">${s.hour}${s.nextDay ? '<em>次日</em>' : ''}</span>

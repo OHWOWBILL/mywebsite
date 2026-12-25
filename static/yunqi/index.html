@@ -226,7 +226,7 @@
     <aside class="fb-side" aria-label="旁注">
       <section class="yq-wu"><h3>五运<small>主运角起羽终，客运以岁运为初</small></h3>
         <table class="yq-yun" id="yunTab"><thead><tr><th>步</th><th>主运</th><th>客运</th><th>交运</th></tr></thead><tbody></tbody></table></section>
-      <section class="yq-su"><h3>素问<small>气交变大论</small></h3><p class="yq-jing" id="yunQuote"></p></section>
+      <section class="yq-su"><h3>素问 · 气交变大论</h3><p class="yq-jing" id="yunQuote"></p></section>
       <section class="yq-tong"><h3>运气同化</h3>
         <dl class="fb-dl" id="tong">
           <div data-n="顺化"><dt>顺化</dt><dd>气生运</dd></div>
@@ -321,7 +321,7 @@
     $('sky').innerHTML =
       cell('司天右间', j.stRight, '二之气') + cell('司天', R.sitian, '三之气 · 主上半年', true) + cell('司天左间', j.stLeft, '四之气') +
       cell('在泉左间', j.zqLeft, '初之气') + cell('在泉', R.zaiquan, '终之气 · 主下半年', true) + cell('在泉右间', j.zqRight, '五之气');
-    $('rel').innerHTML = `<b>${R.rel.name}</b><span>${R.rel.note}</span>`;
+    $('rel').innerHTML = `<b>运气${R.rel.name}</b><span>${R.rel.note}</span>`;
     $('tags').innerHTML = R.tags.length
       ? R.tags.map(t => `<span><b>${t.name}</b>${t.note}</span>`).join('')
       : '<span class="none">非天符、岁会，亦非平气之年</span>';
