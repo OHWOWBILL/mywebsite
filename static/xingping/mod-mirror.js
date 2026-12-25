@@ -186,6 +186,7 @@
       var c = cur, l = D.MIRROR_LENSES[S.lens], q = function (s) { return box.querySelector(s); };
       q('[data-lab=h]').textContent = c.gz[3][1] + '时';
       q('[data-lab=t]').textContent = c.term.n;
+      q('[data-lab=c]').textContent = S.geo.city;
       q('.mr-gz').innerHTML = gzTable(c, l.id) + (l.id === 'timing' ? yunStrip(c) : '');
       q('.mr-disc').innerHTML = wheel(c, l.id);
       var r = q('#mrMin'); if (!S.slide) r.value = c.q.h * 60 + c.q.mi;
@@ -217,7 +218,7 @@
         '<div class="mr-when">' + (l.id === 'timing' ?
           '<label class="mr-sl"><span>岁</span><input type="range" class="xp-range" id="mrAge" min="1" max="80" value="' + S.age + '" aria-label="岁数"></label>' :
           '') + '<label class="mr-sl"' + (l.id === 'timing' ? ' hidden' : '') + '><span>时刻</span><input type="range" class="xp-range" id="mrMin" min="0" max="1435" step="5" aria-label="时刻"></label>' +
-        '<input type="datetime-local" id="mrWhen" min="1920-01-01T00:00" max="2035-12-31T23:59" aria-label="年月日时">' +
+        '<label class="mr-sl"><span data-lab="c"></span><input type="datetime-local" id="mrWhen" min="1920-01-01T00:00" max="2035-12-31T23:59" aria-label="年月日时"></label>' +
         U.seg(D.MIRROR_PRESETS.map(function (p, i) { return { k: i, t: p.label.split(' · ')[0], on: i === S.preset }; }), 'data-preset') + '</div>' +
         '</div></section><aside class="xp-side" aria-live="polite"></aside></div>';
       paint();
