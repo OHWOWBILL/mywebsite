@@ -9,7 +9,7 @@
   var HD = ['年柱', '月柱', '日柱', '时柱'];
 
   /* 每题两家各怎么画：
-     cols 照年月日时：ss 改写十神，role 柱下注，lit、litk 点亮；links 是柱下的线 [从, 到, 字, 好坏] */
+     cols 照年月日时：ss 改写十神，role 是柱底小字，lit、litk 点亮；links 是柱下的线 [从, 到, 字, 好坏] */
   var DRAW = {
     court_guan_pure: {
       A: { cols: [{ ss: '作煞', lit: 'g', role: '一位' }, { lit: 'z', litk: ['辛'], role: '二位' }, { lit: 'g', role: '受三重克' }, { ss: '作煞', lit: 'g', role: '三位' }], links: [[0, 2, '克', -1], [1, 2, '克', -1], [3, 2, '克', -1]] },
