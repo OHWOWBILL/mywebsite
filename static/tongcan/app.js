@@ -17,8 +17,16 @@ ST.on((s, soft) => { S = s; if (!soft && !$('book').hidden) render(); });
 
 /* ================ 开簿 ================ */
 async function fetchJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('fetch'); return r.json(); }
+// 亮出（或收起）这一页的名字：印、题头、标签页标题、家族条里的那一格。不记住口诀的设备也当场亮，不必刷新
+function showName(on) {
+  mbName(on);
+  if (on) document.documentElement.classList.add('is-owner');
+  const t = document.querySelector('.fb-fam .seg a.on'), g = t && t.parentElement;
+  if (on && t) g.scrollLeft = t.offsetLeft - g.offsetLeft - (g.clientWidth - t.offsetWidth) / 2;
+}
 async function openBook() {
   $('lock').hidden = true; $('opening').hidden = false;
+  showName(true);
   await ST.load();
   if (ST.offline && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) toast('命簿没取到，先显示本机未入簿的几笔');
   if (ST.bad) toast(ST.bad + ' 份解不开（钥匙不同？）');
@@ -31,6 +39,7 @@ async function openBook() {
 async function boot() {
   try { if (await ST.useSaved()) { await openBook(); return; } } catch (e) { /* 再输口诀 */ }
   $('lock').hidden = false; $('opening').hidden = true;
+  showName(false);
   setTimeout(() => $('pw').focus(), 50);
 }
 $('lock').addEventListener('submit', async e => {

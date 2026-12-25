@@ -5,21 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#17131F" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>命簿 · 潜蛟阁法宝库</title>
+  <title>禁制 · 潜蛟阁</title>
   <link rel="icon" href="/favicon-32x32.png" />
   <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/fabao/fabao.css?v=13">
   <link rel="stylesheet" href="/tongcan/pan.css?v=6">
   <style>
-    .tc-lock { max-width: 340px; margin: 18px auto 6px; text-align: center; display: grid; gap: 10px; justify-items: center; }
-    .tc-lock .fb-seal { width: 52px; height: 52px; font-size: 30px; background: var(--zhu); transform: rotate(-8deg); }
-    .tc-lock-t { font-family: var(--font-title); font-size: 17px; letter-spacing: .12em; }
-    .tc-lock-t .jin { color: var(--jin); }
-    .tc-lock input[type=password] { width: 100%; text-align: center; font-size: 16px; letter-spacing: .3em; padding: 10px 12px; }
-    .tc-lock .fb-btn { width: 100%; }
-    .tc-msg { min-height: 1.4em; font-size: 13px; color: var(--zhu); }
-    .tc-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    /* 锁屏：样子同 scripts/lock/template.html。没解过禁制时（body.shut）家族条不出、当前项不亮，也不写这一页叫什么 */
+    .tc-lock { min-height: calc(100vh - var(--top-h) - 160px); width: min(300px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: center; justify-items: center; text-align: center; }
+    .tc-lock .fb-seal { width: 52px; height: 52px; font-size: 28px; background: var(--zhu); transform: rotate(-6deg); }
+    .tc-lock h2 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; }
+    .tc-lock .row { display: flex; gap: 8px; width: 100%; }
+    .tc-lock input[type=password] { flex: 1; width: 0; text-align: center; font-size: 16px; min-height: 40px; }
+    .tc-lock .fb-btn { min-width: 64px; min-height: 40px; }
+    #msg { min-height: 24px; font-size: 14px; color: var(--zhu); }
+    .shut .fb-bar { display: none; }
+    .shut .fb-tab.on, .shut .fb-dock .fb-tab.on svg { color: var(--muted); }
+    .shut .fb-tabs .fb-tab.on::after { display: none; }
+    @media (max-width: 860px) { .shut.has-fam .fb-top { display: flex; } }
 
     .fb-ppl { display: none; }      /* 选人只在名录里选，条上不再列一遍 */
 
@@ -166,23 +170,29 @@
     }
   </style>
 </head>
-<body data-tool="tongcan">
+<body data-tool="tongcan" class="shut">
 <main class="fb-main">
   <header class="fb-head">
-    <div class="fb-seal" aria-hidden="true">簿</div>
-    <div>
-      <h1 class="fb-title">命簿</h1>
-      <p class="fb-sub">一人一页 · 一事一笔</p>
-    </div>
+    <div class="fb-seal" aria-hidden="true">禁</div>
+    <div><h1 class="fb-title">禁制</h1></div>
   </header>
+  <script>
+    // 解过禁制的设备才亮出这一页的名字。家族条照题头的印来排，所以要赶在 fabao.js 前头；当场解开的由 app.js 再调一次
+    function mbName(on) {
+      document.title = on ? '命簿 · 潜蛟阁法宝库' : '禁制 · 潜蛟阁';
+      document.querySelector('.fb-title').textContent = on ? '命簿' : '禁制';
+      document.querySelectorAll('.fb-head .fb-seal, .fb-bar .fb-seal').forEach(function (x) { x.textContent = on ? '簿' : '禁'; });
+      document.body.classList.toggle('shut', !on);
+    }
+    try { if (localStorage.getItem('lock_key_mingbu')) mbName(true); } catch (e) { /* 无痕模式 */ }
+  </script>
 
   <form class="tc-lock" id="lock" autocomplete="off" hidden>
     <div class="fb-seal" aria-hidden="true">禁</div>
-    <p class="tc-lock-t">此簿被阁主下了<span class="jin">禁制</span></p>
-    <input type="password" id="pw" placeholder="解禁口诀" aria-label="解禁口诀">
-    <label class="tc-chk"><input type="checkbox" id="keep" checked> 此设备记住</label>
-    <button class="fb-btn primary" id="go">解 禁</button>
-    <p class="tc-msg" id="msg" role="status"></p>
+    <h2>此处被阁主下了禁制</h2>
+    <div class="row"><input type="password" id="pw" placeholder="口诀" aria-label="口诀"><button class="fb-btn primary" id="go">解</button></div>
+    <label class="fb-chip"><input type="checkbox" id="keep" checked><span>此设备记住</span></label>
+    <p id="msg" role="status"></p>
   </form>
   <p class="fb-empty" id="opening" hidden>开簿中…</p>
 

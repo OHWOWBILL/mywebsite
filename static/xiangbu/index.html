@@ -5,37 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#17131F">
-<title>禁制 · 潜蛟阁法宝库</title>
+<title>禁制 · 潜蛟阁</title>
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
   <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/fabao/fabao.css?v=13">
 <style>
-  /* 禁制锁屏：沿用法宝库外框（/fabao/），只多一方「禁」印和口诀框 */
-  .lock-wrap { min-height: calc(100vh - var(--top-h) - 100px); display: grid; place-items: center; }
-  .lock { width: 100%; max-width: 360px; padding: 32px 28px 26px; text-align: center; }
-  .lock .fb-seal { margin: 0 auto 16px; width: 60px; height: 60px; font-size: 34px; background: var(--zhu); transform: rotate(-8deg); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .6); }
-  .lock h1 { font-family: var(--font-title); font-weight: 600; font-size: 20px; letter-spacing: .2em; }
-  .lock h1 .jin { color: var(--jin); }
-  .lock .fb-sub { margin: 6px 0 22px; }
-  .lock input[type=password] { width: 100%; text-align: center; font-size: 16px; letter-spacing: .3em; padding: 11px 12px; }
-  .lock label { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 16px; font-size: 13px; color: var(--muted); cursor: pointer; }
-  .lock label input { accent-color: var(--zi); }
-  #msg { min-height: 1.5em; margin-top: 12px; font-size: 13px; color: var(--zhu); }
-  button:disabled { opacity: .6; cursor: wait; }
+  /* 锁屏：一句话、一个口令框、一个「解」，不说里面是什么 */
+  .lock-wrap { min-height: calc(100vh - var(--top-h) - 160px); display: grid; place-items: center; }
+  .lock { width: min(300px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; text-align: center; }
+  .lock .fb-seal { width: 52px; height: 52px; font-size: 28px; background: var(--zhu); transform: rotate(-6deg); }
+  .lock h1 { font-family: var(--font-title); font-weight: 600; font-size: 16px; letter-spacing: .08em; }
+  .lock .row { display: flex; gap: 8px; width: 100%; }
+  .lock input[type=password] { flex: 1; width: 0; text-align: center; font-size: 16px; min-height: 40px; }
+  .lock .fb-btn { min-width: 64px; min-height: 40px; }
+  #msg { min-height: 24px; font-size: 14px; color: var(--zhu); }
+  .fb-dock .fb-tab.on, .fb-dock .fb-tab.on svg { color: var(--muted); }
 </style>
 </head>
-<body data-tool="xiangbu">
+<body>
 <main class="fb-main">
   <div class="lock-wrap">
-    <form id="f" class="fb-card lock" autocomplete="off">
-      <div class="fb-seal">禁</div>
-      <h1>此宝被阁主下了<span class="jin">禁制</span></h1>
-      <div class="fb-sub">相部 · 相法读书卡与字相九宫 · 非持诀者不得开启</div>
-      <input type="password" id="pw" placeholder="解禁口诀" autofocus aria-label="解禁口诀">
-      <label><input type="checkbox" id="keep" checked> 此设备记住</label>
-      <button id="go" class="fb-btn primary block">解 禁</button>
-      <p id="msg"></p>
+    <form id="f" class="lock" autocomplete="off">
+      <div class="fb-seal" aria-hidden="true">禁</div>
+      <h1>此处被阁主下了禁制</h1>
+      <div class="row"><input type="password" id="pw" placeholder="口诀" autofocus aria-label="口诀"><button id="go" class="fb-btn primary">解</button></div>
+      <label class="fb-chip"><input type="checkbox" id="keep" checked><span>此设备记住</span></label>
+      <p id="msg" role="status"></p>
     </form>
   </div>
 </main>
