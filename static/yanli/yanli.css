@@ -309,13 +309,13 @@ b { font-weight: 600; }
 .yl-seg button.on { background: var(--rule-2); color: var(--fg); }
 
 /* 拖的日子：一条轨，留、逆、伏见的真位置标在轨下 */
-.yl-track { position: relative; margin-top: 8px; padding-bottom: 32px; }
-.yl-track input { display: block; width: 100%; height: 32px; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.yl-track { position: relative; margin-top: 4px; padding-bottom: 28px; }
+.yl-track input { display: block; width: 100%; height: 40px; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .yl-track input::-webkit-slider-runnable-track { height: 2px; background: var(--rule-2); }
 .yl-track input::-moz-range-track { height: 2px; background: var(--rule-2); }
 .yl-track input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -8px; border-radius: 50%; background: var(--fg); border: 0; }
 .yl-track input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--fg); border: 0; }
-.yl-track .mk { position: absolute; top: 20px; min-width: 44px; height: 44px; margin-left: -22px; padding: 12px 0 0; font-family: var(--font-title); font-size: 14px; line-height: 20px; color: var(--muted); }
+.yl-track .mk { position: absolute; top: 24px; min-width: 44px; height: 44px; margin-left: -22px; padding: 12px 0 0; font-family: var(--font-title); font-size: 14px; line-height: 20px; color: var(--muted); }
 .yl-track .mk::before { content: ""; position: absolute; left: 50%; top: -8px; width: 1px; height: 8px; background: var(--muted); }
 .yl-track .mk:hover { color: var(--fg); }
 .yl-track .mk.on { color: var(--fg); }
