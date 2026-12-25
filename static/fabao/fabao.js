@@ -303,12 +303,12 @@
     if (bookP) return bookP;
     if (!lsGet('lock_key_mingbu')) return Promise.resolve(null);
     const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = '/tongcan/pan.css?v=5';
+    css.rel = 'stylesheet'; css.href = '/tongcan/pan.css?v=6';
     document.head.appendChild(css);
     const need = (has, src) => has ? Promise.resolve() : loadScript(src);
     bookP = Promise.all([need(window.QM_JIEQI, '/qimen/jieqi.js?v=1'), need(window.QJ_LUNAR, '/fabao/lunar.js?v=1')])
       .then(() => Promise.all([need(window.BZ, '/bazi/bazi.js?v=4'), need(window.TC, '/tongcan/tongcan.js?v=8')]))
-      .then(() => need(window.MB, '/tongcan/pan.js?v=6'))
+      .then(() => need(window.MB, '/tongcan/pan.js?v=7'))
       .then(() => window.MB.store.useSaved())
       .then(ok => ok ? window.MB.store.load().then(() => window.MB) : null)
       .catch(() => { bookP = null; return null; });
@@ -382,7 +382,7 @@
         <span class="mark">ohwowbill</span><span class="ge">潜蛟阁</span><span class="ku">法宝库</span>
       </a>
       <nav class="fb-tabs" aria-label="法宝">
-        ${TOOLS.filter(t => !t.lock || t.id === curTab || unlocked(t.id)).map(t => `<a class="fb-tab${t.id === curTab ? ' on' : ''}" href="${t.href || FAMILIES[t.id].items[0].href}" data-tab="${t.id}"${t.id === curTab ? ' aria-current="page"' : ''}>${t.name}</a>`).join('')}
+        ${TOOLS.filter(t => !t.lock || unlocked(t.id) || (t.id === curTab && !locked)).map(t => `<a class="fb-tab${t.id === curTab ? ' on' : ''}" href="${t.href || FAMILIES[t.id].items[0].href}" data-tab="${t.id}"${t.id === curTab ? ' aria-current="page"' : ''}>${t.name}</a>`).join('')}
       </nav>`;
     document.body.insertBefore(top, document.body.firstChild);
     if (F) {
@@ -393,7 +393,7 @@
         <nav class="fb-fam" aria-label="${F.fam.name}">
           <a class="home" href="/tools/" title="回法宝库">潜蛟阁</a>
           ${seal ? `<span class="fb-seal" aria-hidden="true">${escH(seal.textContent.trim())}</span>` : ''}
-          <span class="seg">${F.fam.items.filter(t => !t.lock || t.id === cur || unlocked('mingbu')).map(t => `<a data-fam="${F.key}" data-fam-item="${t.id}" href="${t.href}"${t.short ? ` title="${t.name}"` : ''}${t.id === cur ? ' class="on" aria-current="page"' : ''}>${t.short || t.name}</a>`).join('')}</span>
+          <span class="seg">${F.fam.items.filter(t => !t.lock || t.id === cur || unlocked('mingbu')).map(t => `<a data-fam="${F.key}" data-fam-item="${t.id}" href="${t.href}"${t.short ? ` title="${t.name}"` : ''}${t.id === cur ? ` class="on${t.lock && !unlocked('mingbu') ? ' owner-only' : ''}" aria-current="page"` : ''}>${t.short || t.name}</a>`).join('')}</span>
         </nav>
         ${F.fam.people && !F.item.solo ? '<div class="fb-ppl"><span class="ppl" aria-label="存过的人"></span></div>' : ''}`;
       top.after(bar);
