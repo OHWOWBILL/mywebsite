@@ -99,7 +99,7 @@
     .zw-center h2 { font-size: 14px; font-weight: 400; color: var(--muted); }
     .zw-center h2 small { margin-left: 8px; font-size: 12px; }
     .zw-center .key { order: 2; font-size: 16px; line-height: 24px; color: var(--fg); }
-    .zw-center .key .jin { color: var(--jin); font-weight: 600; }
+    .zw-center .key .jin { color: var(--jin); font-weight: 600; } .zw-center .key i { font-style: normal; }
     .zw-center .kv { order: 3; }
     .zw-center .kv b { margin-right: 6px; font-size: 12px; font-weight: 400; color: var(--faint); }
     .zw-center .kv.gz { order: 1; display: flex; gap: 18px; margin: 2px 0 4px; font-size: 20px; font-weight: 600; line-height: 24px; color: var(--fg); }
@@ -202,9 +202,10 @@
       .zw-tags { gap: 1px 2px; }
       .zw-tags b { padding: 0 2px; font-size: 10px; line-height: 13px; }
       .zw-dot::before { top: 6px; right: 6px; }
-      .zw-center { padding: 20px 16px; gap: 6px; font-size: 12px; line-height: 18px; }
+      .zw-center { padding: 20px 8px; gap: 6px; font-size: 12px; line-height: 18px; }
       .zw-center h2, .zw-center .key { font-size: 14px; line-height: 20px; }
-      .zw-center .kv b { margin-right: 4px; }
+      .zw-center .key i, .zw-center .kv:not(.gz) b, .zw-center .mg { display: none; }      /* 中宫窄：五行局单占一行，省去小标与盘上本就看得见的命宫，免得一句话折成两截、压着四化的箭头 */
+      .zw-center .key span { display: block; }
       .zw-center .kv.gz { gap: 12px; font-size: 16px; line-height: 20px; }
       .zw-ybtns { --d: 6; }
       #lnRow { --d: 5; }
@@ -565,10 +566,10 @@ function renderBoard() {
   if (Y && Y.monthly) viewLine.push(`<i class="ly"></i>流月 ${Y.monthly.gan}${Y.monthly.zhi}`);
   h += `<div class="zw-center">
     <h2>${I.yinyang}<small>${I.zodiac} · ${I.sign}</small></h2>
-    <div class="key"><span class="jin">${I.ju}</span> · 命主${I.soul} · 身主${I.body}</div>
+    <div class="key"><span class="jin">${I.ju}</span><i> · </i><span>命主${I.soul} · 身主${I.body}</span></div>
     <div class="kv"><b>农历</b>${I.lunar}</div>
     <div class="kv gz"><b>四柱</b>${I.gz.map(g => `<span>${g}</span>`).join('')}</div>
-    <div class="kv"><b>命身</b>命宫${C.palaces[C.ming].gan}${ZHI[C.ming]} · 身宫${ZHI[C.shen]}（${C.palaces[C.shen].name}）</div>
+    <div class="kv"><b>命身</b><span class="mg">命宫${C.palaces[C.ming].gan}${ZHI[C.ming]} · </span>身宫${ZHI[C.shen]}（${C.palaces[C.shen].name}）</div>
     <div class="view">${viewLine.map(x => `<span>${x}</span>`).join('')}</div>
   </div>
   <svg class="zw-lines" id="lines" aria-hidden="true"></svg>`;
