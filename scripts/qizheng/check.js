@@ -11,6 +11,7 @@ const QZ = require('../../static/qizheng/qizheng.js');
 const ENG = require('../../static/qizheng/qz-engine.js');
 const LEX = require('../../static/qizheng/qz-lexicon.js');
 const PERSP = require('../../static/qizheng/qz-perspective.js');
+const XI = require('../../static/qizheng/qz-xiang.js');
 let bad = 0, ok = 0;
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('✗', what, '得', JSON.stringify(a), '应', JSON.stringify(b)); } else { ok++; console.log('✓', what); } };
 const near = (a, b, tol, what) => { const d = Math.abs(((a - b + 540) % 360) - 180); if (d > tol) { bad++; console.log('✗', what, '得', a.toFixed(3), '应', b, '差', d.toFixed(3)); } else { ok++; console.log('✓', what, a.toFixed(3)); } };
@@ -280,7 +281,7 @@ for (const tk of ALL_TOPICS) {
       });
       for (const ch of res.chips) {
         const ca = LEX.auditChip(ch);
-        if (!ca.ok || !ch.trace.startsWith('来源：')) matrixBadChips++;
+        if (!ca.ok || !ch.gist) matrixBadChips++;
       }
       if (res.lowSignal) {
         matrixLowCount++;
@@ -327,57 +328,49 @@ check(
 );
 
 // =========================================================
-// 五、QZ_PERSPECTIVE UI 渲染构件冒烟与无黑名单污染核验
+// 五、「理法」一格：说的话与引擎判的一致，点到哪条盘上就亮哪颗，页面上不露数、不露旧术语
 // =========================================================
-const y2023 = ENG.getBlindYearData(cA, 2023);
-const singleStripHtml = PERSP.renderMonthStrip(y2023.monthly, 3, { attr: 'data-blind-month', showStarDot: false });
-check(
-  singleStripHtml.includes('qzp-month-strip') &&
-  singleStripHtml.includes('data-blind-month="3"') &&
-  !singleStripHtml.includes('qzp-mo-star-dot'),
-  'QZ_PERSPECTIVE.renderMonthStrip 单轨模式渲染正常（无星轨菱点）'
-);
+// 物象词表：二十五种生克各有一词，释义不空；词从这张表里取，不另写
+const PAIRS = ['木', '火', '土', '金', '水'].flatMap(a => ['木', '火', '土', '金', '水'].map(b => [a, b]));
+const words = PAIRS.map(([lord, wx]) => XI.word(lord, wx));
+check(words.every((w, i) => w && w.text.length === 4 && w.gist && w.rel === { en: 'sheng', nan: 'ke', bi: 'tong', xie: 'xie', cai: 'hao' }[XI.role(PAIRS[i][0], PAIRS[i][1])]) && new Set(words.map(w => w.text)).size === 25, '五行两两相遇二十五词，各归各的生克，不重复');
+check(['木火土', '火土金', '土金水', '金水木', '水木火'].every(k => XI.guan(k) && XI.guan(k).text.length === 4), '五条通关各有一词');
 
-const dualStripHtml = PERSP.renderMonthStrip(qiB2020.palaceTrack.monthly, 4, { dualMonths: qiB2020.months });
-check(
-  dualStripHtml.includes('qzp-mo-star-dot') &&
-  dualStripHtml.includes('qzp-mo-track-list') &&
-  dualStripHtml.includes('qzp-res-badge') &&
-  dualStripHtml.includes('双轨分歧') &&
-  dualStripHtml.includes('宫轨') && dualStripHtml.includes('星轨'),
-  'QZ_PERSPECTIVE.renderMonthStrip 双轨模式独立呈现宫轨/星轨与双轨分歧徽章'
-);
-
-const tiYongForbiddenHits = [];
-ALL_TOPICS.forEach(tk => {
-  const html = PERSP.renderTiYongCard(perspByTopic[tk].monthDynamics, { abstractOnly: true });
-  const plain = html.replace(/<[^>]+>/g, ' ');
-  const aud = LEX.auditPrimitiveText(plain);
-  if (!html.includes('qzp-tiyong') || !aud.ok) tiYongForbiddenHits.push(tk + ':' + aud.hits.join(','));
-});
-check(tiYongForbiddenHits.length === 0, 'QZ_PERSPECTIVE.renderTiYongCard(abstractOnly:true) 六专题全过黑名单审计（0 命中）');
-
-const cloudActiveHtml = PERSP.renderPrimitiveCloud(sampleActiveRes);
-const cloudLowHtml = PERSP.renderPrimitiveCloud(sampleLowRes || explicitQuiet);
-check(
-  cloudActiveHtml.includes('qzp-prim-trace') && !cloudActiveHtml.includes('qzp-prim-low-note') &&
-  cloudLowHtml.includes('qzp-prim-trace') && cloudLowHtml.includes('qzp-prim-low-note'),
-  'QZ_PERSPECTIVE.renderPrimitiveCloud 正确输出单行溯源槽与低信号诚实提示'
-);
-
-const ctrlCompareOkHtml = PERSP.renderControlCompare(ctrlPast, { targetPersp: perspByTopic.lu });
-const ctrlCompareShrugHtml = PERSP.renderControlCompare({ targetYear: 2023, topicKey: 'lu', lowSignal: true, controls: [] });
-check(
-  ctrlCompareOkHtml.includes('qzp-ctrl-grid') && ctrlCompareShrugHtml.includes('qzp-shrug'),
-  'QZ_PERSPECTIVE.renderControlCompare 正常对照网格与低信号诚实摊手卡均渲染有效'
-);
+const OLD_WORDS = /双轨|宫轨|星轨|原语|拓扑|向量|介质|通量|张力|共振|体用|太极|高压|低信号|基线|峰值|得分/;
+const rowsOf = html => html.replace(/ title="[^"]*"/g, '').replace(/<[^>]+>/g, '\n');
+const wrong = { 说错生克: [], 没亮对星: [], 露数: [], 旧术语: [], 空话: [], 数不同: [], 一头一尾: [] };
+let screens = 0;
+[cA, cB].forEach((c, ci) => ALL_TOPICS.forEach(topic => [true, false].forEach(male => (topic === 'liuqin' ? PERSP.RELS : [null]).forEach(rel => {
+  for (let month = 1; month <= 12; month++) {
+    const r = PERSP.read(c, { year: 2023, topic, rel, month, male, now: 2026 }), tag = '甲乙'[ci] + topic + (rel || '') + (male ? '男' : '女') + month;
+    const html = PERSP.html(r, { from: 2020, open: { rest: true, sha: true, cmp: month === 1 }, heavy: {} }), seen = rowsOf(html), txt = PERSP.text(r);
+    screens++;
+    [seen, txt].forEach(s => {
+      if (/\d\.\d/.test(s)) wrong.露数.push(tag);
+      if (OLD_WORDS.test(s)) wrong.旧术语.push(tag + OLD_WORDS.exec(s)[0]);
+      if (/undefined|NaN|null|\[object|。。|，，|，。/.test(s)) wrong.空话.push(tag);
+    });
+    const p = ENG.evalTopicPerspective(c, 2023, topic, { male, currentYear: 2026 }), src = rel ? p.relatives.find(x => x.id === rel) : p, M = src.months[month - 1];
+    const btn = new RegExp('data-mo="' + month + '"[^>]* title="([^"]*)"').exec(html)[1], want = ['palace', 'star'].map(k => ['activityScore', 'rawEn', 'rawNan'].map(f => (M[k][f] || 0).toFixed(1)));
+    if (JSON.stringify(btn.match(/\d+\.\d/g)) !== JSON.stringify(want.flat())) wrong.数不同.push(tag);
+    if (!r.main.length || (r.month !== r.peak && /全年最重/.test(seen))) wrong.一头一尾.push(tag);
+    r.main.filter(x => x.main).forEach(x => {
+      const tr = (x.highlightStars.find(s => s.startsWith('transit:')) || '').slice(8), na = (x.highlightStars.find(s => s.startsWith('natal:')) || '').slice(6), spec = PERSP.specOf(x, r);
+      if (!spec.transits.some(s => s.id === tr) || !spec.natalStars.some(s => s.id === na) || !spec.arcs.length) wrong.没亮对星.push(tag + x.text);
+      if (/tongguan/.test(x.id)) return;
+      const ev = M[x.track].events.find(e => e.starId === tr && { en: 'en', nan: 'nan' }[e.cat] === (x.kind === 'dong' ? undefined : x.kind)), wx = ENG.enNanRole ? XI.role(QZ.STAR[na].wx, (ev && ev.starWx) || QZ.STAR[tr].wx) : '';
+      if (!ev || (x.kind === 'en' && wx !== 'en') || (x.kind === 'nan' && wx !== 'nan' && (ev.starWx || QZ.STAR[tr].wx) !== '火')) wrong.说错生克.push(tag + x.text);
+    });
+  }
+}))));
+Object.keys(wrong).forEach(k => check(wrong[k].length === 0, `理法 ${screens} 屏：${{ 说错生克: '扶、克与引擎同，扶必是来生、克必是来克（火入宫按克看，照引擎）', 没亮对星: '每条生克，来的星、受碰的星、当中的线都亮', 露数: '数只在悬停里，不上屏', 旧术语: '没有旧术语', 空话: '没有空档、断句', 数不同: '十二月柱的动静、扶、克与引擎逐字相同', 一头一尾: '每月都有主词，只有最重的月说最重' }[k]}`, wrong[k].slice(0, 5).join(' ')));
 
 // =========================================================
 // 六、HTML <script> 加载依赖顺序与静态资源磁盘存在性校验
 // =========================================================
 const STATIC_DIR = path.join(__dirname, '..', '..', 'static');
 const ENGINE_ORDER = ['/xingpan/xingpan.js', '/qizheng/qizheng.js', '/qizheng/qz-engine.js'];
-const LENS_ORDER = ENGINE_ORDER.concat('/qizheng/qz-lexicon.js', '/qizheng/qz-perspective.js');
+const LENS_ORDER = ENGINE_ORDER.concat('/qizheng/qz-xiang.js', '/qizheng/qz-lexicon.js', '/qizheng/qz-perspective.js');
 function auditHtmlAssets(relHtmlPath, order, sheet, extraOrderPairs) {
   const htmlPath = path.join(STATIC_DIR, relHtmlPath);
   const html = fs.readFileSync(htmlPath, 'utf8');
@@ -403,8 +396,8 @@ function auditHtmlAssets(relHtmlPath, order, sheet, extraOrderPairs) {
     missing.length ? `(缺失: ${missing.join(', ')})` : `(${targetAssets.length} 件全齐)`);
 }
 auditHtmlAssets('qizheng/index.html', LENS_ORDER, '/qizheng/qz-perspective.css');
-// 演理台只用引擎，理法透视那三份不必下载
-auditHtmlAssets('yanli/index.html', ENGINE_ORDER, '/yanli/yanli.css', [
+// 演理台用引擎和物象句库，理法那两份不必下载
+auditHtmlAssets('yanli/index.html', ENGINE_ORDER.concat('/qizheng/qz-xiang.js'), '/yanli/yanli.css', [
   ['/qizheng/qz-engine.js', '/yanli/natal-engine.js'],
   ['/yanli/natal-engine.js', '/yanli/blind-probe.js'],
   ['/yanli/qizheng-logic.js', '/yanli/blind-probe.js'],

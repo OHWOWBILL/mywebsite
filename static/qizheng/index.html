@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/fabao/fabao.css?v=13">
 <link rel="stylesheet" href="/qizheng/wheel.css?v=2">
-<link rel="stylesheet" href="/qizheng/qz-perspective.css?v=1">
+<link rel="stylesheet" href="/qizheng/qz-perspective.css?v=2">
 <style>
 /* 七政四余 · 一叶盘（外框见 /fabao/fabao.css，圆盘见 wheel.css） */
 /* 生辰卡：比别页多一格纬度，经纬两格各带一个字 */
@@ -141,11 +141,12 @@
           <span class="end"></span>
           <div class="fb-seg" id="viewSeg" role="tablist" aria-label="看什么">
             <button type="button" role="tab" data-v="pan" class="on" aria-selected="true">本盘</button>
+            <button type="button" role="tab" data-v="lifa" aria-selected="false" title="这一年里，妻财子禄的宫和星各碰上什么">理法</button>
             <button type="button" role="tab" data-v="jiaoshi" aria-selected="false">校时</button>
           </div>
           <button class="fb-btn primary" id="copyBtn" type="button">复制</button>
         </div>
-        <div data-view="pan">
+        <div data-view="pan lifa">
           <div class="qz-wheel" id="wheel"></div>
           <div class="fb-pf">
             <button class="fb-btn ghost" id="aiBtn" type="button" title="把盘连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
@@ -169,11 +170,11 @@
       </section>
     </div>
     <aside class="fb-side">
-      <section class="qz-o2" aria-label="四柱">
+      <section class="qz-o2" data-view="pan jiaoshi" aria-label="四柱">
         <h3>四柱<small id="pilBy"></small></h3>
         <div class="qz-bz" id="pillars"></div>
       </section>
-      <section class="qz-o2" aria-label="命主身主">
+      <section class="qz-o2" data-view="pan jiaoshi" aria-label="命主身主">
         <h3>命身<small id="dayNight"></small></h3>
         <dl class="fb-dl" id="keyBox"></dl>
       </section>
@@ -185,10 +186,9 @@
         <h3>十一曜</h3>
         <table class="qz-t" id="starT"></table>
       </section>
+      <section class="qzl" id="lifa" data-view="lifa" aria-label="理法" hidden></section>
     </aside>
   </div>
-
-  <section class="qz-below" id="qzPerspMount" data-view="pan" aria-label="理法透视"></section>
 
   <section class="fb-card qz-card qz-below" data-view="jiaoshi" aria-label="两盘参看" hidden>
     <h3>两盘参看<small>亮的是两盘不同处</small></h3>
@@ -217,8 +217,9 @@
 <script src="/qizheng/qizheng.js?v=4"></script>
 <script src="/qizheng/wheel.js?v=2"></script>
 <script src="/qizheng/qz-engine.js?v=1"></script>
-<script src="/qizheng/qz-lexicon.js?v=1"></script>
-<script src="/qizheng/qz-perspective.js?v=1"></script>
+<script src="/qizheng/qz-xiang.js?v=1"></script>
+<script src="/qizheng/qz-lexicon.js?v=2"></script>
+<script src="/qizheng/qz-perspective.js?v=2"></script>
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=3"></script>
@@ -240,7 +241,7 @@ const store = {
 const guess = window.QJ_CITIES.guess();
 const view = Object.assign({ city: guess[0], lon: guess[1], lat: guess[2], tz: guess[3], luoji: 'qing', male: true, sun: false }, store.get(LS_VIEW, {}));
 const saveView = () => store.set(LS_VIEW, view);
-let C = null, P = null, wheelStarPos = {}, perspCtrl = null, noLat = false, noLon = false;      // 带来的生辰没记经纬度：先按这里的排，提一句，也不写进共享生辰
+let C = null, P = null, wheelStarPos = {}, lifa = null, noLat = false, noLon = false;      // 带来的生辰没记经纬度：先按这里的排，提一句，也不写进共享生辰
 
 window.QJ_CITIES.mount($('cityIn'), { custom: '自定义经纬度' });
 $('tzIn').innerHTML = TZS.map(z => `<option value="${z}">${tzLabel(z)}</option>`).join('');
@@ -297,7 +298,7 @@ function render() {
   wheelStarPos = {};
   $('wheel').innerHTML = wheelSVG(C, wheelStarPos);
   renderStars(); renderGong(); renderXiu();
-  if (perspCtrl) perspCtrl.update();
+  lifa.update();
   if (tab === 'jiaoshi') renderJiaoshi();
 }
 
@@ -336,12 +337,13 @@ function linkUrl() {
   if (view.sun) u.searchParams.set('sun', '1');
   if (view.luoji === 'ming') u.searchParams.set('lj', 'ming');
   if (C && C.name) u.searchParams.set('n', C.name);
-  if (tab === 'jiaoshi') u.searchParams.set('v', 'jiaoshi');
+  if (tab !== 'pan') u.searchParams.set('v', tab);
   return u.toString();
 }
 function writeURL() { history.replaceState(null, '', linkUrl().replace(location.origin, '')); }
-$('copyBtn').onclick = () => { if (C) F.copy(QZ.text(C, { head: head() }), '盘已复制'); };
-$('aiBtn').onclick = () => { if (C) F.askAI('七政四余（果老星宗）', QZ.text(C, { head: head() }), QZ.rules(C).map(r => '· ' + r).join('\n')); };
+const panText = () => QZ.text(C, { head: head() }) + (tab === 'lifa' ? '\n\n' + lifa.text() : '');      // 看着理法时，把眼前这一月一并带上
+$('copyBtn').onclick = () => { if (C) F.copy(panText(), '盘已复制'); };
+$('aiBtn').onclick = () => { if (C) F.askAI('七政四余（果老星宗）', panText(), QZ.rules(C).map(r => '· ' + r).join('\n')); };
 $('linkBtn').onclick = () => F.copy(linkUrl(), '此盘链接已复制');
 $('shareBtn').onclick = () => {
   if (!C) return;
@@ -356,29 +358,21 @@ $('wheel').addEventListener('click', e => {
   const s = C.byId[sid];
   if (!s) return;
   F.toast(`${s.n} ${Z[s.zhi]}宫 ${QZ.dm(s.gdeg)} · ${xd(s.xiu, s.xdeg)}${s.retro ? ' · 逆' : ''} · ${C.gongs[s.zhi].house}`, 2600);
-  if (perspCtrl && perspCtrl.isOpen()) perspCtrl.highlightFromWheel(sid);
 });
-$('wheel').addEventListener('mouseover', e => {
-  if (!perspCtrl || !perspCtrl.isOpen()) return;
-  const sn = e.target.closest('.qz-sn[data-star-id]');
-  if (sn) perspCtrl.highlightFromWheel(sn.dataset.starId);
-});
-$('wheel').addEventListener('mouseout', e => {
-  if (!perspCtrl || !perspCtrl.isOpen()) return;
-  const fromSn = e.target.closest('.qz-sn[data-star-id]');
-  if (!fromSn) return;
-  const toSn = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.qz-sn[data-star-id]') : null;
-  if (toSn !== fromSn) perspCtrl.clearWheelLink();
-});
+// 理法：指着盘上一颗星，右边说到它的几条也亮
+$('wheel').addEventListener('mouseover', e => { const n = e.target.closest('[data-star-id],[data-tr-id]'); lifa.star(n ? n.dataset.starId || n.dataset.trId : ''); });
+$('wheel').addEventListener('mouseleave', () => lifa.star(''));
 
 /* ================ 校时 · 两盘参看 ================ */
 // 出生分记不准时：出生那天一段钟点逐分排盘，看命宫、命度、身宫在哪几分换段；两段并排比；事件那天十一曜入哪一段的命宫与此事之宫
 const JS = window.QJ_JS;
 let tab = 'pan', jsData = null, jsAB = null;
 function setTab(v, quiet) {
-  tab = v === 'jiaoshi' ? 'jiaoshi' : 'pan';
+  tab = v === 'lifa' || v === 'jiaoshi' ? v : 'pan';
   document.querySelectorAll('#viewSeg button').forEach(b => { const on = b.dataset.v === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view !== tab; });
+  document.querySelectorAll('[data-view]').forEach(e => { e.hidden = !e.dataset.view.split(' ').includes(tab); });
+  document.querySelector('.fb-leaf').classList.toggle('lifa', tab === 'lifa');
+  lifa.open(tab === 'lifa');
   if (C && tab === 'jiaoshi') renderJiaoshi();
   if (C && !quiet) writeURL();
 }
@@ -504,20 +498,7 @@ $('libSel').onchange = () => {
 };
 renderLib();
 
-if (window.QZ_PERSPECTIVE && $('qzPerspMount')) {
-  perspCtrl = window.QZ_PERSPECTIVE.mountPerspectivePanel($('qzPerspMount'), {
-    getChart: () => C,
-    getMale: () => view.male !== false,
-    setMale: m => {
-      view.male = m !== false;
-      saveView();
-      syncUI();
-      cast();
-    },
-    getWheelSvg: () => $('wheel').querySelector('svg'),
-    getStarPosMap: () => wheelStarPos
-  });
-}
+lifa = window.QZ_PERSPECTIVE.mount($('lifa'), { chart: () => C, male: () => view.male !== false, svg: () => $('wheel').querySelector('svg'), pos: () => wheelStarPos });
 
 const q = new URLSearchParams(location.search);
 if (q.get('lj') === 'ming' || q.get('lj') === 'qing') view.luoji = q.get('lj');
@@ -532,7 +513,7 @@ else if (F && F.birth && F.birth.load) {
 const last = F.birth.load();
 view.sun = q.get('d') ? q.get('sun') === '1' : !!(last && last.sun);
 syncUI();
-setTab(q.get('v') === 'jiaoshi' ? 'jiaoshi' : 'pan', true);
+setTab(q.get('v'), true);
 if (q.get('d')) {
   noLat = !q.get('lat'); noLon = !q.get('lon');
   let lat = noLat ? view.lat : +q.get('lat');
