@@ -308,7 +308,7 @@
     const need = (has, src) => has ? Promise.resolve() : loadScript(src);
     bookP = Promise.all([need(window.QM_JIEQI, '/qimen/jieqi.js?v=1'), need(window.QJ_LUNAR, '/fabao/lunar.js?v=1')])
       .then(() => Promise.all([need(window.BZ, '/bazi/bazi.js?v=4'), need(window.TC, '/tongcan/tongcan.js?v=8')]))
-      .then(() => need(window.MB, '/tongcan/pan.js?v=7'))
+      .then(() => need(window.MB, '/tongcan/pan.js?v=8'))
       .then(() => window.MB.store.useSaved())
       .then(ok => ok ? window.MB.store.load().then(() => window.MB) : null)
       .catch(() => { bookP = null; return null; });

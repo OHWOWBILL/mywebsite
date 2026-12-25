@@ -236,7 +236,7 @@
 
   /* =========================================================
      一个人：b = { when: 'YYYY-MM-DDTHH:MM'（出生地钟表时间）, male, name, tz, lon, lat, sun, dst }
-     opt: { noTime: 时辰不详（按正午排，不排上升、时柱不计五行）, name: 称呼 }
+     opt: { noTime: 时辰不详（按正午排，不排上升、时柱不计五行）, name: 称呼, zi: 晚子时日柱算次日 'next'（默认）或当日 'same' }
      ========================================================= */
   function person(b, opt) {
     opt = opt || {};
@@ -247,7 +247,7 @@
     var tz = num(b.tz), lon = num(b.lon), lat = num(b.lat), male = b.male !== false, dst = !!b.dst;
     if (tz === null) tz = 8;
     if (y < 1900 || y > 2100) return { error: '只合 1900–2100 年' };
-    var C = BZ.chart({ y: y, mo: mo, d: d, h: h, mi: mi, tz: tz, dst: dst, lon: b.sun && lon !== null && !noTime ? lon : null, zi: 'next', male: male });
+    var C = BZ.chart({ y: y, mo: mo, d: d, h: h, mi: mi, tz: tz, dst: dst, lon: b.sun && lon !== null && !noTime ? lon : null, zi: opt.zi === 'same' ? 'same' : 'next', male: male });
     if (!C) return { error: '只合 1900–2100 年' };
     var A = BZ.analyze(C), w = weights(C, A, noTime);
     var P = XP.bodies(C.utc), planets = {};
@@ -432,7 +432,7 @@
   function personTxt(P, place) {
     var w = P.b.when.replace('T', ' ');
     return P.name + ' ' + (P.male ? '乾造' : '坤造') + ' ' + (P.noTime ? w.slice(0, 10) + ' 时辰不详' : w) + (P.b.dst ? '（夏令时）' : '') + (place ? ' ' + place : '') +
-      ' · 四柱 ' + P.pillars.map(function (p, i) { return i === 3 && P.noTime ? '—' : p.name; }).join(' ') + ' · 属' + P.sx + ' · ' + signTxt(P);
+      ' · 四柱 ' + P.pillars.map(function (p, i) { return i === 3 && P.noTime ? '—' : p.name; }).join(' ') + (P.C.late && P.C.zi === 'same' ? '（晚子当日）' : '') + ' · 属' + P.sx + ' · ' + signTxt(P);
   }
   function aspTxt(R, x) {
     return R.A.name + BODY[x.a].n + ' ' + x.type.n + ' ' + R.B.name + BODY[x.b].n + ' ' + fmtOrb(x.orb) + (x.approx ? '（约）' : '');

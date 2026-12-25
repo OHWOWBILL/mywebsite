@@ -223,7 +223,7 @@
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=4"></script>
-<script src="/fabao/fabao.js?v=34"></script>
+<script src="/fabao/fabao.js?v=35"></script>
 <script>
 (function () {
 'use strict';
@@ -263,7 +263,8 @@ function cast() {
   const male = view.male !== false;
   C = QZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lat: +view.lat, lon: +view.lon, luoji: view.luoji });
   C.name = $('nameIn').value.trim();
-  P = BZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lon: view.sun ? +view.lon : null, male });      // 四柱按钟表时间，开了「真太阳时」才按真太阳时
+  // 四柱按钟表时间，开了「真太阳时」才按真太阳时；晚子时（23–24 点）算当日还是次日，听八字页那个开关
+  P = BZ.chart({ y, mo, d, h, mi, tz: +view.tz, dst, lon: view.sun ? +view.lon : null, male, zi: store.get('bazi.view.v1', {}).zi === 'same' ? 'same' : 'next' });
   const dn = $('dstNote');
   // 出生地当年当时钟表实际用的时区（台湾日治 UTC+9、历年日光节约时间、大陆 1986–1991 夏令时……），与所选不合就提一句
   const zc = window.QJ_CITIES.zoneCheck({ city: view.city, tz: +view.tz, dst, y, mo, d, h, mi });
@@ -291,7 +292,7 @@ function render() {
   const M = C.ming, two = (a, x, b, y) => `<div class="two"><dt>${a}</dt><dd><b>${x}</b></dd><dt>${b}</dt><dd><b>${y}</b></dd></div>`;
   $('say').innerHTML = `命宫<b>${Z[M.zhi]}宫</b>命度<b>${xd(M.xiu, M.xdeg)}</b>`;
   shiLab(P ? P.pillars[3].name + '时' : hm(C.input));
-  $('pilBy').textContent = !P ? '' : P.solar ? `按真太阳时 ${hm(P.clock)}` : P.input.dst ? `按标准时 ${hm(P.std)}` : '按钟表时间';
+  $('pilBy').textContent = !P ? '' : (P.solar ? `按真太阳时 ${hm(P.clock)}` : P.input.dst ? `按标准时 ${hm(P.std)}` : '按钟表时间') + (!P.late ? '' : P.zi === 'same' ? ' · 晚子，日柱仍本日' : ' · 晚子，已换日');
   $('pillars').innerHTML = P ? P.pillars.map((p, i) => `<div><small>${'年月日时'[i]}</small><span class="p"><i data-w="${WX[BZ.GAN_WX[p.gan]]}">${p.name[0]}</i><i data-w="${WX[BZ.ZHI_WX[p.zhi]]}">${p.name[1]}</i></span></div>`).join('') : '';
   $('dayNight').textContent = C.day ? '昼生' : '夜生';
   $('keyBox').innerHTML = two('命宫', `${Z[M.zhi]}宫${QZ.CI[M.zhi]}`, '命度', xd(M.xiu, M.xdeg)) + two('命主', ST[C.mingZhu].n, '度主', ST[C.duZhu].n) + two('身宫', `${Z[C.shen.zhi]}宫${QZ.CI[C.shen.zhi]}`, '身主', ST[C.shenZhu].n);
@@ -326,7 +327,8 @@ function renderXiu() {
 
 /* ================ 复制、问 AI、链接、分享 ================ */
 const born = () => { const i = C.input; return `${i.y}-${pad(i.mo)}-${pad(i.d)} ${pad(i.h)}:${pad(i.mi)}${i.dst ? '（夏令时）' : ''}`; };
-const head = () => F.headline(C.name, `${born()} ${tzLabel(+C.input.tz)}`, F.geo(C.input.lat, C.input.lon), P && '四柱 ' + P.pillars.map(p => p.name).join(' '));
+const pilTxt = () => P && '四柱 ' + P.pillars.map(p => p.name).join(' ') + (P.late && P.zi === 'same' ? '（晚子当日）' : '');
+const head = () => F.headline(C.name, `${born()} ${tzLabel(+C.input.tz)}`, F.geo(C.input.lat, C.input.lon), pilTxt());
 function linkUrl() {
   const u = new URL(location.href); u.search = ''; u.hash = '';
   u.searchParams.set('d', $('whenIn').value); if (!noLat) u.searchParams.set('lat', view.lat); if (!noLon) u.searchParams.set('lon', view.lon); u.searchParams.set('tz', view.tz);
@@ -339,7 +341,7 @@ function linkUrl() {
   return u.toString();
 }
 function writeURL() { history.replaceState(null, '', linkUrl().replace(location.origin, '')); }
-const panText = () => QZ.text(C, { title: F.headline('七政四余', C.name, view.male === false ? '坤造' : '乾造', born()), head: F.headline(tzLabel(+C.input.tz), F.geo(C.input.lat, C.input.lon), P && '四柱 ' + P.pillars.map(p => p.name).join(' ')) }) + (tab === 'lifa' ? '\n\n' + lifa.text() : '');      // 看着理法时，把眼前这一月一并带上
+const panText = () => QZ.text(C, { title: F.headline('七政四余', C.name, view.male === false ? '坤造' : '乾造', born()), head: F.headline(tzLabel(+C.input.tz), F.geo(C.input.lat, C.input.lon), pilTxt()) }) + (tab === 'lifa' ? '\n\n' + lifa.text() : '');      // 看着理法时，把眼前这一月一并带上
 $('copyBtn').onclick = () => { if (C) F.copy(panText(), '盘已复制'); };
 $('aiBtn').onclick = () => { if (C) F.askAI('七政四余（果老星宗）', panText(), QZ.rules(C).map(r => '· ' + r).join('\n')); };
 $('linkBtn').onclick = () => F.copy(linkUrl(), '此盘链接已复制');

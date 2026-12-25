@@ -197,5 +197,14 @@ eq(HP.toText(R3, ['东京', '大阪']), txt, '本机时区换成纽约，合盘�
   eq(HP.vxLinks(a, a).filter(x => x.id === 'vertex').length, 1, '两人宿命点只比一次');
 }
 
+// 晚子时：不给 zi 按次日，给 same 按当日；只动日柱，复制出来的文字注明一句
+{
+  const b = { when: '1984-12-28T23:20', tz: 8, lat: 31.23, lon: 121.47, name: '甲' }, go = zi => HP.person(b, { zi });
+  eq([undefined, 'next', 'same'].map(z => go(z).pillars[2].name), ['丁酉', '丁酉', '丙申'], '晚子时日柱：没给、次日、当日');
+  eq(go('same').pillars[3].name, go('next').pillars[3].name, '晚子时时柱两派相同');
+  const say = zi => HP.toText(HP.compare(go(zi), P2)).includes('（晚子当日）');
+  eq([say('next'), say('same')], [false, true], '复制文本只在算当日时注明');
+}
+
 console.log(bad ? `\n${bad} 项不合，${ok} 项相合` : `\n全部相合（${ok} 项）`);
 process.exit(bad ? 1 : 0);
