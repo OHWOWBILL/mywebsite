@@ -452,7 +452,7 @@
     extra = extra || {};
     var L = [];
     if (c.date) {
-      L.push('大六壬 · ' + fmtT(c.date.getTime()) + ' 周' + '日一二三四五六'[c.date.getDay()] + (c.lunarText ? ' · 农历' + c.lunarText : ''));
+      L.push('大六壬 · ' + fmtT(c.date.getTime()) + ' 周' + '日一二三四五六'[c.date.getDay()] + (c.lunarText ? ' 农历' + c.lunarText : ''));
       L.push('四柱 ' + c.pillars.map(function (p) { return p.name; }).join(' ') + ' · ' + c.qi.prev.n + '后 ' + ZHI[c.jiang] + '将（' + c.jiangName + '）加' + ZHI[c.hour] + '时');
     } else {
       L.push('大六壬 · ' + ZHI[c.jiang] + '将（' + c.jiangName + '）加' + ZHI[c.hour] + '时 · ' + c.day.name + '日');

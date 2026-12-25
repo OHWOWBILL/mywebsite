@@ -291,7 +291,7 @@ a.pt:hover { color: var(--zi-2); }
   <p class="fb-foot">不是医疗建议，身体不适请就医</p>
 </main>
 
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script src="/ziwu/liuzhu.js?v=1"></script>
 <script>
 (function () {
@@ -496,7 +496,7 @@ a.pt:hover { color: var(--zi-2); }
     const row = x => { const p = x.nj.open || x.nj.heOpen; return `${GAN[x.hg]}${ZHI[x.z]} ${p ? p.points.map(q => q.name).join('、') + (x.nj.open ? '' : '（合日）') : '闭'}`; };
     const D = dayOf(c).map(row);
     return [
-      `子午流注 · ${baseYmd()} ${ZHI[c.hz]}时`,
+      `子午流注 · ${baseYmd()} 周${'日一二三四五六'[baseDate(when).getDay()]} ${ZHI[c.hz]}时`,
       `${c.dh.day.name}日 ${c.dh.hour.name}时`,
       `纳子　${nzText(c.nz)}`,
       `纳甲　${njText(c.nj)}`,

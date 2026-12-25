@@ -547,14 +547,14 @@
       const a = ans[q.id];
       if (!a) return;
       const pingFwd = q.id === 'A1' || q.id === 'A6';
-      if (pingFwd) fwd.push(`${q.t}——${OPTS[a - 1].n}`);
-      else if (a >= 4) hi.push(`${q.t}——${OPTS[a - 1].n}`);
+      if (pingFwd) fwd.push(`${q.t}（${OPTS[a - 1].n}）`);
+      else if (a >= 4) hi.push(`${q.t}（${OPTS[a - 1].n}）`);
     });
     return { hi, fwd };
   }
   function summary(o) {
     const v = o.v, L = lines(v), out = [];
-    out.push(`中医体质辨识 · ${o.date || ''}${o.sex ? ' · ' + (o.sex === 'f' ? '女' : '男') : ''}（按《中医体质分类与判定》ZYYXH/T157-2009 的 60 条自评，近一年的感受）`);
+    out.push(['体质辨识', o.date, o.sex && (o.sex === 'f' ? '女' : '男')].filter(Boolean).join(' · '));
     out.push(`结论：${L.key}。${L.sub}`);
     out.push(`九型转化分：${scoreLine(v)}`);
     if (o.ans) {
@@ -563,6 +563,7 @@
       if (s.fwd.length) out.push(`平和质的两条正向题：${s.fwd.join('；')}`);
     }
     if (o.prev) out.push(`上一次（${o.prev.date}）：${lines(o.prev.v).key}；${scoreLine(o.prev.v)}`);
+    out.push('据《中医体质分类与判定》（ZYYXH/T157-2009）60 条自评，近一年的感受');
     return out.join('\n');
   }
 

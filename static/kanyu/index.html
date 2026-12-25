@@ -260,7 +260,7 @@
 
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/kanyu/kanyu.js?v=2"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -529,7 +529,7 @@ $('libSel').onchange = () => {
 };
 $('copyBtn').onclick = () => {
   const L = [], n = C.yun, row = ps => ps.map(p => `${PALACE[p].n}${C.shan[p]}${C.xiangPan[p]}/${C.yunPan[p]}`).join('  ');
-  L.push(`玄空飞星 · ${$('nameIn').value.trim() || '某宅'} · ${C.zuo.n}山${C.xiang.n}向（向 ${st.deg}°，${C.read.kind === '正' ? '正向' : C.read.kind}） · ${CN[n]}运${C.ti ? '替卦' : '下卦'}`);
+  L.push(Fabao.headline('玄空飞星', $('nameIn').value.trim(), `${C.zuo.n}山${C.xiang.n}向（向 ${st.deg}°，${C.read.kind === '正' ? '正向' : C.read.kind}）`, `${CN[n]}运${C.ti ? '替卦' : '下卦'}`));
   L.push('（每宫：山星向星/运星）');
   L.push(row([4, 9, 2])); L.push(row([3, 5, 7])); L.push(row([8, 1, 6]));
   L.push('格局 ' + C.ge.map(g => g.k).join('、'));

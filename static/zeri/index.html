@@ -191,7 +191,7 @@
   </div>
 </main>
 
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/fabao/kyureki.js?v=1"></script>
@@ -396,10 +396,10 @@
   $('icsAll').onclick = () => saveICS(last.slice(0, mode === 'find' ? showN : 99));
   function resultText() {
     const E = TS.EV_BY[ev];
-    return [`择日 ·「${E.name}」${byear ? '（' + byear + '年生，属' + TS.SX[sxOf(byear)] + '）' : ''}`]
+    return [Fabao.headline('择日', E.name, byear && `${byear}年生，属${TS.SX[sxOf(byear)]}`)]
       .concat(last.slice(0, mode === 'find' ? showN : 99).map((e, i) => {
         const d = e.date;
-        return `${i + 1}. ${d.getMonth() + 1}月${d.getDate()}日 周${WEEK[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}（${e.hour.name}，${e.day.gz.name}日）${e.grade}：黄历${e.dayGrade}，${e.hour.shen}${e.hour.huang ? '黄道' : '黑道'}，奇门${e.qm ? e.qm.grade : '—'}。` +
+        return `${i + 1}. ${ymd(d)} 周${WEEK[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}（${e.hour.name}，${e.day.gz.name}日）${e.grade}：黄历${e.dayGrade}，${e.hour.shen}${e.hour.huang ? '黄道' : '黑道'}，奇门${e.qm ? e.qm.grade : '—'}。` +
           `好在${e.pros.slice(0, 3).map(x => short(x.t)).join('、') || '—'}；要留意${e.cons.slice(0, 2).map(x => short(x.t)).join('、') || '—'}`;
       })).join('\n');
   }

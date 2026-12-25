@@ -431,7 +431,7 @@
   }
   function personTxt(P, place) {
     var w = P.b.when.replace('T', ' ');
-    return P.name + '：' + (P.male ? '男' : '女') + ' ' + (P.noTime ? w.slice(0, 10) + ' 时辰不详' : w) + (P.b.dst ? '（夏令时）' : '') + (place ? ' ' + place : '') +
+    return P.name + ' ' + (P.male ? '乾造' : '坤造') + ' ' + (P.noTime ? w.slice(0, 10) + ' 时辰不详' : w) + (P.b.dst ? '（夏令时）' : '') + (place ? ' ' + place : '') +
       ' · 四柱 ' + P.pillars.map(function (p, i) { return i === 3 && P.noTime ? '—' : p.name; }).join(' ') + ' · 属' + P.sx + ' · ' + signTxt(P);
   }
   function aspTxt(R, x) {
@@ -443,23 +443,23 @@
     L.push('合盘 · ' + R.A.name + ' × ' + R.B.name);
     L.push(personTxt(R.A, places[0]));
     L.push(personTxt(R.B, places[1]));
-    L.push('总评（参考）：' + R.verdict.text);
+    L.push('总评（参考）：' + R.verdict.text.replace('——', '，'));
     L.push('契合：合 ' + t.good + ' · 冲 ' + t.bad + ' · 平 ' + t.mid + '（八字六项 + 星盘要紧相位 ' + R.keys.length + ' 条）');
     L.push('');
     L.push('【八字合婚】');
     R.rows.forEach(function (r) {
       var pair = r.id === 'wx' ? R.A.name + ' ' + WX.map(function (n, i) { return n + R.A.wx[i]; }).join(' ') + ' / ' + R.B.name + ' ' + WX.map(function (n, i) { return n + R.B.wx[i]; }).join(' ') : r.pair;
-      L.push(r.label + '：' + pair + ' —— ' + r.word + '。' + r.text);
+      L.push(r.label + '（' + r.word + '）　' + pair + '：' + r.text);
     });
     L.push('');
     L.push('【星盘比较】' + (R.A.asc !== null && R.B.asc !== null ? '' : '（未计上升）'));
     if (!R.aspects.length) L.push('七政之间无主要相位');
-    R.aspects.forEach(function (x) { L.push(aspTxt(R, x) + (x.key ? ' —— ' + x.meaning : '')); });
+    R.aspects.forEach(function (x) { L.push(aspTxt(R, x) + (x.key ? '：' + x.meaning : '')); });
     if (R.A.vertex != null && R.B.vertex != null) {
       L.push('');
       L.push('【宿命点】' + R.A.name + ' ' + XP.fmtDeg(R.A.vertex).text + ' · ' + R.B.name + ' ' + XP.fmtDeg(R.B.vertex).text);
       if (!R.vx.length) L.push('两人的宿命点没有被对方的星紧紧牵上');
-      R.vx.forEach(function (x) { L.push(R.A.name + BODY[x.a].n + ' ' + x.type.n + ' ' + R.B.name + BODY[x.b].n + ' ' + fmtOrb(x.orb) + ' —— ' + x.text); });
+      R.vx.forEach(function (x) { L.push(R.A.name + BODY[x.a].n + ' ' + x.type.n + ' ' + R.B.name + BODY[x.b].n + ' ' + fmtOrb(x.orb) + '：' + x.text); });
     }
     return L.join('\n');
   }

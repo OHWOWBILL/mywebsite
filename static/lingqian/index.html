@@ -280,13 +280,13 @@
   </div>
 </main>
 
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script src="data/guanyin.js?v=1"></script>
 <script src="data/guandi.js?v=1"></script>
 <script src="data/jiazi.js?v=1"></script>
 <script src="data/wongtaisin.js?v=1"></script>
 <script src="data/sensoji.js?v=1"></script>
-<script src="lingqian.js?v=1"></script>
+<script src="lingqian.js?v=2"></script>
 <script>
 (function () {
 'use strict';
@@ -672,7 +672,7 @@ function putBack() {
 }
 function viewText(v) {
   const x = LQ.set(v.s), L = LQ.lot(v.s, v.n);
-  return LQ.text(x, L, { q: v.q, when: v.t ? fmtT(v.t) : '', how: howText(v), ok: okText(v) });
+  return LQ.text(x, L, { q: v.q, when: v.t ? F.stamp(new Date(v.t)) : '', how: howText(v), ok: okText(v) });
 }
 function copyIt() { if (S.view) F.copy(viewText(S.view), '签文已复制'); }
 // 分享图：签种与签号为题，等级与典故作金句，四句签诗、白话随后；所问不上图；二维码打开这一支签

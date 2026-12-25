@@ -336,13 +336,13 @@
 <script src="/bazi/qiongtong.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
-<script src="/qizheng/qizheng.js?v=4"></script>
+<script src="/qizheng/qizheng.js?v=5"></script>
 <script src="/qizheng/wheel.js?v=2"></script>
 <script src="/qizheng/qz-engine.js?v=1"></script>
 <script src="/hecan/hecan.js?v=2"></script>
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -700,7 +700,10 @@ function renderLuo() {
 }
 
 /* ================ 复制、问 AI、链接 ================ */
-const head = () => { const i = C.input; return `${C.name ? C.name + ' · ' : ''}${P.male ? '男命' : '女命'} · ${i.y}-${pad(i.mo)}-${pad(i.d)} ${pad(i.h)}:${pad(i.mi)}${i.dst ? '（夏令时）' : ''} ${tzLabel(+i.tz)} · 北纬${i.lat} 东经${i.lon}`; };
+const head = () => {
+  const i = C.input;
+  return F.headline('星命合参', C.name, P.male ? '乾造' : '坤造', `${i.y}-${pad(i.mo)}-${pad(i.d)} ${pad(i.h)}:${pad(i.mi)}${i.dst ? '（夏令时）' : ''}`) + `\n${tzLabel(+i.tz)} · ${F.geo(i.lat, i.lon)}`;
+};
 function baziText() {
   const d = curDy();
   return ['【八字】', '四柱：' + P.pillars.map(p => p.name).join(' ') + (P.solar ? '（真太阳时）' : ''),
@@ -713,7 +716,7 @@ function xpText() {
 }
 function allText() {
   const fl = HC.flow(P, C, sel.ln, curDy(), curLy());
-  return [head(), '', baziText(), '', view.side === 'zw' ? HC.zwText(ZW, P, zw(), zwNow()) + '\n\n【' + sel.ln + ' ' + fl.name + '年】\n八字：' + (fl.rel.map(r => r.text).join('、') || '运岁与原局无合冲刑害') : view.side === 'xp' ? xpText() : '【七政】\n' + QZ.text(C) + '\n\n' + HC.text(P, C, H, fl)].join('\n');
+  return [head(), '', baziText(), '', view.side === 'zw' ? HC.zwText(ZW, P, zw(), zwNow()) + '\n\n【' + sel.ln + ' ' + fl.name + '年】\n八字：' + (fl.rel.map(r => r.text).join('、') || '运岁与原局无合冲刑害') : view.side === 'xp' ? xpText() : '【七政】\n' + QZ.text(C, { title: '' }) + '\n\n' + HC.text(P, C, H, fl)].join('\n');
 }
 function linkUrl() {
   const u = new URL(location.href), q = new URLSearchParams();

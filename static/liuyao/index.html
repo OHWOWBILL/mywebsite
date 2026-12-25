@@ -310,7 +310,7 @@
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/liuyao/liuyao.js?v=1"></script>
 <script src="/meihua/data/yao.js"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -656,15 +656,17 @@ $('expBtn').onclick = () => copy(JSON.stringify(store.get(LS_LIB, []), null, 1),
 // 卦面文字：「复制」与「问 AI」共用。ai 为真时，每爻再注旺衰与日月动变，并补互卦、卦身、伏神、用神（AI 自己推容易推错）
 function guaText(ai) {
   const B = G.ben, V = G.bian, d = G.day, out = [];
-  out.push('六爻 · ' + ($('qIn').value.trim() || (ai ? '所问未记（贴给 AI 时可在这里补上所问之事）' : '所问未记')));
-  if (d) out.push(`时间 ${d.w.y}-${pad(d.w.mo)}-${pad(d.w.d)} ${pad(d.w.h)}:${pad(d.w.mi)} · ${d.w.c.pillars.map(p => p.name).join(' ')} · 月建${ZHI[d.monthZhi]} 日辰${GAN[d.dayGan]}${ZHI[d.dayZhi]} · 旬空${d.kong.map(z => ZHI[z]).join('')}`);
+  out.push(F.headline('六爻', d && F.stamp(new Date(d.w.y, d.w.mo - 1, d.w.d, d.w.h, d.w.mi))));
+  const q = $('qIn').value.trim() || (ai ? '未记（贴给 AI 时可在这里补上）' : '');
+  if (q) out.push('所问 ' + q);
+  if (d) out.push(`四柱 ${d.w.c.pillars.map(p => p.name).join(' ')} · 月建${ZHI[d.monthZhi]} 日辰${GAN[d.dayGan]}${ZHI[d.dayZhi]} · 旬空${d.kong.map(z => ZHI[z]).join('')}`);
   out.push(`本卦 ${B.name}（${B.palace}宫·${WX[B.palaceWx]}·${B.genName}）${V ? ' 之 ' + V.name + '（' + V.palace + '宫）' : ' 静卦'}`);
   [5, 4, 3, 2, 1, 0].forEach(i => {
     const y = B.yao[i], v = V ? V.yao[i] : null, mv = G.moving[i];
     const fu = G.fu.filter(f => f.pos === i + 1).map(f => `伏${f.qin}${ZHI[f.zhi]}${WX[f.wx]}`).join('');
     const line = y.yang ? '▅▅▅▅▅' : '▅▅ ▅▅';
     const mk = ai ? [y.ws].concat(y.marks || [], y.hua || []).filter(Boolean).join(' ') : '';
-    out.push(`${(y.shen || '').padEnd(2, '　')} ${y.qin}${GAN[y.gan]}${ZHI[y.zhi]}${WX[y.wx]} ${line} ${B.shi === i + 1 ? '世' : B.ying === i + 1 ? '应' : '　'}${mv ? (nums[i] === 9 ? '○' : '✕') : '　'}${v ? ' → ' + v.qin + GAN[v.gan] + ZHI[v.zhi] + WX[v.wx] : ''}${fu ? ' ' + fu : ''}${mk ? ' ［' + mk + '］' : ''}`);
+    out.push(`${(y.shen || '').padEnd(2, '　')} ${y.qin}${GAN[y.gan]}${ZHI[y.zhi]}${WX[y.wx]} ${line} ${B.shi === i + 1 ? '世' : B.ying === i + 1 ? '应' : '　'}${mv ? (nums[i] === 9 ? '○' : '✕') : '　'}${v ? ' → ' + v.qin + GAN[v.gan] + ZHI[v.zhi] + WX[v.wx] : ''}${fu ? ' ' + fu : ''}${mk ? ' ［' + mk + '］' : ''}`.trimEnd());
   });
   if (ai) {
     const sh = G.guaShen;

@@ -473,7 +473,7 @@
 <script src="/bazi/tuiyan.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -1319,8 +1319,8 @@ $('libSel').onchange = () => {
 // 盘面文字：「复制」与「问 AI」共用
 function chartText() {
   const P = C.pillars, Lr = [];
-  Lr.push(`八字 · ${C.name || '命盘'} · ${C.male ? '乾造' : '坤造'}`);
-  Lr.push(`公历 ${B.fmtF(C.wall)}${C.input.dst ? '（夏令时）' : ''} ${tzLabel(C.tz)}${C.solar ? ` · 真太阳时 ${B.fmtF(C.clock)}` : ''} · 农历 ${C.lunar ? C.lunar.y + '年' + L.text(C.lunar) : '—'}`);
+  Lr.push(Fabao.headline('八字', C.name, C.male ? '乾造' : '坤造', B.fmtF(C.wall) + (C.input.dst ? '（夏令时）' : '')));
+  Lr.push(`${tzLabel(C.tz)}${C.solar ? ` · 真太阳时 ${B.fmtF(C.clock)}` : ''} · 农历 ${C.lunar ? C.lunar.y + '年' + L.text(C.lunar) : '—'}`);
   Lr.push('四柱 ' + P.map(p => p.name).join(' '));
   Lr.push('十神 ' + A.cols.map((c, i) => i === 2 ? '日主' : c.ganSS).join(' '));
   Lr.push('藏干 ' + A.cols.map(c => ZHI[c.zhi] + '[' + c.cang.map(h => h.name + B.SS_SHORT[h.ss]).join('') + ']').join(' '));

@@ -533,7 +533,7 @@
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=3"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -1349,7 +1349,8 @@ $('libSel').onchange = () => {
 // 盘面文字：「复制」与「问 AI」共用
 function chartText() {
   const inp = C.input, L = [];
-  L.push(`星盘 · ${C.name || '本命盘'} · ${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''} ${tzLabel(+inp.tz)} · ${inp.lat}, ${inp.lon} · ${HOUSE_NAME[C.house]} · ${C.day ? '昼生' : '夜生'}`);
+  L.push(F.headline('星盘', C.name, `${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''}`));
+  L.push(`${tzLabel(+inp.tz)} · ${F.geo(inp.lat, inp.lon)} · ${HOUSE_NAME[C.house]} · ${C.day ? '昼生' : '夜生'}`);
   L.push(`上升 ${XP.fmtDeg(C.angles.asc).text} · 中天 ${XP.fmtDeg(C.angles.mc).text} · 福点 ${XP.fmtDeg(C.fortune).text}`);
   ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'].forEach(id => {
     const b = C.bodies[id]; L.push(`${BODY[id].n} ${XP.fmtDeg(b.lon).text}${b.retro ? ' ℞' : ''} · ${b.house} 宫${b.dig ? ' · ' + b.dig : ''}`);
@@ -1384,11 +1385,11 @@ function viewText() {
     XP.PLANETS.forEach(id => { const b = SR.bodies[id]; L.push(`回归${BODY[id].n} ${XP.fmtDeg(b.lon).text}${b.retro ? ' ℞' : ''} · ${b.house} 宫`); });
   } else if (tab === 'retro' && rtData) {
     const { Y, R, M } = rtData;
-    L.push(`【逆行日历 ${Y}】时刻为 ${tzOf(Date.now())}`);
+    L.push(`逆行日历 · ${Y}（时刻为 ${tzOf(Date.now())}）`);
     L.push(`此刻水星：${{ in: '逆行中', pre: '逆行前影', post: '逆行后影', out: '不在水逆' }[M.k]}`);
     RT_IDS.forEach(id => R[id].forEach(p => L.push(`${BODY[id].n}：前影 ${p.pre != null ? ymd(p.pre) : '—'}，留逆 ${ymd(p.R.t)} ${hm(p.R.t)} ${XP.fmtDeg(p.R.lon).text}，留顺 ${ymd(p.D.t)} ${hm(p.D.t)} ${XP.fmtDeg(p.D.lon).text}，后影止 ${p.post != null ? ymd(p.post) : '—'}`)));
   } else if (tab === 'void' && vcData) {
-    L.push(`【月亮空亡 · 未来七天】时刻为 ${tzOf(Date.now())}`);
+    L.push(`月亮空亡 · ${ymd(Date.now())} 起七天（时刻为 ${tzOf(Date.now())}）`);
     vcData.list.forEach(p => L.push(`${md(p.start)} ${hm(p.start)} → ${md(p.end)} ${hm(p.end)}（${dur(p.end - p.start)}）${p.last ? '末相月亮' + p.last.type.n + BODY[p.last.id].n : '整座无相'}，入${S[p.sign]}`));
   } else if (tab === 'jiaoshi' && jsData) L.push(jsText());
   return L.join('\n');
@@ -1407,7 +1408,12 @@ $('shareBtn').onclick = () => {
   Fabao.share(Object.assign({ title, url: u, qrLabel: self ? '扫码看这一页' : '扫码也排一盘' },
     tab === 'natal' ? {} : { key: tab === 'transit' ? trKey() : key({ 'return': 'srKey', retro: 'rtKey', void: 'vcKey', jiaoshi: 'jsKey' }[tab]), lines }));
 };
-$('copyBtn').onclick = () => { if (C) { const v = tab === 'natal' ? '' : viewText(); copy(chartText() + (v ? '\n\n' + v : ''), (tab === 'natal' ? '星盘' : VIEW_NAME[tab]) + '已复制'); } };
+// 逆行日历、月亮空亡与谁的盘无关，只取它自己；行运、回归、校时接在本命盘后面
+const alone = () => tab === 'retro' || tab === 'void';
+$('copyBtn').onclick = () => {
+  const v = tab === 'natal' ? '' : viewText();
+  if (alone() ? v : C) copy(alone() ? v : chartText() + (v ? '\n\n' + v : ''), (tab === 'natal' ? '星盘' : VIEW_NAME[tab]) + '已复制');
+};
 // 问 AI：盘面文字再补元素模式分布、命主星、今年的小限与法达，连同本页口径一并复制
 function aiText() {
   const L = [chartText()], { el, md } = spread();

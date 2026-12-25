@@ -214,7 +214,7 @@
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
-<script src="/qizheng/qizheng.js?v=4"></script>
+<script src="/qizheng/qizheng.js?v=5"></script>
 <script src="/qizheng/wheel.js?v=2"></script>
 <script src="/qizheng/qz-engine.js?v=1"></script>
 <script src="/qizheng/qz-xiang.js?v=1"></script>
@@ -223,7 +223,7 @@
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/jiaoshi.js?v=3"></script>
-<script src="/fabao/fabao.js?v=32"></script>
+<script src="/fabao/fabao.js?v=33"></script>
 <script>
 (function () {
 'use strict';
@@ -325,10 +325,8 @@ function renderXiu() {
 }
 
 /* ================ 复制、问 AI、链接、分享 ================ */
-const head = () => {
-  const inp = C.input;
-  return `${C.name ? C.name + ' · ' : ''}${inp.y}-${pad(inp.mo)}-${pad(inp.d)} ${pad(inp.h)}:${pad(inp.mi)}${inp.dst ? '（夏令时）' : ''} ${tzLabel(+inp.tz)} · 北纬${inp.lat} 东经${inp.lon}${P ? ' · 四柱 ' + P.pillars.map(p => p.name).join(' ') : ''}`;
-};
+const born = () => { const i = C.input; return `${i.y}-${pad(i.mo)}-${pad(i.d)} ${pad(i.h)}:${pad(i.mi)}${i.dst ? '（夏令时）' : ''}`; };
+const head = () => F.headline(C.name, `${born()} ${tzLabel(+C.input.tz)}`, F.geo(C.input.lat, C.input.lon), P && '四柱 ' + P.pillars.map(p => p.name).join(' '));
 function linkUrl() {
   const u = new URL(location.href); u.search = ''; u.hash = '';
   u.searchParams.set('d', $('whenIn').value); if (!noLat) u.searchParams.set('lat', view.lat); if (!noLon) u.searchParams.set('lon', view.lon); u.searchParams.set('tz', view.tz);
@@ -341,7 +339,7 @@ function linkUrl() {
   return u.toString();
 }
 function writeURL() { history.replaceState(null, '', linkUrl().replace(location.origin, '')); }
-const panText = () => QZ.text(C, { head: head() }) + (tab === 'lifa' ? '\n\n' + lifa.text() : '');      // 看着理法时，把眼前这一月一并带上
+const panText = () => QZ.text(C, { title: F.headline('七政四余', C.name, view.male === false ? '坤造' : '乾造', born()), head: F.headline(tzLabel(+C.input.tz), F.geo(C.input.lat, C.input.lon), P && '四柱 ' + P.pillars.map(p => p.name).join(' ')) }) + (tab === 'lifa' ? '\n\n' + lifa.text() : '');      // 看着理法时，把眼前这一月一并带上
 $('copyBtn').onclick = () => { if (C) F.copy(panText(), '盘已复制'); };
 $('aiBtn').onclick = () => { if (C) F.askAI('七政四余（果老星宗）', panText(), QZ.rules(C).map(r => '· ' + r).join('\n')); };
 $('linkBtn').onclick = () => F.copy(linkUrl(), '此盘链接已复制');
