@@ -129,6 +129,14 @@ eq([P1.pillars.map(p => p.name).join(' '), P2.pillars.map(p => p.name).join(' ')
 eq(R.aspects.some(x => x.a === 'asc' && x.b === 'mars' && x.type.n === '合'), true, '两人都有时刻地点：带上升（甲上升合乙火星）');
 eq(R.keys.map(k => k.key + k.type.n).sort(), ['日月刑', '日月刑', '月月合', '金火刑', '金金拱'].sort(), '要紧几对：日月刑×2、金火刑、金金拱、月月合');
 eq(R.keys.every(k => k.meaning), true, '要紧几对都有白话');
+// 页面上每条相位都有一句白话可看；不是要紧几对的，不进复制
+{
+  const ids = HP.IDS.concat('asc'), miss = [];
+  ids.forEach((x, i) => ids.slice(i).forEach(y => { if (!(x === 'asc' && y === 'asc') && !HP.keyPair(x, y) && (HP.SAY[x + '|' + y] || []).length !== 3) miss.push(x + '|' + y); }));
+  eq(miss, [], '其余各对的白话齐全，合、拱六合、刑冲各一句');
+  const n = R.aspects.find(x => !x.key), back = HP.cross(P2, P1).find(x => x.a === n.b && x.b === n.a);
+  eq([R.aspects.every(x => x.say && !/[{}]/.test(x.say)), back.say === n.say, HP.toText(R).includes(n.say)], [true, true, false], '白话无漏填、互换两人说法不变、不进复制');
+}
 eq(R.tally.good + R.tally.bad + R.tally.mid, R.rows.length + R.keys.length, '契合数 = 八字六项 + 要紧相位');
 eq([R.verdict.pos, R.verdict.overall, R.verdict.neg[0]], [['日支相合', '纳音相生', '月亮同频'], '合多冲少', '日月相刑，节奏不同要互相迁就'], '总评取八字二、星盘一，提一条冲');
 console.log('  总评：' + R.verdict.text);
