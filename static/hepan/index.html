@@ -56,31 +56,39 @@
 .hp-tally b{margin-left:4px;font-size:16px;font-weight:600} .hp-tally small{font-size:12px;color:var(--faint)}
 .hp-vnote{font-size:12px;color:var(--fg-2)} .hp-vnote:empty{display:none}
 .hp-pan{padding-bottom:4px}
-.hp-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 32px;margin-top:12px}
 
-/* 两造四柱：日柱铺一道底，两人的日干日支上下相对 */
-.hp-gz{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));text-align:center}
+/* 两造：左右并排，各成一栏，四柱、五行、日月升从上到下；日柱铺一道底 */
+.hp-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.hp-one{min-width:0;padding-right:20px} .hp-one+.hp-one{padding:0 0 0 20px;border-left:1px solid var(--rule)}
+.hp-one .n{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:24px} .hp-one .n b{overflow:hidden;font-weight:600;text-overflow:ellipsis;white-space:nowrap} .hp-one .n small{flex-shrink:0;font-size:12px;color:var(--faint)}
+.hp-gz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
 .hp-gz small{font-size:12px;line-height:22px;color:var(--faint)}
-.hp-gz .n{align-self:center;min-width:0;padding-right:8px;text-align:left;font-size:14px;line-height:20px;color:var(--fg)} .hp-gz .n small{display:block;line-height:18px}
-.hp-gz .n span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-.hp-gz .p{padding:6px 0;border-top:1px solid var(--rule);font-size:28px;font-weight:600;line-height:36px} .hp-gz .n{border-top:0}
+.hp-gz .p{padding:6px 0;border-top:1px solid var(--rule);font-size:28px;font-weight:600;line-height:36px}
 .hp-gz .p i{display:block;font-style:normal;color:var(--wc)}
 .hp-gz .p.nt{display:grid;place-content:center;font-size:14px;font-weight:400;color:var(--faint)}
 .hp-gz .d{background:var(--bg-3)}
-
-/* 六项 */
-.hp-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:5px 0;border-top:1px solid var(--rule);font-size:14px;line-height:24px}
-.hp-row:first-child{border-top:0} .hp-row .lab{font-size:12px;color:var(--faint)} .hp-row .pair{color:var(--fg);overflow-wrap:anywhere} .hp-row .hp-word{white-space:nowrap}
-.hp-wx{display:grid;grid-template-columns:64px repeat(5,minmax(0,1fr));margin-top:8px;padding-top:4px;border-top:1px solid var(--rule);font-size:14px;line-height:24px;text-align:center}
+.hp-wx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 0;border-top:1px solid var(--rule);font-size:14px;line-height:24px;text-align:center}
 .hp-wx .h{font-weight:600;color:var(--wc)}
-.hp-wx .nm{padding-right:8px;overflow:hidden;font-size:12px;text-align:left;text-overflow:ellipsis;white-space:nowrap;color:var(--faint)}
 .hp-wx .v{color:var(--fg-2);white-space:nowrap} .hp-wx .v.hi{font-weight:600;color:var(--wc)} .hp-wx .v.lo{color:var(--faint)}
 .hp-wx .v small{margin-left:2px;font-size:12px;font-weight:400}
+.hp-signs{display:flex;flex-wrap:wrap;justify-content:space-around;gap:0 8px;padding-top:4px;border-top:1px solid var(--rule);font-size:14px;line-height:24px;color:var(--fg-2)}
+.hp-signs span{white-space:nowrap} .hp-signs .g{color:var(--zi-2)} .hp-signs .no{color:var(--faint)}
 
-/* 星盘 */
-.hp-signs{display:grid;grid-template-columns:64px repeat(3,auto);gap:0 8px;font-family:var(--font-title);line-height:24px}
-.hp-signs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hp-signs .nm{font-size:12px;color:var(--faint)}
-.hp-signs .g{color:var(--zi-2)} .hp-signs .no{color:var(--faint)}
+/* 白话：跟在各条下面。点一条开一条，标题右边的「白话」整段开合 */
+.hp-h{display:flex;align-items:baseline;gap:0 8px} .hp-pan .hp-h{margin-top:12px;padding-top:8px;border-top:1px solid var(--rule);font-size:16px;font-weight:600;letter-spacing:.08em}
+.hp-bh{position:relative;margin-left:auto;padding:0 8px;border-radius:var(--r-sm);background:var(--bg-3);font-family:var(--font-title);font-size:12px;font-weight:400;line-height:24px;letter-spacing:0;color:var(--muted);transition:color .16s}
+.hp-bh::after{content:"";position:absolute;inset:-8px -4px} .hp-bh:hover{color:var(--fg)} .hp-bh[aria-pressed=true]{background:var(--rule-2);color:var(--fg)}
+.hp-it>button{width:100%;text-align:left;border-radius:var(--r-xs);transition:background .16s} .hp-it>button:hover{background:var(--bg-3)}
+.hp-say{display:none;font-family:var(--font-body,inherit);font-size:12px;line-height:20px;color:var(--fg-2)} .hp-it.on .hp-say{display:block}
+
+/* 六项：两列三行 */
+.hp-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:4px}
+.hp-rows .hp-it{border-top:1px solid var(--rule)} .hp-rows .hp-it:nth-child(-n+2){border-top:0}
+.hp-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:5px 0;font-family:var(--font-title);font-size:14px;line-height:24px}
+.hp-row .lab{font-size:12px;color:var(--faint)} .hp-row .pair{color:var(--fg);overflow-wrap:anywhere} .hp-row .hp-word{white-space:nowrap}
+.hp-rows .hp-say{padding:0 0 8px 48px}
+
+/* 互相位、宿命点 */
 .hp-ah,.hp-asp{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 44px 56px;align-items:baseline;font-family:var(--font-title);line-height:24px}
 .hp-ah{font-size:12px;line-height:20px;color:var(--faint)}
 .hp-ah span,.hp-asp>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -88,10 +96,9 @@
 .hp-asp.key>span{color:var(--fg)} .hp-asp .k{font-size:12px;font-weight:400;white-space:nowrap;color:var(--kc,var(--zi-2))}
 .hp-asp.k-good{--kc:var(--lv)} .hp-asp.k-bad{--kc:var(--zhu)}
 .hp-ah .o,.hp-asp .o{text-align:right} .hp-asp:not(.key) .o{color:var(--muted)}
-.hp-asp[hidden]{display:none}
+.hp-it[hidden]{display:none} #aspBox .hp-say,#vxBox .hp-say{padding:0 0 8px 20px} .hp-coda{margin-top:4px;font-size:12px;line-height:20px;color:var(--muted)}
 .hp-more{margin-left:-14px}
 .hp-none{font-size:14px;color:var(--faint)}
-.hp-pan~.fb-more .m span::after,.hp-pan~.fb-more .v span::after{content:"。"}
 .hp-bk:empty{display:none}
 
 @media (max-width:1080px){
@@ -101,8 +108,8 @@
   .hp-b .fb-birth input[type=date],.hp-b .fb-birth input[type=time]{flex:1 1 8em}
 }
 @media (min-width:861px) and (max-width:1080px){
-  .fb-leaf:not(.none){grid-template:auto auto 1fr/repeat(2,minmax(0,1fr))} .hp-pan,.fb-leaf .fb-more,.hp-bk{grid-column:1/-1}
-  .hp-o2:nth-of-type(2){grid-column:2;grid-row:2/span 2} .fb-side>.hp-o2:nth-of-type(2){padding-top:0;border-top:0}
+  .fb-leaf:not(.none){grid-template-columns:repeat(2,minmax(0,1fr))} .hp-pan,.hp-bk{grid-column:1/-1}
+  .fb-side>.hp-o2+.hp-o2{padding-top:0;border-top:0}
 }
 @media (max-width:860px){
   .hp-two{grid-template-columns:minmax(0,1fr);margin-bottom:4px} .hp-b .fb-sum{margin-bottom:8px}
@@ -111,8 +118,10 @@
   .hp-b .fb-birth input[type=text]{flex:1 1 8em}
   .hp-b .fb-birth .when input[type=number],.hp-b .fb-birth .when select{flex:1 1 76px;width:auto;min-width:0} .hp-b .when .fb-note{flex:1 1 8em} .hp-b .when .fb-note:empty{display:none}
   .hp-pan .fb-ph{margin-bottom:4px} .hp-swap{height:40px}
-  .hp-in{grid-template-columns:minmax(0,1fr)} .hp-gz,.hp-wx{grid-template-columns:56px repeat(4,minmax(0,1fr))} .hp-wx{grid-template-columns:56px repeat(5,minmax(0,1fr))}
-  #bzRows{margin-top:8px;border-top:1px solid var(--rule)}
+  .hp-one{padding-right:8px} .hp-one+.hp-one{padding-left:8px}
+  .hp-wx .v small{display:block;margin:0;line-height:14px} .hp-signs{justify-content:flex-start} .hp-signs .g{min-width:16px;padding:0}
+  .hp-rows{grid-template-columns:minmax(0,1fr)} .hp-rows .hp-it:nth-child(2){border-top:1px solid var(--rule)}
+  .hp-it>button{min-height:40px}
 }
 </style>
 </head>
@@ -189,35 +198,28 @@
           <button class="fb-btn primary" id="copyBtn" type="button">复制</button>
         </div>
         <div class="hp-yes" id="verdict" aria-live="polite" data-gloss></div>
-        <div class="hp-in hp-yes">
-          <div>
-            <div class="hp-gz" id="gz"></div>
-            <div class="hp-wx" id="wxBox"></div>
-          </div>
-          <div id="bzRows" data-gloss></div>
+        <div class="hp-duo hp-yes" id="duo"></div>
+        <div class="hp-yes">
+          <h3 class="hp-h">合婚<button class="hp-bh" type="button" data-bh="bz">白话</button></h3>
+          <div class="hp-rows" id="bzRows" data-gloss></div>
         </div>
         <div class="fb-pf hp-yes">
           <button class="fb-btn ghost" id="aiBtn" type="button" title="把合盘连同本站口径包成一段提示词复制，贴给任意 AI">问 AI</button>
           <button class="fb-btn ghost" id="shareBtn" type="button">分享图</button>
         </div>
       </section>
-      <details class="fb-card fb-more hp-yes" data-keep="bh"><summary>白话</summary><div class="bh" id="bh" data-gloss></div></details>
       <!-- 两人各自在簿中的记录 -->
       <div class="hp-bk" id="bookA"></div>
       <div class="hp-bk" id="bookB"></div>
     </div>
     <aside class="fb-side">
-      <section class="hp-o2" aria-label="星盘互相位">
-        <h3>星盘</h3>
-        <div class="hp-signs" id="xpSigns"></div>
-      </section>
       <section class="hp-o2" aria-label="两人之间的相位">
-        <h3>互相位<small id="aspNote"></small></h3>
-        <div id="aspBox"></div>
+        <h3>互相位<small id="aspNote"></small><button class="hp-bh" type="button" data-bh="asp">白话</button></h3>
+        <div id="aspBox" data-gloss></div>
       </section>
       <section class="hp-o2" aria-label="宿命点">
-        <h3>宿命点<small id="vxNote"></small></h3>
-        <div id="vxBox"></div>
+        <h3>宿命点<small id="vxNote"></small><button class="hp-bh" type="button" data-bh="vx">白话</button></h3>
+        <div id="vxBox" data-gloss></div>
       </section>
     </aside>
   </div>
@@ -230,7 +232,7 @@
 <script src="/xingpan/xingpan.js?v=4"></script>
 <script src="/kanyu/kanyu.js?v=2"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/hepan/hepan.js?v=4"></script>
+<script src="/hepan/hepan.js?v=5"></script>
 <script src="/fabao/fabao.js?v=35"></script>
 <script>
 (function () {
@@ -485,7 +487,7 @@ function renderResults() {
       <small>八字六项（合 ${t.bz.good} · 冲 ${t.bz.bad}）＋ 星盘要紧相位 ${R.keys.length} 条（合 ${t.xp.good} · 冲 ${t.xp.bad}）</small>
     </p>
     <p class="hp-vnote">${notes.length ? notes.join('；') + '。' : ''}</p>`;
-  renderGz(); renderBazi(); renderXing(); renderVx(); renderBh();
+  renderDuo(); renderBazi(); renderXing(); renderVx();
 }
 function text() { return HP.toText(R, [placeLabel(A), placeLabel(B)]); }
 $('copyBtn').onclick = () => { if (R) F.copy(text(), '合盘已复制'); };
@@ -502,41 +504,55 @@ $('shareBtn').onclick = () => {
   });
 };
 
-// 两造四柱：上下两排，日柱铺底，两人的日干日支正相对
-function renderGz() {
-  const [na, nb] = labels();
-  $('gz').innerHTML = '<span></span>' + ['年', '月', '日', '时'].map((l, i) => `<small${i === 2 ? ' class="d"' : ''}>${l}</small>`).join('') +
-    [[na, PA], [nb, PB]].map(([n, P]) => `<span class="n"><span>${esc(n)}</span><small>${P.male ? '乾造' : '坤造'}</small>${P.C.late && P.C.zi === 'same' ? '<small>晚子当日</small>' : ''}</span>` + P.pillars.map((p, i) => i === 3 && P.noTime ? '<span class="p nt">不详</span>'
-      : `<span class="p${i === 2 ? ' d' : ''}"><i class="wx-${BZ.GAN_WX[p.gan]}">${p.name[0]}</i><i class="wx-${BZ.ZHI_WX[p.zhi]}">${p.name[1]}</i></span>`).join('')).join('');
+// 白话的开合：每段一个总开关（记在本机），单条点开的只记到下次整段开合为止
+const LS_BH = 'hepan.bh', bhAll = store.get(LS_BH, null) || {}, bhOne = { bz: {}, asp: {}, vx: {} };
+const bhOn = (seg, k) => k in bhOne[seg] ? bhOne[seg][k] : !!bhAll[seg];
+const item = (seg, k, head, say, hide) => { const on = bhOn(seg, k);
+  return `<div class="hp-it${on ? ' on' : ''}" data-seg="${seg}" data-k="${k}"${hide ? ' hidden' : ''}><button type="button" aria-expanded="${on}">${head}</button><p class="hp-say">${esc(say)}</p></div>`; };
+function syncBh() {
+  document.querySelectorAll('.hp-bh').forEach(b => b.setAttribute('aria-pressed', !!bhAll[b.dataset.bh]));
+  document.querySelectorAll('.hp-it').forEach(d => { const on = bhOn(d.dataset.seg, d.dataset.k); d.classList.toggle('on', on); d.firstChild.setAttribute('aria-expanded', on); });
+  document.querySelectorAll('.hp-coda').forEach(p => { p.hidden = !bhAll.vx; });
+}
+$('leaf').addEventListener('click', e => {
+  const all = e.target.closest('.hp-bh'), one = e.target.closest('.hp-it>button');
+  if (all) { const s = all.dataset.bh; bhAll[s] = !bhAll[s]; bhOne[s] = {}; store.set(LS_BH, bhAll); }
+  else if (one) { const { seg, k } = one.parentNode.dataset; bhOne[seg][k] = !bhOn(seg, k); }
+  else return;
+  syncBh();
+});
+
+// 两造左右并排：四柱、五行、日月升
+function renderDuo() {
+  const [na, nb] = labels(), [ea, eb] = R.rows.find(r => r.id === 'wx').ext;
+  const signs = P => [['☉' + T, XP.SIGNS[P.sunSign]], ['☽' + T, P.moonSigns.map(s => XP.SIGNS[s]).join('或')], ['↑', P.ascSign === null ? '不详' : XP.SIGNS[P.ascSign]]];
+  const mark = (e, i) => e.strong.includes(i) ? [' hi', '旺'] : e.weak.includes(i) ? [' lo', '弱'] : ['', ''];
+  $('duo').innerHTML = [[na, PA, ea], [nb, PB, eb]].map(([n, P, e]) => `<div class="hp-one">
+    <p class="n"><b>${esc(n)}</b><small>${P.male ? '乾造' : '坤造'}</small>${P.C.late && P.C.zi === 'same' ? '<small>晚子当日</small>' : ''}</p>
+    <div class="hp-gz">${['年', '月', '日', '时'].map((l, i) => `<small${i === 2 ? ' class="d"' : ''}>${l}</small>`).join('')}${P.pillars.map((p, i) => i === 3 && P.noTime ? '<span class="p nt">不详</span>'
+      : `<span class="p${i === 2 ? ' d' : ''}"><i class="wx-${BZ.GAN_WX[p.gan]}">${p.name[0]}</i><i class="wx-${BZ.ZHI_WX[p.zhi]}">${p.name[1]}</i></span>`).join('')}</div>
+    <div class="hp-wx">${BZ.WX.map((w, i) => `<b class="h wx-${i}">${w}</b>`).join('')}${P.wx.map((v, i) => { const [c, t] = mark(e, i); return `<span class="v wx-${i}${c}">${v}${t ? `<small>${t}</small>` : ''}</span>`; }).join('')}</div>
+    <div class="hp-signs">${signs(P).map(([g, t]) => `<span${t === '不详' ? ' class="no"' : ''}><i class="g">${g}</i>${t}</span>`).join('')}</div>
+  </div>`).join('');
 }
 function renderBazi() {
   const [na, nb] = labels();
   $('bzRows').innerHTML = R.rows.map(r => {
-    let pair = esc(r.pair);
-    if (r.id === 'wx') {
-      const [ea, eb] = r.ext;
-      pair = `${esc(na)}旺${wxs(ea.strong)}弱${wxs(ea.weak)} · ${esc(nb)}旺${wxs(eb.strong)}弱${wxs(eb.weak)}`;
-      const cell = (w, e, i) => `<span class="v wx-${i}${e.strong.includes(i) ? ' hi' : e.weak.includes(i) ? ' lo' : ''}">${w[i]}${e.strong.includes(i) ? '<small>旺</small>' : e.weak.includes(i) ? '<small>弱</small>' : ''}</span>`;
-      $('wxBox').innerHTML = '<span></span>' + BZ.WX.map((n, i) => `<b class="h wx-${i}">${n}</b>`).join('') +
-        [[na, r.wx[0], ea], [nb, r.wx[1], eb]].map(([n, w, e]) => `<span class="nm">${esc(n)}</span>${[0, 1, 2, 3, 4].map(i => cell(w, e, i)).join('')}`).join('');
-    }
-    return `<div class="hp-row"><span class="lab">${r.label}</span><span class="pair">${pair}</span><span class="hp-word t-${r.tone}">${r.word}</span></div>`;
+    const pair = r.id === 'wx' ? [[na, r.ext[0]], [nb, r.ext[1]]].map(([n, e]) => `${esc(n)}旺${wxs(e.strong)}弱${wxs(e.weak)}`).join(' · ') : esc(r.pair);
+    return item('bz', r.id, `<span class="hp-row"><span class="lab">${r.label}</span><span class="pair">${pair}</span><span class="hp-word t-${r.tone}">${r.word}</span></span>`, r.text);
   }).join('');
+  syncBh();
 }
 
-const aspRow = (x, cls, tag, hide) => `<div class="hp-asp${cls}"${hide ? ' hidden' : ''}>
+const aspRow = (seg, x, cls, tag, say, hide) => item(seg, x.a + '-' + x.b, `<span class="hp-asp${cls}">
       <span><i class="g">${G(x.a)}</i>${HP.BODY[x.a].n}</span>
       <span class="t ${natCls(x)}"><i>${x.type.g}${T}</i>${x.type.n}</span>
       <span><i class="g">${G(x.b)}</i>${HP.BODY[x.b].n}</span>
       <b class="k">${tag}</b>
       <span class="o">${x.approx ? '约' : ''}${HP.fmtOrb(x.orb)}</span>
-    </div>`;
+    </span>`, say, hide);
 function renderXing() {
   const [na, nb] = labels();
-  const moon = P => P.moonSigns.map(s => XP.SIGNS[s]).join('或');
-  $('xpSigns').innerHTML = [[na, PA], [nb, PB]].map(([n, P]) =>
-    `<span class="nm">${esc(n)}</span><span><i class="g">☉${T}</i>${XP.SIGNS[P.sunSign]}</span><span><i class="g">☽${T}</i>${moon(P)}</span>` +
-    `<span${P.ascSign === null ? ' class="no"' : ''}><i class="g">↑</i>${P.ascSign === null ? '上升不详' : XP.SIGNS[P.ascSign]}</span>`).join('');
   $('aspNote').textContent = PA.ascSign === null || PB.ascSign === null ? '两人都有时刻、地点才计上升' : '由紧到松';
   const list = R.aspects;
   if (!list.length) { $('aspBox').innerHTML = '<p class="hp-none">两人七政之间没有主要相位。</p>'; return; }
@@ -544,7 +560,7 @@ function renderXing() {
   list.forEach(x => { x.hide = !x.key && nk++ >= 8; });
   const hidden = list.filter(x => x.hide).length;
   $('aspBox').innerHTML = `<div class="hp-ah" aria-hidden="true"><span>${esc(na)}</span><span></span><span>${esc(nb)}</span><span></span><span class="o">容许</span></div>` +
-    list.map(x => aspRow(x, x.key ? ' key k-' + x.tone : '', x.key ? HP.KEY_NAME[x.key] : '', x.hide && !showAll)).join('') +
+    list.map(x => aspRow('asp', x, x.key ? ' key k-' + x.tone : '', x.key ? HP.KEY_NAME[x.key] : '', x.say, x.hide && !showAll)).join('') +
     (hidden ? `<button type="button" class="fb-btn ghost hp-more" id="moreBtn">${showAll ? '收起' : `其余 ${hidden} 条`}</button>` : '');
   if (hidden) $('moreBtn').onclick = () => { showAll = !showAll; renderXing(); };
 }
@@ -554,15 +570,8 @@ function renderVx() {
   const pos = P => P.vertex == null ? '不详' : XP.fmtDeg(P.vertex).text;
   $('vxNote').textContent = `${na} ${pos(PA)} · ${nb} ${pos(PB)}`;
   if (PA.vertex == null || PB.vertex == null) { box.innerHTML = '<p class="hp-none">两人都有时刻、地点才排。</p>'; return; }
-  box.innerHTML = R.vx.length ? R.vx.map(x => aspRow(x, x.strong ? ' key k-fate' : '', x.strong ? '宿命' : '牵连')).join('') : '<p class="hp-none">没有被对方的星紧紧牵上。</p>';
-}
-function renderBh() {
-  const row = (k, t, cls) => `<p class="r ${cls}"><i>${k}</i><span>${esc(t)}</span></p>`;
-  $('bh').innerHTML = R.rows.map(r => row(r.label, r.text, 'w')).join('') +
-    R.aspects.filter(x => x.key).map(x => row(HP.KEY_NAME[x.key], x.meaning, 'm')).join('') +
-    R.vx.map(x => row(x.strong ? '宿命' : '牵连', x.text, 'v')).join('') +
-    (R.vx.some(x => x.strong) ? '<p class="r f"><i>宿命点</i><span>宿命点牵上的缘分，常有一股不论代价都要把它走完的劲，理智想放下也难。</span></p>' : '') +
-    '<p class="fb-fine">合冲只是粗看，供参考。</p>';
+  box.innerHTML = R.vx.length ? R.vx.map(x => aspRow('vx', x, x.strong ? ' key k-fate' : '', x.strong ? '宿命' : '牵连', x.text)).join('') +
+    (R.vx.some(x => x.strong) ? `<p class="hp-coda"${bhAll.vx ? '' : ' hidden'}>宿命点牵上的缘分，常有一股不论代价都要把它走完的劲，理智想放下也难。</p>` : '') : '<p class="hp-none">没有被对方的星紧紧牵上。</p>';
 }
 
 loadState();
