@@ -271,11 +271,15 @@ eq(Object.keys(XP.chartAt(Date.UTC(1850, 0, 1), { lat: 30, lon: 100 }).extra).jo
   eq(DW.RULER, XP.RULER, '古书的宫主与星盘古典守护同一套');
   const quotes = Object.values(DW.XH).flatMap(o => Object.values(o).flat()).concat(Object.values(DW.HU));
   quotes.forEach(q => eq(q[1].split('……').every(t => (text[q[0]] || '').includes(t)), true, '《星平会海》' + q[0] + ' 引文'));
-  // 每颗星在每一座，两种口径都取得出条目
-  let miss = 0;
-  ['modern', 'classic'].forEach(m => { for (let k = 0; k < 12; k++) { const src = {}; XP.PLANETS.forEach((p, i) => { src[p] = (k + i * 5) % 12; });
-    const D = XP.dispositors(src, m); D.ids.forEach(id => { const e = DW.entry(D, id); if (!e.now || !e.link.length || e.said.concat(e.link).some(x => !x.t || !x.url || /undefined/.test(x.src))) miss++; if (XP.SEVEN.includes(id) && !e.said.length) miss++; }); } });
-  eq(miss, 0, '逐条注取条目');
+  // 落座：七政每座都有说；定位星链：两种口径都走得完，步数、收尾与引擎一致
+  let miss = 0; const bad1 = x => !x.t || !x.url || /undefined/.test(x.src);
+  XP.PLANETS.forEach(id => { for (let k = 0; k < 12; k++) { const l = DW.seat(id, k, XP.RULER_MODERN[k]); if (!l.length || l.some(x => XP.SEVEN.includes(id) || x.url ? bad1(x) : !x.t || !x.tag)) miss++; } });
+  eq(miss, 0, '落座取条目');
+  miss = 0;
+  ['modern', 'classic'].forEach(m => { for (let k = 0; k < 12; k++) for (let j = 1; j < 12; j++) { const src = {}; XP.PLANETS.forEach((p, i) => { src[p] = (k + i * j) % 12; });
+    const D = XP.dispositors(src, m); D.ids.forEach(id => { const n = D.nodes[id], e = DW.lian(D, id), z = e.steps[e.steps.length - 1];
+      if (e.steps[0].id !== id || e.steps.some((s, i) => !s.now || i && s.id !== e.steps[i - 1].disp) || new Set(e.steps.map(s => s.id)).size !== e.steps.length || !n.root.members.includes(z.disp) || !e.said.length || e.said.some(bad1)) miss++; }); } });
+  eq(miss, 0, '定位星链逐步取条目');
 }
 
 console.log(bad ? `\n${bad} 项不合，${ok} 项相合` : `全部相合（${ok} 项）`);
