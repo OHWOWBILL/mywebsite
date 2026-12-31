@@ -1,17 +1,18 @@
-// 定位星链的逐条注：一颗星归哪颗星管，古书与今人各怎么说。
-// 只收有出处的话；「今解」是本阁的按语，不冒充古书。纯数据加一个取条目的函数，node 里也能跑（scripts/xingpan/dingwei-check.js）。
+// 两处点星名的注：行星表讲「落座」（seat），定位星链讲「整条链」（lian）。
+// 落座的古说不是定位星链的断法，两边分开放。「今解」是本阁的按语，不冒充古书。纯数据加两个取条目的函数，node 里也能跑（scripts/xingpan/check.js）。
 //
-// 出处：
-//   DO  多罗修斯《占星诗》（Dorotheus, Carmen Astrologicum）卷二第 28–33 章，按「某星在某星之宫」立论，与定位星逐条对得上；译意。
+// 落座的出处：
+//   DO  多罗修斯《占星诗》（Dorotheus, Carmen Astrologicum）卷二第 28–33 章，按「某星在某星之宫」立论；译意。
 //   BJ  伐罗诃密希罗《大生占》（Varāhamihira, Bṛhajjātaka）第 17、18 章，按星座立论，梵文据 GRETIL 本；译意。用恒星黄道。
-//   XP  《星平会海》格局诸篇，原文照录，链到汲玄楼的原段。宫度依二十八宿。
+//   XH  《星平会海》格局诸篇，原文照录，链到汲玄楼的原段。宫度依二十八宿。
 //   CA  三王星落座的世代说（Cafe Astrology），古书没有这三颗。
+// 定位的出处：MO 莫兰、SA 萨科伊恩与阿克、BR 布伦南；HU 是《星平会海》的互垣，相当于互容。
 (function (root) {
   'use strict';
   var RULER = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];   // 古书只认七政
   var NAME = { sun: '太阳', moon: '月亮', mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星', uranus: '天王星', neptune: '海王星', pluto: '冥王星' };
 
-  /* 今解：行 = 本星，列 = 定位星；同一颗 = 入庙 */
+  /* 今解：行 = 本星，列 = 定位星；同一颗 = 入庙。链上每转手一次取一句 */
   var NOW = {
     sun: {
       sun: '志向自己定，成败自己担。要光亮，也受得住众人看。',
@@ -205,7 +206,7 @@
     'mercury.venus': ['048-001', '金水互垣，终身有益。']
   };
 
-  /* 三王星落座：Cafe Astrology 的世代说；没列到的座，百年之内没人是 */
+  /* 三王星落座：Cafe Astrology 的世代说；没列到的座，用今解补 */
   var CA = {
     uranus: ['抢先、求独立；急，不肯听劝。', '新意落在钱财、自然与日用上；习惯难改。', '好学好说，点子多；不容易做到底。', '家与安稳都有不照旧例的过法。', '创作、恋爱、带头，都要自成一格。', '工作与养生另有办法，善替人解难题。', '对关系与公平有新看法，会调停。', '在亲密、心理、权力上破旧例；直觉强，善钻研。', '重想信仰、教育与道理；乐观，看大局。', '冲撞机构与权威，改革有办法。', '好技术、结社与自由思想，带反骨。', '重整灵性、慈悲与心理；直觉强，近艺术。'],
     neptune: [null, null, null, null, null, '理想在健康、服务与做得到的事。', '理想在公平、和睦与合作。', '理想在深处的理解与蜕变。', '理想在真理、自由与远方。', '理想在秩序、责任与务实。', '理想在众人、个性与不偏私。', '理想在慈悲、灵性与想象。'],
@@ -225,34 +226,38 @@
   function cite(k, at, t, x) { var s = SRC[k]; return Object.assign({ src: s.n + (at ? ' ' + at : ''), url: typeof s.url === 'string' ? s.url : s.url[x], t: t }, k === 'BJ' ? { tag: '恒星黄道' } : {}); }
   function xh(a) { return { src: '《星平会海》', url: guji(a[0]), t: a[1], tag: a[2] || '', orig: true }; }
 
-  // D：XP.dispositors 的结果；id：点的那颗。给 { now, said: [出处条], link: [出处条] }
-  function entry(D, id) {
-    var n = D.nodes[id], sg = n.sign, old = RULER[sg], said = [], link = [];
-    var key = id + '.' + old;
+  // 落座：id 在第 sg 座（白羊 = 0），disp = 现代座主。给出处条
+  function seat(id, sg, disp) {
+    var old = RULER[sg], key = id + '.' + old, said = [];
     // 日、月，以及土、火居日月之宫的，都在第 33 章
-    if (DO[key]) said.push(cite('DO', '卷二·' + (old === 'sun' || old === 'moon' ? 33 : DOCH[id]) + (old !== n.disp ? '（在' + NAME[old] + '之宫）' : ''), DO[key]));
+    if (DO[key]) said.push(cite('DO', '卷二·' + (old === 'sun' || old === 'moon' ? 33 : DOCH[id]) + (old !== disp ? '（在' + NAME[old] + '之宫）' : ''), DO[key]));
     if (BJ[id]) said.push(cite('BJ', BJ[id][sg][0], BJ[id][sg][1]));
     ((XH[id] || {})[sg] || []).forEach(function (a) { said.push(xh(a)); });
     if (CA[id] && CA[id][sg]) said.push(cite('CA', '', CA[id][sg], id));
-
-    if (n.self) {
-      link.push(cite('MO', '二部二章', '星在自己的座里，自为其主，只按它本来的性质与处境来断。'));
-      if (D.final === id) link.push(cite('BR', '', '全盘只有这一颗不受别的星管，其余的星都听它的。'));
-    } else if (n.cyc && n.root.kind === 'mutual') {
-      var pair = n.root.members.slice().sort().join('.');
-      link.push(cite('SA', '', '两星各在对方的座，叫「相容」：彼此添力，也添一份才具。谁在旺座，谁占上风。'));
-      if (HU[pair]) link.push(xh(HU[pair]));
-    } else if (n.cyc) {
-      link.push(cite('SA', '', '一颗管一颗，绕回原处，没有收尾的星：遇事容易反复，难下决断。'));
-    } else {
-      link.push(cite('MO', '二部四章', '星离不开所在的座，吉凶随座主的性情与状态。'));
-      if (n.depth > 1) link.push(cite('MO', '二部四章', '再往下追，力道一层弱过一层，像光反复折射。'));
-    }
-    if (!n.self && BJ[id]) link.push(id === 'moon' ? cite('BJ', '17.13', '月、所在的座、座主三样都有力，所说的果才全。') : cite('BJ', '18.20', '果的轻重，还要看宫、看座、看座主。'));
-    return { id: id, disp: n.disp, now: NOW[id][n.disp], said: said, link: link };
+    if (!said.length) said.push({ t: NOW[id][disp], src: '', url: '', tag: '今解 · 本阁按' });      // 三王星没有现成说法的座
+    if (BJ[id] && old !== id) said.push(id === 'moon' ? cite('BJ', '17.13', '月、所在的座、座主三样都有力，所说的果才全。') : cite('BJ', '18.20', '果的轻重，还要看宫、看座、看座主。'));
+    return said;
   }
 
-  var api = { entry: entry, NOW: NOW, DO: DO, BJ: BJ, XH: XH, HU: HU, CA: CA, SRC: SRC, RULER: RULER };
+  // 整条链：D = XP.dispositors 的结果。步步给 { id, disp, now, cyc }；圈走满一周为止
+  function lian(D, id) {
+    var n = D.nodes[id], kind = n.root.kind, said = [];
+    var steps = (kind === 'final' ? n.chain : n.chain.slice(0, -1)).map(function (x) {
+      var m = D.nodes[x]; return { id: x, disp: m.disp, now: NOW[x][m.disp], cyc: !m.self && !!m.cyc };
+    });
+    if (!n.self) said.push(cite('MO', '二部四章', '星离不开所在的座，吉凶随座主的性情与状态。'));
+    if (n.depth > 1) said.push(cite('MO', '二部四章', '再往下追，力道一层弱过一层，像光反复折射。'));
+    if (kind === 'final') {
+      said.push(D.final ? cite('BR', '', '全盘只有一颗不受别的星管，其余的星都听它的。') : cite('MO', '二部二章', '星在自己的座里，自为其主，只按它本来的性质与处境来断。'));
+    } else if (kind === 'mutual') {
+      var hu = HU[n.root.members.slice().sort().join('.')];
+      said.push(cite('SA', '', '两星各在对方的座，叫「相容」：彼此添力，也添一份才具。谁在旺座，谁占上风。'));
+      if (hu) said.push(xh(hu));
+    } else said.push(cite('SA', '', '一颗管一颗，绕回原处，没有收尾的星：遇事容易反复，难下决断。'));
+    return { kind: kind, end: n.root.members, steps: steps, said: said };
+  }
+
+  var api = { seat: seat, lian: lian, NOW: NOW, DO: DO, BJ: BJ, XH: XH, HU: HU, CA: CA, SRC: SRC, RULER: RULER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.XP_DW = api;
 })(typeof window !== 'undefined' ? window : this);

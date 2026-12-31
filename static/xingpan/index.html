@@ -177,17 +177,18 @@
 .xp-chains{font-family:var(--font-title);font-size:14px;line-height:24px}
 .xp-chains .c{display:grid;grid-template-columns:68px 66px minmax(0,1fr)}
 .xp-chains .c{cursor:pointer}
-.xp-chains .n{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;border-bottom:1px dotted rgba(169,148,224,.6);line-height:20px;cursor:pointer}
-.xp-chains .c:hover .n,.xp-chains .n[aria-expanded="true"]{border-bottom:1px solid var(--zi-2)}
+.xp-chains .n,.xp-t button.n{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;border-bottom:1px dotted rgba(169,148,224,.6);line-height:20px;cursor:pointer}
+.xp-t tr[data-dw]{cursor:pointer}
+.xp-chains .c:hover .n,.xp-t tr[data-dw]:hover .n,.xp-chains .n[aria-expanded="true"],.xp-t .n[aria-expanded="true"]{border-bottom:1px solid var(--zi-2)}
 /* 逐条注：点星名浮出来；电脑贴着那一行，手机从底下托起 */
 .xp-dw{position:fixed;z-index:95;width:400px;max-width:calc(100vw - 24px);overflow:auto;overscroll-behavior:contain;padding:16px;background:#2A2238;color:var(--fg-2);border:1px solid var(--rule-2);border-radius:var(--r);box-shadow:0 8px 24px -8px rgba(0,0,0,.8);font-size:14px;line-height:1.75;animation:fbIn .16s ease both}
 .xp-dw:focus{outline:none}
 .xp-dw .hd{display:flex;align-items:baseline;gap:4px 8px;margin-bottom:8px;font-family:var(--font-title);color:var(--fg)}
 .xp-dw .hd b{font-weight:600;font-size:16px}
 .xp-dw .hd small{font-size:12px;color:var(--muted)}
-.xp-dw .hd button{position:relative;background:none;border:0;font:inherit;color:var(--zi-2);cursor:pointer}
-.xp-dw .hd .to{border-bottom:1px dotted rgba(169,148,224,.6);line-height:20px}
-.xp-dw .hd .x{margin-left:auto;padding:0 4px;font-size:16px;color:var(--muted)}
+.xp-dw .hd .x{position:relative;margin-left:auto;padding:0 4px;background:none;border:0;font:inherit;font-size:16px;color:var(--muted);cursor:pointer}
+.xp-dw .st{font-family:var(--font-title);color:var(--fg)} .xp-dw .st i{margin:0 4px;font-style:normal;color:var(--faint)} .xp-dw .st small{margin-left:6px;font-size:12px;color:var(--muted)}
+.xp-dw .st.cyc{color:var(--zi-2)} .xp-dw .st.fin{color:var(--jin)}
 .xp-dw h4{margin:12px 0 4px;font-family:var(--font-title);font-weight:600;font-size:12px;color:var(--zi-2)}
 .xp-dw li{list-style:none;padding:4px 0}
 .xp-dw li a,.xp-dw li em{display:inline-block;font-style:normal;font-size:12px;line-height:18px;color:var(--muted);text-decoration:none}
@@ -300,7 +301,7 @@
   .dp-lock input[type=password]{flex:1 1 0}
   .fb-more>summary{padding:0 12px}
   .xp-dsp{grid-template-columns:minmax(0,1fr)}
-  .xp-chains .c{align-items:center;min-height:40px}
+  .xp-chains .c{align-items:center;min-height:40px} #planetT tr[data-dw] td{line-height:40px}
   .xp-grid:not(.ten) td.c small{display:none}
   #houseT tbody{display:grid;grid-template-columns:repeat(3,auto)} #houseT tr{display:contents}
   .xp-rt .ln{grid-template-columns:48px minmax(0,1fr)} .xp-rt .lab .g,.xp-rt .mon i{display:none}
@@ -548,7 +549,7 @@
 
 <script src="/xingpan/minor.js?v=1"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
-<script src="/xingpan/dingwei.js?v=1"></script>
+<script src="/xingpan/dingwei.js?v=2"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
@@ -747,6 +748,7 @@ const nameCell = id => `<td>${GL(id)}<span class="n">${BODY[id].n}</span></td>`;
 const degCell = (lon, retro) => `<td class="num">${degTxt(lon)}<i class="rx">${retro ? '℞' : ''}</i></td>`;
 const spdCell = (b, n) => `<td class="num sp">${b.speed >= 0 ? '' : '−'}${Math.abs(b.speed).toFixed(n)}°</td>`;
 const TH = '<th>天体</th><th>星座</th><th class="num">度数<i class="rx"></i></th><th class="num">宫</th>';
+const seatOf = id => id !== 'node' && window.XP_DW ? XP_DW.seat(id, C.bodies[id].sign, XP.RULER_MODERN[C.bodies[id].sign]) : [];
 function render() {
   const i = C.input, sg = lon => XP.SIGNS[XP.fmtDeg(lon).sign];
   shiLab(`${pad(i.h)}:${pad(i.mi)}`);   // 此页没有四柱，只写钟点；时辰叫什么要看八字页的真太阳时开关
@@ -755,7 +757,8 @@ function render() {
   const ids = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'node'];
   $('planetT').innerHTML = `<tr>${TH}<th>庙旺</th><th class="num">日行</th></tr>` + ids.map(id => {
     const b = C.bodies[id];
-    return `<tr>${nameCell(id)}${signCell(b.lon)}${degCell(b.lon, b.retro)}<td class="num">${b.house}</td><td class="dig ${b.dig}">${b.dig}</td>${spdCell(b, id === 'moon' ? 1 : 3)}</tr>`;
+    const zuo = seatOf(id).length;      // 有落座之说的，星名可点
+    return `<tr${zuo ? ` data-dw="${id}"` : ''}>${zuo ? `<td>${GL(id)}<button type="button" class="n" aria-haspopup="dialog" aria-expanded="false">${BODY[id].n}</button></td>` : nameCell(id)}${signCell(b.lon)}${degCell(b.lon, b.retro)}<td class="num">${b.house}</td><td class="dig ${b.dig}">${b.dig}</td>${spdCell(b, id === 'moon' ? 1 : 3)}</tr>`;
   }).join('');
   $('minorT').innerHTML = `<tr>${TH}<th class="num">日行</th></tr>` + MINOR_ROW.filter(id => C.extra[id]).map(id => {
     const b = C.extra[id];
@@ -942,57 +945,68 @@ function setDisp(m) {
   if (C) { renderDsp(); if (tab === 'dupan') renderDupan(); writeURL(); }
 }
 $('dspSeg').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setDisp(b.dataset.m); });
-// 逐条注：点一颗星，浮出它归定位星管的各家说法（条目在 dingwei.js）
-let dwEl = null, dwId = null;
-const dwBtn = id => $('dspList').querySelector(`[data-dw="${id}"] .n`);
+// 逐条注（条目在 dingwei.js）：行星表里点星名讲落座，定位星链里点星名讲整条链
+let dwEl = null, dwId = null, dwBox = null;      // dwBox：从哪张表点开的
+const dwBtn = () => dwBox.querySelector(`[data-dw="${dwId}"] .n`);
 function dwClose(back) {
   if (!dwId) return;
-  const b = dwBtn(dwId);
+  const b = dwBtn();
   dwEl.remove(); dwId = null;
   if (b) { b.setAttribute('aria-expanded', 'false'); if (back) b.focus({ preventScroll: true }); }
 }
 function dwPlace() {
-  const r = dwBtn(dwId).closest('.c').getBoundingClientRect(), H = window.innerHeight, W = document.documentElement.clientWidth, st = dwEl.style;
+  const r = dwBtn().closest('[data-dw]').getBoundingClientRect(), H = window.innerHeight, W = document.documentElement.clientWidth, st = dwEl.style;
   if (small()) {      // 手机：坐在底栏上头，高不过六成
     const dock = document.querySelector('.fb-dock'), h = dock ? dock.offsetHeight : 0;
     st.left = '12px'; st.width = W - 24 + 'px'; st.top = 'auto'; st.bottom = h + 8 + 'px'; st.maxHeight = Math.round(H * 0.6) + 'px';
     return;
   }
   st.maxHeight = Math.min(H - 80, 560) + 'px';
+  if (dwBox.id === 'planetT') {      // 行星表在右栏：靠在表左边
+    const x = dwBox.getBoundingClientRect().left - 24 - dwEl.offsetWidth;
+    st.left = Math.max(12, x) + 'px'; st.top = Math.max(64, Math.min(r.top - 40, H - 16 - dwEl.offsetHeight)) + 'px';
+    return;
+  }
   // 电脑：靠在各链右边，星名都露着，好一颗颗点过去；右边不够宽才落到行下
   const w = dwEl.offsetWidth, h = dwEl.offsetHeight, side = Math.max(...[...$('dspList').querySelectorAll('.ch')].map(x => x.lastElementChild.getBoundingClientRect().right)) + 24;
   if (side + w <= W - 12) { st.left = side + 'px'; st.top = Math.max(64, Math.min(r.top - 40, H - 16 - h)) + 'px'; }
   else { st.left = Math.max(12, Math.min(r.left, W - w - 12)) + 'px'; st.top = (r.bottom + 6 + h <= H - 16 ? r.bottom + 6 : Math.max(64, r.top - 6 - h)) + 'px'; }
 }
-function dwOpen(id) {
-  if (!dspData || !window.XP_DW) return;
+const dwAt = id => `${XP.SIGNS[C.bodies[id].sign]} ${C.bodies[id].house} 宫`;
+const dwLi = x => `<li><p${x.orig ? ' class="orig"' : ''}>${x.t}</p>${x.url ? `<a href="${x.url}" target="_blank" rel="noopener">${x.src}</a>` : ''}${x.tag ? `<em>${x.tag}</em>` : ''}</li>`;
+function seatHtml(id) {
+  const sg = C.bodies[id].sign, m = XP.RULER_MODERN[sg], o = XP.RULER[sg];
+  return [`<small>${dwAt(id)}</small><small>座主 ${BODY[m].n}${o !== m ? `（古 ${BODY[o].n}）` : ''}</small>`, `<ul>${seatOf(id).map(dwLi).join('')}</ul>`];
+}
+function lianHtml(id) {
+  const e = XP_DW.lian(dspData, id), end = e.end.map(x => BODY[x].n);
+  const head = e.kind === 'final' ? (e.end[0] === id ? '入庙，自为定位星' : `止于${end[0]}`) : e.kind === 'mutual' ? `${end.join('、')}互容` : `归入循环 ${e.end.concat(e.end[0]).map(N1).join('→')}`;
+  const step = s => `<li><p class="st${s.id === s.disp ? ' fin' : s.cyc ? ' cyc' : ''}">${BODY[s.id].n}${s.id === s.disp ? '' : `<i>→</i>${BODY[s.disp].n}`}<small>${dwAt(s.id)}${s.id === s.disp ? '，入庙' : ''}</small></p><p>${s.now}</p></li>`;
+  return [`<small>${head}</small>`, `<ul>${e.steps.map(step).join('')}<li><em>今解 · 本阁按</em></li></ul><h4>诸说</h4><ul>${e.said.map(dwLi).join('')}</ul>`];
+}
+function dwOpen(box, id) {
+  if (!C || !window.XP_DW) return;
   dwClose();
-  const n = dspData.nodes[id], e = XP_DW.entry(dspData, id), at = x => `${XP.SIGNS[dspData.nodes[x].sign]} ${C.bodies[x].house} 宫`;
-  const li = x => `<li><p${x.orig ? ' class="orig"' : ''}>${x.t}</p><a href="${x.url}" target="_blank" rel="noopener">${x.src}</a>${x.tag ? `<em>${x.tag}</em>` : ''}</li>`;
+  const zuo = box.id === 'planetT', [hd, body] = zuo ? seatHtml(id) : lianHtml(id);
   dwEl = document.createElement('div');
-  dwEl.className = 'xp-dw'; dwEl.tabIndex = -1; dwEl.setAttribute('role', 'dialog'); dwEl.setAttribute('aria-label', BODY[id].n + '的定位星');
-  dwEl.innerHTML = `<div class="hd"><b>${gn(id)}</b><small>${at(id)}</small>` +
-    (n.self ? '<small>入庙</small>' : `<span>→</span><button type="button" class="to tap" data-to="${n.disp}">${BODY[n.disp].n}</button><small>${at(n.disp)}</small>`) +
-    `<button type="button" class="x tap" aria-label="关上">×</button></div><ul><li><p>${e.now}</p><em>今解 · 本阁按</em></li></ul>` +
-    `<h4>诸说</h4><ul>${e.said.map(li).join('')}</ul><h4>${n.self ? '入庙' : n.cyc ? (n.root.kind === 'mutual' ? '互容' : '循环') : '定位'}</h4><ul>${e.link.map(li).join('')}</ul>`;
+  dwEl.className = 'xp-dw'; dwEl.tabIndex = -1; dwEl.setAttribute('role', 'dialog'); dwEl.setAttribute('aria-label', BODY[id].n + (zuo ? '落座' : '的定位星链'));
+  dwEl.innerHTML = `<div class="hd"><b>${gn(id)}</b>${hd}<button type="button" class="x tap" aria-label="关上">×</button></div>${body}`;
   document.body.appendChild(dwEl);
-  dwId = id;
-  dwBtn(id).setAttribute('aria-expanded', 'true');
+  dwId = id; dwBox = box;
+  dwBtn().setAttribute('aria-expanded', 'true');
   if (small()) {      // 那一行若会被盖住，先往上让
-    const r = dwBtn(id).getBoundingClientRect(), top = window.innerHeight * 0.4 - 76;
+    const r = dwBtn().getBoundingClientRect(), top = window.innerHeight * 0.4 - 76;
     if (r.bottom > top) window.scrollBy({ top: r.bottom - top, behavior: 'instant' });
   }
   dwPlace();
   dwEl.focus({ preventScroll: true });
 }
-$('dspList').addEventListener('click', e => { const c = e.target.closest('[data-dw]'); if (!c) return; if (dwId === c.dataset.dw) dwClose(true); else dwOpen(c.dataset.dw); });
-$('dspTree').addEventListener('click', e => { const g = e.target.closest('[data-dn]'); if (g) dwOpen(g.dataset.dn); });
+[$('dspList'), $('planetT')].forEach(box => box.addEventListener('click', e => { const c = e.target.closest('[data-dw]'); if (!c) return; if (dwId === c.dataset.dw && dwBox === box) dwClose(true); else dwOpen(box, c.dataset.dw); }));
+$('dspTree').addEventListener('click', e => { const g = e.target.closest('[data-dn]'); if (g) dwOpen($('dspList'), g.dataset.dn); });
 document.addEventListener('click', e => {
   if (!dwId) return;
-  if (dwEl.contains(e.target)) {
-    const to = e.target.closest('[data-to]');
-    if (to) dwOpen(to.dataset.to); else if (e.target.closest('.x')) dwClose(true);
-  } else if (!e.target.closest('#dspList, #dspTree')) dwClose();
+  if (dwEl.contains(e.target)) { if (e.target.closest('.x')) dwClose(true); }
+  else if (!e.target.closest('#dspList, #dspTree, #planetT [data-dw]')) dwClose();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && dwId) dwClose(true); });
 window.addEventListener('scroll', () => { if (dwId && !small()) dwPlace(); }, { passive: true });
