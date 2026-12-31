@@ -262,5 +262,21 @@ eq(Object.keys(XP.chartAt(Date.UTC(1850, 0, 1), { lat: 30, lon: 100 }).extra).jo
   eq(g.list.filter(h => !(XP.PLANETS.concat(['asc', 'mc']).includes(h.a) && XP.PLANETS.concat(['asc', 'mc']).includes(h.b))).every(h => h.orb <= 3), true, '小行星与虚点容许度收到三度');
 }
 
+// —— 逐条注（dingwei.js）：条目齐全，《星平会海》引文与汲玄楼原文一致 ——
+{
+  const DW = require('../../static/xingpan/dingwei.js'), pian = require('../../data/guji/xing-ping-hui-hai.json').pian, text = {};
+  pian.forEach(p => p.p.forEach(x => { text[x.id] = x.t; }));
+  eq(XP.PLANETS.every(a => XP.PLANETS.every(b => (DW.NOW[a] || {})[b])), true, '今解十星乘十星不缺');
+  eq(XP.SEVEN.every(a => DW.BJ[a].length === 12 && DW.BJ[a].every(x => x[0] && x[1])), true, '《大生占》七政乘十二座不缺');
+  eq(DW.RULER, XP.RULER, '古书的宫主与星盘古典守护同一套');
+  const quotes = Object.values(DW.XH).flatMap(o => Object.values(o).flat()).concat(Object.values(DW.HU));
+  quotes.forEach(q => eq(q[1].split('……').every(t => (text[q[0]] || '').includes(t)), true, '《星平会海》' + q[0] + ' 引文'));
+  // 每颗星在每一座，两种口径都取得出条目
+  let miss = 0;
+  ['modern', 'classic'].forEach(m => { for (let k = 0; k < 12; k++) { const src = {}; XP.PLANETS.forEach((p, i) => { src[p] = (k + i * 5) % 12; });
+    const D = XP.dispositors(src, m); D.ids.forEach(id => { const e = DW.entry(D, id); if (!e.now || !e.link.length || e.said.concat(e.link).some(x => !x.t || !x.url || /undefined/.test(x.src))) miss++; if (XP.SEVEN.includes(id) && !e.said.length) miss++; }); } });
+  eq(miss, 0, '逐条注取条目');
+}
+
 console.log(bad ? `\n${bad} 项不合，${ok} 项相合` : `全部相合（${ok} 项）`);
 process.exit(bad ? 1 : 0);
