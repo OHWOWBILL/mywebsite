@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-d9f4c85da8c6';
+const V = 'fb-90c7d949338b';
 const PRE = [
   '/bazi/',
   '/changsheng/',
@@ -138,6 +138,7 @@ const PRE = [
   '/xingming/data/kangxi.js?v=1',
   '/xingming/data/st.js?v=1',
   '/xingming/xingming.js?v=3',
+  '/xingpan/dingwei.js?v=1',
   '/xingpan/dupan.json',
   '/xingpan/glyph.woff2?v=1',
   '/xingpan/minor.js?v=1',

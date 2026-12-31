@@ -176,7 +176,24 @@
 .xp-dsp-tree g[data-dn]{cursor:pointer}
 .xp-chains{font-family:var(--font-title);font-size:14px;line-height:24px}
 .xp-chains .c{display:grid;grid-template-columns:68px 66px minmax(0,1fr)}
-.xp-chains .n{font-weight:600;color:var(--fg)}
+.xp-chains .c{cursor:pointer}
+.xp-chains .n{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;border-bottom:1px dotted rgba(169,148,224,.6);line-height:20px;cursor:pointer}
+.xp-chains .c:hover .n,.xp-chains .n[aria-expanded="true"]{border-bottom:1px solid var(--zi-2)}
+/* 逐条注：点星名浮出来；电脑贴着那一行，手机从底下托起 */
+.xp-dw{position:fixed;z-index:95;width:400px;max-width:calc(100vw - 24px);overflow:auto;overscroll-behavior:contain;padding:16px;background:#2A2238;color:var(--fg-2);border:1px solid var(--rule-2);border-radius:var(--r);box-shadow:0 8px 24px -8px rgba(0,0,0,.8);font-size:14px;line-height:1.75;animation:fbIn .16s ease both}
+.xp-dw:focus{outline:none}
+.xp-dw .hd{display:flex;align-items:baseline;gap:4px 8px;margin-bottom:8px;font-family:var(--font-title);color:var(--fg)}
+.xp-dw .hd b{font-weight:600;font-size:16px}
+.xp-dw .hd small{font-size:12px;color:var(--muted)}
+.xp-dw .hd button{position:relative;background:none;border:0;font:inherit;color:var(--zi-2);cursor:pointer}
+.xp-dw .hd .to{border-bottom:1px dotted rgba(169,148,224,.6);line-height:20px}
+.xp-dw .hd .x{margin-left:auto;padding:0 4px;font-size:16px;color:var(--muted)}
+.xp-dw h4{margin:12px 0 4px;font-family:var(--font-title);font-weight:600;font-size:12px;color:var(--zi-2)}
+.xp-dw li{list-style:none;padding:4px 0}
+.xp-dw li a,.xp-dw li em{display:inline-block;font-style:normal;font-size:12px;line-height:18px;color:var(--muted);text-decoration:none}
+.xp-dw li a:hover{color:var(--fg);text-decoration:underline}
+.xp-dw li a+em{margin-left:8px}
+.xp-dw li p{color:var(--fg-2)} .xp-dw li p.orig{font-family:var(--font-title);color:var(--fg)}
 .xp-chains .c>span>.g:first-child{display:inline-block;width:20px;margin:0}
 .xp-chains .pl{font-size:12px;color:var(--muted);white-space:nowrap}
 .xp-chains .ch{color:var(--fg-2)}
@@ -283,6 +300,7 @@
   .dp-lock input[type=password]{flex:1 1 0}
   .fb-more>summary{padding:0 12px}
   .xp-dsp{grid-template-columns:minmax(0,1fr)}
+  .xp-chains .c{align-items:center;min-height:40px}
   .xp-grid:not(.ten) td.c small{display:none}
   #houseT tbody{display:grid;grid-template-columns:repeat(3,auto)} #houseT tr{display:contents}
   .xp-rt .ln{grid-template-columns:48px minmax(0,1fr)} .xp-rt .lab .g,.xp-rt .mon i{display:none}
@@ -530,6 +548,7 @@
 
 <script src="/xingpan/minor.js?v=1"></script>
 <script src="/xingpan/xingpan.js?v=4"></script>
+<script src="/xingpan/dingwei.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/fabao/nongli.js?v=1"></script>
 <script src="/fabao/cities.js?v=2"></script>
@@ -904,6 +923,7 @@ const dspRoom = () => small() ? Math.min(window.innerWidth, 860) - 60 : 360;    
 function renderDsp() {
   const D = dspData = XP.dispositors(C, view.disp), N = D.nodes;
   document.querySelectorAll('#dspSeg button').forEach(b => { const on = b.dataset.m === D.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  dwClose();
   $('dspNote').textContent = DSP_NAME[D.mode] + (D.mode === 'classic' ? '（三王星不入链）' : '');
   $('dspKey').innerHTML = dspKeyHtml(D);
   $('dspTree').innerHTML = dspSVG(D, dspRoom());
@@ -913,7 +933,7 @@ function renderDsp() {
     const ch = n.self ? '<span class="fin">入庙，自为定位星</span>' + (n.under ? `<em>名下 ${n.under} 星</em>` : '')
       : n.cyc ? hop(n.disp, 'cyc') + `<em>${n.root.kind === 'mutual' ? '互容' : '在圈里'}</em>`
         : (at < 0 ? rest : rest.slice(0, at + 1)).map(x => hop(x, N[x].self ? 'fin' : N[x].cyc ? 'cyc' : '')).join('') + (at < 0 ? '' : '<em>进圈</em>');
-    return `<div class="c"><span><span class="g">${G(id)}</span><span class="n">${BODY[id].n}</span></span><span class="pl">${XP.SIGNS[n.sign]} ${C.bodies[id].house} 宫</span><span class="ch">${ch}</span></div>`;
+    return `<div class="c" data-dw="${id}"><span><span class="g">${G(id)}</span><button type="button" class="n" aria-haspopup="dialog" aria-expanded="false">${BODY[id].n}</button></span><span class="pl">${XP.SIGNS[n.sign]} ${C.bodies[id].house} 宫</span><span class="ch">${ch}</span></div>`;
   }).join('');
 }
 function setDisp(m) {
@@ -922,11 +942,61 @@ function setDisp(m) {
   if (C) { renderDsp(); if (tab === 'dupan') renderDupan(); writeURL(); }
 }
 $('dspSeg').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setDisp(b.dataset.m); });
-$('dspTree').addEventListener('click', e => {
-  const g = e.target.closest('[data-dn]'); if (!g || !dspData) return;
-  const id = g.dataset.dn, n = dspData.nodes[id], b = C.bodies[id];
-  toast(`${BODY[id].n} ${XP.SIGNS[n.sign]} ${b.house} 宫 · ${n.self ? '入庙，自为定位星' : '定位星 ' + BODY[n.disp].n}${n.under ? ' · 名下 ' + n.under + ' 星' : ''}`, 2800);
+// 逐条注：点一颗星，浮出它归定位星管的各家说法（条目在 dingwei.js）
+let dwEl = null, dwId = null;
+const dwBtn = id => $('dspList').querySelector(`[data-dw="${id}"] .n`);
+function dwClose(back) {
+  if (!dwId) return;
+  const b = dwBtn(dwId);
+  dwEl.remove(); dwId = null;
+  if (b) { b.setAttribute('aria-expanded', 'false'); if (back) b.focus({ preventScroll: true }); }
+}
+function dwPlace() {
+  const r = dwBtn(dwId).closest('.c').getBoundingClientRect(), H = window.innerHeight, W = document.documentElement.clientWidth, st = dwEl.style;
+  if (small()) {      // 手机：坐在底栏上头，高不过六成
+    const dock = document.querySelector('.fb-dock'), h = dock ? dock.offsetHeight : 0;
+    st.left = '12px'; st.width = W - 24 + 'px'; st.top = 'auto'; st.bottom = h + 8 + 'px'; st.maxHeight = Math.round(H * 0.6) + 'px';
+    return;
+  }
+  st.maxHeight = Math.min(H - 80, 560) + 'px';
+  // 电脑：靠在各链右边，星名都露着，好一颗颗点过去；右边不够宽才落到行下
+  const w = dwEl.offsetWidth, h = dwEl.offsetHeight, side = Math.max(...[...$('dspList').querySelectorAll('.ch')].map(x => x.lastElementChild.getBoundingClientRect().right)) + 24;
+  if (side + w <= W - 12) { st.left = side + 'px'; st.top = Math.max(64, Math.min(r.top - 40, H - 16 - h)) + 'px'; }
+  else { st.left = Math.max(12, Math.min(r.left, W - w - 12)) + 'px'; st.top = (r.bottom + 6 + h <= H - 16 ? r.bottom + 6 : Math.max(64, r.top - 6 - h)) + 'px'; }
+}
+function dwOpen(id) {
+  if (!dspData || !window.XP_DW) return;
+  dwClose();
+  const n = dspData.nodes[id], e = XP_DW.entry(dspData, id), at = x => `${XP.SIGNS[dspData.nodes[x].sign]} ${C.bodies[x].house} 宫`;
+  const li = x => `<li><p${x.orig ? ' class="orig"' : ''}>${x.t}</p><a href="${x.url}" target="_blank" rel="noopener">${x.src}</a>${x.tag ? `<em>${x.tag}</em>` : ''}</li>`;
+  dwEl = document.createElement('div');
+  dwEl.className = 'xp-dw'; dwEl.tabIndex = -1; dwEl.setAttribute('role', 'dialog'); dwEl.setAttribute('aria-label', BODY[id].n + '的定位星');
+  dwEl.innerHTML = `<div class="hd"><b>${gn(id)}</b><small>${at(id)}</small>` +
+    (n.self ? '<small>入庙</small>' : `<span>→</span><button type="button" class="to tap" data-to="${n.disp}">${BODY[n.disp].n}</button><small>${at(n.disp)}</small>`) +
+    `<button type="button" class="x tap" aria-label="关上">×</button></div><ul><li><p>${e.now}</p><em>今解 · 本阁按</em></li></ul>` +
+    `<h4>诸说</h4><ul>${e.said.map(li).join('')}</ul><h4>${n.self ? '入庙' : n.cyc ? (n.root.kind === 'mutual' ? '互容' : '循环') : '定位'}</h4><ul>${e.link.map(li).join('')}</ul>`;
+  document.body.appendChild(dwEl);
+  dwId = id;
+  dwBtn(id).setAttribute('aria-expanded', 'true');
+  if (small()) {      // 那一行若会被盖住，先往上让
+    const r = dwBtn(id).getBoundingClientRect(), top = window.innerHeight * 0.4 - 76;
+    if (r.bottom > top) window.scrollBy({ top: r.bottom - top, behavior: 'instant' });
+  }
+  dwPlace();
+  dwEl.focus({ preventScroll: true });
+}
+$('dspList').addEventListener('click', e => { const c = e.target.closest('[data-dw]'); if (!c) return; if (dwId === c.dataset.dw) dwClose(true); else dwOpen(c.dataset.dw); });
+$('dspTree').addEventListener('click', e => { const g = e.target.closest('[data-dn]'); if (g) dwOpen(g.dataset.dn); });
+document.addEventListener('click', e => {
+  if (!dwId) return;
+  if (dwEl.contains(e.target)) {
+    const to = e.target.closest('[data-to]');
+    if (to) dwOpen(to.dataset.to); else if (e.target.closest('.x')) dwClose(true);
+  } else if (!e.target.closest('#dspList, #dspTree')) dwClose();
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dwId) dwClose(true); });
+window.addEventListener('scroll', () => { if (dwId && !small()) dwPlace(); }, { passive: true });
+window.addEventListener('resize', () => { if (dwId) dwPlace(); });
 // 读盘里的口径开关（在加密的那段里画出来，点了回到这里换）
 $('dpOut').addEventListener('click', e => { const b = e.target.closest('button[data-disp]'); if (b) setDisp(b.dataset.disp); });
 // 宽窄过了手机那条线，圆盘与树图按新尺寸重画
