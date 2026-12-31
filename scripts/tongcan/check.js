@@ -216,6 +216,10 @@ eq([yu.at, yu.verdict, yu.vnote], ['2027-03', 'ying', '去了东京']);
 const S2 = TC.merge(M);
 eq(TC.migrate(src, S2.people, 200).filter(o => !S2.byId[o.id]).length, 0, '再迁一遍不重复');
 
+// 八字推演的喜忌药：一人一盘一份，后写的盖过先写的
+const S3 = TC.merge([{ op: 'm', id: 'xj-a-1', t: 1, pid: 'a', ge: 'sha', m: { dm: { 正官: 'xi' } } }, { op: 'm', id: 'xj-a-1', t: 2, pid: 'a', ge: 'sha', m: { dm: { 正官: 'xi', 正财: 'yao' } } }]);
+eq(S3.marks.map(o => o.m.dm), [{ 正官: 'xi', 正财: 'yao' }], '喜忌药取后写的一份');
+
 // 封与解
 (async () => {
   const raw = globalThis.crypto.getRandomValues(new Uint8Array(32));

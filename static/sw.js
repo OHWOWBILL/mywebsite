@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-0eb790c5c1ae';
+const V = 'fb-d9f4c85da8c6';
 const PRE = [
   '/bazi/',
   '/changsheng/',
@@ -42,17 +42,18 @@ const PRE = [
   '/android-chrome-512x512.png',
   '/apple-touch-icon.png',
   '/bazi/bazi.js?v=4',
+  '/bazi/cong.js?v=1',
   '/bazi/dupan.json',
   '/bazi/michuan.js?v=3',
   '/bazi/qiongtong.js?v=1',
-  '/bazi/tuiyan.js?v=2',
+  '/bazi/tuiyan.js?v=3',
   '/dayan/dayan.js?v=2',
   '/fabao/app.webmanifest',
   '/fabao/backup.js?v=2',
   '/fabao/cidian.js?v=1',
   '/fabao/cities.js?v=2',
   '/fabao/fabao.css?v=14',
-  '/fabao/fabao.js?v=35',
+  '/fabao/fabao.js?v=36',
   '/fabao/jiaoshi.js?v=4',
   '/fabao/jieqi-se.js?v=1',
   '/fabao/kyureki.js?v=1',
@@ -130,10 +131,10 @@ const PRE = [
   '/tianci/tianci.js?v=2',
   '/tianci/zi.json',
   '/tizhi/tizhi.js?v=2',
-  '/tongcan/app.js?v=8',
+  '/tongcan/app.js?v=9',
   '/tongcan/pan.css?v=7',
   '/tongcan/pan.js?v=8',
-  '/tongcan/tongcan.js?v=8',
+  '/tongcan/tongcan.js?v=9',
   '/xingming/data/kangxi.js?v=1',
   '/xingming/data/st.js?v=1',
   '/xingming/xingming.js?v=3',
