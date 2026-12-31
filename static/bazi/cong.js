@@ -104,12 +104,20 @@
     return { type: t, name: T.n, lv: lv, why: why, fu: fu, shen: shen, bing: bing };
   }
 
-  // 喜忌药：所从之神恒为喜；别的字，盘上真有它能去的病才算药
-  function mapOf(C, t) {
+  // 从杀而盘有食伤，另有「流通」一取：食伤泄日主、比劫之气去生财，不与官杀相抗，于是食伤为药。
+  // 盘无食伤就没有这一取；无财转接，食伤仍会直克官杀，cai 记下来给页面提一句
+  function tong(C, t) {
+    if (t !== 'sha' || !placesOf(C, '食').length) return null;
+    return { cai: placesOf(C, '财').length > 0 };
+  }
+  // 喜忌药：所从之神恒为喜；别的字，盘上真有它能去的病才算药。liu：按流通取
+  function mapOf(C, t, liu) {
     var T = TYPES[t], zu = {}, out = {};
+    liu = liu && !!tong(C, t);
     T.xi.forEach(function (z) { zu[z] = 'xi'; });
     T.ji.forEach(function (z) { zu[z] = 'ji'; });
-    scan(C, t).bing.forEach(function (b) { if (b.live) b.yao.forEach(function (z) { if (T.shen.indexOf(z) < 0) zu[z] = 'yao'; }); });
+    scan(C, t).bing.forEach(function (b) { if (b.live && !(liu && b.zu === '食')) b.yao.forEach(function (z) { if (T.shen.indexOf(z) < 0) zu[z] = 'yao'; }); });
+    if (liu) zu['食'] = 'yao';
     Object.keys(zu).forEach(function (z) { ZU[z].forEach(function (s) { out[s] = zu[z]; }); });
     return out;
   }
@@ -127,6 +135,36 @@
     return o;
   }
 
+  // 五组十神在这一类里为什么取、为什么舍
+  var LIYOU = {
+    sha: { 官: '所从之神', 财: '生官杀，又制印', 食: '制官杀，书以为忌', 印: '泄官杀，又生比劫', 比: '与官杀相抗' },
+    cai: { 财: '所从之神', 食: '生财，又化比劫', 官: '泄财；比劫争财时却能制之', 印: '生日主，又克食伤', 比: '夺财' },
+    er: { 食: '所从之神', 财: '儿又得儿，又制印', 官: '泄财克身，与食伤不睦', 印: '克食伤，最忌', 比: '生食伤，不作忌；财轻则怕争财' },
+    shi: { 财: '引食伤，助官杀，最宜', 官: '次于财', 食: '又次于官杀', 印: '生日主，又克食伤', 比: '帮身夺财' },
+    wang: { 比: '所从之神', 印: '生旺神', 食: '泄旺神之秀，印轻可行', 财: '引比劫相争', 官: '犯旺' },
+    qiang: { 印: '所从之神', 比: '所从之神', 食: '与印相克', 财: '破印', 官: '触怒强神' }
+  };
+  // 十神参考：每组一行理由，两个字各看它与原局天干（连日主）合谁、克谁
+  function liyou(C, t) {
+    var P = C.pillars, dg = P[2].gan, liu = tong(C, t);
+    return ['官', '财', '食', '印', '比'].map(function (z) {
+      var why = LIYOU[t][z];
+      if (liu && z === '食') why = '泄比劫而生财，流通之药；书以其制官杀为忌';
+      if (liu && z === '印') why += '，还克食伤，断其流通';
+      if (liu && z === '比') why += '；有食伤可化';
+      return { zu: z, n: ZU_N[z], why: why, gan: ZU[z].map(function (ss) {
+        var g = -1, he = [], ke = [];
+        for (var k = 0; k < 10; k++) if (B.shishen(dg, k) === ss) g = k;
+        P.forEach(function (p, i) {
+          var who = i === 2 ? '日主' : PNAME[i] + '干' + GAN[p.gan] + '（' + B.shishen(dg, p.gan) + '）';
+          if (Math.abs(p.gan - g) === 5) he.push(who);
+          else if (i !== 2 && (GAN_WX[g] + 2) % 5 === GAN_WX[p.gan]) ke.push(who);
+        });
+        return { gan: g, ss: ss, rel: (he.length ? ['合' + he.join('、')] : []).concat(ke.length ? ['克' + ke.join('、')] : []).join('，') };
+      }) };
+    });
+  }
+
   /* ---------------- 古籍 ---------------- */
   var DTS = '《滴天髓阐微》', ZPZQ = '《子平真诠·论杂格》', SFTK = '《神峰通考》', XPHH = '《星平会海》';
   var BING_BOOK = [
@@ -139,6 +177,7 @@
     sha: [ZHEN,
       { s: DTS + '假从', q: '如从官杀，有比劫帮身，逢官运而名高；有食伤破官，行财运而禄重。有印绶泄官，要财运以破印，谓假行真运，不贵亦富，反此者凶' },
       { s: ZPZQ, q: '有弃命从煞者，四柱皆煞，而日主无根，舍而从之，格成大贵。若有伤食，则煞受制而不从，有印则印以化煞而不从。……运喜财官，不宜身旺，食伤则尤忌矣。' },
+      { s: DTS + '假从 · 丙申造，丑为伤官', q: '杀势愈旺，格成从杀，用财更妙。年支丑土，生金晦火，故身出官家，早登科甲' },
       { s: SFTK + '弃命从杀格', q: '就要有财，生起其杀，行财杀运，以生用其杀也。畏见八字有根处，及制杀运' },
       { s: XPHH + '六神篇', id: '098-008', q: '此言煞旺太过，日主无依，又加用财生煞，则日愈弱而煞愈旺矣。当之不能，远之不可，只得弃命相从，以免侵凌之患。运行财煞旺地，不易始终之心。一遇岁运归禄日主持强，乃与煞战，以寡敌众，岂能胜乎，凶可知矣。' },
       { s: XPHH + '六神篇', id: '098-063', q: '此言从煞未成之格。日主衰弱，未肯弃命而从财煞。若大运行遇资扶之地，必与财煞争敌，敌之不胜，反遭财煞之害，愈见弱矣。' },
@@ -221,7 +260,7 @@
   }
   function ganLines(C) { return LINES[C.pillars[2].gan].map(function (x) { return { s: XPHH + '弃命从煞论', id: x[0], q: x[1] }; }); }
 
-  var api = { TYPES: TYPES, ORDER: ORDER, ZU: ZU, ZU_N: ZU_N, ZU_OF: ZU_OF, placesOf: placesOf, scan: scan, mapOf: mapOf, luck: luck,
+  var api = { TYPES: TYPES, ORDER: ORDER, ZU: ZU, ZU_N: ZU_N, ZU_OF: ZU_OF, placesOf: placesOf, scan: scan, mapOf: mapOf, tong: tong, liyou: liyou, luck: luck,
     BING_BOOK: BING_BOOK, BOOKS: BOOKS, LINES: LINES, CASES: CASES, booksOf: booksOf, casesOf: casesOf, ganLines: ganLines, DTS: DTS };
   if (isNode) module.exports = api; else root.BZ_CONG = api;
 })(this);
