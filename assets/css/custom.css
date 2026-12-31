@@ -418,7 +418,7 @@ html.qj-pan-on .qj-pan-s button { pointer-events: auto; }
 .qj-pan-b { display: flex; align-items: center; gap: 1.4rem; }
 .qj-pan-fix { padding: .25rem 1.2rem; border: 1px solid #c8321f; border-radius: var(--r-xs); color: #f3d793; }
 .qj-pan-fix:hover { background: #c8321f; color: #fff; }
-.qj-pan-out { padding: .25rem 0; border-bottom: 1px solid #a8946a; color: #d9c79c; }
+.qj-pan-out, .qj-pan-re { padding: .25rem 0; border-bottom: 1px solid #a8946a; color: #d9c79c; }
 .qj-pan-skip {
   position: absolute;
   right: 5vw;

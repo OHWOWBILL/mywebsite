@@ -3,7 +3,7 @@
      首页 · 潜蛟阁
      视觉基调「放到实处 · 网站首屏」：进门就是潜蛟阁。
      大图铺满第一屏，竖排阁名，旁题两句「昂首天外望，无我这般人」，落款「阁主 潜蛟子」。
-     每次来访第一次进来，先开一次罗盘（assets/js/qj/pan.js），字落成雨，雨里现出大图；右下「开盘」随时再开。
+     从站外进来或刷新时，先开一次罗盘（assets/js/qj/pan.js），字落成雨，雨里现出大图；右下「开盘」随时再开。
      走主题的 baseof（导航、搜索、页脚与内页一致），不再有加载帘幕。
      =========================================================== */ -}}
 {{- $posts := where site.RegularPages "Section" "posts" -}}
@@ -20,7 +20,7 @@
 {{- $wenFile := $wen | jsonify | resources.FromString "fabao/wen.json" -}}
 {{- $wenFile.Publish -}}
 
-{{- /* 开场只在本次会话第一次进首页时放，再回来直接是大图：
+{{- /* 开场：从站外进来（新开、输网址、点书签）或刷新时放；在站内走动、按返回回来的，本次会话放过就直接是大图：
      qj-opened 已开过；qj-kai 正在开场（大图与字先隐着，等罗盘）。
      减少动态效果、没有 WebGL2、直接入阁或带锚点进来的，不放罗盘 */}}
 <script>
@@ -28,7 +28,8 @@
      网址 ?ge=1 直接入阁（内页的「回阁」用它）；从下一页按返回回来时，本标签页里刚才在阁中（sessionStorage qj-ge）就仍在阁中。
      旧版记在 localStorage 的 qj-ge / qj-ge3d 顺手清掉 */ -}}
 (function(){try{localStorage.removeItem('qj-ge');localStorage.removeItem('qj-ge3d');var g=new URLSearchParams(location.search).get('ge'),n=performance.getEntriesByType('navigation')[0];if(g==='1'||g==='0')sessionStorage.setItem('qj-ge',g);if(g==='1'||(g!=='0'&&n&&n.type==='back_forward'&&sessionStorage.getItem('qj-ge')==='1'))document.documentElement.classList.add('qj-ge-on')}catch(e){}})();
-(function(){var h=document.documentElement,o;try{o=sessionStorage.getItem('qj-opened');sessionStorage.setItem('qj-opened','1')}catch(e){}
+(function(){var h=document.documentElement,o,n=performance.getEntriesByType('navigation')[0],t=n?n.type:'navigate';try{o=sessionStorage.getItem('qj-opened');sessionStorage.setItem('qj-opened','1')}catch(e){}
+if(t==='reload'||(t==='navigate'&&document.referrer.indexOf(location.origin+'/')!==0))o=null;
 if(o)h.classList.add('qj-opened');
 else if(window.WebGL2RenderingContext&&!location.hash&&!h.classList.contains('qj-ge-on')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)h.classList.add('qj-opened','qj-kai')})();</script>
 {{- $pan := slice (resources.Get "js/qj/pan-sky.js") (resources.Get "js/qj/pan-rings.js") (resources.Get "js/qj/pan.js") | resources.Concat "js/qj-pan.js" | minify | fingerprint "sha512" }}
