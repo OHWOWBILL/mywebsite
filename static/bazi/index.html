@@ -170,6 +170,7 @@
     .bz-ss-wrap small { font-size: 12px; line-height: 14px; color: var(--faint); }
     .bz-ss.ty-xi, .bz-sm.st-strong { color: var(--lv); font-weight: 600; }
     .bz-ss.ty-ji, .bz-sm.st-weak { color: var(--zhu); font-weight: 600; }
+    .bz-ss.ty-yao { color: var(--qing); font-weight: 600; }
     .ty-body { display: grid; gap: 16px; padding: 0 16px 16px; font-size: 14px; line-height: 1.6; color: var(--fg-2); }
     .ty-body h4 { margin-bottom: 8px; font-family: var(--font-title); font-size: 14px; font-weight: 600; letter-spacing: .08em; color: var(--fg); }
     .ty-body h4 small { margin-left: 8px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
@@ -192,6 +193,7 @@
     .ty-xj span { display: block; }
     .ty-xj.xi { background: color-mix(in oklab, var(--lv) 22%, var(--bg-2)); }
     .ty-xj.ji { background: color-mix(in oklab, var(--zhu) 22%, var(--bg-2)); }
+    .ty-xj.yao { background: color-mix(in oklab, var(--qing) 26%, var(--bg-2)); } .ty-xj.yao i { color: var(--qing); }
     .ty-xj.xi i { color: var(--lv); } .ty-xj.ji i { color: var(--zhu); }
     .ty-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 8px 0 12px; }
     .ty-st-card { padding-left: 8px; border-left: 2px solid var(--rule-2); font-size: 12px; line-height: 18px; color: var(--muted); }
@@ -205,7 +207,27 @@
     .ty-track b { display: block; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--fg-2); }
     .ty-track em { font-style: normal; }
     .ty-track .strong em { color: var(--lv); } .ty-track .weak em { color: var(--zhu); }
-    .ty-track span { display: block; }
+    .ty-track .mix em { color: var(--jin); }
+    .ty-track span, .ty-track small { display: block; }
+    .ty-track small { min-height: 16px; font-size: 12px; color: var(--fg-2); }
+    /* 从格 */
+    .cg-dl { display: grid; gap: 4px; margin: 12px 0; }
+    .cg-dl > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: baseline; }
+    .cg-dl dt { font-family: var(--font-title); color: var(--muted); }
+    .cg-dl > div:first-child dt { font-weight: 600; color: var(--fg); }
+    .cg-dl dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+    .cg-dl small { margin-left: 4px; font-size: 12px; color: var(--muted); }
+    .cg-dl .off { color: var(--faint); }
+    .cg-xi { color: var(--lv); } .cg-ji { color: var(--zhu); } .cg-yao { color: var(--qing); }
+    .cg-gu > summary { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-family: var(--font-title); font-size: 14px; color: var(--zi-2); list-style: none; }
+    .cg-gu > summary::-webkit-details-marker { display: none; }
+    .cg-gu > summary::before { content: "›"; font-size: 16px; line-height: 1; transition: transform .16s var(--ease); }
+    .cg-gu[open] > summary::before { transform: rotate(90deg); }
+    .cg-gu > summary small { font-size: 12px; color: var(--muted); }
+    .cg-gu blockquote { max-width: 760px; margin: 0 0 12px; padding-left: 12px; border-left: 2px solid var(--rule-2); line-height: 1.85; color: var(--fg); }
+    .cg-gu blockquote b { display: block; font-family: var(--font-title); font-weight: 600; }
+    .cg-gu cite { display: block; font-style: normal; font-size: 12px; line-height: 20px; color: var(--muted); }
+    .cg-gu cite a { color: var(--zi-2); }
     .ty-lines { list-style: none; display: grid; gap: 4px; }
     .ty-lines b { font-family: var(--font-title); font-weight: 600; color: var(--fg); }
     .ty-lines small { display: block; font-size: 12px; color: var(--muted); }
@@ -471,16 +493,17 @@
 <script src="/fabao/lunar.js?v=1"></script>
 <script src="/bazi/qiongtong.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
-<script src="/bazi/tuiyan.js?v=2"></script>
+<script src="/bazi/tuiyan.js?v=3"></script>
+<script src="/bazi/cong.js?v=1"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
-<script src="/fabao/fabao.js?v=35"></script>
+<script src="/fabao/fabao.js?v=36"></script>
 <script>
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
 const { toast, copy } = window.Fabao;
-const B = window.BZ, L = B.LUNAR, T = window.BZ_TUIYAN;
+const B = window.BZ, L = B.LUNAR, T = window.BZ_TUIYAN, K = window.BZ_CONG;
 const { GAN, ZHI, GAN_WX, ZHI_WX, WX } = B;
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -488,7 +511,7 @@ const hanzi = n => String(n);
 
 // 出生地：共用 /fabao/cities.js（[名, 东经, 北纬, 时区]），与占星同一张
 const CITIES = window.QJ_CITIES.GROUPS, CITY_LIST = window.QJ_CITIES.LIST, TZS = window.QJ_CITIES.TZS, tzLabel = window.QJ_CITIES.tzLabel;
-const LS_LIB = 'bazi.lib.v1', LS_VIEW = 'bazi.view.v1';
+const LS_LIB = 'bazi.lib.v1', LS_VIEW = 'bazi.view.v1', LS_XJ = 'bazi.xiji.v1';
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 无痕模式 */ } }
@@ -501,7 +524,7 @@ let form = { cal: 'solar', male: true, name: '' };
 let C = null, A = null;          // 当前命盘与分析
 window.TONGCAN_SUM = () => C ? (C.name ? C.name + ' · ' : '') + C.pillars.map(p => p.name).join(' ') : '';   // 「记一笔」带去命簿的一句
 let sel = { dy: null, ln: null, ly: null, lr: null, ls: null };   // dy: 大运序号（-1 为童限）, ln: 公历年, ly: 流月序号, lr: 流日序号, ls: 流时序号
-let ty = { taiji: 'dm', xijiByTaiji: {}, chartKey: '' };      // 推演工作台：立在哪个太极、各太极下标的喜忌
+let ty = { taiji: 'dm', xijiByTaiji: {}, ge: '', chartKey: '' };      // 推演工作台：立在哪个太极、各太极下标的喜忌药、从格取哪一类
 const NOW_Y = new Date().getFullYear();
 
 /* ================ 面板 ================ */
@@ -729,9 +752,38 @@ function extraCols() {
 }
 
 function tySyncChart() {
-  const key = C.pillars.map(p => p.idx).join('-');
-  if (ty.chartKey !== key) { ty.chartKey = key; ty.taiji = 'dm'; ty.xijiByTaiji = {}; }
+  const key = C.pillars.map(p => p.idx).join('-') + (C.male ? '-1' : '-0');
+  if (ty.chartKey !== key) {
+    const r = store.get(LS_XJ, {})[key] || {};
+    ty = { chartKey: key, taiji: 'dm', xijiByTaiji: r.m || {}, ge: r.ge || '' };
+  }
+  tyBook();
 }
+/* 喜忌药与从格类别按四柱＋乾坤存在本机；这人在命簿上的，同时入簿，各设备同步。两边都有就取后写的 */
+const xjSig = r => r ? JSON.stringify([r.ge || '', Object.keys(r.m || {}).sort().map(k => [k, Object.keys(r.m[k]).sort().map(s => [s, r.m[k][s]])]).filter(x => x[1].length)]) : '["",[]]';
+function xjPut(r) {
+  const all = store.get(LS_XJ, {}); all[ty.chartKey] = r;
+  const ks = Object.keys(all);
+  if (ks.length > 500) ks.sort((a, b) => all[a].t - all[b].t).slice(0, ks.length - 500).forEach(k => { delete all[k]; });
+  store.set(LS_XJ, all);
+}
+function tySave() { xjPut({ t: Date.now(), ge: ty.ge, m: ty.xijiByTaiji }); tyBook(); }
+function tyBook() {
+  const P = tcState === 2 ? tcPerson() : null;
+  if (!P) return false;
+  const id = 'xj-' + P.id + '-' + ty.chartKey, mine = store.get(LS_XJ, {})[ty.chartKey], theirs = (TCS.S.marks || []).find(o => o.id === id);
+  if (xjSig(mine) === xjSig(theirs)) return false;
+  if (theirs && (!mine || theirs.t >= mine.t)) {
+    ty.ge = theirs.ge || ''; ty.xijiByTaiji = JSON.parse(JSON.stringify(theirs.m || {}));
+    xjPut({ t: theirs.t, ge: ty.ge, m: ty.xijiByTaiji });
+    return true;
+  }
+  if (TCS.offline) return false;      // 没取到簿，不知道别的设备写过什么，等联网再送
+  const o = { op: 'm', id: id, pid: P.id, gz: C.pillars.map(p => p.name).join(' '), ge: mine.ge, m: JSON.parse(JSON.stringify(mine.m)) };
+  TCS.stage([o]); xjPut(Object.assign({}, mine, { t: o.t }));
+  return false;
+}
+const MARK = { xi: '喜', ji: '忌', yao: '药' }, MARK_CLS = { xi: ' ty-xi', ji: ' ty-ji', yao: ' ty-yao' };
 function tyActiveOpt() {
   const opts = T.taijiOptions(C, A);
   return opts.find(o => o.id === ty.taiji) || opts[0];
@@ -770,8 +822,7 @@ function renderBoard(cols) {
   const row = (label, f, cls) => `<tr class="${cls || ''}"><th class="lab" scope="row">${label}</th>${displayCols.map((c, i) => `<td class="${c.cls}">${f(c, i)}</td>`).join('')}</tr>`;
   const ssCell = (c, i) => {
     const mk = (!shifted && i === 2) ? '' : (xjMap[c.ganSS] || '');
-    const mkCls = mk === 'xi' ? ' ty-xi' : mk === 'ji' ? ' ty-ji' : '';
-    const mkTag = mk === 'xi' ? '·喜' : mk === 'ji' ? '·忌' : '';
+    const mkCls = MARK_CLS[mk] || '', mkTag = MARK[mk] ? '·' + MARK[mk] : '';
     if (shifted) {
       return `<span class="bz-ss-wrap"><span class="bz-ss${mkCls}">${c.ganSS}${mkTag}</span><small>原·${i === 2 ? '日主' : c.origGanSS}</small></span>`;
     }
@@ -812,9 +863,8 @@ function renderTuiyan(xs) {
   const card = $('tyCard');
   if (view.mode === 'mc') return;
   const shifted = tyIsShifted(), opt = tyActiveOpt(), gRef = tyActiveGan(), xjMap = tyActiveXiji();
-  const xiN = Object.values(xjMap).filter(v => v === 'xi').length;
-  const jiN = Object.values(xjMap).filter(v => v === 'ji').length;
-  $('tyNow').textContent = [shifted ? `太极 ${opt.label}·${opt.role}（${GAN[gRef]}）` : '', xiN || jiN ? `喜 ${xiN} · 忌 ${jiN}` : ''].filter(Boolean).join('　');
+  const marks = Object.keys(MARK).map(k => [MARK[k], Object.values(xjMap).filter(v => v === k).length]).filter(x => x[1]);
+  $('tyNow').textContent = [shifted ? `太极 ${opt.label}·${opt.role}（${GAN[gRef]}）` : '', !shifted && ty.ge ? K.TYPES[ty.ge].n : '', marks.map(x => x.join(' ')).join(' · ')].filter(Boolean).join('　');
   if (!card.open) return;
   const meta = T.taijiMeta(C, A);
   const sigs = T.scanNatalSignals(C, A);
@@ -834,10 +884,12 @@ function renderTuiyan(xs) {
       <div class="ty-presets">${presets.map(p => `<button type="button" data-ty-preset="${esc(p.id)}">${esc(p.label)}</button>`).join('')}</div>
       <div class="ty-xiji-grid">${T.SS_ORDER.map(ss => {
         const mk = xjMap[ss] || 'xian', g = T.ganOfShishen(gRef, ss);
-        return `<button type="button" class="ty-xj ${mk}" data-ty-ss="${esc(ss)}" title="点一下换：闲、喜、忌"><span>${esc(ss)}</span><em>${GAN[g]}·${WX[wxOf(g)]}</em><i>${mk === 'xi' ? '喜' : mk === 'ji' ? '忌' : '闲'}</i></button>`;
+        return `<button type="button" class="ty-xj ${mk}" data-ty-ss="${esc(ss)}" title="点一下换：闲、喜、忌、药"><span>${esc(ss)}</span><em>${GAN[g]}·${WX[wxOf(g)]}</em><i>${MARK[mk] || '闲'}</i></button>`;
       }).join('')}</div>
     </div>
   </div>`;
+
+  if (!shifted) html += congHTML(xjMap);
 
   // 转了太极：这一位六亲在各柱、各步运年的十二长生
   if (shifted) {
@@ -878,6 +930,39 @@ function renderTuiyan(xs) {
   const tb = $('tyBody').querySelector('#thBox');
   if (tb) tb.addEventListener('toggle', () => { thOpen = tb.open; });
 }
+// 从格：选一类，看根印破不破、病在哪、药是谁，再把各步运年过一遍；下面折着古籍与古例
+function congHTML(xjMap) {
+  const t = ty.ge, pills = K.ORDER.map(k => `<button type="button" class="ty-pill${k === t ? ' on' : ''}" data-ty-ge="${k}" aria-pressed="${k === t}">${K.TYPES[k].n}</button>`).join('');
+  const head = `<div class="ty-sec"><h4>从格</h4><div class="ty-pills">${pills}</div>`;
+  if (!t) return head + '</div>';
+  const s = K.scan(C, t), rec = K.mapOf(C, t), map = T.hasAnyMark(xjMap) ? xjMap : rec, same = T.SS_ORDER.every(x => (xjMap[x] || '') === (rec[x] || ''));
+  const at = L => L.map(x => `<span class="cg-at${x.live ? '' : ' off'}">${x.where}${x.note.length ? `<small>${x.note.join('、')}</small>` : ''}</span>`).join('');
+  const zus = L => L.map(z => K.ZU_N[z]).join('、');
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const by = m => Object.keys(K.ZU).filter(z => K.ZU[z].every(x => rec[x] === m));
+  const line = Object.keys(MARK).map(m => [m, by(m)]).filter(x => x[1].length).map(x => `<span><b class="cg-${x[0]}">${MARK[x[0]]}</b> ${zus(x[1])}</span>`).join('');
+  const track = (list, attr, on) => `<div class="ty-track">${list.map(d => { const u = K.luck(C, t, map, d.idx); return `<button type="button" class="${u.tone}${on === d.v ? ' on' : ''}" ${attr}="${d.v}"><b>${B.gzName(d.idx)}</b><em>${u.tag}</em><span>${d.y}</span><small>${u.note}</small></button>`; }).join('')}</div>`;
+  const d = sel.dy != null && sel.dy >= 0 ? C.yun.dayun[sel.dy] : null;
+  const q = x => `<blockquote>${esc(x.q)}<cite>${x.id ? `<a href="/guji/xing-ping-hui-hai/${x.id.slice(0, 3)}/#${x.id}" target="_blank" rel="noopener">${esc(x.s)}</a>` : esc(x.s)}</cite></blockquote>`;
+  const cases = K.casesOf(C, t), za = s.bing.filter(b => b.zu !== '印' && b.zu !== '比');
+  return head + `
+    <dl class="cg-dl">
+      ${row(`${s.lv}从`, esc(s.why))}
+      ${s.shen.length ? row('所从', at(s.shen)) : ''}
+      ${row('印比', at(s.fu) || '四柱不见')}
+${za.length ? row('杂神', za.map(b => at(b.at)).join('')) : ''}
+      ${row('病药', s.bing.length ? s.bing.map(b => `<span class="cg-by${b.live ? '' : ' off'}">${b.n}为病，${zus(b.yao)}为药${b.tui ? '<small>依病药说推</small>' : ''}</span>`).join('') : '无病')}
+      ${row('取用', `${line}${same ? '' : '<button class="fb-btn ghost" type="button" data-ty-cong>照此标注</button>'}`)}
+    </dl>
+    <h4 class="cg-h">运程</h4>
+    ${track(C.yun.dayun.map((x, i) => ({ idx: x.idx, v: i, y: x.startYear })), 'data-ty-dy', sel.dy)}
+    ${d ? track(Array.from({ length: 10 }, (_, i) => ({ idx: B.yearGZ(d.startYear + i), v: d.startYear + i, y: d.startYear + i })), 'data-ty-ln', sel.ln) : ''}
+    <details class="cg-gu" data-cg="gu"${congOpen.gu ? ' open' : ''}><summary>古籍</summary>${K.booksOf(C, t).map(q).join('')}${t === 'sha' ? `<blockquote>${K.ganLines(C).map(x => esc(x.q)).join('')}<cite><a href="/guji/xing-ping-hui-hai/087/#${K.ganLines(C)[0].id}" target="_blank" rel="noopener">${esc(K.ganLines(C)[0].s)} · ${GAN[C.pillars[2].gan]}日</a></cite></blockquote>` : ''}${s.bing.length ? K.BING_BOOK.map(q).join('') : ''}</details>
+    ${cases.length ? `<details class="cg-gu" data-cg="li"${congOpen.li ? ' open' : ''}><summary>古例<small>${cases.length}</small></summary>${cases.map(c => `<blockquote><b>${c.p}</b>${esc(c.q)}<cite>${K.DTS}任铁樵注</cite></blockquote>`).join('')}</details>` : ''}
+  </div>`;
+}
+const congOpen = { gu: false, li: false };
+$('tyBody').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.cg; if (k) congOpen[k] = e.target.open; }, true);
 $('tyCard').addEventListener('toggle', e => { if (e.target === $('tyCard') && C) renderTuiyan(extraCols()); });
 
 $('tyCard').addEventListener('click', e => {
@@ -892,16 +977,18 @@ $('tyCard').addEventListener('click', e => {
     const ss = btn.dataset.tySs;
     const cur = Object.assign({}, ty.xijiByTaiji[ty.taiji] || {});
     const v = cur[ss] || 'xian';
-    cur[ss] = v === 'xian' ? 'xi' : v === 'xi' ? 'ji' : 'xian';
+    cur[ss] = { xian: 'xi', xi: 'ji', ji: 'yao', yao: 'xian' }[v];
     if (cur[ss] === 'xian') delete cur[ss];
     ty.xijiByTaiji[ty.taiji] = cur;
-    render();
+    tySave(); render();
     return;
   }
+  if (btn.dataset.tyGe) { ty.ge = ty.ge === btn.dataset.tyGe ? '' : btn.dataset.tyGe; tySave(); render(); return; }
+  if (btn.dataset.tyCong != null) { ty.xijiByTaiji.dm = K.mapOf(C, ty.ge); tySave(); render(); return; }
   if (btn.dataset.tyPreset) {
     const pid = btn.dataset.tyPreset;
     const p = T.xijiPresets(tyIsShifted()).find(x => x.id === pid);
-    if (p) { ty.xijiByTaiji[ty.taiji] = Object.assign({}, p.map); render(); }
+    if (p) { ty.xijiByTaiji[ty.taiji] = Object.assign({}, p.map); tySave(); render(); }
     return;
   }
   if (btn.dataset.tyDy != null) {
@@ -1332,6 +1419,8 @@ function chartText() {
   Lr.push(`起运 出生后${Y.span.y}年${Y.span.m}个月${Y.span.d}天${Y.span.h}时，${Y.start.y}-${pad(Y.start.mo)}-${pad(Y.start.d)} 交运（${Y.forward ? '顺' : '逆'}排）`);
   Lr.push('大运 ' + Y.dayun.slice(0, 8).map(d => `${d.name}(${d.startYear})`).join(' '));
   if (A.tiaohou) Lr.push(thText(A.tiaohou));
+  const xm = ty.xijiByTaiji.dm || {}, xl = Object.keys(MARK).map(k => [MARK[k], T.SS_ORDER.filter(s => xm[s] === k)]).filter(x => x[1].length).map(x => x[0] + x[1].join('、'));
+  if (ty.ge || xl.length) Lr.push('喜忌 ' + [ty.ge ? K.TYPES[ty.ge].n : ''].concat(xl).filter(Boolean).join('；'));
   return Lr.join('\n');
 }
 $('copyBtn').onclick = () => { if (C) copy(chartText(), '命盘已复制'); };
@@ -1438,8 +1527,9 @@ function tcInit() {
   Fabao.book().then(MB => {      // 与盘旁簿记同一本：一处落笔，两处都变
     if (!MB) { tcState = -1; return; }
     TCS = MB.store; tcState = 2;
-    TCS.on(() => renderNotes());
-    renderNotes(); tcFocus();
+    TCS.on(() => { if (C && ty.chartKey && tyBook()) render(); else renderNotes(); });
+    if (C && ty.chartKey && tyBook()) render(); else renderNotes();
+    tcFocus();
   });
 }
 // 盘上选着的运、年、月、日告诉盘旁簿记

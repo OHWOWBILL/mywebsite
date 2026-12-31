@@ -341,7 +341,7 @@ $('pDel').onclick = () => {
   modal('pModal', false);
   const t = Date.now(), id = pEdit.id;
   view.pid = '';
-  write([{ op: 'x', id: id, t: t }].concat(S.entries.filter(e => e.pid === id).map(e => ({ op: 'x', id: e.id, t: t })), S.comments.concat(S.feats, S.drafts).filter(c => c.pid === id).map(c => ({ op: 'x', id: c.id, t: t }))));
+  write([{ op: 'x', id: id, t: t }].concat(S.entries.filter(e => e.pid === id).map(e => ({ op: 'x', id: e.id, t: t })), S.comments.concat(S.feats, S.drafts, S.marks).filter(c => c.pid === id).map(c => ({ op: 'x', id: c.id, t: t }))));
 };
 $('addE').onclick = () => entryForm(null, {});
 $('addP').onclick = () => personForm(null);
@@ -369,7 +369,7 @@ $('migGo').onclick = async () => {
   renderSet();
 };
 $('dump').onclick = () => {
-  const data = { at: new Date().toISOString(), people: S.people.map(TC.strip), entries: S.entries.map(TC.strip), comments: S.comments.map(TC.strip), feats: S.feats.map(TC.strip), drafts: S.drafts.map(TC.strip) };
+  const data = { at: new Date().toISOString(), people: S.people.map(TC.strip), entries: S.entries.map(TC.strip), comments: S.comments.map(TC.strip), feats: S.feats.map(TC.strip), drafts: S.drafts.map(TC.strip), marks: S.marks.map(TC.strip) };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   a.download = '命簿-' + new Date().toISOString().slice(0, 10) + '.json';

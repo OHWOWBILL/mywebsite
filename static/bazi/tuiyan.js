@@ -525,16 +525,20 @@
      3. 视角锁定后的「破与救」动态雷达（按十神喜忌）
      ========================================================= */
   function ssOf(activeGan, g) { return B.shishen(activeGan, g); }
+  // 药神也是喜用一边的字：破与救照喜神算，只是话里称「药神」
+  function rawMark(activeGan, xijiMap, g) { return (xijiMap && xijiMap[ssOf(activeGan, g)]) || 'xian'; }
   function markOfGan(activeGan, xijiMap, g) {
-    return (xijiMap && xijiMap[ssOf(activeGan, g)]) || 'xian';
+    var m = rawMark(activeGan, xijiMap, g);
+    return m === 'yao' ? 'xi' : m;
   }
+  function xiName(activeGan, xijiMap, g) { return rawMark(activeGan, xijiMap, g) === 'yao' ? '药神' : '喜神'; }
   function markOfZhi(activeGan, xijiMap, z) {
     return markOfGan(activeGan, xijiMap, CANG[z][0]);
   }
   function hasAnyMark(xijiMap) {
     if (!xijiMap) return false;
     for (var k in xijiMap) {
-      if (xijiMap[k] === 'xi' || xijiMap[k] === 'ji') return true;
+      if (xijiMap[k] === 'xi' || xijiMap[k] === 'ji' || xijiMap[k] === 'yao') return true;
     }
     return false;
   }
@@ -594,14 +598,14 @@
           else needed.push({ target: jg.label + '克' + xg.label, meds: medicineFor(activeGan, jg.gan, xg.gan) });
         }
         if (isGanHe(jg.gan, xg.gan) >= 0) {
-          natalBreaks.push('原局' + jg.label + '合绊喜神' + xg.label);
+          natalBreaks.push('原局' + jg.label + '合绊' + xiName(activeGan, xijiMap, xg.gan) + xg.label);
         }
       });
       // 检查原局是否已有字制忌或合忌
       var cured = false;
       natalXiGans.forEach(function (xg) {
         if (wxKe(GAN_WX[xg.gan]) === GAN_WX[jg.gan]) {
-          natalRescues.push('原局喜神' + xg.label + '制伏忌神' + jg.label);
+          natalRescues.push('原局' + xiName(activeGan, xijiMap, xg.gan) + xg.label + '制伏忌神' + jg.label);
           cured = true;
         }
       });
@@ -648,17 +652,17 @@
     var gw = GAN_WX[g];
 
     // 1. 干支本身落喜/忌
-    if (mg === 'xi') rescues.push(prefix + ' · 天干' + GAN[g] + '(' + gSS + ')为喜神透出');
+    if (mg === 'xi') rescues.push(prefix + ' · 天干' + GAN[g] + '(' + gSS + ')为' + xiName(activeGan, xijiMap, g) + '透出');
     if (mg === 'ji') breaks.push(prefix + ' · 天干' + GAN[g] + '(' + gSS + ')为忌神透出');
-    if (mz === 'xi') rescues.push(prefix + ' · 地支' + ZHI[z] + '(' + zSS + ')为喜神得地');
+    if (mz === 'xi') rescues.push(prefix + ' · 地支' + ZHI[z] + '(' + zSS + ')为' + xiName(activeGan, xijiMap, CANG[z][0]) + '得地');
     if (mz === 'ji') breaks.push(prefix + ' · 地支' + ZHI[z] + '(' + zSS + ')为忌神得势');
 
     // 2. 天干对原局喜忌的克、合、通关
     natalXiGans.forEach(function (xg) {
       if (isGanHe(g, xg.gan) >= 0) {
-        breaks.push(prefix + ' · 天干' + GAN[g] + '合绊原局喜神' + xg.label);
+        breaks.push(prefix + ' · 天干' + GAN[g] + '合绊原局' + xiName(activeGan, xijiMap, xg.gan) + xg.label);
       } else if (wxKe(gw) === GAN_WX[xg.gan]) {
-        breaks.push(prefix + ' · 天干' + GAN[g] + '(' + gSS + ')直克原局喜神' + xg.label);
+        breaks.push(prefix + ' · 天干' + GAN[g] + '(' + gSS + ')直克原局' + xiName(activeGan, xijiMap, xg.gan) + xg.label);
         needed.push({ target: prefix + '克' + xg.label, meds: medicineFor(activeGan, g, xg.gan) });
       }
     });

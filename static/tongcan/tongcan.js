@@ -7,6 +7,7 @@
      { op: 'e', id, t, pid, kind: 'yj', scope: 'yj', cid, dim, text, li, tags: [] }                         一条原局特征，挂在点评 cid 名下；tags 是用到的几家，没标的哪家都看得到
      { op: 'c', id, t, pid, tag, who, ws, wr, gj, xi, ji, dsz, ssz, mz, hua, zong }                           一份点评：tag 是哪家的，几栏见 PING，zong 是总纲
      { op: 'd', id, t, pid, tag, text }                                                                  原始拆盘草稿，一人一家一份
+     { op: 'm', id, t, pid, gz, ge, m: { dm: { 正官: 'xi'|'ji'|'yao' } } }                                八字推演工作台标的喜、忌、药与从格类别，一人一盘（gz 四柱）一份，改了就盖过
      { op: 'x', id, t }                                                                                  删去某人、某条或某份点评
    一条纪事分三层：text 是「事／断」（发生了什么、断定会发生什么），li 是「理」（依据），vnote 是「验」（事后实况）；哪一层都可以空。
    纪事带 fid 的是「现实印证」：某条原局特征在那一天落到了什么事上。它照样排在时间轴里，也列在那张特征卡下面。
@@ -99,7 +100,7 @@
       var cur = last[o.id];
       if (!cur || (o.t || 0) > (cur.t || 0) || ((o.t || 0) === (cur.t || 0) && o.op === 'x')) last[o.id] = o;
     });
-    var people = [], entries = [], comments = [], feats = [], drafts = [];
+    var people = [], entries = [], comments = [], feats = [], drafts = [], marks = [];
     Object.keys(last).forEach(function (id) {
       var o = last[id];
       o._t0 = Date.parse(o.sealedAt || '') || o.made || first[id] || o.t || 0;
@@ -107,12 +108,13 @@
       else if (o.op === 'e') (o.kind === 'yj' ? feats : entries).push(o);
       else if (o.op === 'c') comments.push(o);
       else if (o.op === 'd') drafts.push(o);
+      else if (o.op === 'm') marks.push(o);
     });
     comments.sort(function (a, b) { return (a.made || a.t) - (b.made || b.t); });
     people.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'zh-Hans-CN') || (a.t - b.t); });
     entries.sort(function (a, b) { return atKey(b.at) - atKey(a.at) || (b._t0 - a._t0) || (a.k || 0) - (b.k || 0); });
     feats.sort(byMade);
-    return { people: people, entries: entries, comments: comments, feats: feats, drafts: drafts, byId: last };
+    return { people: people, entries: entries, comments: comments, feats: feats, drafts: drafts, marks: marks, byId: last };
   }
 
   /* ---------------- 封与解 ---------------- */
