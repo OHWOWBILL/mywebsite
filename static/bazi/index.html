@@ -214,9 +214,11 @@
     .cg-dl { display: grid; gap: 4px; margin: 12px 0; }
     .cg-dl > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: baseline; }
     .cg-dl dt { font-family: var(--font-title); color: var(--muted); }
-    .cg-dl > div:first-child dt { font-weight: 600; color: var(--fg); }
+    .cg-lv > div:first-child dt { font-weight: 600; color: var(--fg); }
     .cg-dl dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
     .cg-dl small { margin-left: 4px; font-size: 12px; color: var(--muted); }
+    .cg-dl .cg-g { flex: 0 0 100%; font-size: 12px; color: var(--muted); }
+    .cg-dl .fb-btn { padding: 0; color: var(--zi-2); }
     .cg-dl .off { color: var(--faint); }
     .cg-xi { color: var(--lv); } .cg-ji { color: var(--zhu); } .cg-yao { color: var(--qing); }
     .cg-gu > summary { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-family: var(--font-title); font-size: 14px; color: var(--zi-2); list-style: none; }
@@ -494,7 +496,7 @@
 <script src="/bazi/qiongtong.js?v=1"></script>
 <script src="/bazi/bazi.js?v=4"></script>
 <script src="/bazi/tuiyan.js?v=3"></script>
-<script src="/bazi/cong.js?v=1"></script>
+<script src="/bazi/cong.js?v=2"></script>
 <script src="/bazi/michuan.js?v=3"></script>
 <script src="/fabao/cities.js?v=2"></script>
 <script src="/fabao/fabao.js?v=36"></script>
@@ -935,25 +937,29 @@ function congHTML(xjMap) {
   const t = ty.ge, pills = K.ORDER.map(k => `<button type="button" class="ty-pill${k === t ? ' on' : ''}" data-ty-ge="${k}" aria-pressed="${k === t}">${K.TYPES[k].n}</button>`).join('');
   const head = `<div class="ty-sec"><h4>从格</h4><div class="ty-pills">${pills}</div>`;
   if (!t) return head + '</div>';
-  const s = K.scan(C, t), rec = K.mapOf(C, t), map = T.hasAnyMark(xjMap) ? xjMap : rec, same = T.SS_ORDER.every(x => (xjMap[x] || '') === (rec[x] || ''));
+  const s = K.scan(C, t), rec = K.mapOf(C, t), map = T.hasAnyMark(xjMap) ? xjMap : rec, liu = K.tong(C, t);
   const at = L => L.map(x => `<span class="cg-at${x.live ? '' : ' off'}">${x.where}${x.note.length ? `<small>${x.note.join('、')}</small>` : ''}</span>`).join('');
   const zus = L => L.map(z => K.ZU_N[z]).join('、');
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  const by = m => Object.keys(K.ZU).filter(z => K.ZU[z].every(x => rec[x] === m));
-  const line = Object.keys(MARK).map(m => [m, by(m)]).filter(x => x[1].length).map(x => `<span><b class="cg-${x[0]}">${MARK[x[0]]}</b> ${zus(x[1])}</span>`).join('');
+  const by = (M, m) => Object.keys(K.ZU).filter(z => K.ZU[z].every(x => M[x] === m));
+  const line = M => Object.keys(MARK).map(m => [m, by(M, m)]).filter(x => x[1].length).map(x => `<span><b class="cg-${x[0]}">${MARK[x[0]]}</b> ${zus(x[1])}</span>`).join('');
+  const quRow = (k, M, v) => row(k, `${line(M)}${T.SS_ORDER.every(x => (xjMap[x] || '') === (M[x] || '')) ? '' : `<button class="fb-btn ghost" type="button" data-ty-cong="${v}">照此标注</button>`}`);
   const track = (list, attr, on) => `<div class="ty-track">${list.map(d => { const u = K.luck(C, t, map, d.idx); return `<button type="button" class="${u.tone}${on === d.v ? ' on' : ''}" ${attr}="${d.v}"><b>${B.gzName(d.idx)}</b><em>${u.tag}</em><span>${d.y}</span><small>${u.note}</small></button>`; }).join('')}</div>`;
   const d = sel.dy != null && sel.dy >= 0 ? C.yun.dayun[sel.dy] : null;
   const q = x => `<blockquote>${esc(x.q)}<cite>${x.id ? `<a href="/guji/xing-ping-hui-hai/${x.id.slice(0, 3)}/#${x.id}" target="_blank" rel="noopener">${esc(x.s)}</a>` : esc(x.s)}</cite></blockquote>`;
   const cases = K.casesOf(C, t), za = s.bing.filter(b => b.zu !== '印' && b.zu !== '比');
   return head + `
-    <dl class="cg-dl">
+    <dl class="cg-dl cg-lv">
       ${row(`${s.lv}从`, esc(s.why))}
       ${s.shen.length ? row('所从', at(s.shen)) : ''}
       ${row('印比', at(s.fu) || '四柱不见')}
 ${za.length ? row('杂神', za.map(b => at(b.at)).join('')) : ''}
-      ${row('病药', s.bing.length ? s.bing.map(b => `<span class="cg-by${b.live ? '' : ' off'}">${b.n}为病，${zus(b.yao)}为药${b.tui ? '<small>依病药说推</small>' : ''}</span>`).join('') : '无病')}
-      ${row('取用', `${line}${same ? '' : '<button class="fb-btn ghost" type="button" data-ty-cong>照此标注</button>'}`)}
+      ${row('病药', s.bing.length ? s.bing.map(b => `<span class="cg-by${b.live ? '' : ' off'}">${b.n}为病，${zus(b.yao)}为药${liu && b.zu === '比' ? '，或以食伤化之' : ''}${b.tui ? '<small>依病药说推</small>' : ''}</span>`).join('') : '无病')}
+      ${quRow(liu ? '顺杀' : '取用', rec, '')}
+      ${liu ? quRow('流通', K.mapOf(C, t, true), 'liu') + row('', `<span class="cg-by">${liu.cai ? '食伤生财，财生官杀，不与从神相抗' : '盘无财星转接，食伤仍会直克官杀'}</span>`) : ''}
     </dl>
+    <h4 class="cg-h">十神取舍</h4>
+    <dl class="cg-dl">${K.liyou(C, t).map(z => row(z.n, `<span>${z.why}</span>${z.gan.map(g => g.rel ? `<span class="cg-g">${GAN[g.gan]}${g.ss}：${g.rel}</span>` : '').join('')}`)).join('')}</dl>
     <h4 class="cg-h">运程</h4>
     ${track(C.yun.dayun.map((x, i) => ({ idx: x.idx, v: i, y: x.startYear })), 'data-ty-dy', sel.dy)}
     ${d ? track(Array.from({ length: 10 }, (_, i) => ({ idx: B.yearGZ(d.startYear + i), v: d.startYear + i, y: d.startYear + i })), 'data-ty-ln', sel.ln) : ''}
@@ -984,7 +990,7 @@ $('tyCard').addEventListener('click', e => {
     return;
   }
   if (btn.dataset.tyGe) { ty.ge = ty.ge === btn.dataset.tyGe ? '' : btn.dataset.tyGe; tySave(); render(); return; }
-  if (btn.dataset.tyCong != null) { ty.xijiByTaiji.dm = K.mapOf(C, ty.ge); tySave(); render(); return; }
+  if (btn.dataset.tyCong != null) { ty.xijiByTaiji.dm = K.mapOf(C, ty.ge, btn.dataset.tyCong === 'liu'); tySave(); render(); return; }
   if (btn.dataset.tyPreset) {
     const pid = btn.dataset.tyPreset;
     const p = T.xijiPresets(tyIsShifted()).find(x => x.id === pid);

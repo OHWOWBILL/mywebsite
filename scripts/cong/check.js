@@ -21,6 +21,12 @@ const zu = (s, t) => { const m = K.mapOf(C(s), t); return Object.keys(K.ZU).map(
 eq(zu('辛巳 辛丑 乙酉 乙酉', 'sha'), '印ji 比ji 食ji 财xi 官xi', '从杀无活印、无食伤：财只是喜');
 eq(zu('壬申 己酉 甲申 庚午', 'sha'), '印ji 比ji 食ji 财yao 官xi', '从杀透印：财为药，所从之官杀仍为喜');
 eq(zu('丙寅 庚寅 壬午 乙巳', 'cai'), '印ji 比ji 食yao 财xi 官-', '从财见官杀透：食伤为药'.replace('透', ''));
+// 流通：盘有食伤才有这一取，食伤为药，所从仍喜
+const zl = s => { const m = K.mapOf(C(s), 'sha', true); return Object.keys(K.ZU).map(z => z + (m[K.ZU[z][0]] || '-')).join(' '); };
+eq(zl('庚申 甲申 甲午 壬申'), '印ji 比ji 食yao 财yao 官xi', '从杀流通：食伤为药，透印则财也是药');
+eq(zu('庚申 甲申 甲午 壬申', 'sha'), '印ji 比ji 食ji 财yao 官xi', '同一盘顺杀：食伤仍忌');
+eq([K.tong(C('辛巳 辛酉 乙酉 辛丑'), 'sha') !== null, K.tong(C('辛酉 辛丑 乙酉 辛丑'), 'sha'), zl('辛酉 辛丑 乙酉 辛丑')], [true, null, zu('辛酉 辛丑 乙酉 辛丑', 'sha')], '盘无食伤就没有流通');
+eq(K.liyou(C('庚申 甲申 甲午 壬申'), 'sha').find(z => z.zu === '食').gan.map(g => g.rel), ['克年干庚（七杀）', '合时干壬（偏印），克年干庚（七杀）'], '丙、丁与天干的合克');
 const sha = C('辛巳 辛丑 乙酉 乙酉'), m = K.mapOf(sha, 'sha');
 eq([K.luck(sha, 'sha', m, gz('戊戌')).tag, K.luck(sha, 'sha', m, gz('乙未')).note, K.luck(sha, 'sha', m, gz('丙申')).tag, K.luck(sha, 'sha', m, gz('甲寅')).tag + K.luck(sha, 'sha', m, gz('甲寅')).note], ['顺', '微根', '杂', '逆得根'], '运程');
 
