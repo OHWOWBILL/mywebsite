@@ -1,7 +1,7 @@
 // =========================================================
 // 罗盘（首页）：开场与「开盘」
 // 开场：四十一圈转起来，盘上的字飞到空中聚成「潜蛟阁」，再落成一场雨，雨里现出首页大图。
-// 每次来访只放一遍（layouts/index.html 的 head 小脚本给 html 加 qj-kai）；滚动、按键、点一下都可跳过。
+// 何时放由 layouts/index.html 的小脚本定（给 html 加 qj-kai）；往下滚、按 Esc、点一下都可跳过。
 // 开盘：诸圈各自随机流转，隔一阵由内而外停到此刻的位置；可指、可拨、可点。天池是此刻的星空。
 // WebGL2 只画平面的圈和字，没有模型，没有光照；山中时画布停着。
 // 要用时才下载。依赖：qj/pan-sky.js（星表）、qj/pan-rings.js（各圈的字）、fabao/tongshu.js（节气与干支）。
@@ -647,8 +647,14 @@ void main(){float a=texture(uX,uv,-.6).r;float s=pow(abs(cos(an2-uL)),14.)+pow(a
       calm = false;
       op = true;
       t0 = null;
+      set = null;
+      last = bad = 0;
+      nextSet = 1e9;
+      clearTimeout(ct);
       size();
+      ph.style.transition = '';
       ph.style.opacity = 0;
+      root.classList.remove('qj-pan-on');
       root.classList.add('qj-kai');
       run();
     }
@@ -960,9 +966,17 @@ void main(){float a=texture(uX,uv,-.6).r;float s=pow(abs(cos(an2-uL)),14.)+pow(a
     const skip = () => {
       if (op) shan();
     };
-    for (const n of ['wheel', 'touchmove', 'keydown']) addEventListener(n, skip, { passive: true });
+    // 要真的滚开了才算跳过：触控板的余势、随手按下的 ⌘ 都不算
+    addEventListener('scroll', () => scrollY > 60 && skip(), { passive: true });
+    addEventListener('keydown', e => e.key === 'Escape' && skip());
     $('.qj-pan-skip').onclick = skip;
     $('.qj-pan-fix').onclick = () => ding();
+    $('.qj-pan-re').onclick = () => {
+      tip.style.opacity = 0;
+      hot = -1;
+      scrollTo({ top: 0, behavior: 'instant' });
+      kai();
+    };
     $('.qj-pan-out').onclick = () => {
       shan();
       const b = hero.querySelector('.qj-pan-in');
@@ -1027,7 +1041,7 @@ void main(){float a=texture(uX,uv,-.6).r;float s=pow(abs(cos(an2-uL)),14.)+pow(a
     ui.innerHTML = `<div class="qj-pan-s"><p class="qj-pan-t" aria-hidden="true">潜蛟阁</p>
 <p class="qj-pan-v">只手<button type="button" data-star="斗宿">攀南斗</button>，翻身<button type="button" data-star="北极">倚北辰</button>。<br>举头天外望，无我这般人。</p>
 <p class="qj-pan-gz"></p><p class="qj-pan-inf"></p>
-<div class="qj-pan-b"><button type="button" class="qj-pan-fix" title="诸圈停到此刻的位置">定盘</button><button type="button" class="qj-pan-out">回山中</button></div></div>
+<div class="qj-pan-b"><button type="button" class="qj-pan-fix" title="诸圈停到此刻的位置">定盘</button><button type="button" class="qj-pan-re">重看开场</button><button type="button" class="qj-pan-out">回山中</button></div></div>
 <button type="button" class="qj-pan-skip">跳过</button><div class="qj-pan-tip"></div>`;
     hero.querySelector('.qj-hero-img').after(cv);
     hero.append(ui);
@@ -1053,6 +1067,7 @@ void main(){float a=texture(uX,uv,-.6).r;float s=pow(abs(cos(an2-uL)),14.)+pow(a
   // how：'kai' 开场，'pan' 开盘。没有 WebGL2 就照常显示大图
   window.QJPan = how =>
     ready.then(() => {
+      if (how === 'kai' && scrollY > 60) root.classList.remove('qj-kai'); // 刷新时停在页面中段的，不打扰
       if (how === 'kai' && !root.classList.contains('qj-kai')) return null;
       inst = inst || build();
       if (inst) inst[how]();
