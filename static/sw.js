@@ -8,7 +8,7 @@
 // =========================================================
 'use strict';
 /* gen-sw:begin */
-const V = 'fb-90c7d949338b';
+const V = 'fb-dd808b63f8cc';
 const PRE = [
   '/bazi/',
   '/changsheng/',
@@ -42,7 +42,7 @@ const PRE = [
   '/android-chrome-512x512.png',
   '/apple-touch-icon.png',
   '/bazi/bazi.js?v=4',
-  '/bazi/cong.js?v=1',
+  '/bazi/cong.js?v=2',
   '/bazi/dupan.json',
   '/bazi/michuan.js?v=3',
   '/bazi/qiongtong.js?v=1',
