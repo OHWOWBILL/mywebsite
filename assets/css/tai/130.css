@@ -1,0 +1,76 @@
+/* 130 斧与剪、两座库、一匹马。状态只在 .jing 上换 class，靠过渡走 */
+.gt-130 .gt-stage { padding: 0; background: none; }
+.gt-130 .zz { background: var(--ge-bg-2); border-radius: var(--r); padding: .5rem .8rem; }
+.gt-130 svg[hidden] { display: none; }
+.gt-130 .gt-tabs { margin-bottom: .4rem; }
+.gt-130 .gt-jie { margin-top: .5rem; min-height: 5.2rem; }
+.gt-130 .jg path, .gt-130 .jg g, .gt-130 .jg circle, .gt-130 .jg rect { transition: transform .45s, opacity .35s, fill .35s, stroke .35s; }
+.gt-130 .jing[data-i] { cursor: pointer; }
+.gt-130 .di { fill: var(--ge-bg-2); stroke: transparent; }
+.gt-130 .jing:focus-visible .di, .gt-130 .fang .jing .di { stroke: var(--ge-zi); stroke-dasharray: 3 5; }
+.gt-130 .tu { stroke: #5A4F6C; stroke-width: 1.5; fill: none; }
+.gt svg .ming { text-anchor: start; font-size: 16px; fill: var(--ge-fg-2); }
+.gt svg .zi { text-anchor: end; font-size: 28px; font-weight: 700; fill: var(--ge-fg-2); }
+.gt svg .zi.hao { fill: var(--sheng); } .gt svg .zi.huai { fill: var(--ke); }
+.gt-130 svg .zhu { font-size: 16px; fill: var(--ge-fg-2); }
+/* 树 */
+.gt-130 .gan { fill: none; stroke: #94776F; stroke-width: 3; stroke-linecap: round; }
+.gt-130 .ye { fill: #2C4036; stroke: var(--sheng); stroke-width: 2; }
+.gt-130 .ya { fill: none; stroke: #8A9160; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 90; stroke-dashoffset: 90; transition: stroke-dashoffset .7s !important; }
+.gt-130 .on .ya { stroke-dashoffset: 0; }
+.gt-130 [data-i="1"].on .ye { fill: #33351F; stroke: #8A9160; }
+.gt-130 .kou { fill: none; stroke: var(--ke); stroke-width: 2.4; }
+.gt-130 [data-i="0"] .shu { transform: rotate(5deg); }
+.gt-130 [data-i="0"] .ye { fill: #33292E; stroke: #A98A6A; }
+.gt-130 [data-i="0"].on .shu { transform: none; }
+.gt-130 [data-i="0"].on .ye { fill: #2C4036; stroke: var(--sheng); }
+.gt-130 [data-i="0"].on .kou { stroke: #94776F; }
+.gt-130 .fu-b { stroke: #94776F; stroke-width: 5; stroke-linecap: round; fill: none; }
+.gt-130 .fu-t { fill: #4A4458; stroke: #DCD8E6; stroke-width: 2; }
+.gt-130 .fu .dong { transform: translate(6px, 24px) rotate(64deg) scaleX(-1); }
+.gt-130 .on .fu .dong { transform: translate(-20px, 4px) rotate(0deg) scaleX(-1); }
+.gt-130 .ji-r { fill: none; stroke: #DCD8E6; stroke-width: 2.4; stroke-linecap: round; }
+.gt-130 .ji-d { fill: #DCD8E6; }
+.gt-130 .jian .dong { transform: translate(-2px, -6px) rotate(40deg); }
+.gt-130 .on .jian .dong { transform: translate(-6px, 32px) rotate(0deg); }
+.gt-130 .rope { fill: none; stroke: #C9A578; stroke-width: 3; stroke-linecap: round; }
+.gt-130 .kun { opacity: 0; }
+.gt-130 .on .kun { opacity: 1; }
+/* 库 */
+.gt-130 .wu { fill: #2D253C; stroke: var(--ge-fg-2); stroke-width: 2; stroke-linejoin: round; }
+.gt-130 .nei { fill: #14111D; }
+.gt-130 .bao circle { fill: #3B3040; stroke: #C9A578; stroke-width: 1.8; } .gt-130 .bao path { fill: none; stroke: #C9A578; }
+.gt-130 .men path { fill: #4B3A3C; stroke: #B08F77; stroke-width: 1.8; }
+.gt-130 .men.z { transform-origin: -30px 0; } .gt-130 .men.y { transform-origin: 30px 0; }
+.gt-130 .kai .men { transform: scaleX(-.42); }
+.gt-130 .po .men.z { transform: translate(-12px, 0) rotate(-62deg) scaleX(.6); } .gt-130 .po .men.y { transform: translate(12px, 0) rotate(62deg) scaleX(.6); }
+.gt-130 .po .bao { opacity: .15; }
+.gt-130 .po .wu { stroke: var(--ke); }
+.gt-130 .suo path { fill: none; stroke: #DCD8E6; stroke-width: 3; } .gt-130 .suo rect { fill: #4A4458; stroke: #DCD8E6; stroke-width: 2; }
+.gt-130 .kai .suo { opacity: 0; transform: translateY(20px); }
+.gt-130 .sui { stroke: var(--ke); stroke-width: 2.4; opacity: 0; } .gt-130 .po .sui { opacity: 1; }
+.gt-130 .yao { fill: none; stroke: #DCD8E6; stroke-width: 3; stroke-linecap: round; }
+/* 马 */
+.gt-130 .ma, .gt-130 .ma2 { fill: #4B3A3C; stroke: #C9A578; stroke-width: 2; stroke-linejoin: round; }
+.gt-130 .ma2 { fill: #3A2D31; } .gt-130 .zong { fill: #C9A578; stroke: none; } .gt-130 .yan { fill: var(--ge-fg); }
+.gt-130 .ren circle, .gt-130 .ren path { fill: #2D253C; stroke: var(--sheng); stroke-width: 2; stroke-linejoin: round; }
+.gt-130 .zhuang path { stroke: #94776F; stroke-width: 6; stroke-linecap: round; fill: none; }
+.gt-130 .xian { fill: none; stroke: #DCD8E6; stroke-width: 2; } .gt-130 .xian.c, .gt-130 .xian.b, .gt-130 .xiong, .gt-130 .chen { opacity: 0; }
+.gt-130 .chen { stroke: var(--off); stroke-width: 2; }
+.gt-130 .ma-jing.bi :is(.xiong, .xian.c) { opacity: 1; } .gt-130 .ma-jing.bi .xian.a { opacity: 0; }
+.gt-130 .ma-z { transform-origin: 0 0; }
+.gt-130 .ma-jing.bi .ma-z { transform: scaleX(-1) translateX(-14px); }
+.gt-130 .ma-jing.chong .ma-z { transform: scaleX(-1) translateX(-50px) rotate(12deg); }
+.gt-130 .ma-jing.chong .xian.a { opacity: 0; } .gt-130 .ma-jing.chong :is(.xian.b, .chen) { opacity: 1; }
+.gt-130 .zhuang { transform-box: fill-box; }
+.gt-130 .ma-jing.chong .zhuang path { transform: rotate(-38deg); stroke: var(--ke); }
+/* 手边的东西 */
+.gt-130 .tool { cursor: grab; } .gt-130 .tool .tuo, .gt-130 .tool .tuo g { transition: none; }
+.gt-130 .hit { fill: transparent; } .gt-130 .tool:hover .kuai, .gt-130 .tool:focus-visible .kuai { stroke: var(--ge-zi); }
+.gt-130 .tool:focus-visible .nm { fill: var(--ge-zi); }
+.gt svg .tool .nm { font-size: 16px; }
+.gt-130 .kuai { fill: var(--ge-bg-2); stroke: transparent; }
+.gt-130 svg .tool .tuo text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-130 .yong .tuo { opacity: .35; }
+.gt-130 .hint .dou { animation: y130 1.2s ease-in-out .6s 2; }
+@keyframes y130 { 50% { transform: translateY(-12px); } }

@@ -1,0 +1,38 @@
+/* 100 山路六处 */
+.gt-100 .gt-stage { padding: 0; }
+.gt-100 .gt-tabs, .gt-100 .gt-wen { margin-bottom: .4rem; }
+.gt-100 .gt-jie { margin-top: .6rem; min-height: 4.1rem; }
+.gt-100 .gt-jie .bu { font-size: .875rem; color: var(--ge-muted); }
+.gt-100 .gt-yuan { margin-top: 0; min-height: 3.4rem; }
+.gt-100 .di { fill: #17121F; }
+.gt-100 .shan { fill: #31294A; }
+.gt-100 .ji { fill: none; stroke: #8A7FB0; stroke-width: 2; }
+.gt-100 .hit { fill: transparent; }
+.gt-100 .deng path { fill: none; stroke: #968FA6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: fill .3s, stroke .3s; }
+.gt-100 .deng .yun { fill: transparent; transition: fill .3s; }
+.gt-100 .d1 .long { fill: #F3B49F; stroke: #E07A62; } .gt-100 .d1 .yun { fill: rgba(243, 180, 159, .22); }
+.gt-100 .d0 .long { fill: #7A5148; stroke: #B08E78; }
+.gt-100 .dm .long { fill: #17121F; }
+.gt-100 .dw .long { stroke-dasharray: 2 4; }
+.gt-100 .zuo { cursor: pointer; }
+.gt svg .zuo text { font-size: 16px; fill: var(--ge-fg-2); }
+.gt svg .zuo.on text { fill: var(--ge-fg); font-weight: 700; }
+.gt-100 .cang circle { fill: #17121F; stroke: #4A4160; stroke-width: 1.4; }
+.gt svg .cang text { font-size: 14px; fill: var(--off); }
+.gt-100 .cang .shi circle { stroke: var(--c); stroke-width: 2; }
+.gt svg .cang .shi text { fill: var(--c); font-weight: 700; }
+.gt-100 .cang { animation: wx-in .3s; pointer-events: none; }
+@keyframes wx-in { from { opacity: 0; } }
+.gt-100 .wx-金 { --yi: #5A566A; } .gt-100 .wx-木 { --yi: #35503F; } .gt-100 .wx-水 { --yi: #33496C; } .gt-100 .wx-火 { --yi: #6B382F; } .gt-100 .wx-土 { --yi: #5C4A35; }
+.gt-100 .ren { cursor: grab; } .gt-100 .ren.na { cursor: grabbing; }
+.gt-100 .ren path, .gt-100 .ren .lian { fill: var(--yi); stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
+.gt-100 .ren .lian { fill: #2B2440; }
+.gt svg .ren text { font-size: 16px; font-weight: 700; fill: var(--ge-fg); }
+.gt-100 .hint .ren .dou { animation: wx-dou 1.6s ease-in-out .9s 3; }
+@keyframes wx-dou { 45% { transform: translateX(-16px); } }
+.gt-100 .xuan { cursor: pointer; }
+.gt svg .xuan text { font-size: 16px; fill: var(--ge-muted); transition: fill .2s; }
+.gt svg .xuan:hover text { fill: var(--ge-fg); }
+.gt svg .xuan.on text { fill: var(--c, var(--ge-fg)); font-weight: 700; }
+.gt-100 .xuan path { stroke: transparent; stroke-width: 1.5; } .gt-100 .xuan.on path { stroke: var(--ge-zi); }
+.gt-100 :is(.xuan, .zuo):focus-visible text { text-decoration: underline; }

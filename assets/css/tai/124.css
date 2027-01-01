@@ -1,0 +1,50 @@
+/* 124 杂气财官格 · 一座库 */
+.gt-124 .gt-stage { padding: .4rem; }
+.gt-124 .gt-stage svg { border-radius: var(--r-sm); }
+.gt-124 .kk-hit { fill: transparent; stroke: none; }
+.gt-124 .kk-di { stroke: var(--ge-rule); stroke-width: 2; }
+.gt-124 .kk-pan { fill: var(--ge-bg); }
+.gt-124 .kk-qiang { fill: #332A40; stroke: var(--ge-fg-2); stroke-width: 1.8; }
+.gt-124 .kk-nei { fill: #120F18; }
+.gt-124 .kk-ding { fill: #3F3550; stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linejoin: round; }
+.gt-124 .xi { fill: none; stroke: var(--ge-muted); stroke-width: 1; opacity: .6; }
+.gt-124 .men { transform-box: fill-box; transition: transform .45s; }
+.gt-124 .men.zuo { transform-origin: 0 50%; }
+.gt-124 .men.you { transform-origin: 100% 50%; }
+.gt-124 .men > path:first-child { fill: #6B5048; stroke: #B79A86; stroke-width: 1.8; }
+.gt-124 .kai .men { transform: scaleX(.1); }
+.gt-124 .suo rect { fill: var(--ge-fg-2); stroke: var(--ge-bg); }
+.gt-124 .suo .huan { fill: none; stroke: var(--ge-fg-2); stroke-width: 4; }
+.gt-124 .suo circle { fill: var(--ge-bg); }
+.gt-124 .suo .k { stroke: var(--ge-bg); stroke-width: 2.4; }
+.gt-124 .suo { transition: opacity .2s, transform .35s; }
+.gt-124 .kai .suo { opacity: 0; transform: translateY(26px); }
+.gt-124 .lian { fill: none; stroke: var(--ge-fg-2); stroke-width: 5; stroke-dasharray: 9 4; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
+.gt-124 .he .lian { opacity: 1; }
+.gt-124 .bian .b { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.5; }
+.gt svg .bian text { font-size: 28px; font-weight: 700; fill: var(--c); }
+.gt-124 .huanku .bian { cursor: pointer; }
+.gt-124 .huanku .bian .b { stroke: var(--ge-zi); stroke-width: 2; }
+.gt-124 .kk-tu { fill: color-mix(in srgb, var(--c) 30%, var(--ge-bg)); stroke: var(--c); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.gt-124 .kk-tu .k { fill: var(--ge-bg); }
+.gt svg .kk-bao text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt svg .kk-bao .n { fill: var(--ge-fg); }
+.gt-124 .b { transition: transform .45s; }
+.gt-124 svg:not(.kai) .kk-bao .b { transform: translateY(14px); }
+.gt-124 .gan { stroke: var(--ge-fg-2); stroke-width: 3; }
+.gt-124 .mian { fill: color-mix(in srgb, var(--c) 26%, var(--ge-bg)); stroke: var(--c); stroke-width: 1.8; stroke-linejoin: round; }
+.gt svg .z { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt svg .z2 { font-size: 20px; font-weight: 700; }
+.gt-124 .q { fill: var(--ge-bg-2); stroke: var(--c); stroke-width: 1.5; }
+.gt-124 .jian { fill: none; stroke: var(--ke); stroke-width: 3.5; stroke-linecap: round; }
+.gt-124 .jian.he { stroke: var(--ge-fg-2); }
+.gt-124 .jian.wu { stroke: var(--off); stroke-dasharray: 3 6; }
+.gt svg .gx { font-size: 16px; fill: var(--ge-fg-2); }
+.gt-124 .kk-tok { cursor: grab; }
+.gt svg .kk-tok text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-124 .kk-tok.yong .d { opacity: .3; }
+.gt-124 .kk-tok.xuan .q { fill: #57496F; stroke: var(--ge-fg); }
+.gt-124 .hint .kk-tok:first-child .d { animation: kk-dong 1.5s ease-in-out .8s 2; }
+.gt-124 .hint.huanku .kk-tok:first-child .d { animation: none; }
+.gt-124 .hint.huanku .kk-tok:nth-child(2) .d { animation: kk-dong 1.5s ease-in-out .8s 2; }
+@keyframes kk-dong { 45% { transform: translateY(-16px); } }

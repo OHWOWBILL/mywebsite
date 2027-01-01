@@ -1,0 +1,23 @@
+/* 134 五样一圈；一架秤 */
+.gt-134 .gt-stage { padding: .5rem 0; }
+.gt-134 .hit { fill: transparent; }
+.gt-134 [data-v] { cursor: pointer; }
+.gt-134 .dixian path { stroke: #4A4358; stroke-width: 1.2; fill: none; }
+.gt-134 .wu .q { fill: var(--ge-bg); stroke: #6F6781; stroke-width: 1.5; transition: stroke .3s, fill .3s; } .gt-134 svg .wu text { font-size: 16px; fill: var(--ge-fg-2); font-weight: 700; }
+.gt-134 .wu:hover .q { stroke: #9C93AE; }
+.gt-134 .yong .q { stroke: var(--ge-fg); stroke-width: 2.4; } .gt-134 svg .yong text { fill: var(--ge-fg); }
+.gt-134 .ji1 .q { stroke: var(--ke); stroke-width: 2; } .gt-134 svg .ji1 text { fill: var(--ke); }
+.gt-134 .jiu1 .q { stroke: var(--sheng); stroke-width: 2.4; } .gt-134 svg .jiu1 text { fill: var(--sheng); }
+.gt-134 [data-s$="+"] .ji1 .q { stroke-dasharray: 4 4; } .gt-134 [data-s$="+"] .yong .q { stroke: var(--sheng); }
+.gt-134 .quan5.hint .ji1 .q { animation: y-shan 1.6s ease-in-out .8s 3; }
+@keyframes y-shan { 50% { stroke-width: 6; } }
+.gt-134 .zuo1, .gt-134 .gan1 { fill: none; stroke: #9C93AE; stroke-width: 3; stroke-linecap: round; } .gt-134 .xin1 { fill: #DCD8E6; }
+.gt-134 .liang { transform-origin: 180px 62px; transition: transform .5s; } .gt-134 :is(.pz, .py) { transition: transform .5s; }
+.gt-134 .sheng2 { fill: none; stroke: #6F6781; stroke-width: 1.2; } .gt-134 .die1 { fill: #3A3249; stroke: #9C93AE; stroke-width: 1.6; }
+.gt-134 .fa { transition: opacity .3s; } .gt-134 .fa rect { fill: var(--ge-bg); stroke-width: 1.6; } .gt-134 svg .fa text { font-size: 15px; font-weight: 700; }
+.gt-134 .fa.wu1 { opacity: 0; }
+.gt-134 .sha1 rect { stroke: var(--ke); } .gt-134 svg .sha1 text { fill: var(--ke); } .gt-134 .cai1 rect { stroke: #C9A578; } .gt-134 svg .cai1 text { fill: #C9A578; } .gt-134 .shi1 rect { stroke: var(--sheng); } .gt-134 svg .shi1 text { fill: var(--sheng); }
+.gt-134 [data-p="ping"] .gan1 { stroke: var(--sheng); } .gt-134 :is([data-p="zuo"], [data-p="you"]) .gan1 { stroke: var(--ke); }
+.gt-134 .kuai { fill: var(--ge-bg); stroke: transparent; stroke-width: 1.4; } .gt-134 .jia:hover .kuai { stroke: #6F6781; } .gt-134 svg .jia text { font-size: 16px; font-weight: 700; fill: var(--ge-fg-2); }
+.gt-134 .cheng.hint [data-v="食"] .kuai { animation: y-liang 1.6s ease-in-out .7s 3; }
+@keyframes y-liang { 50% { stroke: var(--sheng); } }

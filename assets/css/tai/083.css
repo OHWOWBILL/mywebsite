@@ -1,0 +1,37 @@
+/* 083 全家福 */
+.gt-083 .gt-stage { padding: 0; }
+.gt-083 .gt-tabs, .gt-083 .gt-wen { margin-bottom: .4rem; }
+.gt-083 .gt-jie { margin-top: .6rem; min-height: 4.1rem; }
+.gt-083 .gt-yuan { margin-top: 0; }
+.gt-083 .gt-yuan a { padding-block: .25rem; margin-top: .35rem; }
+.gt-083 .di { fill: #17121F; }
+.gt-083 .tai { fill: #2A2338; }
+.gt-083 .xian { stroke: #6A5F82; stroke-width: 1.6; fill: none; }
+.gt-083 .wx-金 { --yi: #5A566A; } .gt-083 .wx-木 { --yi: #35503F; } .gt-083 .wx-水 { --yi: #33496C; } .gt-083 .wx-火 { --yi: #6B382F; } .gt-083 .wx-土 { --yi: #5C4A35; }
+.gt-083 .ren path, .gt-083 .ren circle { stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s, fill .3s; }
+.gt-083 .ren .yi { fill: var(--yi); }
+.gt-083 .ren .lian { fill: #2B2440; }
+.gt-083 .ren .fa { fill: #17121F; }
+.gt-083 .ren .xi { fill: none; stroke-width: 1.8; }
+.gt-083 .ren .yan { fill: none; stroke-width: 3; }
+.gt-083 .ren .xu { fill: #DCD8E6; stroke-width: 1; }
+.gt svg .ren .zi { font-size: 20px; font-weight: 700; }
+.gt svg .ren .ming { font-size: 14px; fill: var(--ge-fg-2); }
+.gt svg .ren.wo .ming { fill: var(--ge-fg); font-weight: 700; }
+.gt-083 .shen { transition: transform .45s .1s, opacity .45s .1s; transform-origin: 0 0; }
+.gt-083 .shang { --c: #968FA6; --yi: #2A2338; }
+.gt-083 .shang .shen { transform: rotate(13deg) translateY(3px); opacity: .62; }
+.gt svg .shang .ming { fill: var(--ke); }
+.gt-083 .shang .zui { transform: scaleY(-1); transform-origin: 0 -59.5px; }
+.gt-083 .lai circle, .gt-083 .zk .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2; }
+.gt svg .lai text, .gt svg .zk text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-083 .ru { animation: lq-ru .35s; }
+.gt-083 .dan .ru { opacity: .5; }
+@keyframes lq-ru { from { opacity: 0; } }
+.gt-083 .hit { fill: transparent; }
+.gt-083 .zk { cursor: grab; } .gt-083 .zk.na { cursor: grabbing; }
+.gt-083 .zk:hover .q { fill: #2B2440; }
+.gt-083 .zk.on:not(.na) .dou { opacity: .35; }
+.gt-083 .zk:focus-visible .q { stroke: var(--ge-zi); }
+.gt-083 .hint .zk:nth-of-type(2) .dou { animation: lq-dou 1.5s ease-in-out .9s 3; }
+@keyframes lq-dou { 40% { transform: translateY(-12px); } }

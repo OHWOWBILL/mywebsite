@@ -1,0 +1,24 @@
+/* 126 火炉、水缸、生铁 */
+.gt-126 .gt-stage:not(.zu-stage) { padding: 0; overflow: hidden; }
+.gt-126 .gt-jie { min-height: 5rem; }
+.gt-126 .di { fill: none; stroke: #6F6781; stroke-width: 1.2; }
+.gt-126 .hit { fill: transparent; }
+.gt-126 svg .ming { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-126 .tuo { cursor: grab; transition: transform .35s; } .gt-126 .tuo.na { cursor: grabbing; transition: none; }
+.gt-126 .hint .jin .dou { animation: jc-dou 1.7s ease-in-out .7s 3; }
+@keyframes jc-dou { 30% { transform: translateX(-16px); } 65% { transform: translateX(16px); } }
+.gt-126 .zhuan { fill: #3A3249; stroke: #9C93AE; stroke-width: 1.8; } .gt-126 .kou { fill: var(--ge-bg); stroke: #6F6781; stroke-width: 1.4; }
+.gt-126 .yan { fill: none; stroke: #6F6781; stroke-width: 2; stroke-linecap: round; }
+.gt-126 .huo { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .5s, opacity .5s; }
+.gt-126 .h1 { fill: #A8503C; stroke: var(--ke); stroke-width: 1.4; transform: scale(.72); } .gt-126 .h2 { fill: #E9A58F; transform: scale(.72); }
+.gt-126 [data-s="huo"] .huo { transform: scale(1.05); } .gt-126 [data-s="shui"] .huo { transform: scale(.25); opacity: .35; }
+.gt-126 .shui { fill: #4A6FA6; fill-opacity: .55; } .gt-126 .bo { fill: none; stroke: #7FA3D6; stroke-width: 1.8; } .gt-126 .kou2 { fill: none; stroke: #9C93AE; stroke-width: 2; stroke-linecap: round; }
+.gt-126 .tie-b { fill: #5D5869; stroke: #DCD8E6; stroke-width: 1.8; stroke-linejoin: round; } .gt-126 .tie-l { fill: #4A4556; stroke: #DCD8E6; stroke-width: 1.4; stroke-linejoin: round; }
+.gt-126 svg .jin text { font-size: 16px; font-weight: 700; }
+.gt-126 :is(.tie, .jian, .lie2) { transition: opacity .4s, transform .5s; }
+.gt-126 .jian { opacity: 0; transform: translateY(14px) scale(.7); }
+.gt-126 .jian-b { fill: #C9C4D6; stroke: #EDEBF2; stroke-width: 1.4; } .gt-126 .jian-l { fill: none; stroke: #6F6781; } .gt-126 .jian-h { fill: none; stroke: #C9A578; stroke-width: 4; stroke-linecap: round; }
+.gt-126 [data-s="huo"] .jin:not(.na) .tie { opacity: 0; } .gt-126 [data-s="huo"] .jin:not(.na) .jian { opacity: 1; transform: none; }
+.gt-126 .lie { fill: none; stroke: var(--ke); stroke-width: 2.6; stroke-linejoin: round; } .gt-126 .lie2 { opacity: 0; }
+.gt-126 [data-s="shui"] .lie2 { opacity: 1; } .gt-126 [data-s="shui"] .tie-b { stroke: var(--ke); }
+.gt-126 [tabindex]:focus-visible .dou { opacity: .8; }

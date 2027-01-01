@@ -1,0 +1,25 @@
+/* 132 十二盏灯、四角方框、三排字 */
+.gt-132 .gt-stage { padding: .6rem 0; }
+.gt-132 .hit { fill: transparent; }
+.gt-132 svg .ming { font-size: 12px; fill: var(--ge-muted); }
+.gt-132 .deng circle { fill: var(--ge-bg); stroke: #4A4358; stroke-width: 1.4; transition: stroke .35s, fill .35s; }
+.gt-132 svg .deng text { font-size: 17px; fill: #8A8199; transition: fill .35s; }
+.gt-132 .deng.on circle { stroke: var(--c); stroke-width: 1.8; } .gt-132 svg .deng.on text { fill: var(--c); font-weight: 700; }
+.gt-132 .liu6 .deng.on:not(.zhen) circle { stroke-dasharray: 3 3; }
+.gt-132 .lian path { fill: none; stroke: var(--sheng); stroke-width: 1.6; opacity: .75; }
+.gt-132 .quan .deng circle { fill: #2C3A35; }
+.gt-132 [data-v] { cursor: pointer; }
+.gt-132 .kuai { fill: var(--ge-bg); stroke: transparent; stroke-width: 1.4; } .gt-132 svg .zi text:not(.ming) { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-132 .zi:hover .kuai { stroke: #6F6781; } .gt-132 .zi.yong { opacity: .38; }
+.gt-132 .hint .zi[data-v="子"] .kuai { animation: d-liang 1.6s ease-in-out .7s 3; }
+@keyframes d-liang { 50% { stroke: var(--c); } }
+.gt-132 .si4 { cursor: grab; } .gt-132 .pan { fill: transparent; }
+.gt-132 .kuang { transform-origin: 180px 120px; transition: transform .35s; } .gt-132 .kuang path { fill: rgba(141, 191, 151, .07); stroke: var(--sheng); stroke-width: 2; stroke-linejoin: round; }
+.gt-132 .tq { fill: var(--ge-bg); stroke: #6F6781; stroke-width: 1.4; stroke-dasharray: 3 4; transition: stroke .3s; } .gt-132 svg .tai1 text { font-size: 18px; font-weight: 700; fill: var(--off); }
+.gt-132 .you .tq { stroke: var(--sheng); stroke-dasharray: none; stroke-width: 2.2; fill: #2C3A35; } .gt-132 svg.you .tai1 text { fill: var(--sheng); }
+.gt-132 .hint .kuang path { transform-origin: 180px 120px; animation: d-zhuan 1.8s ease-in-out .7s 2; }
+@keyframes d-zhuan { 50% { transform: rotate(12deg); } }
+.gt-132 .di1 { fill: var(--ge-bg); stroke: transparent; stroke-width: 1.4; } .gt-132 .pai:hover .di1 { stroke: #6F6781; } .gt-132 .pai.on .di1 { stroke: var(--ge-zi); }
+.gt-132 .gz circle { fill: var(--ge-bg); stroke: transparent; stroke-width: 2; } .gt-132 svg .gz text { font-size: 20px; font-weight: 700; fill: var(--c); } .gt-132 .hit1 circle { stroke: var(--sheng); }
+.gt-132 .chuan1 { stroke: var(--sheng); stroke-width: 1.6; }
+.gt-132 svg .ju1 text { font-size: 14px; fill: var(--ge-muted); } .gt-132 svg .ju1.on text { fill: var(--ge-fg); font-weight: 700; }

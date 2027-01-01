@@ -1,0 +1,49 @@
+/* 131 半块符、六十甲子、脚下一间屋 */
+.gt-131 .gt-stage { padding: 0; background: none; }
+.gt-131 .zz { background: var(--ge-bg-2); border-radius: var(--r); padding: .5rem .8rem; }
+.gt-131 svg[hidden] { display: none; }
+.gt-131 .gt-tabs { margin-bottom: .4rem; }
+.gt-131 .gt-jie { margin-top: .6rem; min-height: 5.2rem; }
+.gt-131 .di { fill: var(--ge-bg-2); }
+.gt-131 .fu { fill: #3B3040; stroke: #C9A578; stroke-width: 2; stroke-linejoin: round; transition: stroke .4s, fill .4s; }
+.gt-131 .quan .fu { stroke: var(--sheng); fill: #2C3A38; }
+.gt-131 svg .da { font-size: 28px; font-weight: 700; fill: var(--c); }
+.gt-131 .ying { fill: none; stroke: var(--off); stroke-dasharray: 3 5; transition: opacity .2s; transform: translateX(30px); }
+.gt-131 .you { transition: transform .45s cubic-bezier(.3, .8, .4, 1); }
+.gt-131 .you.yuan { transition: none; transform: translate(70px, 0); }
+.gt-131 .you.quan { transform: none; }
+.gt-131 .you.shang { transform: translate(8px, -4px) rotate(-10deg); transform-origin: 0 -46px; }
+.gt-131 .you.xia { transform: translate(8px, 4px) rotate(10deg); transform-origin: 0 46px; }
+.gt-131 .you.ding { transform: translate(40px, 0); }
+.gt-131 .you.ding .fu { stroke: var(--ke); }
+.gt-131 .you.yuan { transform-origin: 0 0; }
+.gt-131 .hit { fill: transparent; }
+.gt-131 .kuai { fill: var(--ge-bg); stroke: transparent; }
+.gt-131 .tool { cursor: grab; } .gt-131 .ri { cursor: pointer; }
+.gt-131 svg .tool text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-131 :is(.tool, .ri):is(:hover, :focus-visible) .kuai { stroke: var(--ge-zi); }
+.gt-131 .yong .tuo { opacity: .35; }
+.gt-131 .fang .ying { stroke: var(--ge-zi); }
+.gt-131 .hint .tool .tuo { animation: y131 1.2s ease-in-out .6s 2; }
+@keyframes y131 { 50% { transform: translateY(-9px); } }
+/* 六十甲子 */
+.gt-131 .hang { fill: #1D1828; transition: fill .3s; } .gt-131 .hang.tong { fill: #2C3A38; }
+.gt-131 .ge circle { fill: none; stroke: transparent; } .gt-131 .jg { cursor: default; }
+.gt-131 svg .ge text { font-size: 12px; fill: var(--off); }
+.gt-131 svg .ge.zou text { fill: var(--sheng); }
+.gt-131 .ge:is(.zhu1, .ban) circle { fill: var(--ge-bg); stroke: var(--ge-zi); stroke-width: 2; }
+.gt-131 .ge.ban circle { stroke: var(--ge-fg-2); stroke-width: 1.5; }
+.gt-131 .ge.tong circle { stroke: var(--sheng); }
+.gt-131 svg .ge:is(.zhu1, .ban) text { fill: var(--ge-fg); font-weight: 700; }
+.gt-131 .ge.zhu1 { cursor: grab; }
+.gt-131 .lian { stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-dasharray: 4 5; fill: none; } .gt-131 .lian.tong { stroke: var(--sheng); stroke-width: 2.4; stroke-dasharray: none; }
+.gt-131 .hint .ge.zhu1 circle { animation: z131 1.2s ease-in-out .5s 2; } @keyframes z131 { 50% { r: 20px; } }
+/* 脚下一间屋 */
+.gt-131 .tu { stroke: #5A4F6C; stroke-width: 1.5; fill: none; } .gt-131 .dong { fill: var(--ge-bg); stroke: #5A4F6C; stroke-width: 1.5; }
+.gt-131 .sh { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.8; }
+.gt-131 svg .zhi { font-size: 28px; font-weight: 700; fill: var(--ge-fg-2); }
+.gt-131 .ss circle { fill: var(--ge-bg-2); stroke: var(--c); stroke-width: 1.4; opacity: .7; }
+.gt-131 svg .ss text { font-size: 16px; font-weight: 700; fill: var(--c); } .gt-131 svg .ss .ming { font-size: 12px; font-weight: 400; fill: var(--off); }
+.gt-131 .ss.lm circle { stroke: var(--sheng); stroke-width: 2.6; opacity: 1; } .gt-131 svg .ss.lm .ming { fill: var(--sheng); font-weight: 700; }
+.gt-131 svg .ri text { font-size: 16px; fill: var(--ge-fg); } .gt-131 svg .ri.kan text { fill: var(--off); }
+.gt-131 svg .ri.you1 text { fill: var(--sheng); font-weight: 700; } .gt-131 .ri.on .kuai { stroke: var(--ge-zi); stroke-width: 1.6; }

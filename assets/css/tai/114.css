@@ -1,0 +1,33 @@
+/* 114 一把椅子、一根绳、一枝桃花 */
+.gt-114 .gt-tabs, .gt-114 .gt-wen { margin-bottom: .4rem; }
+.gt-114 .gt-stage { padding: 0; overflow: hidden; }
+.gt-114 .gt-jie { margin-top: .7rem; min-height: 5rem; } .gt-114 .gt-yuan { margin-top: 0; }
+.gt-114 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-114 .hit { fill: transparent; stroke: none; }
+.gt-114 .di { fill: none; stroke: var(--off); stroke-width: 1.4; }
+.gt-114 .wx { fill: none; stroke: #A79BC4; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-114 .mu { fill: #4E3D33; stroke: #B08E78; stroke-width: 1.8; stroke-linejoin: round; }
+.gt-114 svg .ming { font-size: 16px; fill: var(--ge-fg-2); } .gt-114 svg .zi { font-size: 20px; font-weight: 700; }
+.gt-114 .tuo { cursor: grab; transition: transform .35s; } .gt-114 .tuo.na { cursor: grabbing; transition: none; }
+.gt-114 .ka { fill: #2B2438; stroke: #A79BC4; stroke-width: 1.8; } .gt-114 .tuo:hover .ka, .gt-114 .tuo:focus-visible .ka { stroke: var(--ge-zi); }
+.gt-114 .xuan { cursor: pointer; } .gt-114 svg .xuan text { font-size: 16px; fill: var(--off); } .gt-114 svg .xuan:hover text, .gt-114 svg .xuan:focus-visible text { fill: var(--ge-zi); }
+.gt-114 svg .xuan.on text { fill: var(--ge-fg); font-weight: 700; text-decoration: underline; text-underline-offset: 7px; text-decoration-color: var(--ge-zi); }
+.gt-114 .hint .dou { animation: d-114 1.6s ease-in-out .8s 3; }
+@keyframes d-114 { 45% { transform: translate(var(--dx, 0), var(--dy, -10px)); } }
+.gt-114 .pao { fill: #3F3758; stroke: #A79BC4; stroke-width: 1.8; stroke-linejoin: round; } .gt-114 .jin { fill: none; stroke: #A79BC4; stroke-width: 1.2; opacity: .6; }
+.gt-114 .tou { fill: #E4D3CB; } .gt-114 .fa { fill: #6A5C86; } .gt-114 .mian { fill: none; stroke: #3A2F45; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-114 .faj { fill: #6A5C86; stroke: #D98B7C; stroke-width: 1; } .gt-114 .mei { fill: none; stroke: #3A2F45; stroke-width: 2; } .gt-114 .sharen .pao { fill: #5C3039; stroke: #E09A8A; } .gt-114 .sharen .fa { opacity: 0; }
+.gt-114 .gan1 { stroke: #C9A578; stroke-width: 3.5; stroke-linecap: round; } .gt-114 .ren1 { fill: #C9CEDC; } .gt-114 .xiu { fill: none; stroke: #7E6FA4; stroke-width: 9; stroke-linecap: round; }
+.gt-114 .lai { opacity: 0; transform: translateX(26px); transition: opacity .3s, transform .4s; pointer-events: none; } .gt-114 .lai.on { opacity: 1; transform: none; }
+.gt-114 .pai.on .ka { stroke: var(--ge-fg); fill: #4A3D6B; }
+.gt-114 .hx { fill: none; stroke: var(--ke); stroke-width: 2.6; stroke-linecap: round; transition: opacity .3s; } .gt-114 .h2 { opacity: 0; } .gt-114 .ji2 .h2 { opacity: 1; } .gt-114 .ji2 .hx { stroke-dasharray: 5 6; }
+.gt-114 .yi { transition: transform .4s; transform-origin: 150px 192px; } .gt-114 .luan .yi { transform: rotate(-11deg); } .gt-114 .ta { transition: transform .4s; } .gt-114 .luan .ta { transform: rotate(-4deg); }
+.gt-114 .suo { fill: none; stroke: #DEC9A8; stroke-width: 4; stroke-linecap: round; transition: opacity .3s; } .gt-114 .kong .suo { opacity: 0; } .gt-114 .ji2 .sg { opacity: .9; } .gt-114 .fu .sharen { opacity: .75; }
+.gt-114 .fu .gan1, .gt-114 .fu .ren1 { opacity: 0; } .gt-114 .ji2 .lai[data-k="f"] .sg { transform: translateX(-4px); }
+.gt-114 .sheng { cursor: ew-resize; } .gt-114 .quan { fill: none; stroke: #DEC9A8; stroke-width: 6; stroke-linecap: round; } .gt-114 .sheng:focus-visible .quan { stroke: var(--ge-fg); } .gt-114 svg .hez { transition: opacity .2s; paint-order: stroke; stroke: #241D2F; stroke-width: 5px; } .gt-114 .kun ~ .sheng .hez { opacity: 0; }
+.gt-114 .qj { transition: transform .4s, opacity .4s; transform-origin: 30px 0; } .gt-114 .kun .qj { transform: rotate(78deg); } .gt-114 .kun .sharen .pao { fill: #4A3A48; }
+.gt-114 .gz { transition: transform .4s; } .gt-114 .kun .gz { transform: translate(-16px, 10px) rotate(-16deg); } .gt-114 .kun .gz .pao { fill: #383442; stroke: var(--off); } .gt-114 .sz[data-k="煞"] .sharen { transition: transform .4s; } 
+.gt-114 .zhig { fill: none; stroke: #8C6F5E; stroke-width: 5; stroke-linecap: round; } .gt-114 .ban { fill: #E3A9B8; } .gt-114 .rui { fill: #8A3F55; }
+.gt-114 .duo { transition: transform .6s calc(var(--i) * .05s), opacity .6s calc(var(--i) * .05s); } .gt-114 .duo > g { transform-box: fill-box; }
+.gt-114 .sheng1 .ban { fill: #F0C3CF; } .gt-114 .luo .duo { transform: translate(-26px, var(--y)); opacity: 0; } .gt-114 .luo .duo:nth-of-type(6) { transform: none; opacity: 1; }
+.gt-114 .banx { opacity: 0; transition: opacity .5s .3s; } .gt-114 .luo .banx { opacity: 1; } .gt-114 .zhe .duo:nth-of-type(n+3) { opacity: 0; } .gt-114 .zhi { transition: transform .4s; transform-origin: 36px 192px; } .gt-114 .zhe .zhi { transform: rotate(5deg); } .gt-114 .sheng1 .zhi { transform: rotate(-3deg); }

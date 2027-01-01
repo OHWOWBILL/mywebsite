@@ -1,0 +1,44 @@
+/* 118 取格指诀 · 一圈四样 */
+.gt-118 .gt-stage { padding: .4rem; }
+.gt-118 .gt-stage svg { border-radius: var(--r-sm); }
+.gt-118 .qg-hit { fill: transparent; stroke: none; }
+.gt-118 .qg-huan { fill: none; stroke: var(--ge-rule); stroke-width: 2; }
+.gt-118 .qg-z { cursor: pointer; }
+.gt-118 .qg-z .d { transition: opacity .25s, transform .25s; }
+.gt-118 .qg-q { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+.gt-118 .qg-tu { fill: var(--ge-rule); stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.gt-118 .qg-tu .kong { fill: var(--ge-bg); }
+.gt svg .qg-z text { font-size: 16px; font-weight: 700; }
+.gt-118 .qg-z.tong .qg-q { stroke: var(--sheng); stroke-width: 2.4; }
+.gt-118 .qg-z.on .qg-q { fill: #57496F; stroke: var(--ge-fg); stroke-width: 2.4; }
+.gt-118 .qg-z.dao .d { transform: scale(1.06); }
+.gt-118 .qg-z.jin .qg-q { fill: var(--zi); }
+.gt-118 .qg-z.an .d { opacity: .3; }
+.gt-118 .qg-jing { cursor: grab; transition: transform .35s; }
+.gt-118 .qg-bo { fill: rgba(255, 255, 255, .06); stroke: var(--ge-zi); stroke-width: 4; }
+.gt-118 .bing { stroke: var(--ge-zi); stroke-width: 8; stroke-linecap: round; }
+.gt-118 .bu .qg-bo, .gt-118 .bu .bing { stroke: var(--off); }
+.gt-118 .na { transition: none; cursor: grabbing; }
+.gt-118 .hint .qg-jing > * { animation: qg-dong 1.6s ease-in-out .8s 2; }
+@keyframes qg-dong { 45% { transform: translate(16px, -2px); } }
+.gt svg .da { font-size: 28px; font-weight: 700; fill: var(--c); }
+.gt svg .xiao { font-size: 12px; fill: var(--ge-muted); }
+.gt-118 .qg-yue { cursor: pointer; }
+.gt-118 .qg-ri.on > circle { fill: #57496F; stroke: var(--ge-fg); }
+.gt-118 .di { fill: #2E2430; }
+.gt-118 .duan { transition: opacity .3s; }
+.gt-118 .duan .g { fill: none; stroke: #94776F; stroke-width: 5; stroke-linecap: round; }
+.gt-118 .duan .cu { stroke-width: 9; }
+.gt-118 .duan .ye { fill: var(--sheng); opacity: .75; }
+.gt-118 .duan .guo { fill: var(--ke); stroke: var(--ge-bg-2); stroke-width: 2; }
+.gt-118 .duan.shang .g { stroke: var(--ke); stroke-dasharray: 9 7; }
+.gt-118 .duan.shang .ye { fill: var(--off); opacity: .4; }
+.gt-118 .duan.shang .guo { fill: var(--off); }
+.gt svg .qg-duan { font-size: 16px; fill: var(--ge-muted); }
+.gt svg .qg-duan.shang { fill: var(--ke); font-weight: 700; }
+.gt-118 .qg-gui { stroke: var(--ge-rule); stroke-width: 2; stroke-dasharray: 2 6; }
+.gt-118 .qg-dao { cursor: grab; transition: transform .25s; }
+.gt-118 .sha { fill: #57496F; stroke: var(--ke); }
+.gt-118 .lian { stroke: var(--ke); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.gt-118 .hint .qg-dao .d { animation: qg-sx 1.6s ease-in-out .8s 2; }
+@keyframes qg-sx { 45% { transform: translateY(-14px); } }

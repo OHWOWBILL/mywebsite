@@ -1,0 +1,16 @@
+/* 103 官站在三根柱子上。.chou 抽掉的那根，.luo 人已落下 */
+.gt-103 .gt-stage { padding: .4rem 0 .2rem; overflow: hidden; } .gt-103 .hit { fill: transparent; }
+.gt-103 .di { stroke: #6B5F84; stroke-width: 1.8; }
+.gt-103 .zhu { cursor: pointer; } .gt-103 .shen { transition: transform .4s, opacity .35s; } .gt-103 .shen rect { fill: #4A3D66; stroke: #B9AECB; stroke-width: 1.5; }
+.gt-103 .zhu:hover .shen rect { fill: #5A4B7A; } .gt-103 .zhu:focus-visible .shen rect { stroke: var(--ge-zi); stroke-width: 3; }
+.gt svg .zi { font-size: 24px; font-weight: 700; }
+.gt-103 .ying2 { fill: none; stroke: var(--off); stroke-width: 1.4; stroke-dasharray: 4 5; opacity: 0; transition: opacity .3s .1s; }
+.gt-103 .chou .shen { transform: translateY(40px); opacity: 0; } .gt-103 .chou .ying2 { opacity: 1; }
+.gt-103 .tai { transition: transform .5s cubic-bezier(.5, 0, .8, .6); pointer-events: none; } .gt-103 .tai rect { fill: #6A5A8C; stroke: #D9D1E4; stroke-width: 1.6; }
+.gt-103 .tai.lie { clip-path: polygon(0 -50px, 110px -50px, 110px 300px, 0 300px, 0 -50px, 190px -50px, 360px -50px, 360px 300px, 190px 300px, 190px -50px); }
+.gt-103 .guan { transition: transform .55s cubic-bezier(.5, 0, .7, 1); pointer-events: none; }
+.gt-103 .pao { fill: #7B4B4B; stroke: #E4B8A8; stroke-width: 1.8; stroke-linejoin: round; } .gt-103 .xiu { fill: none; stroke: #E4B8A8; stroke-width: 6; stroke-linecap: round; } .gt-103 .tou { fill: #F0B79C; }
+.gt-103 .mao { transition: transform .5s .1s; transform-origin: 0 -70px; } .gt-103 .mao path { fill: #1B1526; stroke: #D9D1E4; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.gt-103 .qi { transition: opacity .3s; } .gt-103 .wu { fill: #3A304C; stroke: #D9D1E4; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; } .gt-103 .ying { fill: none; stroke: var(--ke); stroke-width: 3; }
+.gt-103 .luo .mao { transform: translate(-4px, -26px) rotate(-32deg); } .gt-103 .luo .qi { opacity: 0; } .gt-103 .luo .pao { fill: #4B4358; stroke: #A99DBD; } .gt-103 .luo .xiu { stroke: #A99DBD; }
+.gt-103 .hint .zhu:nth-of-type(3) .dou { animation: qy-dou 1.5s ease-in-out .9s 3; } @keyframes qy-dou { 30% { transform: translateX(-6px); } 65% { transform: translateX(6px); } }

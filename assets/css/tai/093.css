@@ -1,0 +1,24 @@
+/* 093 多少之间 */
+.gt-093 .gt-stage { padding: 0; }
+.gt-093 .gt-tabs, .gt-093 .gt-wen { margin-bottom: .4rem; }
+.gt-093 .gt-jie { margin-top: .6rem; min-height: 4.1rem; }
+.gt-093 .gt-yuan { margin-top: 0; }
+.gt-093 .di { fill: #17121F; }
+.gt-093 .xian { stroke: #6A5F82; stroke-width: 1.4; }
+.gt-093 .hit { fill: transparent; }
+.gt-093 .xuan { cursor: pointer; }
+.gt svg .xuan text { font-size: 16px; fill: var(--ge-muted); transition: fill .2s; }
+.gt svg .xuan:hover text { fill: var(--ge-fg); }
+.gt svg .xuan.on text { fill: var(--c); font-weight: 700; }
+.gt-093 .xuan path { stroke: transparent; stroke-width: 1.5; }
+.gt-093 .xuan.on path { stroke: var(--ge-zi); }
+.gt-093 .xuan:focus-visible text { text-decoration: underline; }
+.gt-093 .gan { cursor: grab; } .gt-093 .gan.na { cursor: grabbing; }
+.gt-093 .cao { stroke: #4A4160; stroke-width: 4; stroke-linecap: round; }
+.gt-093 .ke { stroke: var(--off); stroke-width: 1.6; }
+.gt svg .tou { font-size: 14px; fill: var(--ge-muted); }
+.gt-093 .ba circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; }
+.gt svg .ba text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-093 .ba:focus-visible circle { stroke: var(--ge-zi); }
+.gt-093 .hint .dou { animation: sk-dou 1.8s ease-in-out .9s 3; }
+@keyframes sk-dou { 45% { transform: translateX(26px); } }

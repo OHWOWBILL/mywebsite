@@ -1,0 +1,24 @@
+/* 095 牌坊、寅月三十天、看谁、五行性情 */
+.gt-095 .gt-stage { padding: .4rem 0 .2rem; overflow: hidden; }
+.gt-095 .hit { fill: transparent; } .gt-095 .di { stroke: #6B5F84; stroke-width: 1.6; fill: none; }
+.gt-095 .ding, .gt-095 .liang { fill: #3A304C; stroke: #A99DBD; stroke-width: 1.6; stroke-linejoin: round; }
+.gt-095 .bian rect { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; transition: stroke .35s; } .gt svg .bian text { font-size: 28px; font-weight: 700; fill: var(--c); transition: fill .35s; }
+.gt-095 .sheng { stroke: var(--c); stroke-width: 4; } 
+.gt-095 .zhu { cursor: pointer; } .gt-095 .shen { fill: color-mix(in srgb, var(--c) 18%, #201A2E); stroke: #8C80A2; stroke-width: 1.6; transition: fill .35s; }
+.gt-095 .zhu.shui .shen { fill: #35507E; } .gt-095 .bo { fill: none; stroke: #A9C1E4; stroke-width: 1.6; opacity: 0; transition: opacity .35s; } .gt-095 .shui .bo { opacity: .8; }
+.gt-095 .zhu-y .shen { stroke: var(--c); stroke-width: 4; } .gt-095 .zhu:focus-visible .shen { stroke: var(--ge-zi); stroke-width: 4; }
+.gt svg .zhi { font-size: 24px; font-weight: 700; fill: var(--c); } .gt svg .ri { font-size: 20px; font-weight: 700; } .gt svg .ming { font-size: 15px; fill: var(--ge-muted); }
+.gt-095 .hint .zhu-n .dou { animation: sf-dou 1.5s ease-in-out .9s 3; } @keyframes sf-dou { 45% { transform: translateY(-9px); } }
+.gt-095 .hu { fill: none; stroke: #4A4060; stroke-width: 1.4; stroke-dasharray: 3 5; }
+.gt-095 .duan rect { fill: color-mix(in srgb, var(--c) 16%, #201A2E); stroke: var(--c); stroke-width: 1.4; opacity: .55; transition: fill .25s, opacity .25s; } .gt svg .da { font-size: 20px; font-weight: 700; fill: var(--c); opacity: .6; }
+.gt-095 .duan.on rect { fill: var(--c); opacity: 1; } .gt svg .on .da { fill: #1B1526; opacity: 1; }
+.gt svg .shuo { font-size: 14px; fill: var(--ge-muted); text-anchor: end; }
+.gt-095 .xian { stroke: var(--ge-fg-2); stroke-width: 1.2; stroke-dasharray: 3 4; } .gt-095 .ri-g .q { fill: #F0B79C; } .gt svg .ri-g text { font-size: 18px; font-weight: 700; fill: #1B1526; } .gt-095 .tuo { cursor: ew-resize; }
+.gt-095 .jian path { fill: none; stroke: var(--ge-fg-2); stroke-width: 2.6; }
+.gt-095 .wu { cursor: pointer; } .gt-095 .wu .q { fill: var(--ge-bg); stroke: #6B5F84; stroke-width: 1.6; transition: fill .25s, stroke .25s; } .gt svg .wu text { font-size: 24px; font-weight: 700; fill: var(--ge-muted); } .gt svg .wu .xiao { font-size: 18px; }
+.gt-095 .wu.on .q { stroke: var(--ge-fg); stroke-width: 2.4; } .gt svg .wu.on text { fill: var(--ge-fg); } .gt-095 .wu.to .q { fill: #E9E2F2; stroke: #E9E2F2; } .gt svg .wu.to text { fill: #1B1526; } .gt-095 .wu:focus-visible .q { stroke: var(--ge-zi); }
+.gt-095 .wutu path { fill: color-mix(in srgb, var(--c) 62%, #201A2E); stroke: var(--c); stroke-width: 1.6; stroke-linejoin: round; } .gt-095 .wutu path.xi { fill: none; stroke-width: 2.6; stroke-linecap: round; } .gt-095 .man { fill: #35507E; opacity: .6; }
+.gt svg .de { font-size: 36px; font-weight: 700; fill: var(--c); transition: opacity .3s; } .gt svg .de.an { opacity: .25; }
+.gt-095 .gui { stroke: #6B5F84; stroke-width: 2; } .gt-095 .dian { fill: #6B5F84; } .gt svg .t3 .ming.on { fill: var(--ge-fg); }
+.gt-095 .niu { cursor: grab; transition: transform .25s; } .gt-095 .niu .q { fill: var(--ge-fg); } .gt-095 .niu:focus-visible .q { stroke: var(--ge-zi); stroke-width: 3; }
+.gt-095 .huan { cursor: pointer; } .gt svg .huan text { font-size: 18px; fill: var(--ge-muted); } .gt svg .huan.on text { fill: var(--c); font-weight: 700; } .gt-095 .huan path { stroke: transparent; stroke-width: 1.4; } .gt-095 .huan.on path, .gt-095 .huan:focus-visible path { stroke: var(--ge-zi); }

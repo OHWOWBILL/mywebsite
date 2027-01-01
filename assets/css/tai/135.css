@@ -1,0 +1,16 @@
+/* 135 八局，点字 */
+.gt-135 .gt-tabs { gap: .2rem .35rem; } .gt-135 .gt-tabs button { min-width: 2.2rem; text-align: center; }
+.gt-135 .gt-stage { padding: .3rem 0; }
+.gt-135 .hit { fill: transparent; }
+.gt-135 .kj { cursor: pointer; }
+.gt-135 .kj .k { fill: var(--ge-bg); stroke: transparent; stroke-width: 1.8; transition: stroke .25s; }
+.gt-135 svg .kj text { font-size: 22px; font-weight: 700; fill: var(--c); }
+.gt-135 .kj:hover .k { stroke: #6F6781; } .gt-135 .yong .k { stroke: var(--ge-fg); stroke-dasharray: 4 3; }
+.gt-135 .kan .k { stroke: var(--off); } .gt-135 .zhong .k { stroke: var(--sheng); stroke-width: 2.6; }
+.gt-135 svg .kj-s { font-size: 12px; fill: var(--ge-fg-2); } .gt-135 svg .an { fill: var(--ge-muted); }
+.gt-135 .kj-he { fill: none; stroke: var(--ge-zi); stroke-width: 2.2; } .gt-135 .kj-ge { stroke: #4A4358; fill: none; }
+.gt-135 .kj-note { margin: .5rem 0 0; font-size: .75rem; line-height: 1.6; color: var(--off); }
+.gt-135 .gt-jie { margin-top: .6rem; min-height: 8rem; }
+.gt-135 .kj-hui { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; }
+.gt-135 .kj-hui a { color: var(--ge-zi); text-decoration: underline; text-underline-offset: 4px; line-height: 2.4rem; }
+.gt-135 .kj-hui button { margin-left: auto; min-height: 2.4rem; color: var(--ge-fg); }
