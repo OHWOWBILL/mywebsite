@@ -1,0 +1,47 @@
+/* 021 同一颗星照两宫 */
+.gt-021 .gt-stage { padding: 0; background: none; }
+.gt-021 .gt-tabs { margin-bottom: .3rem; }
+.gt-021 .gt-wen { margin-bottom: .5rem; }
+.gt-021 .gt-jie { min-height: 5.2rem; margin-top: .5rem; }
+.gt-021 .gt-yuan { min-height: 6.4rem; margin-top: 0; }
+.gt-021 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-021 .hit { fill: transparent; stroke: none; }
+.gt-021 .di { fill: var(--ge-bg-2); transition: fill .35s; }
+.gt-021 .v-j .di { fill: #20302F; } .gt-021 .v-x .di { fill: #35222B; }
+.gt-021 .dimian { stroke: var(--ge-fg); stroke-opacity: .18; }
+.gt-021 svg .gong { font-size: 20px; font-weight: 700; }
+.gt-021 svg .ming { font-size: 12px; fill: var(--ge-muted); text-anchor: start; }
+.gt-021 svg .bt-jing:nth-of-type(2) .ming { text-anchor: end; }
+.gt-021 svg .zi { font-size: 16px; font-weight: 700; fill: var(--off); }
+.gt-021 svg .v-j .zi { fill: var(--sheng); } .gt-021 svg .v-x .zi { fill: var(--ke); }
+/* 物 */
+.gt-021 .wu path, .gt-021 .wu circle { transition: opacity .35s, stroke .35s, fill .35s, transform .35s; }
+.gt-021 .xian { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gt-021 .xian.cu { stroke: #94808E; stroke-width: 3.4; }
+.gt-021 .ye circle { fill: var(--c); opacity: .75; }
+.gt-021 .xue { fill: none; stroke: #DCE5F4; stroke-width: 3; stroke-linecap: round; }
+.gt-021 :is(.shui, .guang, .shang) { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gt-021 .shui { stroke: #7FA3D6; } .gt-021 .guang { stroke: var(--c); } .gt-021 .shang { stroke: var(--ke); }
+.gt-021 .shang.ken { fill: #C9A578; stroke: #C9A578; fill-opacity: .55; }
+.gt-021 .ri { fill: #E07A62; opacity: .5; }
+.gt-021 .jin { fill: none; stroke: #DCD8E6; stroke-width: 1.6; }
+.gt-021 .yan { fill: #E07A62; } .gt-021 .yan.da { fill: #F0A07C; opacity: .85; }
+.gt-021 .wu > :is(.rong, .shang, .huo-s) { opacity: 0; transition: opacity .4s; }
+.gt-021 .v-j .wu > .rong { opacity: 1; }
+.gt-021 .v-x .wu > .shang:not(.ken), .gt-021 .v-x.by-土 .wu > .ken { opacity: 1; }
+.gt-021 .v-x.by-火 .wu > .huo-s { opacity: 1; }
+.gt-021 .v-x .xian { stroke-opacity: .5; } .gt-021 .v-x .wu > .ye { opacity: .3; }
+.gt-021 .v-x .wu > .huo-b { opacity: .45; transform: scale(.6); } .gt-021 .v-x.by-火 .wu > .huo-b { opacity: 1; transform: none; }
+.gt-021 .wu > .huo-b { transition: transform .4s, opacity .4s; }
+.gt-021 .v-x .liu { opacity: .3; } .gt-021 .v-x .tian { opacity: .15; }
+.gt-021 .wx-金.v-x.by-火 .xian { stroke: var(--ke); stroke-opacity: .9; stroke-dasharray: 9 5; }
+/* 星与位 */
+.gt-021 .bt-wei { fill: var(--ge-bg); stroke: var(--ge-zi); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.gt-021 .is-jin .bt-wei { stroke-dasharray: none; stroke-width: 2.4; }
+.gt-021 .bt-xing { cursor: grab; } .gt-021 .bt-xing.is-tuo { cursor: grabbing; }
+.gt-021 .bt-xing .tuo { transition: transform .3s; } .gt-021 .bt-xing.is-tuo .tuo { transition: none; }
+.gt-021 .bt-xing .ti { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2; }
+.gt-021 svg .bt-xing text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-021 .bt-xing:focus-visible .ti { stroke: var(--ge-zi); }
+.gt-021 .bt-xing.is-hint .dou { animation: bt-dou 2.2s ease-in-out infinite; }
+@keyframes bt-dou { 0%, 40%, 100% { transform: none; } 65% { transform: translateY(-16px); } 82% { transform: translateY(3px); } }

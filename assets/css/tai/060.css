@@ -1,0 +1,30 @@
+/* 060 五星合格／忌格 */
+.gt-060 .gt-jie { margin-top: .5rem; min-height: 5.4rem; }
+.gt-060 .gt-tabs { margin-bottom: .4rem; }
+.gt-060 svg.pn, .gt-060 .wx-shi { max-width: 21.5rem; margin-inline: auto; }
+.wx-tu { min-height: 24.2rem; }
+.wx-tu > .pn { margin-top: 1rem; }
+.wx-xuan { display: flex; justify-content: center; gap: 0 1.2rem; margin-top: .3rem; }
+.wx-xuan button { min-height: 2.4rem; font-family: var(--font-title); font-size: .875rem; color: var(--ge-muted); white-space: nowrap; }
+.wx-xuan button[class] { font-size: 1rem; min-width: 1.8rem; color: var(--c); opacity: .6; }
+.wx-xuan button[aria-pressed="true"] { color: var(--ge-fg); opacity: 1; }
+.wx-xuan button[class][aria-pressed="true"] { color: var(--c); font-weight: 700; }
+.wx-xuan button:hover { color: var(--ge-zi); opacity: 1; }
+.gt-060 svg .pn-xius text { opacity: .45; }
+.gt-060 svg .pn-xius text.wx-jia { opacity: 1; font-size: 16px; font-weight: 700; }
+.wx-shi .ji path { fill: var(--ge-fg); fill-opacity: .05; stroke: var(--ge-bg); stroke-width: 2; cursor: pointer; transition: fill .3s, fill-opacity .3s; }
+.wx-shi .ji path.m-good { fill: var(--sheng); fill-opacity: .4; }
+.wx-shi .ji path.m-bad { fill: var(--ke); fill-opacity: .42; }
+.wx-shi .ji path.m-on { fill-opacity: .14; }
+.gt svg.wx-shi .ji text { font-size: 28px; font-weight: 700; pointer-events: none; }
+.wx-shi .gui { fill: none; stroke: var(--ge-rule); stroke-width: 1.5; }
+.wx-shi .ke { fill: var(--off); }
+.wx-shi .na { cursor: grab; }
+.wx-shi .na .hit { fill: transparent; }
+.wx-shi .na .d { fill: var(--zi); }
+.wx-shi .na:focus-visible .d { stroke: var(--ge-fg); stroke-width: 2; }
+.gt svg.wx-shi .na text { font-size: 16px; font-weight: 700; }
+.wx-shi .na.is-hint > g { animation: pn-dong 2.2s ease-in-out .8s 3; }
+.wx-shi .lie { fill: none; stroke: var(--ke); stroke-width: 2.4; }
+@media (max-width: 600px) { .wx-xuan { gap: 0 .9rem; } .wx-tu { min-height: 23.4rem; } }
+@media (min-width: 601px) { .gt-060 .gt-jie { min-height: 4.2rem; } }

@@ -1,0 +1,38 @@
+/* 028 一宫三角 */
+.gt-028 .gt-stage { padding: .5rem; }
+.gt-028 .gt-stage svg { max-width: 25rem; margin-inline: auto; }
+.gt-028 .gt-tabs { margin-bottom: .3rem; }
+.gt-028 .gt-wen { margin-bottom: .5rem; }
+.gt-028 .gt-jie { min-height: 5.2rem; margin-top: .5rem; }
+.gt-028 .gt-yuan { min-height: 5.7rem; margin-top: 0; }
+.gt-028 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-028 .bj-ge { font-family: var(--font-title); font-size: 1rem; }
+.gt-028 .hit { fill: transparent; stroke: none; }
+.gt-028 .wx-du { --c: #B79CF0; }
+/* 当下这一宫是什么 */
+.gt-028 .lun { fill: var(--c); fill-opacity: .12; stroke: var(--c); stroke-opacity: .55; stroke-width: 1.5; transition: fill .4s, stroke .4s; }
+.gt-028 .bj-wu { opacity: 0; transition: opacity .45s; }
+.gt-028 .bj-wu.on { opacity: 1; } .gt-028 .bj-wu.on.ban { opacity: .6; }
+.gt-028 .bj-wu :is(circle, .shi) { fill: var(--c); } .gt-028 .bj-wu circle { opacity: .8; } .gt-028 .bj-wu .shi { opacity: .9; }
+.gt-028 .bj-wu :is(.xian, .gan) { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.gt-028 .bj-wu .gan { stroke: #94808E; stroke-width: 4; }
+.gt-028 svg .bj-da { font-size: 20px; font-weight: 700; text-anchor: start; }
+.gt-028 svg .bj-dang { font-size: 20px; font-weight: 700; text-anchor: end; fill: var(--c); }
+/* 三合 */
+.gt-028 .bj-san { fill: none; stroke: var(--ge-fg); stroke-opacity: .22; stroke-width: 1.5; transition: stroke .4s, stroke-opacity .4s; }
+.gt-028 .bj-san.on { stroke: var(--ge-zi); stroke-opacity: 1; stroke-width: 2.4; }
+.gt-028 .bj-san.is-xu { stroke-dasharray: 3 6; }
+.gt-028 .bj-jiao circle { fill: var(--ge-bg-2); stroke: var(--ge-fg-2); stroke-opacity: .6; stroke-width: 1.5; transition: stroke .2s, fill .2s; }
+.gt-028 .bj-jiao.is-ke circle { stroke: var(--ge-zi); stroke-opacity: 1; stroke-dasharray: 4 4; }
+.gt-028 .bj-jiao.is-jin circle { fill: var(--zi); fill-opacity: .5; stroke-dasharray: none; }
+.gt-028 .bj-jiao.is-you circle { stroke: var(--ge-zi); stroke-opacity: 1; }
+.gt-028 svg .bj-jiao text { font-size: 20px; fill: var(--ge-fg-2); } .gt-028 svg .bj-jiao .chang { font-size: 14px; }
+/* 星 */
+.gt-028 .bj-xing { cursor: grab; } .gt-028 .bj-xing.is-tuo { cursor: grabbing; }
+.gt-028 .bj-xing .tuo { transition: transform .3s; } .gt-028 .bj-xing.is-tuo .tuo { transition: none; }
+.gt-028 .bj-xing .ti { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.2; }
+.gt-028 svg .bj-xing text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-028 .bj-xing:focus-visible .ti { stroke: var(--ge-zi); }
+.gt-028 .bj-xing.is-hint .dou { animation: bj-dou 2.2s ease-in-out infinite; }
+@keyframes bj-dou { 0%, 40%, 100% { transform: none; } 65% { transform: translate(-18px, -12px); } 82% { transform: translate(3px, 2px); } }
+.gt-028 .bj-wu.ban.wx-水 { transform: translate(152px, 88px) scale(.52); } .gt-028 .bj-wu.ban.wx-土 { transform: translate(210px, 88px) scale(.5); } .gt-028 .bj-wu.on.ban { opacity: 1; }

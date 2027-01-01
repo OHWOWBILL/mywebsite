@@ -1,0 +1,14 @@
+/* 063 补遗诸星次合格 */
+.gt-063 .gt-tabs { margin-bottom: .4rem; gap: .2rem 1.35rem; }
+.gt-063 .gt-tabs button { min-width: 1.1rem; font-size: 1rem; }
+.gt-063 .gt-jie { margin-top: .4rem; min-height: 5.4rem; }
+.gt-063 .hua { display: flex; justify-content: center; gap: 1rem; margin-bottom: .4rem; }
+.gt-063 .hua span { min-width: 6rem; text-align: center; color: var(--off); }
+.gt-063 .hua b { display: block; font-family: var(--font-title); font-size: 1.75rem; line-height: 1.25; letter-spacing: .15em; text-indent: .15em; transition: color .3s; }
+.gt-063 .hua small { display: block; height: 1.1rem; font-size: .75rem; line-height: 1.1rem; color: var(--ge-fg-2); }
+.gt-063 .hua .on b { color: var(--ge-fg); }
+.gt-063 svg.pn { max-width: 20.5rem; }
+.gt svg .pn-xius text.jia { font-size: 18px; font-weight: 700; }
+.gt-063 .pn-gong .pn-zhi { font-size: 13px; }
+@media (min-width: 601px) { .gt-063 .gt-jie { min-height: 4.2rem; } .gt-063 .gt-tabs { gap: .2rem 1.8rem; } }
+.gt-063 .gt-tong { white-space: nowrap; }

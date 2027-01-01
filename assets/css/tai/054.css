@@ -1,0 +1,52 @@
+/* 054 钟架 */
+.gt-054 .gt-tabs, .gt-054 .gt-wen { margin-bottom: .4rem; }
+.gt-054 .gt-stage { padding: 0; overflow: hidden; }
+.gt-054 .gt-jie { margin-top: .6rem; min-height: 6rem; }
+.gt-054 .gt-yuan { margin-top: 0; }
+.gt-054 .hit { fill: transparent; }
+.gt-054 .tian { fill: #1C2236; opacity: 0; transition: opacity .5s; } .gt-054 .ye .tian { opacity: 1; }
+.gt-054 .jia { fill: none; stroke: #8A7C93; stroke-width: 4; stroke-linecap: round; } .gt-054 .jia.x { stroke-width: 2; }
+.gt-054 .sheng-z { fill: none; stroke: var(--off); stroke-width: 1.8; stroke-linecap: round; }
+/* 钟 */
+.gt-054 .zhong { transition: transform .4s; } .gt-054 .zhong.na, .gt-054 .liu.na, .gt-054 .lai.na { transition: none; cursor: grabbing; }
+.gt-054 .zhong[role] { cursor: grab; }
+.gt-054 .shen { fill: #3B3448; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
+.gt-054 .ting { fill: none; stroke: var(--c); stroke-width: 2; }
+.gt-054 .ru { fill: none; stroke: var(--c); stroke-width: 1; opacity: .6; }
+.gt svg .zhong text { font-size: 20px; font-weight: 700; fill: var(--c); pointer-events: none; }
+.gt-054 .di-shang .yao { opacity: .6; } .gt-054 .di-shang:hover .yao { opacity: 1; }
+.gt-054 .yao { transition: opacity .3s; transform-origin: 0 -14px; }
+.gt-054 .xiang .yao { animation: lx-yao .9s ease-in-out infinite; }
+@keyframes lx-yao { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.gt-054 .zhong .shui { fill: #4A6FA6; stroke: #7FA3D6; stroke-width: 1.5; opacity: 0; transform: translateY(0) scaleY(.2); transform-origin: 0 68px; transition: transform .5s, opacity .4s; }
+.gt-054 .men .shui { opacity: .9; transform: scaleY(2.1); }
+.gt-054 .men .shen { stroke-dasharray: 5 4; }
+/* 声 */
+.gt-054 .bo path { fill: none; stroke: var(--off); stroke-width: 3; stroke-linecap: round; opacity: 0; transition: opacity .3s; }
+.gt-054 .bo.hao path { stroke: var(--sheng); } .gt-054 .bo.huai path { stroke: var(--ke); }
+.gt-054 :is(.v2 .b0, .v2 .b1, .v3 path) { opacity: .95; animation: lx-sheng 1.2s ease-out infinite; }
+.gt-054 .v2 .b1, .gt-054 .v3 .b1 { animation-delay: .18s; } .gt-054 .v3 .b2 { animation-delay: .36s; }
+.gt-054 .bo.v3 path { stroke-width: 5; }
+@keyframes lx-sheng { 0% { opacity: .25; } 35% { opacity: 1; } 100% { opacity: .25; } }
+/* 流星 */
+.gt-054 .liu, .gt-054 .lai { cursor: grab; transition: transform .35s; }
+.gt-054 .t2 .liu { cursor: default; }
+.gt-054 .liu .q { fill: var(--c); }
+.gt-054 .wei { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; opacity: .7; }
+.gt-054 .dao .wei { transform: scale(-.7, -.7); }
+.gt svg .liu text { font-size: 20px; font-weight: 700; fill: var(--ge-bg); pointer-events: none; }
+.gt svg .liu .n, .gt svg .lai .n { font-size: 14px; font-weight: 400; fill: var(--ge-fg); }
+.gt-054 .liu.dao .n { opacity: 0; }
+.gt-054 .hint.t0 [data-l="火"] .dou, .gt-054 .hint.t2 [data-k="夜"] .dou { animation: lx-dou 1.7s ease-in-out .9s 3; }
+@keyframes lx-dou { 45% { transform: translate(14px, -4px); } }
+.gt-054 .hint.t1 .ba { animation: lx-ba 1.7s ease-in-out .9s 3; }
+@keyframes lx-ba { 45% { translate: -14px 0; } }
+.gt-054 .yue { fill: #DCD8E6; } .gt-054 .xue { stroke: #DCD8E6; stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.gt-054 .di { fill: #4A6FA6; stroke: #7FA3D6; stroke-width: 1.6; }
+/* 月 */
+.gt-054 .zhou { cursor: grab; }
+.gt-054 .xian { stroke: var(--off); stroke-width: 1.4; }
+.gt-054 .gao { stroke: var(--off); stroke-width: 9; transform-origin: 0 204px; transition: transform .35s, stroke .3s; opacity: .55; }
+.gt-054 .gao.hao { stroke: var(--sheng); } .gt-054 .gao.huai { stroke: var(--ke); }
+.gt-054 .ba { fill: var(--ge-fg); transition: transform .15s; }
+.gt svg .zhou text { font-size: 16px; fill: var(--ge-muted); } .gt svg .zhou .on { fill: var(--ge-fg); font-weight: 700; }

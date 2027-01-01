@@ -1,0 +1,53 @@
+/* 011 十格窗。svg：data-t 第几小题，data-c 当令的是福还是灾；lu 有根 */
+.gt-011 svg { --fu: #8DBF97; --zai: #E07A62; }
+.gt-011 .hit { fill: transparent; }
+.gt-011 :is(.ck-a, .ck-b, .ck-c) { display: none; }
+.gt-011 svg:is([data-t="0"], [data-t="1"]) .ck-a, .gt-011 [data-t="2"] .ck-b, .gt-011 [data-t="3"] .ck-c { display: inline; }
+.gt-011 .ye { fill: #1C1B33; } .gt-011 .shan { fill: #252340; } .gt-011 .shui { fill: #2A3152; }
+.gt-011 .qiang { fill: #2F2838; } .gt-011 .yan { fill: #453B50; }
+.gt-011 .kuang { fill: #15121D; stroke: #8E7F92; stroke-width: 3; }
+.gt-011 .ge { fill: #1E1A28; stroke: #8E7F92; stroke-width: 2; transition: fill .35s; }
+.gt-011 .ge.fu { fill: var(--fu); } .gt-011 .ge.zai { fill: var(--zai); }
+.gt svg .ck-a .xian { font-size: 20px; font-weight: 700; }
+.gt-011 .ck-shu { transition: opacity .3s; fill: var(--fu); }
+.gt-011 [data-c="灾"] .ck-shu { fill: var(--zai); }
+.gt-011 .ck-wei circle { fill: none; stroke: #8E84A3; stroke-width: 1.2; stroke-dasharray: 3 4; }
+.gt-011 .ck-wei.yin { opacity: 0; }
+.gt svg .ck-a .wm { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-011 .ck-nian path { stroke: #4A4259; stroke-width: 1.5; }
+.gt-011 .ck-nian circle { fill: #8E84A3; }
+.gt-011 .ck-nian .on { stroke: var(--fu); stroke-width: 6; stroke-linecap: round; }
+.gt-011 [data-c="灾"] .ck-nian .on { stroke: var(--zai); } .gt-011 [data-c=""] .ck-nian .on { stroke: var(--off); }
+.gt svg .ck-nian text { font-size: 14px; fill: var(--ge-muted); } .gt svg .ck-nian .liang { fill: var(--ge-fg); font-weight: 700; }
+
+.gt-011 :is(.ck-xing, .ck-zou, .ck-gen) { cursor: grab; transition: transform .3s; }
+.gt-011 .tuo { cursor: grabbing; transition: none !important; }
+.gt-011 .wu { display: none; }
+.gt-011 .guang { fill: var(--k); opacity: .2; } .gt-011 .jia { fill: #1C1826; stroke: var(--k); stroke-width: 1.8; stroke-linecap: round; }
+.gt svg :is(.ck-xing, .ck-zou) text { font-size: 16px; font-weight: 700; fill: var(--k); }
+.gt-011 .ck-xing.fu { --k: var(--fu); } .gt-011 .ck-xing.zai { --k: var(--zai); }
+.gt-011 .ck-zou { --k: var(--fu); } .gt-011 [data-c="灾"] .ck-zou { --k: var(--zai); }
+.gt-011 :is(.ck-xing, .ck-zou):focus-visible .jia { stroke: var(--ge-zi); }
+
+.gt-011 .ck-b .fu { fill: #3C5A58; } .gt-011 .ck-b .xiong { fill: #3A2230; }
+.gt-011 .ck-b .ri { fill: #E8D3BC; } .gt-011 .ck-b .yun { fill: #6B5564; } .gt-011 .ck-b .dian { fill: none; stroke: var(--zai); stroke-width: 2; }
+.gt-011 .ck-b .di { fill: #1E1928; } .gt-011 .ck-b .jie { stroke: #D9D1E4; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.gt svg .ck-b .ming { font-size: 16px; } .gt svg .ck-b .yt { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-011 .yw { stroke-width: 6; stroke-linecap: round; } .gt-011 .yw.f { stroke: var(--fu); } .gt-011 .yw.x { stroke: var(--zai); }
+
+.gt-011 .chun { fill: #33485A; } .gt-011 .yuan { fill: #35544E; } .gt-011 .ck-c .tu { fill: #2A211F; }
+.gt-011 .yan2 path { fill: none; stroke: #C6D2DE; stroke-width: 1.5; }
+.gt-011 .gan path { fill: none; stroke: #8F8083; stroke-linecap: round; transition: stroke .5s; }
+.gt-011 .lu .gan path { stroke: #B79A86; }
+.gt-011 .hua circle { fill: #A8625E; }
+.gt-011 .hua { fill: #F0B8B4; transform: scale(0); transition: transform .5s; } .gt-011 .lu .hua { transform: none; }
+.gt-011 .duan { fill: none; stroke: #8F8083; stroke-width: 2; } .gt-011 .lu :is(.duan, .xu) { opacity: 0; }
+.gt-011 .xu { fill: none; stroke: #A99EBB; stroke-width: 1.3; stroke-dasharray: 4 4; }
+.gt-011 .ck-gen path { fill: none; stroke: #B79A86; stroke-width: 3; stroke-linecap: round; }
+.gt-011 .ck-gen circle { fill: #2A211F; stroke: #B79A86; stroke-width: 1.5; } .gt svg .ck-gen text { font-size: 16px; font-weight: 700; }
+.gt-011 .ck-gen:focus-visible circle { stroke: var(--ge-zi); }
+.gt-011 .hint .ck-dou { animation: ck-dou 1.5s ease-in-out .9s 2; } .gt-011 .hint .ck-zou .ck-dou { animation-name: ck-zou; } .gt-011 .hint .ck-gen .ck-dou { animation-name: ck-shang; }
+@keyframes ck-dou { 45% { transform: translateX(-14px); } }
+@keyframes ck-zou { 45% { transform: translateX(18px); } }
+@keyframes ck-shang { 45% { transform: translateY(-12px); } }
+.gt-011 .gt-jie { min-height: 5rem; margin-top: .4rem; } .gt-011 .gt-jie .gt-tong { margin-left: 0; white-space: nowrap; }

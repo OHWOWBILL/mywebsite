@@ -1,0 +1,34 @@
+/* 047 一所宅子 */
+.gt-047 .gt-stage { padding: .3rem; }
+.gt-047 .zz-hit { fill: transparent; stroke: none; }
+.gt-047 .xi { fill: none; stroke: var(--ge-muted); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transition: opacity .4s; }
+.gt-047 .zz-wu { fill: none; stroke: var(--ge-fg-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gt-047 .mian { fill: var(--ge-fg); fill-opacity: .03; transition: fill .3s, fill-opacity .3s; }
+.gt-047 .wen .mian { fill: var(--zi); fill-opacity: .3; }
+.gt-047 .on .mian { fill: var(--zi); fill-opacity: .6; }
+.gt-047 .on.good .mian { fill: var(--sheng); fill-opacity: .42; }
+.gt-047 .on.bad .mian { fill: var(--ke); fill-opacity: .36; }
+.gt-047 .kong .mian { fill: var(--ge-bg); fill-opacity: 1; }
+.gt-047 .kong .xi { stroke-dasharray: 2 7; opacity: .6; }
+.gt-047 .jie .mian { fill: var(--ge-fg); fill-opacity: .16; }
+.gt svg :is(.zz-chu text, .zz-tl) { font-size: 12px; fill: var(--ge-fg-2); }
+.gt-047 .zz-x { cursor: grab; transition: transform .35s; }
+.gt-047 .zz-x.na { transition: none; cursor: grabbing; }
+.gt-047 .zz-x rect { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.6; }
+.gt svg .zz-x text { font-size: 16px; font-weight: 700; }
+/* 天上 */
+.gt-047 .zz-tian { opacity: .28; transition: opacity .4s; }
+.gt-047 .ri { fill: var(--ge-bg); stroke: #E07A62; stroke-width: 1.6; transition: fill .4s; }
+.gt-047 .yue .ri { stroke: #7FA3D6; }
+.gt-047 .guang { fill: #E07A62; opacity: 0; transition: opacity .4s; }
+.gt-047 .yue .guang { fill: #7FA3D6; }
+.gt-047 .tian .zz-tian { opacity: 1; }
+.gt-047 .tian .guang { opacity: .2; }
+.gt-047 .tian .ri { fill: #E07A62; }
+.gt-047 .tian .yue .ri { fill: #7FA3D6; }
+.gt-047 .tian .zhe .guang { opacity: 0; }
+.gt-047 .tian .zz-tian.zhe .ri { fill: var(--ge-bg); stroke-dasharray: 4 4; }
+.gt svg .zz-tian text { font-size: 16px; font-weight: 700; }
+.gt svg.tian .zz-tian:not(.zhe) text { fill: var(--ge-bg); }
+.gt-047 .hint .zz-x:first-child .d { animation: zz-dou 1.6s ease-in-out .8s 2; }
+@keyframes zz-dou { 40% { transform: translate(-12px, -6px); } }

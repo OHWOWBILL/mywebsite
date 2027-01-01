@@ -1,0 +1,32 @@
+/* 067 诸凶星类 */
+.gt-067 .gt-tabs { margin-bottom: .4rem; }
+.gt-067 .gt-jie { margin-top: .5rem; min-height: 5.4rem; }
+.gt-067 .gt-stage { padding: .6rem; }
+.lu2 { max-width: 24rem; margin-inline: auto; }
+.lu2 .di { stroke: var(--ge-rule); stroke-dasharray: 3 5; }
+.lu2 .shan { fill: none; stroke: var(--ge-fg-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lu2 .bu path { stroke: var(--ge-rule); stroke-width: 1; }
+.gt svg.lu2 .bu text { font-size: 12px; fill: var(--ge-fg-2); paint-order: stroke; stroke: var(--ge-bg-2); stroke-width: 4px; }
+.lu2 .sha { cursor: pointer; }
+.lu2 .hit, .lu2 .tuo { fill: transparent; }
+.lu2 .tuo { cursor: grab; } .lu2 .tuo:active { cursor: grabbing; }
+.lu2 .sha path { stroke: var(--ge-fg-2); }
+.lu2 .sha .q { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.4; transition: fill .25s; }
+.gt svg.lu2 .sha text { font-size: 14px; font-weight: 700; pointer-events: none; }
+.lu2 .sha.now .q { fill: var(--ke); stroke: var(--ke); }
+.gt svg.lu2 .sha.now text { fill: var(--ge-bg); }
+.lu2 .sha:is(:hover, :focus-visible) .q { stroke: var(--ge-zi); }
+.lu2 .dai { fill: var(--ge-bg); }
+.lu2 .zhi { transition: transform .3s; }
+.lu2 .zhi.is-na { transition: none; }
+.gt svg.lu2 .zhi text { font-size: 16px; fill: var(--off); transition: fill .2s; }
+.gt svg.lu2 .zhi .you { fill: var(--ge-fg); }
+.gt svg.lu2 .zhi .ju { fill: var(--ge-zi); font-weight: 700; }
+.gt svg.lu2 .zhi .now { fill: var(--ke); font-size: 22px; font-weight: 700; }
+.gt svg.lu2 .zu { font-size: 14px; fill: var(--ge-zi); }
+.lu2 .tuo:focus-visible { stroke: var(--ge-zi); }
+.lu2.is-hint .zhi text { animation: l2 2.2s ease-in-out .8s 3; }
+@keyframes l2 { 40% { transform: translateX(-14px); } }
+.gt-067 .pn .zuo > circle { opacity: .8; }
+.gt svg.pn .zuo > text { font-size: 16px; }
+@media (min-width: 601px) { .gt-067 .gt-jie { min-height: 4.2rem; } }

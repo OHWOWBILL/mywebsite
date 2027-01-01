@@ -1,0 +1,35 @@
+/* 000 序 */
+.gt-000 .gt-stage svg { max-width: 25rem; margin-inline: auto; }
+.gt-000 .xu-tai { fill: var(--ge-fg); opacity: .07; }
+.gt-000 .xu-tai.d { fill: var(--ge-bg); opacity: .7; }
+.gt svg .xu-da { font-size: 20px; font-weight: 700; fill: var(--ge-fg-2); }
+.gt svg .xu-t { font-size: 14px; fill: var(--ge-muted); }
+.gt-000 .xu-hit { fill: transparent; }
+.gt-000 .xu-ren { cursor: grab; transition: transform .55s cubic-bezier(.3, 0, .2, 1); }
+.gt-000 .xu-ren.on { cursor: default; }
+.gt-000 :is(.xu-ren, .xu-b).tuo { transition: none; cursor: grabbing; }
+.gt-000 .xu-shen { fill: #4B3D6B; }
+.gt-000 .xu-tou { fill: #CFC6DE; }
+.gt-000 .xu-wu { fill: none; stroke: #CFC6DE; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-000 .xu-ren:hover .xu-shen, .gt-000 .xu-ren:focus-visible .xu-shen { fill: #64528C; }
+.gt svg .xu-ren text { font-size: 16px; font-weight: 700; }
+.gt-000 .xu-ying { opacity: 0; transition: opacity .5s; }
+.gt-000 .xu-ying.on { opacity: .8; }
+.gt-000 .xu-ying > * { fill: none; stroke: var(--off); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.gt-000 .xu-gui { stroke: var(--off); stroke-width: 1.2; stroke-dasharray: 3 5; opacity: 0; transition: opacity .5s; }
+.gt-000 .xu-gui.on { opacity: .8; }
+/* 书 */
+.gt-000 .xu-b { cursor: grab; transition: transform .45s; }
+.gt-000 .xu-shu .ye { fill: #D9D2E4; }
+.gt-000 .xu-shu.e .ye { fill: #A79DB5; }
+.gt-000 .xu-shu path:not(.ye) { fill: none; stroke: #3A2F52; stroke-width: 1.6; }
+.gt-000 .xu-shu.e .zi { stroke: #8C2F22; stroke-width: 2; }
+.gt svg .xu-zi { font-size: 28px; font-weight: 700; }
+.gt-000 .chuan .d1, .gt-000 .chuan .d2 { fill: var(--ke); }
+.gt-000 .zhen .d1, .gt-000 .zhen .d2 { fill: var(--sheng); }
+.gt-000 .xu-xian path { fill: none; stroke: var(--ke); stroke-width: 2; }
+.gt-000 .xu-xian.z path { stroke: var(--sheng); }
+.gt-000 .xu-xian { opacity: 0; transition: opacity .4s; }
+.gt-000 .chuan .xu-xian.e, .gt-000 .zhen .xu-xian.z { opacity: 1; }
+.gt-000 .hint [data-r="孔"] .xu-yao, .gt-000 .hint .bz .xu-yao { animation: xu-dong 2.4s ease-in-out .8s 3; }
+@keyframes xu-dong { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-12px); } }

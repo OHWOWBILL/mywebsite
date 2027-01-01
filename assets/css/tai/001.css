@@ -1,0 +1,34 @@
+/* 001 星行的路 */
+.gt-001 .gt-stage { padding: 0; background: linear-gradient(#1B2036, var(--ge-bg-2)); }
+.gt-001 .sc-dian circle { fill: var(--ge-fg); opacity: .35; }
+.gt-001 .sc-hit { fill: none; stroke: none; }
+.gt-001 .sc-k { fill: transparent; stroke: none; }
+.gt-001 .sc-lu path { fill: none; stroke: var(--off); stroke-width: 4; stroke-linecap: round; opacity: .42; transition: opacity .3s, stroke .3s, stroke-width .3s; }
+.gt-001 .sc-jt path { fill: none; stroke: var(--ge-bg-2); stroke-width: 0; transition: stroke .3s; }
+.gt-001 .sc-jt path { stroke: var(--off); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.gt-001 :is(.sc-lu, .sc-jt) .c-good { stroke: var(--sheng); }
+.gt-001 :is(.sc-lu, .sc-jt) .c-bad { stroke: var(--ke); }
+.gt-001 .sc-lu path.on { opacity: 1; stroke-width: 6; }
+.gt-001 .sc-zi { cursor: pointer; }
+.gt svg .sc-zi text { font-size: 16px; fill: var(--ge-muted); transition: fill .3s; }
+.gt svg .sc-zi:is(:hover, :focus-visible) text { fill: var(--ge-fg); }
+.gt svg .sc-zi.on text { font-size: 20px; font-weight: 700; fill: var(--ge-fg); }
+.gt svg .sc-zi.on.c-good text { fill: var(--sheng); }
+.gt svg .sc-zi.on.c-bad text { fill: var(--ke); }
+.gt-001 .sc-xing { cursor: grab; }
+.gt-001 .sc-xing.tuo { cursor: grabbing; }
+.gt-001 .gt-node .sc-k { fill: transparent; stroke: none; }
+.gt-001 .gt-node .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; }
+.gt-001 .gt-node text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-001 .sc-wei { fill: var(--c); opacity: .16; transition: opacity .4s; }
+.gt-001 .gt-node > .sc-wei { stroke: none; fill: var(--c); }
+.gt-001 .z1 .sc-wei { opacity: .34; }
+.gt-001 .z3 .sc-wei { opacity: 0; }
+.gt-001 .z3 .sc-yao { opacity: .5; }
+.gt-001 .sc-yao { transition: opacity .4s; }
+.gt-001 .sc-guang { opacity: .75; transition: opacity .4s; }
+.gt-001 .z3 .sc-guang { opacity: 1; }
+.gt-001 .gt-jie span { font-size: .875rem; color: var(--ge-muted); }
+.gt-001 .hint .sc-yao { animation: sc-zou 2.4s ease-in-out .8s 3; }
+@keyframes sc-zou { 0%, 60%, 100% { transform: none; } 30% { transform: translateX(26px); } }
+.gt.gt-001 .gt-stage svg { overflow: hidden; border-radius: var(--r-sm); }

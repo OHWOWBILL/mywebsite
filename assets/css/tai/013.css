@@ -1,0 +1,31 @@
+/* 013 各家屋舍。liang 灯亮，mie 灯灭，zi 限走到的那一家，ke 主星做客的那一家 */
+.gt-013 .hit { fill: transparent; }
+.gt-013 .cd-di { fill: #1C1929; }
+.gt-013 .li { fill: #262134; transition: fill .35s; }
+.gt-013 :is(.cd-wu, .cd-riwu) .ding { fill: #574E69; transition: fill .35s; }
+.gt-013 :is(.cd-wu, .cd-riwu) .zhu { fill: none; stroke: #7B718C; stroke-width: 2; }
+.gt-013 .cd-wu.zi .ding { fill: #B9AFC6; } .gt-013 .cd-wu.zi .zhu { stroke: #B9AFC6; }
+.gt-013 .cd-wu.ke .li { fill: #3A3350; }
+.gt-013 .liang .li, .gt-013 .cd-li.liang { fill: #4E6F58; }
+.gt-013 .mie .li, .gt-013 .cd-li.mie { fill: #57292B; }
+.gt svg .ming { font-size: 14px; fill: var(--ge-fg-2); }
+.gt svg .cd-wu.zi .ming { fill: var(--ge-fg); font-weight: 700; font-size: 16px; }
+.gt-013 .cd-xian { fill: none; stroke-width: 2.6; } .gt-013 .cd-xian.liang { stroke: var(--sheng); } .gt-013 .cd-xian.mie { stroke: var(--ke); }
+.gt-013 .cd-ren { transition: transform .35s; } .gt-013 .cd-ren path { fill: #262134; stroke: #C6BDD3; stroke-width: 1.6; }
+.gt-013 .cd-ren.liang path { stroke: var(--sheng); fill: #4E6F58; } .gt-013 .cd-ren.mie path { stroke: var(--ke); fill: #3B2030; }
+.gt svg .cd-ren text { font-size: 16px; font-weight: 700; }
+.gt-013 .cd-da { fill: none; stroke: #8E849F; stroke-width: 2.2; stroke-linejoin: round; }
+.gt-013 .cd-li { fill: #262134; transition: fill .35s; } .gt-013 .cd-li.hou { fill: #5F8A6B; }
+.gt svg .cd-jing > .ming { font-size: 16px; }
+.gt-013 .cd-wei { fill: none; stroke: #8E84A3; stroke-width: 1.2; stroke-dasharray: 3 4; }
+.gt-013 .gt-node { transition: transform .3s; } .gt-013 .tuo0 { cursor: grab; } .gt-013 .tuo0.na { cursor: grabbing; transition: none; }
+.gt-013 .gt-node > .hit0 { fill: transparent; stroke: none; }
+.gt svg .gt-node > text.er { font-size: 16px; }
+.gt-013 .cd-ri { --c: #F0A07E; } .gt-013 .cd-ri > circle { fill: #F0A07E; } .gt svg .cd-ri > text { fill: #1B1726; }
+.gt svg .cd-riwu .xiu { font-size: 20px; font-weight: 700; } .gt svg .cd-riwu .jg { font-size: 16px; fill: var(--ge-fg-2); }
+.gt svg .cd-riwu:is(.liang, .mie) .jg { fill: #fff; font-weight: 700; }
+.gt-013 .cd-xuan [data-z] { cursor: pointer; } .gt svg .cd-xuan text { font-size: 16px; fill: var(--ge-muted); } .gt svg .cd-xuan .tou { font-size: 14px; }
+.gt svg .cd-xuan .on text { fill: var(--c); font-weight: 700; } .gt-013 .cd-xuan path { stroke: transparent; stroke-width: 1.5; } .gt-013 .cd-xuan .on path, .gt-013 .cd-xuan :focus-visible path { stroke: var(--ge-zi); }
+.gt-013 .hint .tuo0 > :not(.hit0) { animation: cd-dou 1.5s ease-in-out .9s 2; } .gt-013 .hint[data-t="0"] .tuo0 > * { animation-name: cd-zou; }
+@keyframes cd-dou { 45% { transform: translateY(-9px); } } @keyframes cd-zou { 45% { transform: translateX(-16px); } }
+.gt-013 .gt-jie { min-height: 5.1rem; margin-top: .4rem; }

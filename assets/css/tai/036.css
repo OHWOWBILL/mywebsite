@@ -1,0 +1,13 @@
+/* 036 望斗仙经首篇：上头一联经文，底下一张盘 */
+.gt-036 .gt-stage { padding: .7rem 0 0; overflow: hidden; }
+.gt-036 .gt-stage svg.pn { margin-block: 0 -.3rem; max-width: 20.5rem; }
+.gt-036 .gt-tabs, .gt-036 .gt-wen { margin-bottom: .4rem; }
+.gt-036 .gt-jie { margin-top: .6rem; }
+.gt-036 .wd-jing { margin: 0; display: flex; justify-content: center; gap: 0 1.6rem; height: 3.4rem; font-family: var(--font-title); font-size: 1.25rem; line-height: 2rem; color: var(--off); position: relative; z-index: 1; }
+.gt-036 .wd-jing span { transition: color .3s; white-space: nowrap; }
+.gt-036 .wd-jing span.on { color: var(--ge-fg); }
+.gt-036 .wd-jing button { line-height: 1.5; border-bottom: 1px dashed var(--ge-zi); font-weight: 700; }
+.gt-036 .wd-jing button.kai { border-bottom: 1px solid var(--sheng); color: var(--sheng); }
+.gt-036 .wd-jing small { position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); font-family: var(--font-body); font-weight: 400; font-size: .75rem; line-height: 1.2; white-space: nowrap; color: var(--ge-zi); }
+.gt-036 .wd-jing button.kai small { color: var(--sheng); }
+.gt svg .wd-xiu { font-size: 14px; fill: var(--ge-muted); }

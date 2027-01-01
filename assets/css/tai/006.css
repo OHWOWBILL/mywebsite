@@ -1,0 +1,51 @@
+/* 006 忌宫与解神 */
+.gt-006 .gt-tabs, .gt-006 .gt-wen { margin-bottom: .4rem; }
+.gt-006 .gt-stage { padding: .5rem; }
+.gt-006 .gt-stage svg { max-width: 27rem; margin-inline: auto; }
+.gt-006 svg.pn { max-width: 21.5rem; }
+.gt-006 .jg-xuan { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .8rem; min-height: 2.5rem; margin-top: .2rem; }
+.gt-006 .jg-xuan button { min-height: 2.5rem; font-family: var(--font-title); font-size: .875rem; color: var(--ge-muted); }
+.gt-006 .jg-xuan button:hover, .gt-006 .jg-xuan button[aria-pressed="true"] { color: var(--ge-fg); }
+.gt-006 .jg-xuan button[aria-pressed="true"] { font-weight: 700; }
+.gt-006 .gt-jie { margin-top: .4rem; min-height: 4rem; }
+.gt svg .jg-gong { font-size: 16px; fill: var(--ge-muted); }
+.gt-006 .jg-hit { fill: transparent; }
+.gt-006 .jg-x { cursor: grab; transition: transform .4s; }
+.gt-006 .jg-x.tuo { cursor: grabbing; transition: none; }
+.gt-006 .jg-x circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.8; }
+.gt-006 .jg-x text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-006 .jg-x:is(:hover, :focus-visible) circle { stroke-width: 3; }
+.gt-006 .jg-yao { transition: opacity .3s; }
+.gt-006 .wei .jg-x:not([data-k="zhu"]) .jg-yao { opacity: .35; }
+.gt-006 svg:not(.wei) [data-k="zhu"] { cursor: default; }
+/* 物象 */
+.gt-006 .xi, .gt-006 .xi path, .gt-006 .xi circle { fill: none; stroke: var(--ge-fg-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .35s; }
+.gt-006 .jiu :is(.xi, .xi path, .xi circle) { stroke: var(--sheng); }
+.gt-006 .yan { fill: var(--ge-fg-2); }
+.gt-006 .di { stroke: var(--ge-rule); stroke-width: 1.5; }
+.gt-006 .hai { opacity: 0; transition: opacity .4s, transform .6s; }
+.gt-006 .huai .hai { opacity: 1; }
+.gt-006 .lie { fill: none; stroke: var(--ke); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.gt-006 .sui { fill: var(--ke); }
+.gt-006 .huai.k0 .xi { stroke: var(--ke); }
+.gt-006 .shui path { fill: #4A6FA6; fill-opacity: .85; }
+.gt-006 .shui .lang { fill: none; stroke: #BCD0EC; stroke-width: 1.6; }
+.gt-006 .shui { transform: translateY(34px); }
+.gt-006 .huai .shui { transform: translateY(-16px); }
+.gt-006 .fu { transition: transform .6s; }
+.gt-006 .huai .fu { transform: translate(-10px, -8px) rotate(-9deg); }
+.gt-006 .huo path { fill: var(--ke); }
+.gt-006 .huo { transform: translateY(12px); }
+.gt-006 .huai .huo { transform: none; }
+.gt-006 .ma { transition: transform .5s; transform-origin: -34px 56px; }
+.gt-006 .huai .ma { transform: rotate(-24deg); }
+.gt-006 .huai.k3 [data-k="zhu"] .jg-yao { transform: translate(-44px, -6px); }
+.gt-006 .k3 [data-k="zhu"] .jg-yao { transition: transform .5s; }
+.gt-006 .dui path { fill: #6F5B45; }
+.gt-006 .dui { transform: translateY(40px); }
+.gt-006 .huai .dui { transform: none; }
+.gt-006 .hint [data-k="zhu"] .jg-yao { animation: jg-jin 2.4s ease-in-out .8s 3; }
+@keyframes jg-jin { 0%, 60%, 100% { transform: none; } 30% { transform: translateX(22px); } }
+/* 乔庙：要找的四宿放大 */
+.gt svg.jg-qiao .pn-xius text { opacity: .4; }
+.gt svg.jg-qiao .pn-xius .zhong { font-size: 16px; font-weight: 700; opacity: 1; }

@@ -1,0 +1,46 @@
+/* 043 州城与县屋 */
+.gt-043 .gt-tabs, .gt-043 .gt-wen { margin-bottom: .4rem; }
+.gt-043 .gt-jie { margin-top: .5rem; }
+.gt-043 .hit { fill: transparent; }
+.gt svg .sx-zi { font-size: 14px; fill: var(--ge-fg-2); }
+.gt svg .sx-zi tspan, .gt svg .sx-du { fill: var(--c); font-weight: 700; }
+.gt svg .sx-du { font-size: 20px; } .gt svg .sx-du .z { font-size: 14px; font-weight: 400; }
+.gt-043 .sx-di { fill: var(--ge-bg-2); }
+.gt-043 .sx-qiang { fill: none; stroke: var(--ge-fg-2); stroke-width: 2.4; }
+.gt-043 .sx-duo { stroke: var(--ge-muted); stroke-width: 3.5; fill: none; }
+.gt-043 .sx-lou { fill: var(--ge-bg-2); stroke: var(--ge-fg-2); stroke-width: 1.6; }
+.gt-043 :is(.sx-qiang, .sx-lou, .sx-duo) { transition: stroke .3s, opacity .3s; }
+.gt-043 .lie :is(.sx-qiang, .sx-lou) { stroke: var(--ke); stroke-dasharray: 26 7; }
+.gt-043 .lie .sx-duo { opacity: .25; }
+.gt-043 .sx-lie { fill: none; stroke: var(--ke); stroke-width: 2.4; opacity: 0; transition: opacity .3s; }
+.gt-043 .lie .sx-lie { opacity: 1; }
+.gt-043 .sx-wei { fill: none; stroke: var(--ge-muted); stroke-dasharray: 3 5; }
+.gt-043 .sx-wu :is(path, rect) { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 1.5; stroke-linejoin: round; transition: stroke .3s; }
+.gt-043 .sx-wu.zhu :is(path, rect) { stroke: var(--ge-fg); }
+.gt-043 .sx-deng .zhan { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linecap: round; }
+.gt-043 .sx-deng .yan { fill: var(--ge-fg); transition: transform .35s, fill .3s; transform-origin: 0 4px; }
+.gt-043 .sx-deng .guang { fill: var(--ge-fg); opacity: .09; transition: opacity .35s, transform .35s; }
+.gt-043 .sx-deng.wang .yan { transform: scale(1.35); } .gt-043 .sx-deng.wang .guang { opacity: .2; transform: scale(1.2); }
+.gt-043 .sx-deng.mie .yan { transform: scale(.3); fill: var(--ke); } .gt-043 .sx-deng.mie .guang { opacity: 0; }
+.gt-043 .sx-deng.mie .zhan { stroke: var(--ke); }
+.gt-043 .yi { cursor: grab; transition: transform .3s; }
+.gt-043 [data-du] { cursor: pointer; }
+.gt-043 .tl { cursor: grab; } .gt-043 .tl.na { cursor: grabbing; }
+.gt-043 .tl .tuo { transition: transform .3s; } .gt-043 .tl.na .tuo { transition: none; }
+.gt-043 .sx-qian rect { fill: var(--ge-bg); stroke: var(--ke); stroke-width: 1.8; }
+.gt svg .sx-qian text { font-size: 16px; font-weight: 700; fill: var(--ke); }
+.gt-043 :is(.tl, .yi):focus-visible :is(circle:not(.hit):not(.guang), rect:not(.hit), .zhan) { stroke: var(--ge-zi); }
+.gt-043 .hint :is([data-k="水"], [data-k="gong"], .yi) .dou { animation: sx-dou 1.8s ease-in-out .8s 3; }
+@keyframes sx-dou { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+/* 家业 */
+.gt-043 .sx-ping { stroke: var(--ge-muted); }
+.gt-043 :is(.sx-zu, .sx-ta, .sx-xin, .sx-ren, .sx-yan, .sx-suo) { transition: opacity .35s; }
+.gt-043 :is(.sx-zu, .sx-ta, .sx-xin, .sx-ren) :is(path, circle) { fill: var(--ge-bg-2); stroke: var(--ge-fg); stroke-width: 1.8; stroke-linejoin: round; transition: stroke .3s; }
+.gt-043 .sx-yan path { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.6; stroke-linecap: round; }
+.gt-043 .sx-suo path { fill: none; stroke: var(--ke); stroke-width: 3; }
+.gt-043 :is(.sx-ta, .sx-xin, .sx-suo) { opacity: 0; }
+.gt-043 .sx-ta path { stroke: var(--ke); } .gt-043 .sx-xin path { stroke: var(--sheng); }
+.gt-043 .gong :is(.sx-zu, .sx-yan) { opacity: 0; } .gt-043 .gong .sx-ta { opacity: 1; }
+.gt-043 .gong:not(.zhu) .sx-xin { opacity: 1; }
+.gt-043 .zhu .sx-yan { opacity: 0; } .gt-043 .zhu:not(.gong) .sx-suo { opacity: 1; }
+.gt-043 svg.zhu .sx-ren { opacity: .45; }

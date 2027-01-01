@@ -1,0 +1,27 @@
+/* 014 主人的座位。mie 主被挤下，liang 复位，dao 倒下的主 */
+.gt-014 .hit { fill: transparent; stroke: none; }
+.gt-014 .nz-di { fill: #1C1929; }
+.gt-014 .li { fill: #2A2539; transition: fill .35s; }
+.gt-014 .mie .li { fill: #57292B; } .gt-014 .liang .li { fill: #3E5A4B; } .gt-014 .ban .li { fill: #3D344A; }
+.gt-014 :is(.ding, .nz-chang) { fill: #5E5470; }
+.gt-014 .zhu { fill: none; stroke: #8B809D; stroke-width: 2.2; }
+.gt-014 .zuo { fill: #1D1928; stroke: #A08E87; stroke-width: 2; stroke-linejoin: round; }
+.gt svg .nz-wu .ming { font-size: 16px; fill: var(--ge-fg-2); } .gt svg .nz-wu .bian { font-size: 16px; font-weight: 700; }
+.gt svg .nz-wu .xiu { font-size: 20px; font-weight: 700; }
+.gt-014 .fang[role] { cursor: pointer; } .gt-014 .fang:hover .li { fill: #38314C; } .gt-014 .fang.mie .li { fill: #57292B; } .gt-014 .fang.liang .li { fill: #3E5A4B; }
+.gt-014 .fang:focus-visible .zhu { stroke: var(--ge-zi); }
+.gt-014 .nz-ren { transition: transform .4s, opacity .3s; pointer-events: none; }
+.gt-014 .nu0 { cursor: grab; pointer-events: auto; } .gt-014 .na { cursor: grabbing; transition: none !important; }
+.gt-014 .nz-ren circle { fill: #1A1624; stroke: var(--c); stroke-width: 1.8; } .gt-014 .nz-ren .pao { fill: #1A1624; stroke: var(--c); stroke-width: 1.5; }
+.gt-014 .zhu0 circle, .gt-014 .zhu0 .guan { fill: var(--c); } .gt svg .zhu0 text { font-size: 20px; font-weight: 700; fill: #1A1624; }
+.gt-014 .zhu0 .pao { fill: #352E45; }
+.gt svg :is(.nu0, .nu1) text { font-size: 16px; font-weight: 700; fill: var(--c); } .gt-014 :is(.nu0, .nu1) :is(circle, .pao) { stroke-dasharray: 4 3; }
+.gt-014 .dao { opacity: .6; } .gt-014 .yin { opacity: 0; }
+.gt-014 .nu0:focus-visible circle { stroke: var(--ge-zi); }
+.gt-014 .jiu { cursor: grab; transition: transform .35s; } .gt svg .gt-node > text.er { font-size: 16px; }
+.gt-014 .nz-xuan [data-z] { cursor: pointer; } .gt svg .nz-xuan text { font-size: 16px; fill: var(--ge-muted); } .gt svg .nz-xuan .tou { font-size: 14px; }
+.gt svg .nz-xuan .on text { fill: var(--c); font-weight: 700; } .gt-014 .nz-xuan path { stroke: transparent; stroke-width: 1.5; } .gt-014 .nz-xuan .on path, .gt-014 .nz-xuan :focus-visible path { stroke: var(--ge-zi); }
+.gt-014 .hint .nu0[data-k="气"] .nz-dou, .gt-014 .hint .jiu > :not(.hit) { animation: nz-dou 1.5s ease-in-out .9s 2; }
+@keyframes nz-dou { 45% { transform: translateY(-12px); } }
+.gt-014 .gt-jie { min-height: 5rem; margin-top: .4rem; }
+.gt-014 .nz-d2 { opacity: 0; } .gt-014 [data-t="0"] .nz-d2 { opacity: 1; }

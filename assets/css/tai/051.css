@@ -1,0 +1,76 @@
+/* 051 一团火。状态只在 .jing 上：nan en yong chou 在场，nan2 en2 重见，da 水大，h0–h3 火势 */
+.gt-051 .gt-tabs, .gt-051 .gt-wen { margin-bottom: .4rem; }
+.gt-051 .gt-stage { padding: 0; overflow: hidden; }
+.gt-051 .gt-jie { margin-top: .6rem; min-height: 4.5rem; }
+.gt-051 .gt-yuan { margin-top: 0; }
+.gt-051 .hit { fill: transparent; }
+.gt-051 .di { fill: #14111D; }
+.gt-051 .lang { fill: #4A6FA6; stroke: #7FA3D6; stroke-width: 1.6; }
+.gt-051 .bo { fill: none; stroke: #A9C1E4; stroke-width: 1.4; stroke-linecap: round; opacity: .7; }
+.gt-051 .tu { fill: #6E583F; stroke: #C9A578; stroke-width: 1.6; stroke-linejoin: round; }
+.gt-051 .tuw { fill: none; stroke: #C9A578; stroke-width: 1; opacity: .7; }
+.gt-051 .mu { fill: #6F5648; stroke: #B08E78; stroke-width: 1.5; }
+.gt-051 .lun { fill: none; stroke: #B08E78; stroke-width: 1.2; }
+.gt-051 .bing { fill: none; stroke: #B08E78; stroke-width: 5; stroke-linecap: round; }
+.gt-051 .ren { fill: #8D889C; stroke: #DCD8E6; stroke-width: 1.5; stroke-linejoin: round; }
+.gt-051 .ye { fill: #8DBF97; transform-box: fill-box; transform-origin: 50% 100%; }
+.gt-051 .yan { fill: none; stroke: var(--off); stroke-width: 2.4; stroke-linecap: round; }
+.gt-051 .jing g { transition: transform .5s, opacity .4s; }
+
+.gt-051 .huo { transform-origin: 0 0; }
+.gt-051 .huo .w { fill: #E07A62; } .gt-051 .huo .n { fill: #F3B49F; }
+.gt-051 .huo path { animation: xm-huo 1.5s ease-in-out infinite alternate; transform-origin: 0 0; }
+.gt-051 .huo .n { animation-duration: 1.1s; }
+@keyframes xm-huo { from { transform: none; } to { transform: scale(1.05, .93) skewX(2deg); } }
+.gt-051 .h0 .huo { transform: scale(.26, .2); opacity: .75; }
+.gt-051 .h1 .huo { transform: scale(.55, .48); }
+.gt-051 .h3 .huo { transform: scale(1.3, 1.5); }
+.gt-051 .ya { opacity: 0; } .gt-051 :is(.h0, .h1) .ya { opacity: .8; }
+
+.gt-051 .shui.a { transform: translateX(-180px); }
+.gt-051 .nan .shui.a { transform: none; }
+.gt-051 .da .shui.a { transform: translateY(6px) scale(1.06, 1.36); transform-origin: 0 178px; }
+.gt-051 .yong .shui.a { transform: scaleX(.64); transform-origin: 0 178px; }
+.gt-051 .en .shui.a { transform: translate(-12px, 88px) scaleY(.5); transform-origin: 0 178px; transform: scale(.9, .5); }
+.gt-051 .jing:not(.nan) .shui.a { transform: translateX(-180px); }
+.gt-051 .shui.b { transform: translateX(180px); }
+.gt-051 .nan2 .shui.b { transform: none; }
+.gt-051 .di-tu { transform: translateY(84px); opacity: 0; }
+.gt-051 .yong .di-tu { transform: none; opacity: 1; }
+.gt-051 .chai, .gt-051 .ya2 { transform: translateY(-50px); opacity: 0; }
+.gt-051 .en .chai, .gt-051 .en2 .ya2 { transform: none; opacity: 1; }
+.gt-051 .en .xiao { opacity: 0; }
+.gt-051 .nya { transform: scale(0); transform-origin: 188px 168px; }
+.gt-051 .nan.en .nya { transform: none; }
+.gt-051 .fu { transform: translate(262px, 178px); opacity: 0; }
+.gt-051 .fz { transform: rotate(40deg) translateY(-40px); }
+.gt-051 .chou .fu { opacity: 1; }
+.gt-051 .chou .fz { transform: rotate(14deg); }
+.gt-051 .en.chou .fu { transform: translate(218px, 190px); }
+.gt-051 .en.chou .fz { transform: rotate(-38deg) translate(0, -4px); }
+.gt-051 .en.chou .zuo { transform: translate(-34px, -2px); }
+.gt-051 .en.chou .you { transform: translate(48px, 4px); }
+.gt-051 .en.chou .shang { transform: translate(-66px, 4px); }
+
+/* 手边四样 */
+.gt-051 .wu-k { cursor: grab; } .gt-051 .wu-k.na { cursor: grabbing; }
+.gt-051 .wu-k .ming, .gt-051 .jia .ming { transition: fill .2s; }
+.gt svg .wu-k .ming, .gt svg .jia .ming { font-size: 16px; fill: var(--ge-fg-2); }
+.gt-051 .wu-k:hover .ming, .gt svg .jia.on .ming { fill: var(--ge-fg); }
+.gt-051 .yong-le:not(.na) .tux { opacity: .3; }
+.gt svg .yong-le .ming { fill: var(--ge-zi); }
+.gt-051 .wu-k:focus-visible .ming, .gt-051 .jia:focus-visible .ming { text-decoration: underline; }
+.gt-051 .hint .wu-k:nth-of-type(2) .dou { animation: xm-dou 1.5s ease-in-out .9s 3; }
+.gt-051 .hint .xing .dou { animation: xm-dou2 1.6s ease-in-out .9s 3; }
+@keyframes xm-dou { 40% { transform: translateY(-11px); } }
+@keyframes xm-dou2 { 40% { transform: translateX(-16px); } }
+/* 四家 */
+.gt-051 .wu { fill: none; stroke: var(--off); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; transition: stroke .2s, fill .2s; }
+.gt-051 .jia { cursor: pointer; }
+.gt-051 .jia.on .wu { stroke: var(--ge-fg); fill: rgba(122, 91, 192, .3); }
+.gt-051 .xing { cursor: grab; transition: transform .3s; } .gt-051 .xing.na { cursor: grabbing; transition: none; }
+.gt-051 .xing .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; }
+.gt svg .xing .zi { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-051 .huan { position: absolute; right: .9rem; top: .5rem; min-height: 2.2rem; font-size: .875rem; color: var(--ge-fg-2); }
+.gt-051 .huan:hover { color: var(--ge-zi); }
+.gt-051 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }

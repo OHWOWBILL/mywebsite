@@ -1,0 +1,59 @@
+/* 053 大水与桥。水面高低在 --y */
+.gt-053 .gt-tabs, .gt-053 .gt-wen { margin-bottom: .4rem; }
+.gt-053 .gt-stage { padding: 0; overflow: hidden; }
+.gt-053 .gt-jie { margin-top: .6rem; min-height: 4.5rem; }
+.gt-053 .gt-yuan { margin-top: 0; }
+.gt-053 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-053 svg { --y: 180px; }
+.gt-053 .hit { fill: transparent; }
+.gt-053 .chuang { fill: #14111D; }
+.gt-053 .shi { fill: #4A4358; stroke: #9C93AE; stroke-width: 1.4; stroke-linejoin: round; transition: fill .4s, stroke .4s; }
+.gt-053 :is(.feng, .lan) { fill: none; stroke: #9C93AE; stroke-width: 1.2; }
+.gt-053 .qiao g { transition: transform .6s cubic-bezier(.5, 0, .8, .6); }
+.gt-053 .qiao { transition: opacity .3s; } .gt-053 .tui { opacity: .45; }
+.gt-053 .t0 .qiao { cursor: pointer; }
+.gt-053 .en .shi { stroke: var(--sheng); } .gt-053 .cheng .shi { fill: #3F5547; }
+.gt-053 .lie { fill: none; stroke: var(--ke); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.gt-053 .lie.xin { opacity: 0; transition: opacity .4s; }
+.gt-053 .liang .lie.xin { opacity: 1; }
+.gt-053 .wen .shi { fill: #47614F; }
+.gt-053 .po .shi { fill: #55363F; stroke: #C98A7C; }
+.gt-053 .po .zuo { transform: translate(-2px, 20px) rotate(20deg); }
+.gt-053 .po .you { transform: translate(2px, 26px) rotate(-24deg); }
+.gt-053 .po .dun { transform: translate(3px, 22px) rotate(7deg); }
+.gt-053 .po > .lie { opacity: 0; }
+/* 水 */
+.gt-053 .shui { transform: translateY(var(--y)); transition: transform .5s; pointer-events: none; }
+.gt-053 .na .shui, .gt-053 .na .xing { transition: none; }
+.gt-053 .mian { fill: #4A6FA6; stroke: #7FA3D6; stroke-width: 1.6; }
+.gt-053 .s1 .mian { opacity: .55; } .gt-053 .s2 .mian { fill-opacity: .42; stroke: none; }
+.gt-053 .s2 { translate: 0 7px; }
+.gt-053 .lang { animation: ln-lang 3.6s linear infinite; }
+.gt-053 .da .lang { animation-duration: 1.4s; }
+@keyframes ln-lang { to { transform: translateX(44px); } }
+/* 星 */
+.gt-053 .xing { cursor: grab; transition: transform .35s; } .gt-053 .na .xing { cursor: grabbing; }
+.gt-053 .t0 .xing { transform: translate(120px, calc(var(--y) - 6px)); transition: transform .5s; } .gt-053 .t0.na .xing { transition: none; }
+.gt-053 .xing .q { fill: var(--ge-bg); stroke: var(--ke); stroke-width: 2.4; }
+.gt svg .xing text { font-size: 20px; font-weight: 700; fill: var(--ke); }
+.gt svg .xing.sui text { font-size: 16px; fill: var(--ge-fg); }
+.gt-053 .jian { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-053 :is(.da .jian, .t2 .jian) { opacity: 0; }
+.gt-053 .shi-t { fill: #5B5070; stroke: var(--ge-fg); stroke-width: 1.8; stroke-linejoin: round; }
+.gt-053 .hint .xing .dou { animation: ln-dou 1.7s ease-in-out .9s 3; }
+@keyframes ln-dou { 45% { transform: translateY(-14px); } }
+.gt-053 .hint.t1 .dou { animation-name: ln-dou2; }
+@keyframes ln-dou2 { 25% { transform: translateX(-14px); } 65% { transform: translateX(14px); } }
+/* 字 */
+.gt-053 svg .ming { font-size: 14px; pointer-events: none; }
+.gt-053 svg .ming.kan { fill: var(--ge-fg); font-weight: 700; }
+.gt-053 svg .zi { font-size: 20px; font-weight: 700; }
+.gt svg .zi.huai { fill: var(--ke); } .gt svg .zi.hao { fill: var(--sheng); }
+/* 岸与人 */
+.gt-053 .an { fill: #2F283D; stroke: #6F6781; stroke-width: 1.2; }
+.gt-053 .fang { fill: #3A3249; stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; transition: stroke .3s; }
+.gt-053 .jia.liang .fang { stroke: #E6A392; }
+.gt-053 .ren { fill: none; stroke: var(--ge-fg); stroke-width: 2; stroke-linecap: round; } .gt-053 .ren circle { fill: var(--ge-fg); }
+.gt-053 .t2 .qiao.liang .zuo { transform: translate(0, 6px) rotate(8deg); }
+.gt-053 .t2 .qiao.liang .you { transform: translate(0, 6px) rotate(-8deg); }
+.gt-053 .t2 .qiao .shi { stroke: #9C93AE; }

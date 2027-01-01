@@ -1,0 +1,33 @@
+/* 004 月殿与宝瓶 */
+.gt-004 .gt-stage svg { max-width: 24rem; margin-inline: auto; }
+.gt-004 .gt-jie { margin-top: .6rem; min-height: 4rem; }
+.gt-004 .by-hit { fill: transparent; }
+.gt-004 .by-yue { fill: #E9E2F2; opacity: .12; transition: opacity .4s; }
+.gt-004 .on.c-good .by-yue { opacity: .34; }
+.gt-004 .on.c-bad .by-yue { opacity: .03; }
+.gt-004 .by-wu, .gt-004 .by-ping { fill: none; stroke: var(--ge-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s, fill .3s; }
+.gt-004 .by-ping { fill: #7FA3D6; fill-opacity: .1; }
+.gt-004 .on.c-good .by-ping { fill-opacity: .3; }
+.gt-004 .on:not(.kong) :is(.by-wu, .by-ping) { stroke: var(--ge-fg); }
+.gt-004 .on.c-bad .by-ping { fill-opacity: 0; stroke: var(--ke); }
+.gt-004 .on.c-bad .by-wu { stroke: var(--ke); }
+.gt-004 .hot :is(.by-wu, .by-ping) { stroke: var(--ge-zi) !important; }
+.gt-004 .by-sui { fill: none; stroke: var(--ke); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 130; stroke-dashoffset: 130; transition: stroke-dashoffset .5s .15s; }
+.gt-004 .on.c-bad .by-sui { stroke-dashoffset: 0; }
+.gt-004 .by-pian { fill: var(--ke); opacity: 0; transition: opacity .3s .35s; }
+.gt-004 .on.c-bad .by-pian { opacity: .8; }
+.gt svg .by-gong { font-size: 14px; fill: var(--ge-muted); }
+.gt svg .by-ming { font-size: 28px; font-weight: 700; fill: var(--off); transition: fill .3s; }
+.gt svg .by-zhu { font-size: 16px; fill: var(--off); }
+.gt svg .on .by-ming { fill: var(--ge-fg); }
+.gt svg .on.c-good .by-ming { fill: var(--sheng); }
+.gt svg .on.c-bad .by-ming { fill: var(--ke); }
+.gt svg .on .by-zhu { fill: var(--ge-fg); }
+.gt-004 .by-wei { fill: var(--ge-rule); }
+.gt-004 .by-x { cursor: grab; transition: transform .35s; }
+.gt-004 .by-x.tuo { cursor: grabbing; transition: none; }
+.gt-004 .by-x circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.5; }
+.gt-004 .by-x text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-004 .by-x:is(:hover, .zai, :focus-visible) circle { stroke-width: 2.8; }
+.gt-004 .hint .shou .by-yao { animation: by-dong 2.4s ease-in-out .8s 3; }
+@keyframes by-dong { 0%, 60%, 100% { transform: none; } 30% { transform: translate(14px, -5px); } }

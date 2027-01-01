@@ -1,0 +1,18 @@
+/* 058 只看三颗 */
+.gt-058 .gt-tabs, .gt-058 .gt-wen { margin-bottom: .3rem; }
+.gt-058 .pn-gong.m-on > path { fill-opacity: .17; }
+.gt-058 .pn-gong.m-dim > path { fill-opacity: .02; }
+.gt-058 .ke .d { fill: var(--off); opacity: .55; }
+.gt-058 .ke .m circle { fill: var(--ge-bg-2); stroke: var(--off); stroke-width: 1.2; }
+.gt-058 svg .ke .m text { font-size: 14px; fill: var(--off); }
+.gt-058 .ke .m { opacity: 0; animation: jj-gai 1.5s ease-in both; }
+@keyframes jj-gai { 0%, 45% { opacity: 1; } 100% { opacity: 0; transform: scale(.2); } }
+.gt-058 .ke { pointer-events: none; }
+.gt-058 .san { display: flex; justify-content: center; gap: 1.8rem; min-height: 1.7rem; font-family: var(--font-title); font-size: .875rem; }
+.gt-058 .san i { font-style: normal; color: var(--ge-muted); margin-right: .4rem; }
+.gt-058 .gt-jie { margin-top: .3rem; min-height: 4.5rem; }
+.gt-058 .gt-yuan { margin-top: 0; }
+.gt-058 .gt-yuan a { padding-block: .2rem; margin-top: .35rem; }
+@media (max-width: 480px) { .gt-058 .san { gap: 1.1rem; } }
+.gt-058 .tag { pointer-events: none; } .gt-058 .tag circle { fill: var(--ge-zi); }
+.gt-058 svg .tag text { font-size: 12px; font-weight: 700; fill: var(--ge-bg); }

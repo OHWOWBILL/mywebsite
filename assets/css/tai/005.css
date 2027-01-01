@@ -1,0 +1,28 @@
+/* 005 十二辰镜 */
+.gt-005 .gt-tabs, .gt-005 .gt-wen { margin-bottom: .4rem; }
+.gt-005 .no-ming .pn-ming { display: none; }
+.gt-005 svg.pn { max-width: 21.5rem; }
+.gt-005 .jg-xuan:empty { display: none; }
+.gt-005 .jg-di { fill: #17131F; }
+.gt-005 .jg-mian { fill: #C9C2DC; opacity: .05; transition: opacity .35s; }
+.gt-005 .liang .jg-mian { opacity: .3; }
+.gt-005 .liang.chen .jg-mian { opacity: .13; }
+.gt-005 .jg-bian { fill: none; stroke: var(--ge-muted); stroke-width: 2; transition: stroke .3s; }
+.gt-005 .jg-bian.n { stroke-width: 1; opacity: .5; }
+.gt-005 .liang .jg-bian { stroke: var(--ge-fg); }
+.gt-005 .jg-guang path { stroke: var(--ge-fg); stroke-width: 1.6; stroke-linecap: round; }
+.gt-005 .jg-guang { opacity: 0; transform: scale(.94); transition: opacity .3s, transform .3s; }
+.gt-005 .liang:not(.chen) .jg-guang { opacity: .8; transform: none; }
+.gt-005 .jg-chen { fill: #6E6580; opacity: 0; transition: opacity .5s; }
+.gt-005 .chen .jg-chen { opacity: .5; }
+.gt svg .jg-zi text { transition: opacity .3s; opacity: .4; }
+.gt svg .jg-zi .da { font-size: 28px; font-weight: 700; fill: var(--c); }
+.gt svg .jg-zi .xiao { font-size: 16px; fill: var(--ge-fg); }
+.gt svg .liang .jg-zi text { opacity: 1; }
+.gt svg .liang.chen .jg-zi text { opacity: .6; }
+.gt-005 .jg-xuan { display: flex; justify-content: center; min-height: 2.5rem; margin-top: .2rem; }
+.gt-005 .jg-xuan button { flex: 1; max-width: 2.5rem; min-height: 2.5rem; font-family: var(--font-title); font-size: 1rem; color: var(--c); opacity: .65; }
+.gt-005 .jg-xuan button:hover { opacity: 1; }
+.gt-005 .jg-xuan button[aria-pressed="true"] { font-size: 1.25rem; font-weight: 700; opacity: 1; box-shadow: inset 0 -2px var(--c); }
+.gt-005 .gt-jie { margin-top: .5rem; min-height: 4.2rem; }
+.gt-005 .gt-jie span { font-size: .875rem; color: var(--ge-muted); }

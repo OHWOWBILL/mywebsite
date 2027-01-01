@@ -1,0 +1,60 @@
+/* 015 夜路。svg 上的状态：mie 灯灭，an 灯暗，qiang 强，gshang/dshang 宫主/度主受伤；data-t 第几小题 */
+.gt-015 .hit { fill: transparent; }
+.gt-015 .sr-ye { fill: #1D1A30; }
+.gt-015 .sr-shan { fill: #262139; }
+.gt-015 .sr-lu { fill: #332C47; }
+.gt-015 .sr-hong { fill: #7A2F2C; opacity: 0; transition: opacity .4s; }
+.gt-015 .mie .sr-hong { opacity: .2; }
+.gt-015 :is(.sr-tok, .sr-ren) { transition: transform .35s, opacity .25s; }
+.gt-015 .tuo { transition: none; }
+.gt-015 .sr-tok { cursor: grab; }
+.gt-015 .sr-tok.ding { cursor: default; }
+.gt-015 .sr-tok.wu0 { opacity: 0; pointer-events: none; }
+.gt-015 .sr-tok.ding { pointer-events: none; }
+
+.gt-015 .sr-ren .shen { fill: #D9D1E4; }
+.gt-015 .sr-ren .li { fill: #A79BB8; }
+.gt-015 .sr-ren .gan { fill: none; stroke: #A79BB8; stroke-width: 2; stroke-linecap: round; }
+.gt-015 .sr-ren .deng { fill: none; stroke: #F0B79C; stroke-width: 1.6; }
+.gt-015 .sr-ren .xin { fill: #F0A07E; }
+.gt-015 .sr-ren .guang { fill: #F0A07E; opacity: .26; }
+.gt-015 .sr-ren :is(.guang, .xin, .deng, .shen) { transition: opacity .35s, fill .35s, r .35s, stroke .35s; }
+.gt svg .sr-ren text { font-size: 16px; font-weight: 700; fill: #221D30; }
+.gt-015 .mie .sr-ren :is(.guang, .xin) { opacity: 0; }
+.gt-015 .mie .sr-ren .deng { stroke: var(--off); }
+.gt-015 .mie .sr-ren .shen { fill: #8F859F; }
+.gt-015 svg:is(.an, .dshang):not(.mie) .sr-ren .guang { opacity: .1; }
+.gt-015 svg:is(.an, .dshang):not(.mie) .sr-ren .xin { opacity: .45; }
+.gt-015 [data-t="2"]:not(.qiang):not(.mie) .sr-ren .guang { opacity: .12; r: 20px; }
+.gt-015 .qiang .sr-ren .guang { r: 44px; opacity: .34; }
+.gt-015 [data-t="1"] .sr-ren { cursor: grab; }
+
+.gt-015 .sr-sha .ying { fill: #3B2030; stroke: var(--ke); stroke-width: 1.5; }
+.gt-015 .sr-sha .yan { stroke: var(--ke); stroke-width: 2; stroke-linecap: round; }
+.gt svg .sr-sha text { font-size: 20px; font-weight: 700; fill: #F0A898; }
+.gt-015 .sr-dao .ren { fill: #DCD8E6; }
+.gt-015 .sr-dao .ba { fill: none; stroke: #9A8DA8; stroke-width: 3; stroke-linecap: round; }
+.gt svg .sr-ming text { font-size: 16px; fill: var(--ge-fg-2); pointer-events: none; }
+.gt-015 .sr-tok:focus-visible :is(.ying, .ren) { stroke: var(--ge-zi); stroke-width: 2; }
+
+.gt-015 :is(.sr-wu, .sr-zhan, .sr-q) { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.gt-015 [data-t="3"] .sr-wu, .gt-015 [data-t="1"] .sr-zhan { opacity: 1; }
+.gt-015 [data-t="2"] .sr-q { opacity: 1; pointer-events: auto; }
+.gt-015 .sr-wu .wu { fill: none; stroke: #C6BDD3; stroke-width: 2.4; stroke-linejoin: round; transition: stroke .3s; }
+.gt-015 .gshang .sr-wu .wu { stroke: var(--ke); }
+.gt-015 .sr-wu .lie { fill: none; stroke: var(--ke); stroke-width: 2; opacity: 0; transition: opacity .3s; }
+.gt-015 .gshang .sr-wu .lie { opacity: 1; }
+.gt svg .sr-wu text { font-size: 16px; fill: var(--ge-fg-2); }
+.gt-015 .sr-zhan circle { fill: #8E84A3; }
+.gt svg .sr-zhan text { font-size: 14px; fill: var(--ge-muted); }
+.gt-015 .sr-q [data-q] { cursor: pointer; }
+.gt svg .sr-q text { font-size: 20px; fill: var(--ge-muted); }
+.gt svg .sr-q .tou { font-size: 14px; }
+.gt svg .sr-q .on text { fill: var(--ge-fg); font-weight: 700; }
+.gt-015 .sr-q path { stroke: transparent; stroke-width: 1.5; }
+.gt-015 .sr-q .on path, .gt-015 .sr-q [data-q]:focus-visible path { stroke: var(--ge-zi); }
+.gt-015 .hint:not([data-t="1"]) .sr-tok .sr-dou, .gt-015 .hint[data-t="1"] .sr-ren .sr-dou { animation: sr-dou 1.5s ease-in-out .9s 2; }
+.gt-015 .hint[data-t="1"] .sr-ren .sr-dou { animation-name: sr-zou; }
+@keyframes sr-dou { 40% { transform: translateY(-12px); } }
+@keyframes sr-zou { 45% { transform: translateX(16px); } }
+.gt-015 .gt-jie { min-height: 5rem; margin-top: .4rem; }

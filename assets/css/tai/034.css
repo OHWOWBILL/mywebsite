@@ -1,0 +1,36 @@
+/* 034 女命总诀：月洞门、一丛兰 */
+.gt-034 .gt-stage { padding: .5rem 0 0; }
+.gt-034 .gt-stage svg { max-width: 26rem; margin-inline: auto; }
+.gt-034 .gt-tabs, .gt-034 .gt-wen { margin-bottom: .4rem; }
+.gt-034 .nm-qiang path, .gt-034 .nm-kuang { fill: none; stroke: var(--ge-rule); stroke-width: 1.5; }
+.gt-034 .nm-qiang .di { stroke-width: 2; }
+.gt-034 .nm-men { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 2; transition: fill .4s, stroke .4s; }
+.gt-034 svg.good .nm-men { fill: #232B35; stroke: var(--sheng); }
+.gt-034 svg.bad .nm-men { fill: #261922; stroke: var(--ke); }
+.gt svg .nm-ming { font-size: 14px; fill: var(--ge-muted); }
+/* 兰 */
+.gt-034 .nm-lan path { fill: none; stroke: var(--off); stroke-width: 2.2; stroke-linecap: round; transition: transform .6s, stroke .4s, opacity .4s, fill .4s; }
+.gt-034 .nm-lan .tu { stroke-width: 1.5; }
+.gt-034 .good .nm-lan path:not(.tu) { stroke: var(--sheng); }
+.gt-034 .nm-lan .ban { stroke-width: 1.4; transform: scale(.25); opacity: 0; }
+.gt-034 .good .nm-lan .ban { stroke: var(--ge-fg); fill: var(--ge-fg); fill-opacity: .16; transform: none; opacity: 1; }
+.gt-034 .nm-lan .geng { opacity: .5; }
+.gt-034 .good .nm-lan .geng { opacity: 1; }
+.gt-034 .bad .nm-lan .geng { opacity: 0; }
+.gt-034 .bad .nm-lan .y0 { transform: rotate(-38deg); } .gt-034 .bad .nm-lan .y1 { transform: rotate(-52deg); }
+.gt-034 .bad .nm-lan .y2 { transform: rotate(50deg); } .gt-034 .bad .nm-lan .y3 { transform: rotate(34deg); }
+/* 星与签 */
+.nm-x { --c: var(--ge-fg-2); }
+.nm-x.wx-木 { --c: #8DBF97; } .nm-x.wx-金 { --c: #DCD8E6; } .nm-x.wx-水 { --c: #7FA3D6; } .nm-x.wx-火 { --c: #E07A62; } .nm-x.wx-土 { --c: #C9A578; }
+.gt-034 .nm-x { cursor: grab; transition: transform .35s, opacity .25s; }
+.gt-034 .nm-x.na { transition: none; cursor: grabbing; }
+.gt-034 .nm-x.no { opacity: 0; pointer-events: none; }
+.gt-034 .nm-x .hit { fill: transparent; }
+.gt-034 .nm-x .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2; }
+.gt-034 .nm-x:hover .q, .gt-034 .nm-x:focus-visible .q { stroke-width: 3; }
+.gt svg .nm-x text { font-size: 20px; font-weight: 700; fill: var(--c); pointer-events: none; }
+.gt svg .nm-x text.er { font-size: 16px; }
+.gt-034 .nm-x.is-ti .q { animation: nm-dong 1.3s ease-in-out .8s 3; }
+@keyframes nm-dong { 40% { transform: translateY(-6px); } }
+.gt-034 .nm-xian path { fill: none; stroke: var(--off); stroke-width: 1.6; }
+.gt-034 .nm-xian .good { stroke: var(--sheng); } .gt-034 .nm-xian .bad { stroke: var(--ke); }

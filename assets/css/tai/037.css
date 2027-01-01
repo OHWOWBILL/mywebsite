@@ -1,0 +1,16 @@
+/* 037 望斗仙经中篇：盘心一件东西，煞来裂成两半 */
+.gt-037 .gt-stage { padding: .2rem 0; }
+.gt-037 .gt-stage svg.pn { max-width: 21.5rem; }
+.gt-037 .gt-tabs, .gt-037 .gt-wen { margin-bottom: .4rem; }
+.gt-037 .gt-jie { margin-top: .6rem; min-height: 4.8rem; }
+@media (max-width: 599px) { .gt-037 .gt-jie { min-height: 5.6rem; } }
+.gt-037 .wd-wu { opacity: 1; transform: scale(1.2); transition: opacity .3s; }
+.gt-037 .wd-wu.no { opacity: 0; }
+.gt-037 .wd-wu path { fill: none; stroke: var(--ge-fg-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: stroke .3s; }
+.gt-037 .wd-wu.hao path { stroke: var(--sheng); }
+.gt-037 .wd-wu.po path { stroke: var(--ke); }
+.gt-037 .wd-wu > g { transition: transform .45s; }
+.gt-037 .wd-wu.po > .z { transform: translate(-7px, 3px) rotate(-9deg); }
+.gt-037 .wd-wu.po > .y { transform: translate(7px, 3px) rotate(9deg); }
+.gt-037 .wd-noming .pn-ming { opacity: 0; }
+@media (max-width: 599px) { .gt-037 .gt-stage svg.pn { max-width: 19rem; } }

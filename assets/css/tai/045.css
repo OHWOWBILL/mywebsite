@@ -1,0 +1,64 @@
+/* 045 果枝、牵马、合卺、八煞宫 */
+.gt-045 .gt-tabs, .gt-045 .gt-wen { margin-bottom: .4rem; }
+.gt-045 .gt-jie { margin-top: .5rem; }
+.gt-045 .hit { fill: transparent; }
+.gt svg .zi { font-size: 14px; fill: var(--ge-fg-2); transition: opacity .3s; }
+.gt-045 .ping { stroke: var(--ge-muted); stroke-width: 1.4; fill: none; }
+/* 签与星 */
+.gt-045 :is(.tl, .ba) { cursor: grab; } .gt-045 :is(.tl, .ba).na { cursor: grabbing; }
+.gt-045 .tuo, .gt-045 .ba { transition: transform .3s; } .gt-045 .tl.na .tuo, .gt-045 .ba.na { transition: none; }
+.gt-045 .xq rect, .gt-045 .xq circle, .gt-045 .ba circle { fill: var(--ge-bg); stroke: var(--c, var(--ge-fg-2)); stroke-width: 1.8; }
+.gt svg .xq text { font-size: 16px; font-weight: 700; } .gt svg :is(.xq .da, .ba text) { font-size: 20px; font-weight: 700; fill: var(--c, var(--ge-fg)); }
+.gt-045 :is([data-k="劫煞"], [data-k="孤寡"], [data-k="煞强"], [data-k="凶照"], [data-k="凶星"]) rect:not(.hit) { stroke: var(--ke); }
+.gt-045 :is(.tl, .ba):focus-visible :is(.xq rect, circle) { stroke: var(--ge-zi); }
+.gt-045 .hint :is([data-k="木"], [data-k="劫煞"], [data-k="权印"], [data-b="0"]) .dou { animation: zn-dou 1.8s ease-in-out .8s 3; }
+@keyframes zn-dou { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+/* 果枝 */
+.gt-045 .zhi { fill: none; stroke: #8A7C93; stroke-width: 5; stroke-linecap: round; } .gt-045 .zhi.xi { stroke-width: 1.8; opacity: .45; }
+.gt-045 .ye { fill: #8DBF97; opacity: .55; }
+.gt-045 .guo { opacity: 0; transition: opacity .35s, transform .5s cubic-bezier(.5, 0, .8, 1); }
+.gt-045 .guo path { fill: var(--ge-bg-2); stroke: var(--ge-fg); stroke-width: 2; transition: fill .4s, stroke .4s; } .gt-045 .guo .wen { fill: none; stroke-width: 1.4; }
+.gt-045 .guo.you { opacity: 1; }
+.gt-045 :is(.a1, .a2) .guo path:not(.wen) { fill: #5E8A69; stroke: var(--sheng); }
+.gt-045 .a3 .guo path { stroke-dasharray: 5 4; stroke: var(--ge-muted); }
+.gt-045 .a4 .guo.you { transform: translateY(var(--y)); opacity: .6; } .gt-045 .a4 .guo path { stroke: var(--ke); } .gt-045 .a4 .ye { opacity: .22; }
+.gt-045 .hua { opacity: 0; transition: opacity .35s; } .gt-045 .hua ellipse { fill: #D9A7B4; } .gt-045 .hua circle { fill: var(--ge-bg); }
+.gt-045 .a2 .hua { opacity: 1; }
+.gt-045 .jia { opacity: .4; transition: opacity .3s; } .gt-045 .has .jia { opacity: 1; cursor: pointer; }
+.gt svg .jia text { font-size: 16px; fill: var(--ge-fg-2); }
+.gt-045 .jia path { stroke: transparent; } .gt-045 .jia[aria-pressed="true"] path { stroke: var(--ge-zi); stroke-width: 1.5; }
+.gt svg .jia[aria-pressed="true"] text { fill: var(--ge-fg); font-weight: 700; }
+/* 牵马 */
+.gt-045 .gan { stroke: var(--ge-muted); stroke-dasharray: 2 5; }
+.gt-045 :is(.ren, .ma) { transition: transform .5s, opacity .5s; }
+.gt-045 :is(.ren, .ma) :is(path, circle) { fill: var(--ge-bg-2); stroke: var(--ge-fg); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke .3s; }
+.gt-045 :is(.xian, .ren path) { fill: none !important; }
+.gt-045 .sheng { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.8; }
+.gt-045 .s1 .ma { transform: translate(226px, 169px) scaleX(-1) scale(.64); }
+.gt-045 .s1 .ren { transform: translate(118px, 196px) scale(1.25); }
+.gt-045 .s1.n0 .ren { transform: translate(122px, 196px) scale(1.25); } .gt-045 .s1.n0 .ma { transform: translate(262px, 173px) scale(.55) scaleX(-1); }
+.gt-045 .s1.n1 .ren { transform: translate(104px, 196px) scale(.8) rotate(24deg); } .gt-045 .s1.n1 .ma { transform: translate(212px, 149px) scale(1.12); }
+.gt-045 .s1.n1 .ma path { stroke: var(--ke); }
+.gt-045 .s1.n2 .ren { transform: translate(106px, 196px) scale(1.25); } .gt-045 .s1.n2 .ma { transform: translate(246px, 156px) scale(.95) scaleX(-1); } .gt-045 .s1.n2 .ma path { stroke: var(--sheng); }
+.gt-045 .s1.n3 .ren { transform: translate(116px, 196px) scale(.8); } .gt-045 .s1.n3 .ma { transform: translate(244px, 173px) scale(.55) scaleX(-1); }
+.gt-045 .s1.pao .ma { transform: translate(262px, 136px) scale(.6) rotate(-14deg); } .gt-045 .s1.pao .ma path { stroke: var(--ke); }
+/* 合卺杯 */
+.gt-045 .bei { transition: transform .5s, opacity .4s; }
+.gt-045 .bei path { fill: var(--ge-bg-2); stroke: var(--ge-fg); stroke-width: 1.9; stroke-linejoin: round; transition: stroke .3s; } .gt-045 .bei .jiu { stroke: var(--ge-fg-2); stroke-width: 1.3; }
+.gt-045 .b0 { transform: translate(128px, 172px) scale(1.15); } .gt-045 .b1 { transform: translate(232px, 172px) scale(1.15); }
+.gt-045 .suo { fill: none; stroke: #C77B86; stroke-width: 2; transition: opacity .3s; }
+.gt-045 .s2 .zi { transform: translateY(20px); }
+.gt-045 .qi2 { opacity: 0; transition: opacity .4s; } .gt-045 .qi2 path { fill: none; stroke: var(--sheng); stroke-width: 1.8; stroke-linecap: round; }
+.gt-045 .s2.k0 .qi2 { opacity: 1; } .gt-045 .s2.k0 .bei path { stroke: var(--sheng); }
+.gt-045 .s2.k1 .b0 { transform: translate(128px, 172px) scale(.75); } .gt-045 .s2.k1 .b1 { transform: translate(232px, 172px) scale(1.65); }
+.gt-045 .s2.k2 .b1 { transform: translate(206px, 150px) scale(1.15) rotate(78deg); } .gt-045 .s2.k2 .b1 path { stroke: var(--ke); } .gt-045 .s2:is(.k2, .k3) .suo { opacity: 0; }
+.gt-045 .s2.k3 :is(.b1, .z1) { opacity: 0; }
+/* 八煞宫 */
+.gt-045 .men { fill: var(--ge-bg-2); stroke: var(--ge-fg-2); stroke-width: 1.9; }
+.gt-045 :is(.yao, .yin) { transition: transform .5s, opacity .4s; }
+.gt-045 :is(.yao, .yin) path { fill: none; stroke: var(--ge-fg); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; transition: stroke .3s; }
+.gt-045 .yao { transform: translate(136px, 142px) scale(.9); } .gt-045 .yin { transform: translate(224px, 138px) scale(.9); }
+.gt-045 .s3.k0 .yin { transform: translate(180px, 138px) scale(1.5); } .gt-045 .s3.k0 .yin path { stroke: var(--sheng); } .gt-045 .s3.k0 .yao { opacity: 0; }
+.gt-045 .s3:is(.k1, .k2) .yin { opacity: 0; } .gt-045 .s3:is(.k1, .k2) .yao path { stroke: var(--ke); }
+.gt-045 .s3.k2 .yao { transform: translate(176px, 136px) scale(1.5); } .gt-045 .s3.k1 .yao { transform: translate(178px, 146px) scale(.95); }
+.gt-045 .zhao { fill: none; stroke: var(--ke); stroke-width: 2; opacity: 0; transition: opacity .3s; } .gt-045 .s3.k1 .zhao { opacity: 1; }

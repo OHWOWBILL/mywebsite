@@ -1,0 +1,25 @@
+/* 041 随身一物 */
+.gt-041 .gt-tabs, .gt-041 .gt-wen { margin-bottom: .4rem; }
+.gt-041 .gt-jie { margin-top: .5rem; }
+.gt-041 .zg-wu { fill: none; stroke: var(--ge-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
+.gt-041 .zg-wu .in { animation: zg-lai .35s ease-out; }
+.gt-041 .zg-wu.cheng { stroke: var(--ge-fg); }
+.gt-041 .zg-wu.cheng .di { fill: rgba(122, 91, 192, .35); }
+.gt-041 .zg-wu[data-k="zhu"] .di { fill: none; }
+@keyframes zg-lai { from { opacity: 0; transform: scale(.8); } }
+.gt svg.zg-chi { max-width: 22.5rem; margin-inline: auto; }
+.zg-da { fill: var(--c); fill-opacity: .14; stroke: var(--c); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.gt svg .zg-zhu { font-size: 56px; font-weight: 700; fill: var(--c); transition: fill .3s; }
+.gt svg .zg-sheng { font-size: 16px; fill: var(--ge-fg-2); }
+.gt svg .zg-xiao { font-size: 12px; fill: var(--ge-muted); }
+.zg-duan rect { fill: var(--c); fill-opacity: .14; transition: fill-opacity .3s; }
+.zg-duan.on rect { fill-opacity: .42; }
+.gt svg .zg-duan text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.zg-ba { cursor: grab; }
+.zg-hit { fill: transparent; }
+.zg-ba path { stroke: var(--ge-fg); stroke-width: 2; }
+.zg-ba circle { fill: var(--ge-fg); }
+.gt svg .zg-ba text { font-size: 16px; font-weight: 700; fill: var(--ge-bg); }
+.zg-ba.hint .in { animation: zg-dou 1.6s ease-in-out .8s 2; }
+@keyframes zg-dou { 40% { transform: translateX(14px); } }
+.gt-041 .pn-xin { transform: translate(16px, 32px); }

@@ -1,0 +1,46 @@
+/* 025 十二间房 */
+.gt-025 .gt-stage { padding: .5rem; }
+.gt-025 .gt-stage svg { max-width: 24rem; margin-inline: auto; }
+.gt-025 .gt-tabs { margin-bottom: .3rem; }
+.gt-025 .gt-wen { margin-bottom: .4rem; }
+.gt-025 .gt-jie { min-height: 5.4rem; margin-top: .5rem; }
+.gt-025 .gt-jie p + p { margin-top: 0; }
+.gt-025 .gt-yuan { min-height: 5.7rem; margin-top: 0; }
+.gt-025 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-025 .zf-ge { font-family: var(--font-title); font-size: 1rem; }
+.gt-025 .v-j { --v: var(--sheng); } .gt-025 .v-x { --v: var(--ke); } .gt-025 .v-c { --v: var(--off); }
+.gt-025 .hit, .gt-025 .gt-node > .dou > .hit { fill: transparent; stroke: none; }
+/* 房：吉则窗里有光，凶则黑 */
+.gt-025 .zf-fang { cursor: pointer; }
+.gt-025 .wu { fill: var(--ge-bg); stroke: var(--v, var(--off)); stroke-opacity: .5; transition: fill .3s, fill-opacity .3s, stroke .3s; }
+.gt-025 .yan { fill: none; stroke: var(--v, var(--off)); stroke-width: 2; stroke-linejoin: round; stroke-opacity: .85; transition: stroke .3s; }
+.gt-025 .hua { fill: none; stroke: var(--ge-fg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .75; transition: opacity .3s; }
+.gt-025 .v-j .wu { fill: var(--sheng); fill-opacity: .42; }
+.gt-025 .v-c .wu { fill: var(--off); fill-opacity: .2; }
+.gt-025 .v-x .hua { opacity: .35; }
+.gt-025 .is-an .hua { opacity: .2; } .gt-025 .is-an :is(.wu, .yan) { stroke-opacity: .25; }
+.gt-025 svg .ming { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-025 svg .is-an .ming { opacity: .6; }
+.gt-025 svg .is-on .ming { fill: var(--ge-fg); font-weight: 700; }
+.gt-025 .zf-fang.is-on .wu { stroke-opacity: 1; stroke-width: 2; }
+.gt-025 .zf-fang.is-on:not(.is-shu) .hua, .gt-025 .is-shu .hua { opacity: 0; }
+.gt-025 svg .num { font-size: 20px; font-weight: 700; }
+.gt-025 .is-shu .wu { fill: var(--sheng); }
+.gt-025 .zf-fang:is(:hover, :focus-visible) .yan { stroke: var(--ge-zi); }
+/* 灯 */
+.gt-025 .zf-deng { cursor: grab; transition: transform .28s; } .gt-025 .zf-deng.is-tuo { cursor: grabbing; transition: none; }
+.gt-025 .zf-deng .ti { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; }
+.gt-025 .zf-deng .guang { fill: var(--c); opacity: 0; transition: opacity .3s; }
+.gt-025 .zf-deng.v-j .guang { opacity: .3; }
+.gt-025 .zf-deng.v-x .ti { stroke-dasharray: 3 4; stroke-opacity: .7; }
+.gt-025 svg .zf-deng text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-025 svg .zf-deng.v-x text { opacity: .6; }
+.gt-025 .is-hint .dou { animation: zf-dou 2.2s ease-in-out infinite; }
+@keyframes zf-dou { 0%, 40%, 100% { transform: none; } 65% { transform: translate(14px, 13px); } 82% { transform: translate(-2px, -2px); } }
+/* 下排 */
+.gt-025 .zf-xing { cursor: pointer; }
+.gt-025 .zf-xing circle { fill: var(--v, transparent); fill-opacity: .42; stroke: transparent; stroke-width: 1.5; transition: fill .25s; }
+.gt-025 svg .zf-xing text { font-size: 16px; fill: var(--c); opacity: .8; }
+.gt-025 svg .zf-xing[class*="v-"] text { fill: var(--ge-fg); opacity: 1; }
+.gt-025 .zf-xing.is-on circle { stroke: var(--c); } .gt-025 svg .zf-xing.is-on text { font-weight: 700; opacity: 1; }
+.gt-025 .zf-xing:is(:hover, :focus-visible) circle { stroke: var(--ge-zi); }

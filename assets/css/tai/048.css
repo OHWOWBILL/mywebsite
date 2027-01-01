@@ -1,0 +1,34 @@
+/* 048 一颗孛，四处 */
+.gt-048 .sj-hit { fill: transparent; stroke: none; }
+.gt-048 .sj-chu { cursor: pointer; }
+.gt-048 .sj-chu > rect { fill: var(--ge-bg-2); transition: fill .35s; }
+.gt-048 .sj-chu.zai > rect { fill: #3A2D57; }
+.gt-048 .sj-chu.zai.luan > rect { fill: #3A2230; }
+.gt-048 .jing path { fill: none; stroke: var(--ge-muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .35s, stroke-width .35s; }
+.gt-048 .jing .w { opacity: .55; }
+.gt-048 .jing .ren { opacity: .5; }
+.gt-048 .cheng .jing path { stroke: var(--ge-fg); }
+.gt-048 .cheng .jing .ren { opacity: 1; stroke-width: 2.4; }
+.gt-048 .luan .jing .ren { stroke: var(--ke); stroke-dasharray: 5 6; opacity: 1; }
+.gt svg .sj-chu .ming { text-anchor: start; font-size: 12px; fill: var(--ge-fg-2); }
+.gt svg .sj-chu .gt-node > text { font-size: 14px; }
+.gt-048 .sj-bei, .gt-048 .sj-ba { cursor: grab; transition: transform .35s; }
+.gt-048 .na { transition: none; cursor: grabbing; }
+.gt-048 .sj-bei .gt-node > circle { stroke-width: 2.6; }
+.gt-048 .sj0.hint .sj-bei .d { animation: sj-dou 1.8s ease-in-out .8s 2; }
+.gt-048 .sj1.hint [data-w="shen"] .d { animation: sj-dou2 1.6s ease-in-out .8s 2; }
+@keyframes sj-dou { 25% { transform: translate(-14px, -10px); } 60% { transform: translate(14px, 10px); } }
+@keyframes sj-dou2 { 40% { transform: translateX(14px); } }
+/* 挑担 */
+.gt-048 .sj1 { background: var(--ge-bg-2); border-radius: var(--r); }
+.gt-048 .sj-di { stroke: var(--ge-muted); stroke-width: 1.5; }
+.gt-048 .sj-ti :is(path, circle) { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: stroke .4s; }
+.gt-048 .sj-ti :is(.tui, .shou) { fill: none; }
+.gt-048 .lei .sj-ti :is(path, circle) { stroke: var(--ke); }
+.gt-048 .sj-gan { fill: none; stroke: #94776F; stroke-width: 5; stroke-linecap: round; }
+.gt-048 .lan { fill: #3A2D57; stroke: var(--ge-fg-2); stroke-width: 1.6; stroke-linejoin: round; }
+.gt svg .sj-fu { font-size: 20px; font-weight: 700; }
+.gt-048 .sj-gui > path { stroke: var(--ge-muted); stroke-width: 1.5; }
+.gt svg .sj-gui text { font-size: 16px; font-weight: 700; }
+.gt svg .sj-gui .duan { font-weight: 400; font-size: 14px; fill: var(--ge-muted); }
+.gt-048 .sj-gui .k { fill: var(--ge-bg); stroke: var(--ge-zi); stroke-width: 2.2; }

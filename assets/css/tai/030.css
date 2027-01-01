@@ -1,0 +1,33 @@
+/* 030 二十四要法 */
+.gt-030 .gt-tabs, .gt-030 .gt-wen { margin-bottom: .4rem; }
+.gt-030 .gt-jie { margin-top: .5rem; }
+.gt-030 .hit { fill: transparent; }
+.gt-030 .ey-tian { fill: #3A3556; transition: fill .5s; }
+.gt-030 .ye .ey-tian { fill: #15121F; }
+.gt-030 .ey-di { fill: #0F0C17; opacity: .75; }
+.gt-030 .ey-ping { stroke: var(--ge-muted); fill: none; }
+.gt-030 .ey-gui { fill: none; stroke: var(--ge-muted); stroke-dasharray: 2 6; opacity: .7; }
+.gt-030 .ey-x { transition: transform .45s, opacity .4s; }
+.gt-030 .ey-x > circle { transition: fill .4s, stroke .4s; }
+.gt-030 .ey-x.liang > circle { fill: var(--c); filter: drop-shadow(0 0 7px var(--c)); }
+.gt svg .ey-x.liang > text { fill: #17131F; }
+.gt-030 .ey-x.an { opacity: .42; }
+.gt-030 .ey-x.an > circle { stroke-dasharray: 3 4; }
+.gt svg .ey-da { font-size: 20px; font-weight: 700; }
+.gt svg .ey-xiao { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-030 .ey-ri { cursor: grab; transition: transform .35s; }
+.gt-030 .ey-ri.na { cursor: grabbing; transition: none; }
+.gt-030 .ey-ri .g { fill: var(--ke); opacity: .25; transition: opacity .4s; }
+.gt-030 .ey-ri .o { fill: var(--ke); transition: opacity .4s; }
+.gt svg .ey-ri text { font-size: 20px; font-weight: 700; fill: #17131F; }
+.gt-030 .ye .ey-ri .g { opacity: .06; } .gt-030 .ye .ey-ri .o { opacity: .6; }
+.gt-030 .ey-ri:focus-visible .o, .gt-030 .ey-zhou:focus-visible .in { stroke: var(--ge-fg); stroke-width: 2; }
+.gt-030 .hint .in { animation: ey-dou 1.8s ease-in-out .8s 3; }
+@keyframes ey-dou { 0%, 60%, 100% { transform: none; } 30% { transform: translate(8px, 7px); } }
+.gt-030 .ey-zhou { cursor: pointer; }
+.gt-030 .ey-zhou path { stroke: var(--ge-muted); }
+.gt-030 .ey-zhou .ke { fill: var(--ge-muted); }
+.gt-030 .ey-zhou .ba { transition: transform .3s; } .gt-030 .ey-zhou .in { fill: var(--ge-fg); }
+.gt svg .ey-zhou text { font-size: 16px; fill: var(--ge-muted); } .gt svg .ey-zhou text.on { fill: var(--ge-fg); font-weight: 700; }
+.gt-030 .ey-zou { fill: none; stroke: var(--ge-fg); stroke-width: 2.4; stroke-linecap: round; }
+.gt-030 .ey-j { fill: var(--ge-fg); }
