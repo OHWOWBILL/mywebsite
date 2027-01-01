@@ -62,5 +62,5 @@
 {{- end }}
 
 <p class="gj-src">底本：{{ .Params.source }}，逐篇对读精校；每篇末附原页链接。</p>
-{{- partial "guji-js.html" . }}
+{{- partial "guji-js.html" (dict "Params" .Params) }}
 {{ end }}

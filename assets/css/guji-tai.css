@@ -1,0 +1,81 @@
+/* 汲玄楼 · 台面（assets/js/qj/guji-tai.js）。只在有台的篇挂；每台自己的样式在 assets/css/tai/<篇号>.css。
+   宽屏：台在左、贴住不动，原文在右。窄屏与竖排：台在上，原文在下。 */
+.gt { --sheng: #8DBF97; --ke: #E07A62; --off: #968FA6; margin: 0 0 1.8rem; color: var(--ge-fg); font-family: var(--font-body); }
+.gj-reader.is-tai-off .gt { display: none; }
+@media (min-width: 1080px) {
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) {
+    width: min(72rem, calc(100vw - 6rem)); max-width: none; margin-inline: calc(50% - min(36rem, 50vw - 3rem));
+    display: grid; grid-template-columns: minmax(0, 31rem) minmax(0, 1fr); column-gap: 4.4rem; align-items: start;
+  }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > * { grid-column: 2; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > :is(.gj-bar, .gj-drawer) { grid-column: 1 / -1; grid-row: 1; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > .gj-drawer { grid-row: 2; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > .gj-pian-head { grid-row: 3; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > .gj-text { grid-row: 4; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > .gj-pager { grid-row: 5; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > .gj-suilist { grid-row: 6; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > .gj-src { grid-row: 7; }
+  .gj-reader.has-tai:not(.is-tai-off):not(.is-vert) > .gt { grid-column: 1; grid-row: 3 / span 5; position: sticky; top: 7.4rem; max-height: calc(100vh - 8.4rem); overflow-y: auto; scrollbar-width: none; margin: 0; }
+}
+.gt button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; position: relative; }
+.gt button:focus-visible, .gt [tabindex]:focus-visible { outline: 1px solid var(--ge-zi); outline-offset: 2px; }
+.gt button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); }
+.gt svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; }
+.gt svg text { font-family: var(--font-title); fill: var(--ge-fg); text-anchor: middle; dominant-baseline: central; }
+
+/* 小题 */
+.gt-tabs { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: 0 0 .8rem; }
+.gt-tabs button { min-height: 2.2rem; font-family: var(--font-title); font-size: .875rem; color: var(--ge-muted); border-bottom: 1px solid transparent; white-space: nowrap; }
+.gt-tabs button:hover { color: var(--ge-fg); }
+.gt-tabs button[aria-selected="true"] { color: var(--ge-fg); border-bottom-color: var(--ge-zi); }
+
+/* 台心：一块底色，不描边 */
+.gt-stage { position: relative; background: var(--ge-bg-2); border-radius: var(--r); padding: .8rem; }
+/* 问句、结果、说明 */
+.gt-wen { margin: 0 0 .6rem; font-family: var(--font-title); font-size: 1rem; line-height: 1.6; }
+.gt-jie { margin: .9rem 0 0; min-height: 4.6rem; }
+.gt-jie b { font-family: var(--font-title); font-size: 1.25rem; font-weight: 700; margin-right: .6rem; }
+.gt-jie p { margin: .2rem 0 0; font-size: .875rem; line-height: 1.75; color: var(--ge-fg-2); }
+.gt-tong { font-size: .75rem; color: var(--off); margin-left: .5rem; }       /* 「通用」：不是本书的话 */
+.gt-row { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; font-size: .875rem; color: var(--ge-fg-2); }
+.gt-row button { min-height: 2.2rem; }
+.gt-row button:hover { color: var(--ge-zi); }
+
+/* 星与字：五行着色；主加一圈；受伤变暗成虚圈；不在场只留影 */
+.gt-node { --c: var(--ge-fg-2); }
+.gt-node > circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.5; transition: opacity .25s, stroke .25s; }
+.gt svg .gt-node > text { font-size: 20px; font-weight: 700; fill: var(--c); transition: opacity .25s; }
+.gt-node > .zhu { fill: none; stroke: var(--ge-fg); stroke-width: 1; }
+.gt svg .gt-node > .lab { font-size: 12px; font-weight: 400; fill: var(--ge-muted); }
+.gt-node[data-go] { cursor: pointer; }
+.gt-node.is-ying > circle { stroke-dasharray: 2 4; opacity: .55; }
+.gt-node.is-ying > text { opacity: .5; }
+.gt-node.is-ying:hover > circle, .gt-node.is-ying:hover > text { opacity: 1; }
+.gt-node.is-shang > circle { stroke-dasharray: 5 4; opacity: .6; }
+.gt-node.is-shang > text { opacity: .45; }
+.wx-木 { --c: #8DBF97; } .wx-火 { --c: #E07A62; } .wx-土 { --c: #C9A578; } .wx-金 { --c: #DCD8E6; } .wx-水 { --c: #7FA3D6; }
+.gt-link path { fill: none; stroke-width: 1.8; }
+.gt-link.is-sheng path { stroke: var(--sheng); stroke-dasharray: 7 5; animation: gt-liu 1.1s linear infinite; }
+.gt-link.is-ke path { stroke: var(--ke); stroke-width: 2.4; }
+.gt-link.is-dong path { stroke: var(--off); }
+.gt-link.is-off path { stroke: var(--off); stroke-width: 1.3; stroke-dasharray: 3 5; animation: none; }
+.gt-link.is-off path.x { stroke-dasharray: none; }
+.gt-m-sheng { fill: var(--sheng); } .gt-m-ke { fill: var(--ke); } .gt-m-off { fill: var(--off); }
+@keyframes gt-liu { to { stroke-dashoffset: -12; } }
+.gt .good { color: var(--sheng); } .gt .bad { color: var(--ke); } .gt .dim { color: var(--off); }
+
+/* 台下引出的原文句 */
+.gt-yuan { margin-top: .6rem; }
+.gt-yuan a { display: flex; align-items: baseline; gap: .8rem; padding: .45rem 0 .45rem .8rem; border-left: 2px solid var(--zi); margin-top: .5rem; text-decoration: none; color: var(--ge-fg); }
+.gt-yuan q { flex: 1; font-size: 1rem; line-height: 1.75; quotes: none; }
+.gt-yuan small { flex: none; font-size: .75rem; color: var(--ge-muted); }
+.gt-yuan a:hover small { color: var(--ge-zi); }
+/* 正文里接得上台面的句子 */
+.gt-ju { cursor: pointer; border-radius: var(--r-xs); transition: background .3s; }
+.gt-ju:hover { background: rgba(122, 91, 192, .16); }
+.gt-ju.is-lit { background: rgba(122, 91, 192, .34); }
+.gj-reader.is-tai-off .gt-ju.is-lit { background: none; }
+
+@media (prefers-reduced-motion: reduce) { .gt *, .gt *::after { animation: none !important; transition: none !important; } }
+.gt svg [tabindex]:focus-visible { outline: none; }
+.gt svg .gt-node:focus-visible > circle { stroke: var(--ge-zi); }

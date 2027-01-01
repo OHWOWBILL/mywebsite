@@ -1,6 +1,14 @@
 {{- /* 古籍区脚本：只在 /guji/ 下挂。正文全文另出一份 JSON 供书内搜索，点搜索框时才取。 */ -}}
 {{- $js := resources.Get "js/qj/guji.js" | minify | fingerprint "sha512" }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- with .tai }}
+{{- $css := slice (resources.Get "css/guji-tai.css") }}
+{{- with resources.Get (printf "css/tai/%s.css" .) }}{{ $css = $css | append . }}{{ end }}
+{{- $css = $css | resources.Concat (printf "css/guji-tai-%s.css" .) | minify | fingerprint "sha512" }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- $tjs := slice (resources.Get "js/qj/guji-tai.js") (resources.Get (printf "js/qj/tai/%s.js" .)) | resources.Concat (printf "js/guji-tai-%s.js" .) | minify | fingerprint "sha512" }}
+<script src="{{ $tjs.RelPermalink }}" integrity="{{ $tjs.Data.Integrity }}" defer></script>
+{{- end }}
 {{- if eq .Params.book "xing-ping-hui-hai" }}
 {{- $atlas := resources.Get "js/qj/guji-atlas.js" | minify | fingerprint "sha512" }}
 <script src="{{ $atlas.RelPermalink }}" integrity="{{ $atlas.Data.Integrity }}" defer></script>

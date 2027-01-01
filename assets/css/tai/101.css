@@ -1,0 +1,40 @@
+/* 101 验赋台：十神衡、运轨 */
+.gt-101 .gt-tabs { gap: .1rem 1rem; margin-bottom: .5rem; }
+.gt-101 .gt-stage { padding: .4rem 0 0; }
+.gt-101 .gt-stage svg { max-width: 21.5rem; margin-inline: auto; }
+.gt-101 .yf-bg { fill: none; stroke: var(--ge-rule); stroke-width: 1; }
+.gt-101 .yf-shen { cursor: pointer; }
+.gt-101 .yf-shen .hit { fill: transparent; }
+.gt-101 .yf-shen .he { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.5; transition: r .3s, fill .25s; }
+.gt-101 .yf-shen .yun { fill: var(--zi); opacity: 0; transition: r .35s, opacity .25s; }
+.gt-101 .yf-shen.is-yun .yun { opacity: 1; }
+.gt-101 .yf-shen.t0 .he { stroke: var(--off); stroke-dasharray: 2 4; }
+.gt-101 .yf-shen.t2 .he { fill: var(--ge-fg-2); }
+.gt-101 .yf-shen:hover .he, .gt-101 .yf-shen:focus-visible .he { stroke: var(--ge-zi); stroke-width: 2.4; }
+.gt-101 svg .yf-shen text { font-size: 18px; font-weight: 700; pointer-events: none; }
+.gt-101 svg .yf-shen.t0 text { fill: var(--off); font-weight: 400; }
+.gt-101 svg .yf-shen.t2 text { font-size: 24px; fill: var(--ge-bg); }
+.gt-101 svg .yf-shen text.tai { font-size: 13px; font-weight: 400; fill: var(--ge-fg-2); }
+.gt-101 svg .yf-shen.t0 text.tai { fill: var(--off); }
+.gt-101 .yf-gui { cursor: pointer; }
+.gt-101 .yf-gui rect { fill: transparent; }
+.gt-101 .yf-gui > path { fill: none; stroke: var(--ge-rule); stroke-width: 2; }
+.gt-101 .yf-gui [data-y] circle { fill: var(--off); }
+.gt-101 svg .yf-gui [data-y] text { font-size: 15px; fill: var(--ge-muted); }
+.gt-101 svg .yf-gui [data-y][aria-pressed="true"] text, .gt-101 svg .yf-gui [data-y]:focus-visible text { fill: var(--ge-fg); font-weight: 700; }
+.gt-101 .yf-zhu { transition: transform .25s; }
+.gt-101 .yf-zhu.is-tuo { transition: none; }
+.gt-101 .yf-zhu circle { fill: var(--zi); }
+.gt-101 svg .yf-zhu text { font-size: 16px; font-weight: 700; }
+.gt-101 .yf-jie { min-height: 0; margin-top: .6rem; }
+.gt-101 .yf-jie p { line-height: 1.6; margin: 0; }
+.gt-101 .yf-jie > * + * { margin-top: .25rem; }
+.gt-101 .yf-cha { margin-top: .3rem; }
+.gt-101 .yf-cha button { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 2.5rem; text-align: left; font-size: .875rem; color: var(--ge-fg-2); }
+.gt-101 .yf-cha small { flex: none; font-size: .75rem; color: var(--off); }
+.gt-101 .yf-cha q { margin-left: auto; quotes: none; font-family: var(--font-title); color: var(--ge-muted); text-align: right; }
+.gt-101 .yf-cha button:hover, .gt-101 .yf-cha button:hover q { color: var(--ge-zi); }
+.gt-101 .gt-yuan { margin-top: .2rem; }
+.gt-101 .gt-yuan a { padding-block: .15rem; }
+.gt-101 .yf-jie small { font-size: .75rem; color: var(--off); }
+.gt-101 .gt-tong { white-space: nowrap; }
