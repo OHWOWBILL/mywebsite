@@ -1,0 +1,35 @@
+/* 065 小儿关煞类 */
+.gt-065 .gt-tabs { margin-bottom: .4rem; }
+.gt-065 .gt-stage { padding: .6rem; }
+.gt-065 .gt-jie { margin-top: .6rem; min-height: 5.4rem; }
+.gs { max-width: 21rem; margin-inline: auto; }
+.gt svg.gs .tou { font-size: 12px; fill: var(--ge-fg-2); }
+.gs .ge rect { fill: var(--ge-fg); fill-opacity: .05; transition: fill .25s, fill-opacity .25s; }
+.gs .ge rect:is(.d1, .d2, .d3, .d4, .d5) { fill: #9C7FD8; }
+.gs .ge .d1 { fill-opacity: .3; } .gs .ge .d2 { fill-opacity: .47; } .gs .ge .d3 { fill-opacity: .64; } .gs .ge .d4 { fill-opacity: .82; } .gs .ge .d5 { fill-opacity: 1; }
+.gs .gui { stroke: var(--ge-rule); stroke-width: 2; }
+.gs .ke { fill: var(--off); } .gs .ke.on { fill: #9C7FD8; }
+.gs .tuo { fill: transparent; cursor: pointer; }
+.gs .na { cursor: grab; transition: transform .15s; }
+.gs .na circle { fill: var(--ge-fg); }
+.gs .na:focus-visible circle { stroke: var(--ge-zi); stroke-width: 3; }
+.gs .na.is-hint > g { animation: gs-dong 1.8s ease-in-out .8s 3; }
+@keyframes gs-dong { 40% { transform: translateX(16px); } }
+/* 门 */
+.men .m { cursor: pointer; }
+.men .hit { fill: transparent; }
+.men .lu { fill: var(--ge-bg); }
+.men .yuan { fill: none; stroke: var(--sheng); stroke-width: 1.5; opacity: .8; }
+.men .kuang { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.6; }
+.men .shan { transition: transform .45s; transform-box: fill-box; }
+.men .shan path { fill: #3A3152; stroke: var(--ge-fg-2); stroke-width: 1.2; }
+.men .shan circle { fill: var(--ge-fg-2); }
+.men .zuo { transform-origin: 0 50%; } .men .you { transform-origin: 100% 50%; }
+.men .is-kai .shan { transform: scaleX(.2); }
+.men .is-now .kuang { stroke: var(--sheng); }
+.men .m:is(:hover, :focus-visible) .kuang { stroke: var(--ge-zi); }
+.gt svg.men text { font-size: 16px; fill: var(--ge-fg-2); }
+.gt svg.men .is-now text { fill: var(--ge-fg); font-weight: 700; }
+.men .is-hint .shan { animation: gs-kai 2s ease-in-out .8s 2; }
+@keyframes gs-kai { 40% { transform: scaleX(.8); } }
+@media (min-width: 601px) { .gt-065 .gt-jie { min-height: 4.2rem; } }

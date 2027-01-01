@@ -1,0 +1,53 @@
+/* 024 两星碰一处 */
+.gt-024 .gt-stage { padding: .5rem; }
+.gt-024 .gt-stage svg { max-width: 24rem; margin-inline: auto; }
+.gt-024 .gt-tabs { margin-bottom: .3rem; }
+.gt-024 .gt-wen { margin-bottom: .4rem; }
+.gt-024 .gt-jie { min-height: 5.4rem; margin-top: .5rem; }
+.gt-024 .gt-jie p + p { margin-top: 0; }
+.gt-024 .gt-yuan { min-height: 5.7rem; margin-top: 0; }
+.gt-024 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-024 .xj-ge { font-family: var(--font-title); font-size: 1rem; }
+.gt-024 .v-j { --v: var(--sheng); } .gt-024 .v-x { --v: var(--ke); } .gt-024 .v-c, .gt-024 .v-w { --v: var(--off); }
+.gt-024 .hit { fill: transparent; }
+.gt-024 .xian { stroke: var(--ge-fg); stroke-opacity: .12; }
+/* 会处：合则放光，不合则裂开 */
+.gt-024 .bian { cursor: pointer; transition: transform .35s; }
+.gt-024 .bian circle { fill: var(--c); fill-opacity: .2; stroke: var(--c); stroke-width: 2.4; }
+.gt-024 svg .bian text { font-size: 28px; font-weight: 700; fill: var(--c); }
+.gt-024 .bian:focus-visible circle, .gt-024 .dai0 .zuo circle, .gt-024 .dai1 .you circle { stroke-dasharray: 5 4; fill-opacity: .4; }
+.gt-024 .guang { stroke: var(--v); stroke-width: 2.4; stroke-linecap: round; transition: opacity .3s, stroke .3s; }
+.gt-024 .lie { fill: none; stroke: var(--ke); stroke-width: 2.4; stroke-linejoin: round; opacity: 0; transition: opacity .3s; }
+.gt-024 .v-x .guang, .gt-024 .v-w .guang { opacity: 0; }
+.gt-024 .v-c .guang { stroke-dasharray: 3 7; opacity: .8; }
+.gt-024 .v-x .lie { opacity: 1; }
+.gt-024 .v-x .zuo { transform: translateX(-17px) rotate(-4deg); } .gt-024 .v-x .you { transform: translateX(17px) rotate(4deg); }
+.gt-024 .v-x .bian { transform-origin: 172px 130px; }
+.gt-024 .v-x .bian circle { fill-opacity: .07; }
+.gt-024 .v-w .zuo { transform: translateX(-78px); } .gt-024 .v-w .you { transform: translateX(78px); }
+.gt-024 .is-peng .guang { animation: xj-guang .5s ease-out; }
+@keyframes xj-guang { from { opacity: 0; transform: scale(.7); } }
+.gt-024 .guang { transform-origin: 172px 96px; }
+/* 备着的星 */
+.gt-024 .xj-xing { cursor: grab; } .gt-024 .xj-xing.is-tuo { cursor: grabbing; }
+.gt-024 .xj-xing circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.6; transition: fill .25s; }
+.gt-024 svg .xj-xing text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-024 .xj-xing[class*="v-"] circle { fill: var(--v); fill-opacity: .38; }
+.gt-024 .xj-xing.is-yong:not(.is-tuo) .tuo { opacity: .28; }
+.gt-024 .xj-xing:focus-visible circle { stroke: var(--ge-zi); }
+.gt-024 .is-hint .dou { animation: xj-dou 2.2s ease-in-out infinite; }
+@keyframes xj-dou { 0%, 40%, 100% { transform: none; } 65% { transform: translate(14px, -16px); } 82% { transform: translate(-2px, 3px); } }
+/* 全表 */
+.gt-024 .xj-biao [role] { cursor: pointer; }
+.gt-024 .ge rect { fill: var(--v); fill-opacity: .1; transition: fill-opacity .25s; }
+.gt-024 .ge.is-liang rect { fill-opacity: .5; }
+.gt-024 .ge:hover rect { fill-opacity: .7; }
+.gt-024 .ge.is-on rect, .gt-024 .ge:focus-visible rect { stroke: var(--ge-zi); stroke-width: 2; }
+.gt-024 svg .ge text { font-size: 12px; }
+.gt-024 :is(.ming, .kan) rect { fill: transparent; }
+.gt-024 svg .ming text { font-size: 16px; fill: var(--c); opacity: .75; }
+.gt-024 svg .ming:is(.is-on, :hover) text { font-size: 20px; font-weight: 700; opacity: 1; }
+.gt-024 svg .kan text { font-size: 16px; text-anchor: end; fill: var(--ge-muted); }
+.gt-024 svg .kan:is(.is-on, :hover) text { fill: var(--ge-fg); }
+.gt-024 svg .kan.is-on text { font-weight: 700; }
+.gt-024 svg :is(.ming, .kan):focus-visible text { fill: var(--ge-zi); }

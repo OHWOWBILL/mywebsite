@@ -1,0 +1,45 @@
+/* 023 宿圈 */
+.gt-023 .gt-stage { padding: .4rem; }
+.gt-023 .gt-stage svg { max-width: 22rem; margin-inline: auto; }
+.gt-023 .gt-tabs { margin-bottom: .3rem; }
+.gt-023 .gt-wen { margin-bottom: .4rem; }
+.gt-023 .gt-jie { min-height: 5.4rem; margin-top: .5rem; }
+.gt-023 .gt-jie p + p { margin-top: 0; }
+.gt-023 .gt-yuan { min-height: 5.7rem; margin-top: 0; }
+.gt-023 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-023 .v-j { --v: var(--sheng); } .gt-023 .v-x { --v: var(--ke); } .gt-023 .v-c { --v: var(--off); }
+.gt-023 .hit { fill: transparent; }
+.gt-023 .xd-dao { fill: none; stroke: var(--ge-fg); stroke-opacity: .16; }
+/* 宿：吉实、凶空、两说灰 */
+.gt-023 .xd-xiu, .gt-023 .xd-yao, .gt-023 .xd-hang { cursor: pointer; }
+.gt-023 .xd-xiu .dian { fill: var(--v, var(--ge-muted)); stroke: var(--v, transparent); stroke-width: 2; transition: fill .25s, stroke .25s; }
+.gt-023 .xd-xiu.v-x .dian { fill: var(--ge-bg-2); }
+.gt-023 .xd-xiu.v-c .dian { fill-opacity: .45; stroke-opacity: 0; }
+.gt-023 svg .xd-xiu text { font-size: 16px; fill: var(--ge-fg-2); }
+.gt-023 svg .xd-xiu.is-on text { font-weight: 700; font-size: 20px; fill: var(--ge-fg); }
+.gt-023 .xd-xiu:is(:hover, :focus-visible) text { fill: var(--ge-zi); }
+/* 里圈十一曜 */
+.gt-023 .xd-yao .di { fill: var(--v, transparent); fill-opacity: .4; stroke: transparent; stroke-width: 1.5; transition: fill .25s; }
+.gt-023 svg .xd-yao text { font-size: 16px; fill: var(--ge-muted); }
+.gt-023 svg .xd-yao:is(:hover, :focus-visible) text, .gt-023 svg .xd-yao[class*="v-"] text { fill: var(--ge-fg); }
+.gt-023 .xd-yao.is-on .di { stroke: var(--c); }
+.gt-023 svg .xd-yao.is-on text { fill: var(--c); font-weight: 700; }
+.gt-023 svg .xd-ming { font-size: 28px; font-weight: 700; }
+.gt-023 svg .xd-duan { font-size: 16px; fill: var(--v, var(--ge-fg-2)); }
+/* 走的那颗星 */
+.gt-023 .xd-xing { cursor: grab; } .gt-023 .xd-xing.is-tuo { cursor: grabbing; }
+.gt-023 .xd-xing.wx-x { --c: var(--ge-fg); }
+.gt-023 .xd-xing .ti { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; }
+.gt-023 svg .xd-xing text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-023 .is-hint .xd-dou { animation: xd-dou 2.2s ease-in-out infinite; }
+@keyframes xd-dou { 0%, 40%, 100% { transform: none; } 60% { transform: translate(-6px, 10px); } 80% { transform: translate(3px, -4px); } }
+/* 五条 */
+.gt-023 .xd-tiao rect:not(.hit) { fill: var(--v); fill-opacity: .5; }
+.gt-023 .xd-hang.is-on rect:not(.hit) { fill-opacity: .78; }
+.gt-023 svg .xd-tiao text, .gt-023 .xd-tiao text { font-size: 14px; }
+.gt-023 svg.xd-tiao .ming { text-anchor: start; font-size: 16px; fill: var(--ge-fg-2); }
+.gt-023 svg.xd-tiao .is-on .ming { fill: var(--ge-fg); font-weight: 700; }
+.gt-023 svg.xd-tiao .dang { text-anchor: end; font-size: 14px; fill: var(--ge-muted); }
+.gt-023 svg.xd-tiao .xd-li text { text-anchor: start; font-size: 12px; fill: var(--ge-muted); }
+.gt-023 .xd-hang:focus-visible .ming { fill: var(--ge-zi); }
+.gt-023 .xd-ge { font-family: var(--font-title); font-size: 1rem; }

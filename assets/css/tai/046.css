@@ -1,0 +1,49 @@
+/* 046 行装、官禄、福德、相貌 */
+.gt-046 .gt-tabs, .gt-046 .gt-wen { margin-bottom: .4rem; }
+.gt-046 .gt-jie { margin-top: .5rem; }
+.gt-046 .hit { fill: transparent; }
+.gt svg .zi { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-046 .ping { stroke: var(--ge-muted); stroke-width: 1.4; } .gt-046 .lu { stroke: var(--ge-muted); stroke-dasharray: 18 14; }
+.gt-046 .wu path { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; transition: stroke .3s; }
+.gt-046 .wu.good path { stroke: var(--sheng); } .gt-046 .wu.bad path { stroke: var(--ke); }
+/* 签 */
+.gt-046 .tl { cursor: grab; } .gt-046 .tl.na { cursor: grabbing; }
+.gt-046 .tuo { transition: transform .3s; } .gt-046 .tl.na .tuo { transition: none; }
+.gt-046 .xq rect { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.8; } .gt-046 [data-k="水孛"] .xq rect { stroke: var(--ke); }
+.gt svg :is(.xq text, .nm) { font-size: 16px; font-weight: 700; }
+.gt-046 .wu path { vector-effect: non-scaling-stroke; } .gt-046 .tl.wu .dou { transition: opacity .3s; } .gt-046 .tl.wu.yong:not(.na) .dou { opacity: .3; }
+.gt-046 .tl:focus-visible :is(.xq rect, circle, .dou path) { stroke: var(--ge-zi); }
+.gt-046 .hint :is([data-k="an"], [data-k="吉星"], [data-k="土"]) .dou { animation: xz-dou 1.8s ease-in-out .8s 3; }
+@keyframes xz-dou { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+/* 马 */
+.gt-046 .ma { transition: transform .6s; transform-origin: 0 0; }
+.gt-046 :is(.ma, .ting) :is(path, circle) { fill: var(--ge-bg-2); stroke: var(--ge-fg); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.gt-046 .ma .xian { fill: none; } .gt-046 .ma .an path { stroke: var(--sheng); } .gt-046 .ren path:first-child { fill: var(--ge-bg-2); }
+.gt-046 :is(.an, .ren) { transition: opacity .35s; } .gt-046 svg .ma :is(.an, .ren) { opacity: 0; } .gt-046 svg.an1 .ma :is(.an, .ren) { opacity: 1; }
+.gt-046 .s0 .ma { transform: translate(176px, 124px) scale(1.4) rotate(-16deg); }
+.gt-046 .s0.an1 .ma { transform: translate(206px, 132px) scale(1.3) rotate(-22deg); }
+.gt-046 .s0.lan1 .ma { transform: translate(174px, 128px) scale(1.4); }
+.gt-046 .lan { opacity: 0; transition: opacity .4s; } .gt-046 .lan1 .lan { opacity: 1; }
+.gt-046 .lan path { fill: none; stroke: #A68B74; stroke-width: 4; stroke-linecap: round; } .gt-046 .lan.hou path { stroke-width: 2.4; opacity: .7; }
+.gt svg.an1:not(.lan1) .zi.m { opacity: 0; } .gt-046 .zi.m { transition: opacity .3s; }
+.gt svg.lan1.an1 .zi.m { opacity: 0; }
+/* 路上 */
+.gt-046 .s1 .ma { transform: translate(104px, 136px) scale(1.18); }
+.gt-046 :is(.ting, .shan, .ri, .lang) { opacity: 0; transition: opacity .4s; }
+.gt-046 .shan { fill: none; stroke: var(--sheng); stroke-width: 1.9; stroke-linejoin: round; } .gt-046 .ri { fill: var(--ke); }
+.gt-046 .s1.k0 :is(.shan, .ri) { opacity: 1; } .gt-046 .s1.k1 .ting { opacity: 1; } .gt-046 .ting :is(path, circle) { stroke: var(--sheng); }
+.gt-046 .lang path { fill: none; stroke: #7FA3D6; stroke-width: 2.4; animation: xz-lang 2.4s linear infinite; } .gt-046 .s1.k2 .lang { opacity: 1; }
+@keyframes xz-lang { to { transform: translateX(-60px); } }
+.gt-046 .s1.k2 .ma { transform: translate(150px, 146px) scale(1.1) rotate(9deg); } .gt-046 .s1.k2 .ping, .gt-046 .s1.k2 .lu { opacity: 0; }
+.gt-046 .s1.k0 .ma { transform: translate(112px, 134px) scale(1.18) rotate(-4deg); }
+/* 相貌 */
+.gt-046 .lian .mm { fill: var(--y); stroke: var(--ge-fg); stroke-width: 1.4; }
+.gt-046 .lian .fa { fill: #0E0B14; stroke: var(--ge-fg-2); stroke-width: 1.4; }
+.gt-046 .lian :is(.mei, .gu) { fill: none; stroke: var(--l); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.gt-046 .lian .ya { fill: #F7F3F5; stroke: var(--l); stroke-width: 1.3; } .gt-046 .lian .tz { fill: #17131F; }
+.gt-046 .lian .xu { fill: none; stroke: #0E0B14; stroke-width: 2.4; stroke-linecap: round; paint-order: stroke; } .gt-046 .lian .xu { stroke: #B9AFC6; }
+.gt-046 .rq { cursor: pointer; } .gt svg .rq text { font-size: 16px; }
+.gt-046 .rq .o { fill: var(--ke); transition: opacity .3s; } .gt-046 .rq .ya { fill: #C9D4EA; opacity: 0; transition: opacity .3s; }
+.gt-046 .ye1 .rq .o { opacity: 0; } .gt-046 .ye1 .rq .ya { opacity: 1; }
+.gt-046 .rq:focus-visible text { fill: var(--ge-zi); }
+.gt-046 .s4 .gt-node > circle { transition: fill .3s; } .gt-046 .s4 .yong .gt-node > circle { fill: var(--c); } .gt svg.s4 .yong .gt-node > text { fill: #17131F; }

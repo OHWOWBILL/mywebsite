@@ -1,0 +1,9 @@
+/* 062 身命合格／忌格 */
+.gt-062 .gt-jie { margin-top: .5rem; min-height: 5.4rem; }
+.gt-062 .gt-tabs { margin-bottom: .4rem; }
+.sm-xuan { display: flex; justify-content: center; gap: 0 1.5rem; }
+.sm-xuan button { min-height: 2.4rem; font-family: var(--font-title); font-size: 1rem; color: var(--ge-muted); }
+.sm-xuan button[aria-pressed="true"] { color: var(--ge-fg); font-weight: 700; }
+.sm-xuan button:hover { color: var(--ge-zi); }
+.gt svg .pn-qian .pn-t.er { fill: var(--ge-fg-2); }
+@media (min-width: 601px) { .gt-062 .gt-jie { min-height: 4.2rem; } }

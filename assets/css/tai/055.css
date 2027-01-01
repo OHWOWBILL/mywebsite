@@ -1,0 +1,54 @@
+/* 055 太阳这一圈，与一条路 */
+.gt-055 .gt-tabs, .gt-055 .gt-wen { margin-bottom: .4rem; }
+.gt-055 .gt-stage { padding: 0; overflow: hidden; }
+.gt-055 .gt-jie { margin-top: .6rem; min-height: 4.5rem; }
+.gt-055 .gt-yuan { margin-top: 0; }
+.gt-055 .gt-yuan a { padding-block: .25rem; margin-top: .35rem; }
+.gt-055 .hit { fill: transparent; }
+.gt-055 :is(.hao) { fill: var(--sheng); }
+.gt-055 .quan { fill: none; stroke: var(--ge-fg); stroke-opacity: .07; stroke-width: 34; }
+.gt-055 .ge { stroke: var(--ge-bg-2); stroke-width: 2; }
+.gt-055 .duan { fill: none; stroke-width: 34; stroke: var(--ge-fg); stroke-opacity: .09; transition: stroke .3s, stroke-opacity .3s; }
+.gt-055 .duan.on { stroke: var(--zi); stroke-opacity: .6; }
+.gt-055 .sanhe { fill: none; stroke: var(--off); stroke-width: 1.2; stroke-dasharray: 3 5; opacity: 0; transition: opacity .3s; } .gt-055 .sanhe.on { opacity: .8; }
+.gt-055 .ri { fill: #E07A62; } .gt-055 .ri-g { fill: #E07A62; opacity: .14; }
+.gt-055 svg .ri-t { font-size: 16px; font-weight: 700; fill: var(--ge-bg); }
+.gt-055 svg .da { font-size: 28px; font-weight: 700; fill: var(--ge-fg); } .gt-055 svg .da.hao { fill: var(--sheng); } .gt-055 svg .da.huai { fill: var(--ke); }
+/* 圈上的星 */
+.gt-055 .xg { cursor: grab; transition: transform .35s; } .gt-055 .na .xg, .gt-055 .xg.na { transition: none; cursor: grabbing; }
+.gt-055 .dong.yong { --c: var(--sheng); } .gt-055 .dong.sha { --c: var(--ke); }
+.gt-055 .xg .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; transition: opacity .3s; }
+.gt-055 svg .xg text { font-size: 20px; font-weight: 700; fill: var(--c); transition: opacity .3s; }
+.gt-055 .cang .q { opacity: .8; stroke: var(--ge-bg); stroke-width: 1.6; stroke-dasharray: 3 5; fill: none; } .gt-055 svg .cang text { opacity: 0; }
+.gt-055 .dong.cang { transform-origin: 0 0; }
+.gt-055 .yin circle { fill: var(--ge-fg); }
+.gt-055 .ying { transform-origin: 180px 125px; animation: cl-zou 2s cubic-bezier(.3, 0, .6, 1) infinite; }
+.gt-055 .yq { cx: 180px; cy: 31px; fill: none; stroke: var(--ge-fg-2); stroke-width: 1.5; }
+.gt-055 .ying.ting, .gt-055 .na .ying { opacity: 0 !important; animation: none; }
+@keyframes cl-zou { 0% { transform: rotate(var(--a)); opacity: 0; } 15% { opacity: .9; } 75% { opacity: .5; } 100% { transform: rotate(var(--b)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gt-055 .ying { opacity: 0; } }
+.gt-055 .hint.t0 .dou { animation: cl-dou 1.7s ease-in-out .9s 3; }
+@keyframes cl-dou { 45% { transform: translate(13px, 9px); } }
+.gt-055 .hint.t1 [data-x="sha"] .dou { animation: cl-dou3 1.7s ease-in-out .9s 3; }
+@keyframes cl-dou3 { 45% { transform: translateX(18px); } }
+/* 路 */
+.gt-055 .lu { stroke: var(--ge-rule); stroke-width: 1.5; }
+.gt-055 .lu-d { stroke: var(--ge-muted); stroke-width: 1.5; stroke-dasharray: 14 12; animation: cl-lu 1.6s linear infinite; opacity: .6; }
+@keyframes cl-lu { to { stroke-dashoffset: 26; } }
+.gt-055 .zhao { fill: var(--ke); opacity: .22; transition: opacity .3s; }
+.gt-055 .tuyue .zhao { transform: scaleX(.45); }
+.gt-055 .wei { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; opacity: .7; }
+.gt-055 .tuyue [data-x="sha"] .wei { transform: translateX(-12px) scaleX(.45); } .gt-055 .tuyue [data-x="zhu"] .wei { transform: translateX(6px) scaleX(1.4); }
+.gt-055 .tui :is(.zhao, .wei) { transform: scaleX(-1); }
+.gt-055 .t2 .xg { cursor: pointer; } .gt-055 .t1 [data-x="zhu"] { cursor: default; }
+.gt-055 svg .xg .n { font-size: 14px; font-weight: 400; fill: var(--ge-fg-2); }
+.gt-055 .an .q { fill: #2E3F35; }
+.gt-055 .shou .q { fill: #55303A; } .gt-055 .shou .dou { animation: cl-chan .5s linear infinite; }
+@keyframes cl-chan { 25% { transform: translate(1.5px, -1px); } 75% { transform: translate(-1.5px, 1px); } }
+.gt-055 .hint.t2 [data-x="sha"] .dou { animation: cl-dou3 1.7s ease-in-out .9s 3; }
+.gt-055 .xiang { fill: none; stroke: var(--off); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-055 svg .qian { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-055 .huan { position: absolute; left: 1rem; top: .4rem; display: flex; gap: 1.1rem; }
+.gt-055 .huan button { min-height: 2.4rem; font-family: var(--font-title); font-size: 1rem; color: var(--ge-muted); }
+.gt-055 .t0 + .huan { flex-direction: column; gap: 0; }
+.gt-055 .huan button:hover, .gt-055 .huan button[aria-pressed="true"] { color: var(--ge-fg); } .gt-055 .huan button[aria-pressed="true"] { font-weight: 700; }

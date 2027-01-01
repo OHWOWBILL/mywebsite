@@ -1,0 +1,48 @@
+/* 007 守门 */
+.gt-007 .gt-tabs, .gt-007 .gt-wen { margin-bottom: .4rem; }
+.gt-007 .gt-stage { padding: .5rem; }
+.gt-007 .gt-stage svg { max-width: 28rem; margin-inline: auto; }
+.gt-007 .hit { fill: transparent !important; stroke: none !important; }
+.gt-007 .zx-wu { fill: none; stroke: var(--ge-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gt-007 .zx-nei { fill: var(--ge-fg); opacity: .05; }
+.gt-007 .zx-guang { fill: #F0DCC8; opacity: .1; transition: opacity .4s; }
+.gt-007 .zx-deng path { fill: none; stroke: var(--ge-muted); stroke-width: 1.5; }
+.gt-007 .zx-deng .yan { fill: #F0DCC8; stroke: none; transition: opacity .4s; }
+.gt-007 .huai .zx-guang { opacity: .04; } .gt-007 .huai .yan { opacity: .45; }
+.gt-007 :is(.jie, .fu) .zx-guang { opacity: .2; }
+.gt-007 .kongm .zx-guang, .gt-007 .kongm .yan { opacity: 0; }
+/* 屋里的东西 */
+.gt-007 .zx-o :is(path, circle) { fill: none; stroke: var(--ge-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s, opacity .3s; }
+.gt-007 .zx-o .po { opacity: 0; }
+.gt-007 .huai .on .po { opacity: 1; }
+.gt svg .zx-o text { font-size: 14px; fill: var(--ge-muted); opacity: 0; transition: opacity .3s; }
+.gt svg :is(.kan .zx-o, .zx-o.on) text { opacity: 1; }
+.gt-007 :is(.huai, .kan) .on :is(path, circle) { stroke: var(--ke); stroke-width: 2.4; }
+.gt svg:is(.huai, .kan) .on text { fill: var(--ke); }
+.gt-007 :is(.jie, .kan.ji) .on :is(path, circle) { stroke: var(--sheng); }
+.gt svg:is(.jie, .kan.ji) .on text { fill: var(--sheng); }
+.gt-007 .kan .zx-o { cursor: pointer; }
+.gt-007 .kan .zx-o:is(:hover, :focus-visible):not(.on) :is(path, circle) { stroke: var(--ge-fg); }
+.gt svg .zx-ming text { font-size: 16px; }
+/* 牌 */
+.gt-007 .zx-pai rect { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 1.4; transition: stroke .3s, opacity .3s; }
+.gt svg .zx-pai text { font-size: 16px; font-weight: 700; transition: fill .3s; }
+.gt-007 .tuo { cursor: grab; transition: transform .35s; }
+.gt-007 .tuo.na { transition: none; cursor: grabbing; }
+.gt-007 .tuo:is(:hover, :focus-visible) rect { stroke: var(--ge-fg); }
+.gt-007 .xiong rect { stroke: var(--ke); }
+.gt svg .xiong text { fill: var(--ke); }
+.gt-007 .xiong .zx-yao { transition: transform .45s, opacity .45s; }
+.gt-007 .jie .xiong .zx-yao { opacity: .4; transform: translateX(-16px) rotate(-10deg); }
+.gt-007 .hex .xiong rect { stroke-width: 3.4; }
+.gt-007 .fu .zx-pai.ji rect { stroke: var(--sheng); stroke-width: 3; }
+.gt-007 .kongm .ming rect { stroke-dasharray: 4 4; }
+.gt svg.kongm .ming text { opacity: .4; }
+.gt-007 .zx-xuan { display: flex; justify-content: center; align-items: center; gap: 0 1rem; min-height: 2.5rem; font-family: var(--font-title); font-size: .875rem; color: var(--ge-muted); }
+.gt-007 .zx-xuan:empty { display: none; }
+.gt-007 .zx-xuan button { min-height: 2.5rem; font-size: 1rem; }
+.gt-007 .zx-xuan button:hover, .gt-007 .zx-xuan button[aria-pressed="true"] { color: var(--ge-fg); }
+.gt-007 .zx-xuan button[aria-pressed="true"] { font-weight: 700; }
+.gt-007 .gt-jie { margin-top: .4rem; min-height: 4rem; }
+.gt-007 .hint .tuo[data-k="紫微"] .zx-yao, .gt-007 .hint .tuo[data-k="空亡"] .zx-yao, .gt-007 .hint .tuo[data-k="岁合"] .zx-yao { animation: zx-dong 2.4s ease-in-out .8s 3; }
+@keyframes zx-dong { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-12px); } }

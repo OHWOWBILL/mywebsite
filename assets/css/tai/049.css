@@ -1,0 +1,33 @@
+/* 049 昼夜 */
+.gt-049 .gt-tabs, .gt-049 .gt-wen { margin-bottom: .4rem; }
+.gt-049 .gt-jie { margin-top: .5rem; }
+.gt-049 .sm { border-radius: var(--r); background: var(--ge-bg-2); overflow: hidden; }
+.sm-hit { fill: transparent; stroke: none; }
+.sm .sm-yang { fill: #3A3152; } .sm .sm-yin { fill: #1A1526; }
+.sm.zhou .sm-yang { fill: #4A3450; }
+.sm.ye .sm-yin { fill: #19203A; }
+.gt svg .sm-ming { font-size: 14px; fill: var(--ge-fg-2); }
+.sm-hu { fill: none; stroke: var(--ge-muted); stroke-width: 1; stroke-dasharray: 2 6; opacity: .7; }
+.sm-di { stroke: var(--ge-muted); stroke-width: 1.5; }
+.sm { --x: #E07A62; } .sm.ye { --x: #7FA3D6; }
+:is(.sm-xing, .sm-fan) { cursor: grab; transition: transform .35s; }
+:is(.sm-xing, .sm-fan).na { transition: none; cursor: grabbing; }
+.sm-xing .o { fill: var(--x); stroke: var(--x); stroke-width: 2; transition: fill .35s; }
+.sm-xing .guang { fill: var(--x); opacity: .22; transition: opacity .35s, r .35s; }
+.sm.you .sm-xing .o { fill: var(--ge-bg); stroke-dasharray: 5 4; }
+.sm.you .sm-xing .guang { opacity: 0; r: 26px; }
+.gt svg .sm-xing text { font-size: 20px; font-weight: 700; fill: var(--ge-bg); }
+.gt svg.you .sm-xing text { fill: var(--x); }
+.sm-xing.hint .d { animation: sm-dou 1.6s ease-in-out .8s 2; }
+@keyframes sm-dou { 40% { transform: translateX(16px); } }
+.sm-shu .gan { fill: none; stroke: #94776F; stroke-width: 3; stroke-linecap: round; transition: stroke .5s; }
+.sm-shu .ye { fill: #4F7A5B; stroke: var(--sheng); stroke-width: 1.6; stroke-linejoin: round; transition: fill .5s, stroke .5s; }
+.sm-shu.mu .gan { stroke: var(--sheng); stroke-width: 2.2; }
+.sm-shu.mu .ye { fill: #A8664F; stroke: #E6A58F; }
+.sm-shu .in { transition: transform .6s; }
+.sm-shu.fu .in { transform-origin: 78px 186px; } .sm-shu.mu .in { transform-origin: 282px 186px; }
+.sm.you.zhou .fu .in, .sm.you.ye .mu .in { transform: rotate(16deg) scaleY(.82); }
+.sm.you.zhou .fu .ye, .sm.you.ye .mu .ye { fill: var(--ge-bg-2); stroke: var(--off); }
+.sm.you.zhou .fu .gan, .sm.you.ye .mu .gan { stroke: var(--off); }
+.sm.zhou .mu, .sm.ye .fu { opacity: .35; }
+.gt svg .sm-shu text { font-size: 16px; font-weight: 700; }

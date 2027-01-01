@@ -1,0 +1,19 @@
+/* 018 三关。ha 煞正守着／正应的那一处，duan 绳断，guo 已过 */
+.gt-018 .hit { fill: transparent; }
+.gt-018 .sg-ye { fill: #1D1A2D; } .gt-018 .sg-shan { fill: #27223A; } .gt-018 .sg-qiang { fill: #3A334A; } .gt-018 .sg-lu { fill: #2B2539; }
+.gt-018 .sg-lou .tai { fill: #574E69; } .gt-018 .sg-lou .men { fill: #1D1A2D; } .gt-018 .sg-lou .ge { fill: #6E6482; } .gt-018 .sg-lou .ding { fill: #B9AFC6; }
+.gt-018 .sg-lou path { transition: fill .3s; } .gt-018 .sg-lou.ha .men { fill: var(--ke); } .gt-018 .sg-lou.ha .tai { fill: #6E4450; }
+.gt svg .sg-jing .ming { font-size: 16px; fill: var(--ge-fg-2); } .gt svg .sg-jing .ming.on { fill: var(--ge-fg); font-weight: 700; } .gt svg .sg-jing .ming.tou { font-size: 14px; }
+.gt-018 .sg-guang { fill: var(--ke); opacity: .18; }
+.gt-018 .sg-xian { stroke: #6F6584; stroke-width: 2; } .gt-018 .sg-duan { stroke: var(--ke); stroke-width: 9; stroke-linecap: round; }
+.gt-018 .sg-jie { stroke: #C6BDD3; stroke-width: 2; } .gt-018 .sg-jie.zhu { stroke-width: 3; } .gt svg .jie { font-size: 16px; }
+.gt-018 .sg-ri rect { fill: #2B2539; stroke: #6F6584; stroke-width: 1.3; transition: fill .25s; } .gt-018 .sg-ri.ha rect { fill: #8A3A31; stroke: var(--ke); } .gt svg .sg-ri text { font-size: 20px; fill: var(--ge-muted); } .gt svg .sg-ri.ha text { fill: #fff; font-weight: 700; } .gt-018 .sg-ri.guo rect { fill: #3A334A; }
+.gt-018 .sg-lian { stroke: var(--ke); stroke-width: 2.4; }
+.gt-018 .sg-xz path { fill: #574E69; } .gt svg .sg-xz text { font-size: 20px; font-weight: 700; }
+.gt-018 .sg-sheng .gai { stroke: #4A4259; stroke-width: 9; stroke-linecap: round; } .gt-018 .sg-sheng .sheng { fill: none; stroke: var(--ke); stroke-width: 3; stroke-linecap: round; } .gt-018 .sg-sheng .huan { fill: #1D1A2D; stroke: var(--ke); stroke-width: 2.5; }
+.gt-018 .sg-sheng.duan :is(.sheng, .huan) { stroke: var(--off); } .gt-018 .sg-sheng.duan .sheng { stroke-dasharray: 5 4; }
+.gt-018 .sg-sha { cursor: grab; transition: transform .3s; } .gt-018 .sg-sha.tuo { cursor: grabbing; transition: none; }
+.gt-018 .sg-sha path { fill: #3B2030; stroke: var(--ke); stroke-width: 1.8; } .gt svg .sg-sha text { font-size: 16px; font-weight: 700; fill: #F0A898; } .gt-018 .sg-sha:focus-visible path { stroke: var(--ge-zi); }
+.gt-018 .hint .sg-dou { animation: sg-dou 1.5s ease-in-out .9s 2; } @keyframes sg-dou { 45% { transform: translateX(18px); } }
+.gt-018 .gt-jie { min-height: 5rem; margin-top: .5rem; }
+.gt svg .sg-jing .ming.qi { text-anchor: start; }

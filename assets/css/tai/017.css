@@ -1,0 +1,48 @@
+/* 017 日月两门。天色由台面按走到第几宫改 opacity；光：jin 被盖过／没了，shang 有灾 */
+.gt-017 .hit { fill: transparent; }
+.gt-017 svg :is(rect, g, circle) { transition: opacity .35s, transform .35s, fill .35s; }
+.gt-017 svg.zou :is(rect, g, circle) { transition: none; }
+.gt-017 .ry-ye { fill: #1B1F36; }
+.gt-017 .ry-zhou { fill: #6C8DB8; }
+.gt-017 .ry-xing circle { fill: #DCE5F4; }
+.gt-017 .ry-di { fill: #15121F; }
+.gt-017 .ry-ping { stroke: #6A617C; stroke-width: 1.2; fill: none; }
+.gt-017 .ry-chu { fill: #F6D9B8; }
+.gt-017 .ry-yue2 path { fill: #C3D2EA; }
+.gt-017 .ry-men path { fill: none; stroke: #C6BDD3; stroke-width: 2.4; stroke-linecap: round; }
+.gt-017 .ry-men .ding { fill: #C6BDD3; stroke-width: 1; }
+.gt-017 .ry-lu { fill: none; stroke: #8E84A3; stroke-width: 1.3; stroke-dasharray: 2 6; stroke-linecap: round; }
+.gt-017 .ry-hao circle { fill: #8E84A3; }
+.gt-017 svg[data-t="1"] .ry-lu { stroke: #fff; opacity: .7; }
+.gt-017 svg[data-t="1"] .ry-hao circle { fill: #fff; }
+.gt svg .ry-hao text { font-size: 16px; fill: var(--ge-fg-2); }
+.gt svg[data-t="1"] .ry-hao text { fill: #fff; }
+.gt svg .ry-mz { font-size: 20px; font-weight: 700; }
+.gt svg .ry-ms { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-017 .ry-月 { --c: #C9D8F0; } .gt-017 .ry-日 { --c: #F0A07E; } .gt-017 .ry-土 { --c: #C9A578; }
+.gt-017 .ry-guang { cursor: grab; }
+.gt-017 .ry-guang.tuo { cursor: grabbing; }
+.gt-017 .ry-guang .yun { fill: var(--c); opacity: .28; }
+.gt-017 .ry-guang .ti { fill: var(--c); stroke: var(--c); stroke-width: 1.5; }
+.gt svg .ry-guang text { font-size: 20px; font-weight: 700; fill: #1B1726; }
+.gt-017 .ry-guang .lie { fill: none; stroke: #1B1726; stroke-width: 1.6; opacity: 0; transition: opacity .3s; }
+.gt-017 .ry-guang.shang .ti { opacity: .6; }
+.gt-017 .ry-guang.shang .yun { opacity: .06; }
+.gt-017 .ry-guang.shang .lie { opacity: .75; }
+.gt-017 .ry-guang.jin .yun { opacity: 0; }
+.gt-017 .ry-guang.jin .ti { fill: transparent; stroke-dasharray: 3 4; }
+.gt-017 svg[data-t="0"] .ry-guang.jin .ti { stroke: #7A4A48; }
+.gt svg[data-t="0"] .ry-guang.jin text { fill: #7A4A48; }
+.gt svg[data-t="1"] .ry-guang.jin text { fill: var(--c); opacity: .6; }
+.gt-017 .hint .ry-dou { animation: ry-dou 1.6s ease-in-out .9s 2; }
+.gt-017 .hint[data-t="1"] .ry-dou { animation-name: ry-dou2; }
+@keyframes ry-dou { 45% { transform: translate(-16px, -3px); } }
+@keyframes ry-dou2 { 45% { transform: translate(16px, 3px); } }
+.gt-017 .ry-huan [data-w] { cursor: pointer; }
+.gt-017 .ry-huan circle { fill: transparent; stroke: var(--c); stroke-width: 1.5; }
+.gt-017 .ry-huan .on circle { fill: var(--c); }
+.gt svg .ry-huan text { font-size: 16px; fill: var(--ge-muted); }
+.gt svg .ry-huan .on text, .gt svg .ry-huan [data-w]:hover text { fill: var(--ge-fg); }
+.gt svg .ry-huan .tou { font-size: 14px; fill: var(--ge-muted); }
+.gt-017 :is(.ry-guang, .ry-huan [data-w]):focus-visible circle:not(.hit) { stroke: var(--ge-zi); stroke-width: 2.5; }
+.gt-017 .gt-jie { min-height: 5rem; margin-top: .5rem; }

@@ -1,0 +1,47 @@
+/* 044 夫星、双雁、财田 */
+.gt-044 .gt-tabs, .gt-044 .gt-wen { margin-bottom: .4rem; }
+.gt-044 .gt-jie { margin-top: .5rem; }
+.gt-044 .hit { fill: transparent; }
+.gt svg .zi { font-size: 14px; fill: var(--ge-fg-2); transition: opacity .3s, transform .6s; }
+.gt-044 .wu { animation: fx-lai .35s ease-out; transform: scale(1.15); }
+.gt-044 .wu path { fill: none; stroke: var(--ge-fg); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; fill-rule: evenodd; }
+.gt-044 .wu.good path { stroke: var(--sheng); } .gt-044 .wu.bad path { stroke: var(--ke); }
+@keyframes fx-lai { from { opacity: 0; transform: scale(.7); } }
+/* 签 */
+.gt-044 .tl { cursor: grab; } .gt-044 .tl.na { cursor: grabbing; }
+.gt-044 .tuo { transition: transform .3s; } .gt-044 .tl.na .tuo { transition: none; }
+.gt-044 .xq rect { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.8; }
+.gt svg .xq text { font-size: 16px; font-weight: 700; }
+.gt-044 :is([data-k="cai"], [data-k="tian"], [data-k="孤寡"], [data-k="官符"], [data-k="空劫"]) .xq rect { stroke: var(--ke); }
+.gt-044 .tl:focus-visible .xq rect { stroke: var(--ge-zi); }
+.gt-044 .hint :is([data-k="孤寡"], [data-k="cai"]) .dou { animation: fx-dou 1.8s ease-in-out .8s 3; }
+@keyframes fx-dou { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+/* 雁 */
+.gt-044 .tian { fill: #221F38; }
+.gt-044 .yun { fill: none; stroke: var(--ge-muted); opacity: .5; stroke-width: 1.5; stroke-linecap: round; }
+.gt-044 .yan path { fill: #221F38; stroke: var(--ge-fg); stroke-width: 1.9; stroke-linejoin: round; transition: stroke .3s; }
+.gt-044 .yan { transition: transform .6s, opacity .5s; }
+.gt-044 .yan .chi { transform-origin: 0 8px; animation: fx-chi 2.4s ease-in-out infinite alternate; }
+@keyframes fx-chi { to { transform: scaleY(.72); } }
+.gt-044 .wo { transform: translate(110px, 118px); }
+.gt-044 .di { transform: translate(250px, 104px); }
+.gt-044 .k0 .di { transform: translate(250px, 104px) scale(1.35); } .gt-044 .k0 .di path { stroke: var(--sheng); }
+.gt-044 .k1 .wo { transform: translate(64px, 112px) scaleX(-1); } .gt-044 .k1 .di { transform: translate(296px, 112px); }
+.gt-044 .k2 .di, .gt-044 .k2 .zi.b { opacity: 0; } .gt-044 .k2 .wo { transform: translate(160px, 112px); }
+.gt-044 .k3 .wo { transform: translate(106px, 116px); } .gt-044 .k3 .di { transform: translate(254px, 116px) scaleX(-1); } .gt-044 .k3 .yan path { stroke: var(--ke); }
+.gt-044 .k4 .di { transform: translate(250px, 134px) scale(.58) rotate(12deg); opacity: .6; }
+.gt-044 .yj { fill: var(--ge-fg); }
+.gt-044 .k1 .zi.a { transform: translateX(-48px); } .gt-044 .k1 .zi.b { transform: translateX(48px); } .gt-044 .k2 .zi.a { transform: translateX(50px); }
+.gt-044 .zheng { fill: none; stroke: var(--ke); stroke-width: 2.4; stroke-linecap: round; opacity: 0; transition: opacity .3s .3s; }
+.gt-044 .k3 .zheng { opacity: 1; }
+/* 财田 */
+.gt-044 .guan .bi, .gt-044 .geng { fill: var(--ge-bg-2); stroke: var(--ge-fg-2); stroke-width: 1.9; stroke-linejoin: round; transition: stroke .3s; }
+.gt-044 :is(.qian, .sa) :is(circle, rect) { fill: var(--ge-bg); stroke: var(--sheng); stroke-width: 1.5; }
+.gt-044 .qian g { transition: opacity .35s; }
+.gt-044 .lou { fill: none; stroke: var(--ke); stroke-width: 2.6; opacity: 0; }
+.gt-044 .sa { opacity: 0; transition: opacity .35s; } .gt-044 .sa :is(circle, rect) { stroke: var(--ge-muted); }
+.gt-044 svg.cai :is(.lou, .sa) { opacity: 1; } .gt-044 svg.cai .qian g:nth-child(n+2) { opacity: 0; } .gt-044 svg.cai .bi { stroke: var(--ke); }
+.gt-044 .he { fill: none; stroke: var(--sheng); stroke-width: 1.8; stroke-linecap: round; transition: transform .5s, stroke .5s; }
+.gt-044 svg.tian2 .he { stroke: var(--ge-muted); transform: rotate(62deg) scaleY(.8); } .gt-044 svg.tian2 .geng { stroke: var(--ke); }
+.gt-044 :is(.jie, .jt) { opacity: 0; transition: opacity .4s; } .gt-044 .jie { fill: none; stroke: var(--sheng); stroke-width: 2; stroke-dasharray: 7 5; animation: gt-liu 1.1s linear infinite; } .gt-044 .jt { fill: var(--sheng); }
+.gt-044 svg.cai:not(.tian2) :is(.jie, .jt) { opacity: 1; }

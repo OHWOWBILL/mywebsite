@@ -1,0 +1,38 @@
+/* 026 一座桥，两户人家 */
+.gt-026 .gt-stage { padding: .6rem; }
+.gt-026 .gt-tabs { margin-bottom: .3rem; }
+.gt-026 .gt-wen { margin-bottom: .5rem; }
+.gt-026 .gt-jie { min-height: 5.2rem; margin-top: .6rem; }
+.gt-026 .gt-yuan { min-height: 5.7rem; margin-top: 0; }
+.gt-026 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-026 .hit { fill: transparent; }
+.gt-026 .v-j { --v: var(--sheng); } .gt-026 .v-x { --v: var(--ke); } .gt-026 .v-c { --v: var(--off); }
+.gt-026 .di { stroke: var(--ge-fg); stroke-opacity: .3; stroke-width: 1.5; }
+.gt-026 .qiao { fill: none; stroke: #C9A578; stroke-width: 2; stroke-linecap: round; }
+.gt-026 .shui { fill: none; stroke: #7FA3D6; stroke-width: 1.4; stroke-opacity: .7; }
+/* 屋：有人进来才亮 */
+.gt-026 .qiang { fill: var(--v, var(--ge-bg)); fill-opacity: .36; stroke: var(--v, var(--ge-fg-2)); stroke-opacity: .7; stroke-width: 1.5; transition: fill .35s, stroke .35s; }
+.gt-026 .yan { fill: none; stroke: var(--v, var(--ge-fg-2)); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; transition: stroke .35s; }
+.gt-026 .v-x .qiang { fill: var(--ge-bg); fill-opacity: .9; stroke-dasharray: 6 4; }
+.gt-026 svg .zs-jia .ming { font-size: 16px; fill: var(--ge-fg-2); }
+.gt-026 .hua path { fill: none; stroke: var(--ge-fg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.gt-026 .hua path { transition: transform .35s, opacity .35s; }
+.gt-026 .you .hua path { transform: translate(-22px, 8px); } .gt-026 .v-j .hua path { opacity: 1; } .gt-026 :is(.v-c, .v-x) .hua path { opacity: .45; }
+.gt-026 .is-ji .hua path { opacity: 0; }
+.gt-026 .is-hu .qiao { stroke: var(--sheng); stroke-width: 3; }
+/* 人 */
+.gt-026 .zs-ren { cursor: grab; transition: transform .45s; --c: #C9A578; }
+.gt-026 .zs-ren.ming { --c: #B79CF0; } .gt-026 .zs-ren.is-tuo { cursor: grabbing; transition: none; }
+.gt-026 .zs-ren :is(.tou, .shen) { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
+.gt-026 svg .zs-ren text { font-size: 16px; font-weight: 700; fill: var(--c); }
+.gt-026 .zs-ren:focus-visible .shen { stroke: var(--ge-fg); }
+.gt-026 .is-hint .dou { animation: zs-dou 2.2s ease-in-out infinite; }
+@keyframes zs-dou { 0%, 40%, 100% { transform: none; } 65% { transform: translateX(16px); } 82% { transform: translateX(-3px); } }
+.gt-026 .gong.is-hint .dou { animation-name: zs-dou2; }
+@keyframes zs-dou2 { 0%, 40%, 100% { transform: none; } 65% { transform: translateX(-16px); } 82% { transform: translateX(3px); } }
+/* 换一户 */
+.gt-026 .zs-xuan { cursor: pointer; }
+.gt-026 svg .zs-xuan text { font-size: 16px; fill: var(--ge-muted); }
+.gt-026 .zs-xuan path { stroke: transparent; }
+.gt-026 svg .zs-xuan:is(.is-on, :hover, :focus-visible) text { fill: var(--ge-fg); }
+.gt-026 svg .zs-xuan.is-on text { font-weight: 700; } .gt-026 .zs-xuan.is-on path { stroke: var(--ge-zi); }

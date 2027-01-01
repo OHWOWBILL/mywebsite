@@ -1,0 +1,10 @@
+/* 032 女命警诀 */
+.gt-032 .gt-stage { padding: 0; overflow: hidden; }
+.gt-032 .gt-stage svg.pn { margin-block: -.15rem; }
+@media (min-width: 600px) { .gt-032 .gt-stage svg.pn { max-width: 20rem; } }
+.gt-032 .gt-tabs, .gt-032 .gt-wen { margin-bottom: .4rem; }
+/* 刀：一把握在手里，多了刀尖对着自己 */
+.gt-032 .jj-dao { opacity: 0; transition: transform .45s, opacity .3s; fill: none; stroke: var(--sheng); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gt-032 .jj-dao:is(.wo, .hui) { opacity: 1; }
+.gt-032 .jj-dao.hui { stroke: var(--ke); }
+.gt-032 .jj-dao .shen { fill: var(--ge-bg); }

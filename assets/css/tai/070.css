@@ -1,0 +1,16 @@
+/* 070 男命女命僧道十二宫 */
+.gt-070 .gt-jie { min-height: 5.6rem; }
+.sf .mz { pointer-events: none; }
+.gt svg.sf .mz text { font-size: 14px; fill: var(--ge-fg-2); }
+.gt svg.sf .mz .huan { fill: var(--ge-zi); }
+.gt svg.sf .mz .now { font-size: 18px; font-weight: 700; fill: var(--ge-fg); }
+.gt svg.sf .pn-zhi { font-size: 13px; fill: var(--off); }
+.sf .sfx { cursor: pointer; }
+.sf .sfx circle { fill: transparent; }
+.gt svg.sf .sfx text { font-size: 20px; font-weight: 700; fill: var(--off); transition: fill .2s; }
+.gt svg.sf .sfx:hover text, .gt svg.sf .sfx:focus-visible text { fill: var(--ge-zi); }
+.gt svg.sf .sfx.on text { fill: var(--ge-fg); }
+.sf .sfx.on circle { fill: var(--zi); }
+.sf:not(.dong) .sfx[data-k="女"] { animation: sf-l 2.2s ease-in-out .8s 3; }
+@keyframes sf-l { 40% { opacity: .35; } }
+@media (min-width: 601px) { .gt-070 .gt-jie { min-height: 4.2rem; } }

@@ -1,0 +1,36 @@
+/* 050 命宫一间屋 */
+.gt-050 .gt-stage { padding: .4rem; }
+.gt-050 .yw-hit { fill: transparent; stroke: none; }
+.gt-050 .yw-x { cursor: grab; transition: transform .35s; }
+.gt-050 .yw-x.na { transition: none; cursor: grabbing; }
+.gt svg.yw0 .yw-x text { font-size: 16px; }
+.gt-050 .yw-wu { fill: none; stroke: var(--ge-fg-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gt-050 .yw-men { fill: var(--ge-bg); opacity: .7; }
+.gt svg .yw-ming { font-size: 12px; fill: var(--ge-muted); }
+.gt-050 .yw-she :is(path, circle, ellipse) { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gt-050 .yw-she .c { fill: var(--ge-bg-2); }
+.gt-050 .yw-she :is(.d, .d *) { fill: var(--c); fill-opacity: .32; }
+.gt-050 .yw-she .in { animation: yw-in .4s ease-out; }
+@keyframes yw-in { from { opacity: 0; transform: translateY(12px); } }
+.gt-050 .s-0 .d { fill-opacity: .9; }
+.gt-050 .s-1 .dong { animation: yw-yao 4s ease-in-out infinite; transform-origin: 6px 46px; }
+@keyframes yw-yao { 50% { transform: rotate(1.6deg); } }
+.gt-050 .s-2 .dou { animation: yw-gun .22s linear infinite; }
+.gt-050 .s-2 .gai { animation: yw-gai .5s ease-in-out infinite; }
+@keyframes yw-gun { 25% { transform: translate(-1px, .6px); } 75% { transform: translate(1px, -.6px); } }
+@keyframes yw-gai { 50% { transform: translateY(-5px) rotate(3deg); } }
+.gt-050 .s-8 .yan { stroke-dasharray: 6 5; animation: yw-yan 2.4s linear infinite; }
+@keyframes yw-yan { to { stroke-dashoffset: -22; } }
+.gt-050 .hint :is([data-k="火"], [data-k="难"]) .d { animation: yw-dou 1.6s ease-in-out .8s 2; }
+@keyframes yw-dou { 40% { transform: translateY(-12px); } }
+/* 年灯 */
+.gt-050 .yw-wei circle { fill: none; stroke: var(--ge-muted); stroke-width: 1.4; stroke-dasharray: 3 5; transition: fill .2s; }
+.gt-050 .yw-wei.jie circle { fill: rgba(122, 91, 192, .4); }
+.gt svg .yw-wei text { font-size: 16px; font-weight: 700; fill: var(--ge-fg-2); }
+.gt-050 .yw-sheng, .gt-050 .yw-deng .x { fill: none; stroke: var(--ge-muted); stroke-width: 1.4; stroke-linecap: round; }
+.gt-050 .yw-deng .k { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 1.8; }
+.gt-050 .yw-deng .g { fill: var(--sheng); opacity: 0; }
+.gt-050 .yw-deng :is(.k, .g) { transition: fill .35s, stroke .35s, opacity .35s; transition-delay: calc(var(--i) * 60ms); }
+.gt-050 .yw-deng.liang .k { fill: var(--sheng); stroke: var(--sheng); }
+.gt-050 .yw-deng.liang .g { opacity: .25; }
+.gt-050 .yw-deng.an .k { stroke: var(--ke); stroke-dasharray: 4 4; }

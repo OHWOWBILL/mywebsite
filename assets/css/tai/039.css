@@ -1,0 +1,42 @@
+/* 039 一杆秤 */
+.gt-039 .gt-stage { padding: .4rem; }
+.gt-039 .qs-hit { fill: transparent; stroke: none; }
+.gt-039 :is(.qs-tuo, .qs-huo, .qs-zhu) { cursor: grab; }
+.gt-039 .qs-fang { cursor: pointer; }
+.gt-039 .qs-jia { fill: none; stroke: var(--ge-fg-2); stroke-width: 3; stroke-linecap: round; }
+.gt-039 .qs-zhou { fill: var(--ge-fg); }
+.gt-039 .qs-sheng { fill: none; stroke: var(--ge-muted); stroke-width: 1.2; }
+.gt-039 .qs-die { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.8; transition: fill .2s; }
+.gt-039 .jie .qs-die { fill: var(--zi); }
+.gt-039 .qs-da { transition: transform .35s; }
+.gt-039 .qs-da.l1 { transform: scale(1.14); }
+.gt-039 .qs-da.l1 > circle { stroke-width: 4; }
+.gt-039 .qs-da.l-1 { transform: scale(.82); }
+.gt-039 .qs-da.l-1 > circle { stroke-dasharray: 4 4; opacity: .7; }
+.gt-039 .qs-da.l-1 > text { opacity: .6; }
+.gt-039 .qs-k { fill: var(--ge-rule); stroke: var(--ge-fg-2); stroke-width: 1.5; }
+.gt-039 .qs-k.zhong { fill: #57496F; }
+.gt-039 .qs-k.qing { fill: var(--ge-bg); stroke-dasharray: 4 3; }
+.gt svg .qs-kt { font-size: 16px; font-weight: 700; }
+.gt-039 .hint [data-k="空"] .m, .gt-039 .hint .qs-huo .d, .gt-039 .hint .nan .d { animation: qs-dong 1.6s ease-in-out .8s 2; }
+@keyframes qs-dong { 40% { transform: translate(12px, -8px); } }
+.gt svg .qs-xiao { font-size: 12px; fill: var(--ge-muted); }
+.gt svg .qs-gong { font-size: 20px; font-weight: 700; }
+.gt-039 .qs-lu { stroke: var(--ge-muted); stroke-width: 1.5; }
+.gt-039 .qs-jian { fill: none; stroke: var(--ge-muted); stroke-width: 1.5; }
+.gt-039 .qs-ren path { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.gt-039 .qs-ren path + path { fill: none; stroke-width: 1.4; }
+.gt-039 .qs-yan { fill: var(--ge-fg); }
+.gt svg :is(.qs-tu, .qs-huo > text, .qs-ji > text) { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt svg :is(.qs-huo, .qs-ji) > .qs-xiao { font-size: 12px; font-weight: 400; fill: var(--ge-muted); }
+.gt-039 :is(.qs-huo, .qs-ji, .qs-guang) { transition: transform .4s; }
+.gt-039 .qs-guang { fill: var(--ke); opacity: .1; }
+.gt-039 .qs-huo .yan { fill: var(--ke); }
+.gt-039 .qs-huo .chai { stroke: #94776F; stroke-width: 3; stroke-linecap: round; }
+.gt-039 .qs-ji path { fill: none; stroke: var(--sheng); stroke-width: 2.2; stroke-linecap: round; }
+.gt-039 .qs-mian { fill: var(--zi); opacity: .28; }
+.gt-039 .qs-xian { fill: none; stroke: var(--ge-fg); stroke-width: 2.4; stroke-linecap: round; }
+.gt-039 .qs-dian { stroke: var(--ge-rule); stroke-width: 1; stroke-dasharray: 2 5; }
+.gt svg .qs-duan { font-size: 16px; font-weight: 700; }
+.gt-039 .qs-zhu { transition: transform .3s; }
+.gt-039 .na { transition: none; cursor: grabbing; }

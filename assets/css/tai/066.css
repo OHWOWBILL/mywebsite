@@ -1,0 +1,28 @@
+/* 066 诸吉星类 */
+.gt-066 .gt-tabs { margin-bottom: .4rem; }
+.gt-066 .gt-jie { margin-top: .5rem; min-height: 5.4rem; }
+.gt-066 svg { max-width: 22rem; margin-inline: auto; }
+.lu .zhi path { fill: var(--ge-fg); fill-opacity: .05; stroke: var(--ge-bg); stroke-width: 2; transition: fill .3s, fill-opacity .3s; }
+.gt svg.lu .zhi text { font-size: 16px; fill: var(--ge-muted); }
+.lu .zhi .on path { fill: var(--sheng); fill-opacity: .2; }
+.lu .zhi .now path { fill-opacity: .5; }
+.gt svg.lu .zhi .on text { fill: var(--ge-fg); font-weight: 700; }
+.lu .hit { fill: transparent !important; stroke: none !important; }
+.lu .gan { cursor: pointer; opacity: .5; transition: opacity .25s; }
+.lu .gan:is(.is-qin, .is-wo) { opacity: 1; }
+.gt svg.lu .gan text { font-size: 17px; }
+.gt svg.lu .ming text { font-size: 13px; fill: var(--ge-fg-2); paint-order: stroke; stroke: var(--ge-bg); stroke-width: 3px; }
+.gt svg.lu .ming .now { fill: var(--sheng); font-weight: 700; }
+.lu .wo { cursor: grab; transition: transform .3s; }
+.lu .wo.is-na { transition: none; cursor: grabbing; }
+.lu .wo .h { fill: var(--ge-fg); fill-opacity: .12; stroke: var(--ge-fg); stroke-width: 2; }
+.lu .wo .bq circle { fill: var(--ge-fg); }
+.gt svg.lu .wo text { font-size: 12px; font-weight: 700; fill: var(--ge-bg); }
+.lu .wo.is-hint > g { animation: pn-dong 2.2s ease-in-out .8s 3; }
+.lu .gt-link path { stroke-width: 1.6; }
+.lu-xuan { display: flex; justify-content: center; gap: 0 1.6rem; }
+.lu-xuan button { min-height: 2.3rem; font-family: var(--font-title); font-size: .875rem; color: var(--ge-muted); }
+.lu-xuan button[aria-pressed="true"] { color: var(--sheng); }
+.lu-xuan button:hover { color: var(--ge-zi); }
+.gt-066 .san { fill: var(--zi); fill-opacity: .18; stroke: var(--ge-zi); stroke-width: 1.5; }
+@media (min-width: 601px) { .gt-066 .gt-jie { min-height: 4.2rem; } }

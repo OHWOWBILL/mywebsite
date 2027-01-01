@@ -1,0 +1,49 @@
+/* 038 望斗仙经尾篇：一条路 */
+.gt-038 .gt-stage { padding: 0; overflow: hidden; }
+.gt-038 .gt-tabs, .gt-038 .gt-wen { margin-bottom: .4rem; }
+.gt-038 .gt-jie { margin-top: .6rem; min-height: 4.8rem; }
+.gt-038 .gt-jie .kan { font-size: .875rem; color: var(--ge-muted); }
+.gt-038 svg .hit { fill: transparent; stroke: none; }
+.gt-038 :is(.g0, .g1, .g2) { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.gt-038 .t0 .g0, .gt-038 .t1 .g1, .gt-038 .t2 .g2 { opacity: 1; pointer-events: auto; }
+.gt-038 :is(.xing, .zhu, .yun) { transition: transform .4s; cursor: grab; }
+.gt-038 :is(.xing, .zhu, .yun).na { transition: none; cursor: grabbing; }
+.gt-038 .xing, .gt-038 .duan { cursor: pointer; }
+/* 路 */
+.gt-038 .lu-xian { fill: none; stroke: var(--ge-fg-2); stroke-width: 2.6; transition: stroke .3s; }
+.gt-038 .lu-xian.good { stroke: var(--sheng); } .gt-038 .lu-xian.bad { stroke: var(--ke); }
+.gt-038 .lu-di { fill: var(--ge-bg); opacity: .75; }
+.gt-038 .duan .wu { fill: none; stroke: var(--off); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
+.gt svg .duan text { font-size: 14px; fill: var(--off); transition: fill .3s; }
+.gt-038 .duan.huai .wu { stroke: var(--ke); opacity: .75; }
+.gt-038 .duan:is(.on, :hover, :focus-visible) .wu { stroke: var(--ge-fg); opacity: 1; }
+.gt svg .duan:is(.on, :hover, :focus-visible) text { fill: var(--ge-fg); }
+.gt svg .duan.on text { font-weight: 700; }
+.gt svg .g1 > text { font-size: 14px; fill: var(--ge-muted); }
+/* 小人 */
+.gt-038 .ren { stroke: var(--ge-fg); stroke-width: 2.4; stroke-linecap: round; fill: none; cursor: grab; transition: stroke .3s; }
+.gt-038 .ren .tou { fill: var(--ge-bg-2); }
+.gt-038 .ren.bad { stroke: var(--ke); }
+/* 头顶的星、上下两主 */
+.gt-038 :is(.xing, .zhu) .q { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 2.2; transition: stroke .3s; }
+.gt-038 .xing.good .q { stroke: var(--sheng); } .gt-038 .xing.bad .q { stroke: var(--ke); }
+.gt-038 :is(.xing, .zhu):is(:hover, :focus-visible) .q { stroke-width: 3.2; }
+.gt svg :is(.xing, .zhu) text { font-size: 18px; font-weight: 700; pointer-events: none; }
+.gt svg .xing.good text { fill: var(--sheng); } .gt svg .xing.bad text { fill: var(--ke); }
+.gt-038 .g1 .ke { fill: none; stroke: var(--ke); stroke-width: 2.4; stroke-linecap: round; }
+/* 两片云、一盏灯 */
+.gt-038 .yun path { fill: #2E2740; stroke: var(--ge-muted); stroke-width: 1.8; transition: fill .3s, stroke .3s; stroke-linecap: round; }
+.gt-038 .yun.in:not(.deng) path { stroke: var(--ke); }
+.gt svg .yun text { font-size: 16px; font-weight: 700; pointer-events: none; }
+.gt-038 .deng path { fill: var(--ge-bg); }
+.gt-038 .deng.in path { stroke: var(--sheng); }
+.gt-038 .deng .guang { fill: var(--sheng); opacity: 0; transition: opacity .3s; }
+.gt-038 .deng.in .guang { opacity: .16; }
+.gt-038 .yu path { stroke: #7FA3D6; stroke-width: 1.6; stroke-linecap: round; }
+.gt-038 .yu { opacity: 0; transition: opacity .3s; }
+.gt-038 .yu.xia { opacity: .8; }
+/* 头一回：该动的动两下 */
+.gt-038 .t0.ti .xing .in { animation: lu-dong 1.3s ease-in-out .8s 3; }
+.gt-038 .t1.ti .zhu .q { animation: lu-dong 1.3s ease-in-out .8s 2; }
+.gt-038 .t2.ti .yun:not(.deng) path { animation: lu-dong 1.3s ease-in-out .8s 2; }
+@keyframes lu-dong { 40% { transform: translateY(-6px); } }

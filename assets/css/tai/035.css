@@ -1,0 +1,36 @@
+/* 035 碎金总诀：人身图 */
+.gt-035 .gt-stage { padding: .4rem 0 0; }
+.gt-035 .gt-stage svg { max-width: 24rem; margin-inline: auto; }
+.gt-035 .gt-tabs, .gt-035 .gt-wen { margin-bottom: .4rem; }
+.gt-035 .gt-jie { margin-top: .6rem; }
+.gt-035 .gt-tong { white-space: nowrap; }
+.gt-035 .sj-ren path { fill: none; stroke: var(--ge-muted); stroke-width: 2; stroke-linecap: round; transition: stroke .4s, stroke-dasharray .4s; }
+.gt-035 .sj-ren.n2 path { stroke: var(--off); stroke-dasharray: 10 4; }
+.gt-035 .sj-ren.n3 path { stroke: var(--ke); stroke-dasharray: 5 6; }
+.gt-035 .sj-ying path { fill: none; stroke: var(--off); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s, stroke-width .3s; }
+.gt-035 .sj-ying.on path { stroke: var(--ke); stroke-width: 3; }
+.gt-035 .sj-zang { transition: opacity .3s; }
+.gt-035 .sj-zang.tui { opacity: .16; }
+.gt-035 .sj-zang .xing { fill: var(--c); fill-opacity: .16; stroke: var(--c); stroke-width: 1.8; stroke-linejoin: round; transition: fill .3s, fill-opacity .3s, stroke .3s; }
+.gt svg .sj-zang text { font-size: 18px; font-weight: 700; paint-order: stroke; stroke: var(--ge-bg-2); stroke-width: 4px; }
+.gt-035 .sj-zang .lie { fill: none; stroke: var(--ge-bg-2); stroke-width: 3; opacity: 0; transition: opacity .3s; }
+.gt-035 .sj-zang.shang .xing { fill: var(--ke); stroke: var(--ke); fill-opacity: .3; }
+.gt-035 .sj-zang.shang.s2 .xing { fill-opacity: .75; }
+.gt-035 .sj-zang.shang .lie { opacity: 1; }
+.gt-035 .sj-zang.xu .xing { fill-opacity: 0; stroke-dasharray: 3 4; }
+.gt-035 .sj-yin { fill: none; stroke: var(--ke); stroke-width: 1.2; }
+.gt svg .sj-bing { font-size: 18px; font-weight: 700; fill: var(--ke); }
+/* 手边的星 */
+.sj-k { --c: var(--ge-fg-2); }
+.sj-k.wx-木 { --c: #8DBF97; } .sj-k.wx-火 { --c: #E07A62; } .sj-k.wx-土 { --c: #C9A578; } .sj-k.wx-金 { --c: #DCD8E6; } .sj-k.wx-水 { --c: #7FA3D6; }
+.gt-035 .sj-k { cursor: grab; transition: transform .35s; }
+.gt-035 .sj-k.na { transition: none; cursor: grabbing; }
+.gt-035 .sj-k.yuan { pointer-events: none; }
+.gt-035 .sj-k .hit { fill: transparent; }
+.gt-035 .sj-k .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.2; }
+.gt-035 .sj-k.yuan .q { stroke-width: 1.4; }
+.gt-035 .sj-k:hover .q, .gt-035 .sj-k:focus-visible .q { stroke-width: 3.2; }
+.gt svg .sj-k text { font-size: 20px; font-weight: 700; fill: var(--c); pointer-events: none; }
+.gt svg .sj-k text.er, .gt svg .sj-k.yuan text { font-size: 16px; }
+.gt-035 .sj-k.is-ti .q { animation: sj-dong 1.3s ease-in-out .8s 3; }
+@keyframes sj-dong { 40% { transform: translateY(-7px); } }

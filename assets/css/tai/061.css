@@ -1,0 +1,44 @@
+/* 061 政余合格／忌格 */
+.gt-061 .gt-jie { margin-top: .5rem; min-height: 5.4rem; }
+.gt-061 .gt-tabs { margin-bottom: .4rem; }
+.zy-tu { min-height: 22.4rem; }
+.zy-tu > svg { max-width: 22.5rem; margin-inline: auto; }
+.gt-061 .quan { transition: opacity .3s; }
+.gt-061 .quan path { stroke-width: 1.3; animation: none; }
+.gt-061 .hit { fill: transparent; }
+.gt-061 .xing .yun { fill: none; stroke: none; }
+.gt-061 .xing .q { fill: var(--ge-bg); }
+.gt-061 .xing.m-good .yun { fill: var(--sheng); fill-opacity: .3; }
+.gt-061 .xing.m-bad .yun { fill: var(--ke); fill-opacity: .42; }
+.gt-061 .xing.m-bad .q { stroke-dasharray: 5 4; }
+.gt-061 .yu { cursor: grab; transition: transform .35s; }
+.gt-061 .yu.is-na { transition: none; cursor: grabbing; }
+.gt-061 .yu .q { fill: var(--c); }
+.gt svg .yu text { font-size: 16px; font-weight: 700; fill: var(--ge-bg); pointer-events: none; }
+.gt-061 .yu:is(:hover, :focus-visible) .q { stroke: var(--ge-fg); stroke-width: 2; }
+.gt-061 .yu.is-hint > g { animation: pn-dong 2.2s ease-in-out .8s 3; }
+.zy-tu .lan { fill: var(--zi); fill-opacity: .22; }
+.zy-tu .xn { stroke: var(--ge-zi); stroke-width: 2; }
+/* 天 */
+.ry .tian { fill: var(--ge-bg-2); transition: fill .4s; }
+.ry.d-日 .tian { fill: #3A3550; }
+.ry .ping { stroke: var(--ge-rule); }
+.ry .di { fill: #E9E4F2; transition: fill .4s, opacity .4s; }
+.ry .mie { fill: none; }
+.ry.d-日 .di { fill: #E8A08C; }
+.ry.d-晦 .di { fill: #2F2942; stroke: var(--ge-muted); stroke-width: 1; }
+.ry.d-晦 .mie { fill: #E9E4F2; opacity: 0; }
+.ry .guang { fill: #E9E4F2; opacity: .1; transition: opacity .4s, r .4s; }
+.ry.d-晦 .guang { opacity: 0; }
+.ry.c-good .guang { opacity: .26; r: 104px; }
+.ry.d-晦.c-good .di { fill: #CFC7DE; }
+.ry.c-bad .di { opacity: .38; }
+.ry.c-bad .guang { opacity: 0; }
+.ry .zhe path { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; opacity: .9; }
+.ry .zhe .wx-火 path { fill: var(--c); fill-opacity: .4; stroke-width: 2; }
+.wx-xuan { display: flex; justify-content: center; gap: 0 1.8rem; margin-top: .3rem; }
+.wx-xuan button { min-height: 2.4rem; font-family: var(--font-title); font-size: 1rem; color: var(--ge-muted); }
+.wx-xuan button[aria-pressed="true"] { color: var(--ge-fg); font-weight: 700; }
+.wx-xuan button:hover { color: var(--ge-zi); }
+@media (max-width: 600px) { .zy-tu { min-height: 21.4rem; } }
+@media (min-width: 601px) { .gt-061 .gt-jie { min-height: 4.2rem; } }
