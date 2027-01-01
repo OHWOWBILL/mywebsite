@@ -1,0 +1,45 @@
+/* 012 走限盘 */
+.gt-012 .gt-stage { padding: .5rem; max-width: 21.5rem; margin-inline: auto; }
+.gt-012 .gt-tabs { margin-bottom: .4rem; }
+.gt-012 .gt-wen { margin-bottom: .5rem; }
+.gt-012 .zx-ge, .gt-012 .zx-gong { fill: var(--ge-bg); stroke: var(--ge-bg-2); stroke-width: 1.5; transition: fill .2s; }
+.gt-012 .zx-gong { fill: transparent; stroke: var(--ge-rule); stroke-width: .8; }
+.gt-012 .zx-ge.is-on { fill: rgba(122, 91, 192, .55); }
+.gt-012 .zx-gong.is-on { fill: rgba(122, 91, 192, .28); }
+.gt-012 svg .zx-x { font-size: 16px; fill: var(--c); transition: opacity .25s; }
+.gt-012 svg .zx-x.is-an { opacity: .4; }
+.gt-012 svg .zx-z { font-size: 13px; fill: var(--ge-muted); }
+.gt-012 .zx-z tspan { fill: var(--c); }
+.gt-012 .zx-x, .gt-012 .zx-z { pointer-events: none; }
+.gt-012 .zx-hit { fill: none; stroke: transparent; pointer-events: stroke; cursor: pointer; }
+.gt-012 .zx-k, .gt-012 .zx-t { transition: transform .3s; }
+.gt-012 .is-tuo .zx-k, .gt-012 .is-tuo .zx-t { transition-duration: .1s; }
+.gt-012 .zx-k { cursor: grab; }
+.gt-012 .is-tuo .zx-k { cursor: grabbing; }
+.gt-012 .zx-k > path { stroke: none; }
+.gt-012 .zx-k circle { fill: var(--ge-bg-2); stroke: var(--ge-fg-2); stroke-width: 1.2; }
+.gt-012 .zx-k.is-xian circle { fill: var(--ge-fg); stroke: var(--ge-fg); }
+.gt-012 svg .zx-k text { font-size: 14px; fill: var(--ge-fg); }
+.gt-012 svg .zx-k.is-xian text { fill: var(--ge-bg); font-weight: 700; }
+.gt-012 .zx-k.is-ding { pointer-events: none; }
+.gt-012 .zx-k:focus-visible circle { stroke: var(--ge-zi); stroke-width: 2.5; }
+.gt-012 .gt-node .zx-tap { fill: transparent; stroke: none; }
+.gt-012 svg .gt-node > text.er { font-size: 14px; }
+.gt-012 svg .gt-node > .lab { font-size: 13px; }
+.gt-012 .gt-node[data-go]:hover > circle:not(.zx-tap) { stroke-width: 2.4; }
+.gt-012 i { font-style: normal; font-family: var(--font-title); font-size: 1rem; color: var(--c); }
+.gt-012 .zx-biao { min-height: 2.9rem; margin-top: .4rem; display: grid; align-items: center; }
+.gt-012 .zx-zhu { display: grid; grid-template-columns: 1fr 1fr; }
+.gt-012 .zx-hang { display: grid; grid-template-columns: repeat(7, 1fr); }
+.gt-012 .zx-hang button { min-height: 2.9rem; display: grid; justify-items: center; align-content: center; border-radius: var(--r-xs); }
+.gt-012 .zx-hang button[aria-pressed="true"] { background: rgba(122, 91, 192, .28); }
+.gt-012 .zx-hang small { font-size: .75rem; line-height: 1.4; white-space: nowrap; color: var(--off); }
+.gt-012 .zx-hang small.good { color: var(--sheng); } .gt-012 .zx-hang small.bad { color: var(--ke); }
+.gt-012 .zx-hang em { font-style: normal; color: var(--ge-fg); margin-left: .15rem; }
+.gt-012 .gt-jie { margin-top: .2rem; min-height: 4.2rem; }
+.gt-012 .zx-fan { font-family: var(--font-title); font-size: 1rem; margin-right: .5rem; }
+.gt-012 .zx-cai { display: flex; align-items: center; gap: 0 1rem; font-family: var(--font-title); font-size: 1rem; }
+.gt-012 .zx-cai button { font-size: 1.25rem; min-height: 2.6rem; min-width: 2.5rem; color: var(--ge-fg); }
+.gt-012 .zx-cai button:hover { color: var(--ge-zi); }
+.gt-012 .gt-yuan { margin-top: .3rem; }
+.gt-012 .gt-yuan a { margin-top: .4rem; padding-block: .3rem; }

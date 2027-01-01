@@ -1,0 +1,57 @@
+/* 022 走宫台 */
+.gt-022 .gt-stage { padding: .4rem; }
+.gt-022 .gt-stage svg { max-width: 21.5rem; margin-inline: auto; }
+.gt-022 .gt-tabs { margin-bottom: .3rem; }
+.gt-022 .gt-wen { margin-bottom: .4rem; }
+.gt-022 .gt-jie { min-height: 5.2rem; margin-top: .4rem; }
+.gt-022 .gt-jie p + p { margin-top: 0; }
+.gt-022 .gt-yuan { min-height: 5.7rem; margin-top: 0; }
+.gt-022 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-022 .v-j { --v: var(--sheng); } .gt-022 .v-x { --v: var(--ke); } .gt-022 .v-c { --v: var(--off); }
+/* 盘 */
+.gt-022 .xg-shan { cursor: pointer; }
+.gt-022 .xg-shan path { fill: var(--v); fill-opacity: .3; stroke: none; transition: fill-opacity .25s, fill .25s; }
+.gt-022 .xg-shan:hover path { fill-opacity: .42; }
+.gt-022 .xg-shan.is-on path { fill-opacity: .62; }
+.gt-022 .xg-shan.is-li path { stroke: var(--ge-fg); stroke-width: 1.6; }
+.gt-022 svg :is(.xg-shan, .xg-ge):is(:focus, :focus-visible) { outline: none; }
+.gt-022 .xg-shan:focus-visible path { stroke: var(--ge-zi); stroke-width: 2.4; }
+.gt-022 svg .zhi { font-size: 20px; font-weight: 700; }
+.gt-022 svg .zhu { font-size: 14px; fill: var(--c); }
+.gt-022 svg .is-on .zhu { fill: var(--ge-fg); }
+.gt-022 .xg-li rect { fill: var(--v); fill-opacity: .6; }
+.gt-022 .xg-li rect.is-li { fill: none; stroke: var(--ge-fg); stroke-width: 1.5; }
+.gt-022 svg .xg-li text { font-size: 12px; text-anchor: start; fill: var(--ge-muted); }
+.gt-022 .xg-xing { cursor: grab; }
+.gt-022 .xg-xing.is-tuo { cursor: grabbing; }
+.gt-022 .xg-xing .hit { fill: transparent; stroke: none; }
+.gt-022 .xg-xing > circle:not(.hit) { stroke-width: 2.4; }
+.gt-022 .xg-tong path { stroke: var(--sheng); stroke-width: 2.4; }
+/* 表 */
+.gt-022 svg .tou { font-size: 14px; fill: var(--c, var(--ge-fg-2)); }
+.gt-022 svg .tou.is-on { font-weight: 700; font-size: 16px; }
+.gt-022 .xg-ge { cursor: pointer; }
+.gt-022 .xg-ge rect { fill: var(--ge-fg); fill-opacity: .04; transition: fill-opacity .25s; }
+.gt-022 .xg-ge.is-liang rect { fill: var(--v); fill-opacity: .42; }
+.gt-022 .xg-ge.is-liang:hover rect { fill-opacity: .6; }
+.gt-022 .xg-ge.is-li rect { stroke: var(--ge-fg); stroke-width: 1.2; }
+.gt-022 .xg-ge.is-on rect { stroke: var(--ge-zi); stroke-width: 2.4; fill-opacity: .6; }
+.gt-022 .xg-ge:focus-visible rect { stroke: var(--ge-zi); stroke-width: 2.4; }
+.gt-022 svg .xg-ge text { font-size: 12px; }
+/* 旁边一列：换星、换看法 */
+.gt-022 .xg-ce { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: .3rem; align-content: start; min-height: 80px; }
+.gt-022 .xg-ce button { min-height: 40px; font-family: var(--font-title); font-size: 1.25rem; color: var(--c, var(--ge-fg-2)); opacity: .8; }
+.gt-022 .xg-ce button:hover { opacity: 1; }
+.gt-022 .xg-ce button[aria-pressed="true"] { opacity: 1; font-weight: 700; box-shadow: inset 0 -1px 0 var(--c, var(--ge-zi)); }
+.gt-022 .xg-ce.is-kan { grid-template-columns: repeat(4, auto); }
+.gt-022 .xg-ce.is-kan button { font-size: 1rem; opacity: 1; color: var(--ge-muted); font-weight: 400; }
+.gt-022 .xg-ce.is-kan button[aria-pressed="true"] { color: var(--ge-fg); }
+.gt-022 .xg-ce small { font-size: .75rem; margin-left: .35rem; color: var(--ge-muted); }
+.gt-022 .xg-ming { font-family: var(--font-title); font-size: 1rem; }
+.gt-022 .xg-wai { font-size: .875rem; margin-left: .7rem; padding: .1rem .4rem; border-radius: var(--r-xs); box-shadow: inset 0 0 0 1px var(--ge-fg); }
+@media (min-width: 560px) {
+  .gt-022 .xg-main { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; column-gap: 1rem; }
+  .gt-022 .xg-ce { grid-template-columns: repeat(2, 1fr); align-content: center; margin: 0; }
+  .gt-022 .xg-ce.is-kan { grid-template-columns: 1fr; }
+  .gt-022 .xg-ce.is-kan button { text-align: left; }
+}
