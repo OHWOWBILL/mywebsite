@@ -142,6 +142,20 @@
 .yq > div + div::before { content: "；"; }
 .yq .sp { color: var(--zhu); margin-right: 6px; }
 
+/* 孤虚：南上，与盘同向 */
+.gx { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 0 16px; }
+.gx svg { display: block; width: 136px; height: 136px; font-family: var(--font-title); }
+.gx .rim { fill: none; stroke: var(--rule); }
+.gx .gu { fill: var(--zi); }
+.gx .xu { fill: none; stroke: var(--zi-2); stroke-dasharray: 3 3; }
+.gx .to { fill: none; stroke: var(--zi-2); stroke-width: 1.5; }
+.gx text { font-size: 12px; text-anchor: middle; dominant-baseline: central; fill: var(--faint); }
+.gx text.g { fill: #fff; }
+.gx text.x { fill: var(--fg); }
+.gx .fb-dl > div { grid-template-columns: 36px minmax(0, 1fr); }
+.gx dd { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.gx dd .fine { margin-left: auto; }
+
 /* 题型：七格两行，再点一下取消 */
 .qm-types { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 2px; border-radius: var(--r-sm); background: var(--bg-3); }
 .qm-types .chip { min-height: 32px; border-radius: var(--r-xs); font-family: var(--font-title); font-size: 14px; color: var(--muted); transition: color .16s, background-color .16s; }
@@ -398,6 +412,7 @@
         <dl class="fb-dl" id="juSub"></dl>
       </section>
       <section class="s-gong" id="palDetail"></section>
+      <section class="s-gx"><h3>孤虚<small id="gxSum"></small></h3><div class="gx" id="gxBox"></div></section>
       <section class="s-ge"><h3>格局<small id="geSum"></small></h3><div id="geList"></div></section>
       <section class="s-ys">
         <h3>用神<small id="ysSum"></small></h3>
@@ -434,7 +449,7 @@
 <script src="/fabao/fabao.js?v=36"></script>
 <script src="/qimen/jieqi.js?v=1"></script>
 <script src="/fabao/lunar.js?v=1"></script>
-<script src="/qimen/core.js?v=5"></script>
+<script src="/qimen/core.js?v=6"></script>
 <script>
 /* ================= state ================= */
 const LS='qmsj.v1', LSV='qmsj.view';
@@ -673,11 +688,32 @@ function renderHeader(now){
     ${c.ming?`<div><dt>年命</dt><dd><b>${c.ming.gz}</b> 命干${c.ming.stem} ${c.ming.skyP.map(p=>PN[p]).join('、')||'不现'}</dd></div>`:''}`;
   $('setBtn').textContent=c.overridden?'手动局':'改局';
   Fabao.sum(`${fmt(curDate)} · ${c.overridden?'手动局':'时家转盘'+(c.schoolName||'拆补')}${so?' · 真太阳时':''}`);
+  renderGx(c);
   renderGe();
   paintSettings();
   return c;
 }
 const kongAt=ps=>[...new Set(ps)].map(p=>PN[p]).join('、');
+
+/* ================= 孤虚 ================= */
+const DIR8=['北','东北','东','东南','南','西南','西','西北'];
+// 地支 → 方位；两支并用取中间：午未 = 南偏西
+function dirOf(bs){
+  const a=ZHI.indexOf(bs[0])*30+(bs.length>1?15:0), k=Math.round(a/90)%4, off=a-Math.round(a/90)*90;
+  if(Math.abs(off)===45) return DIR8[(a/45)%8];
+  return DIR8[k*2]+(off?'偏'+DIR8[((k+(off>0?1:3))%4)*2]:'');
+}
+function renderGx(c){
+  const g=QM.guxu(c), h=g.rows[0], C=68, xy=(deg,r)=>{const t=deg*Math.PI/180;return `${(C-Math.sin(t)*r).toFixed(1)} ${(C+Math.cos(t)*r).toFixed(1)}`};
+  const sec=(b,cls)=>{const a=ZHI.indexOf(b[0])*30-15,z=a+30*b.length;return `<path class="${cls}" d="M${xy(a,66)}A66 66 0 0 1 ${xy(z,66)}L${xy(z,42)}A42 42 0 0 0 ${xy(a,42)}Z"/>`};
+  const m=ZHI.indexOf(h.gu[0])*30+15, tip=xy(m+180,34);
+  $('gxSum').textContent=`坐${dirOf(h.gu)} 向${dirOf(h.xu)}`;
+  $('gxBox').innerHTML=`<svg viewBox="0 0 136 136" role="img" aria-label="时孤${h.gu.join('')}，虚${h.xu.join('')}，南在上"><circle class="rim" cx="68" cy="68" r="66"/><circle class="rim" cx="68" cy="68" r="42"/>
+    ${sec(h.gu,'gu')}${sec(h.xu,'xu')}<path class="to" d="M${xy(m,34)}L${tip}M${xy(m+168,25)}L${tip}L${xy(m+192,25)}"/>
+    ${ZHI.map((z,i)=>{const [x,y]=xy(i*30,54).split(' ');return `<text x="${x}" y="${y}"${h.gu.includes(z)?' class="g"':h.xu.includes(z)?' class="x"':''}>${z}</text>`}).join('')}</svg>
+    <dl class="fb-dl">${g.rows.map(r=>`<div><dt>${r.k}孤</dt><dd><span>坐<b>${r.gu.join('')}</b></span><span>向<b>${r.xu.join('')}</b></span><span class="fine">${r.n}</span></dd></div>`).join('')}
+    <div><dt>旺气</dt><dd><span>坐<b>${dirOf([g.wang.zuo])}</b></span><span>向<b>${dirOf([g.wang.xiang])}</b></span></dd></div></dl>`;
+}
 
 /* ================= 格局 ================= */
 function renderVerdict(c){

@@ -224,5 +224,20 @@ eq([msAt('2024-01-20', 22, 30), msAt('2024-01-25', 20, 59), msAt('2024-01-25', 2
 eq([msAt('2024-06-20', 12, 0), msAt('2024-06-21', 5, 0)], ['芒种下元9', '夏至上元9'], '茅山下元续用到下一节气');
 process.env.TZ = TZ0;
 
+// —— 孤虚：时孤取时柱旬空，日月年孤取前一支，虚为对冲 ——
+// 六旬表见道藏《黄帝太一八门逆顺生死诀》「六甲旬中孤虚法」，日孤见同书「日孤虚法」；旺气方见同书与《奇门遁甲秘笈大全》
+{
+  const GX = { 甲子: '戌亥辰巳', 甲戌: '申酉寅卯', 甲申: '午未子丑', 甲午: '辰巳戌亥', 甲辰: '寅卯申酉', 甲寅: '子丑午未' };
+  const RI = { 子: '亥巳', 丑: '子午', 寅: '丑未', 卯: '寅申', 辰: '卯酉', 巳: '辰戌', 午: '巳亥', 未: '午子', 申: '未丑', 酉: '申寅', 戌: '酉卯', 亥: '戌辰' };
+  const WANG = { 寅: '午子', 午: '午子', 戌: '午子', 卯: '卯酉', 未: '卯酉', 亥: '卯酉', 辰: '子午', 申: '子午', 子: '子午', 巳: '酉卯', 酉: '酉卯', 丑: '酉卯' };
+  const seen = new Set(), j = r => r.gu.join('') + r.xu.join('');
+  for (let k = 0; k < 400; k++) {
+    const k0 = QM.computeChart(new Date(2026, 0, 1, 1 + k * 22)), g = QM.guxu(k0), P = k0.pillars, xun = k0.xunShou.slice(0, 2);
+    seen.add(xun + P.month[1]);
+    eq([j(g.rows[0]), j(g.rows[1]), j(g.rows[2]), j(g.rows[3]), g.wang.zuo + g.wang.xiang], [GX[xun], RI[P.day[1]], RI[P.month[1]], RI[P.year[1]], WANG[P.month[1]]], '孤虚 ' + Object.values(P).join(' '));
+  }
+  eq(seen.size, 72, '孤虚核对覆盖六旬 × 十二月');
+}
+
 console.log(bad ? `✗ ${bad} 处不符` : '✓ 全部相符');
 process.exit(bad ? 1 : 0);

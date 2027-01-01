@@ -9,6 +9,7 @@
    solarClock(date, lon)         真太阳时：按经度与均时差校正后的钟点。
    yongshen(chart, topic)        按题型取用神，标出各自落宫及与日干宫的生克。
    yingqi(chart, p, stem)        某宫的应期候选：落宫地支、空亡填实冲空、马星、冲墓。
+   guxu(chart)                   孤虚：时、日、月、年各自的孤方（坐）与虚方（向），及当月旺气方。
 
    口径（流派不同处都写在这里，要改只改这里）：
    · 隐干：地盘干随八门同转（值使门从本宫转到哪，原宫地盘干就跟到哪）。
@@ -675,9 +676,27 @@
     return out;
   }
 
+  /* 孤虚（坐孤击虚）
+     · 时孤取时柱旬空（《遁甲演义·博奕胜负局》「以正时六甲旬，孤上坐者胜，虚上坐者负」）；
+     · 日、月、年孤取本支前一位（《奇门遁甲统宗》「如子年亥为孤，巳为虚」）；虚皆为孤之对冲。
+     · 人数：十人时孤、百人日孤、千人月孤、万人年孤（《遁甲符应经》）。
+     · 旺气方：月建三合局之旺方，坐旺向对冲（《奇门遁甲秘笈大全》；道藏《黄帝太一八门逆顺生死诀》）。
+     时柱、日柱照盘上所用（开真太阳时则随之）。 */
+  function guxu(c) {
+    var at = function (b) { return BRANCHES.indexOf(b); }, chong = function (b) { return BRANCHES[(at(b) + 6) % 12]; };
+    var row = function (k, n, gu) { return { k: k, n: n, gu: gu, xu: gu.map(chong) }; };
+    var prev = function (gz) { return [BRANCHES[(at(gz[1]) + 11) % 12]]; };
+    var wang = ['子', '酉', '午', '卯'][at(c.pillars.month[1]) % 4];      // 申子辰、巳酉丑、寅午戌、亥卯未
+    return {
+      rows: [row('时', '十人', c.kong.slice()), row('日', '百人', prev(c.pillars.day)),
+        row('月', '千人', prev(c.pillars.month)), row('年', '万人', prev(c.pillars.year))],
+      wang: { zuo: wang, xiang: chong(wang) }
+    };
+  }
+
   var api = {
     computeChart: computeChart, analyze: analyze, palaceDetail: palaceDetail, inRange: inRange, RANGE: RANGE,
-    solarClock: solarClock, findHours: findHours, yongshen: yongshen, verdict: verdict, yingqi: yingqi, TOPICS: TOPICS, dayIndexOf: dayIndexOf,
+    solarClock: solarClock, findHours: findHours, yongshen: yongshen, verdict: verdict, yingqi: yingqi, guxu: guxu, TOPICS: TOPICS, dayIndexOf: dayIndexOf,
     SCHOOLS: SCHOOLS,
     TERMS: TERMS, STEMS: STEMS, BRANCHES: BRANCHES, GRID: GRID, PNUM: PNUM, PALACE_NAME: PALACE_NAME, GOD_SHORT: GOD_SHORT,
     STEM_WX: STEM_WX, STAR_WX: STAR_WX, DOOR_WX: DOOR_WX, GOD_WX: GOD_WX
