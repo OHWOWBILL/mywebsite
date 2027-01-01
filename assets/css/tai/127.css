@@ -1,0 +1,14 @@
+/* 127 日贵：十二支围一圈，日干坐中间 */
+.gt-127 .gt-stage:not(.zu-stage) { padding: .4rem .6rem; }
+.gt-127 .gt-jie { min-height: 5.3rem; }
+.gt-127 .hit { fill: transparent; }
+.gt-127 svg .ming { font-size: 12px; fill: var(--ge-muted); }
+.gt-127 .zuo circle { fill: none; stroke: #4A4358; transition: stroke .3s, fill .3s; }
+.gt-127 svg .zuo text { font-size: 16px; fill: var(--off); transition: fill .3s; }
+.gt-127 .gui1 circle { stroke: var(--c); stroke-dasharray: 3 4; } .gt-127 svg .gui1 text { fill: var(--c); font-weight: 700; }
+.gt-127 .zuo1 circle { stroke: var(--sheng); stroke-width: 2.4; stroke-dasharray: none; fill: rgba(141, 191, 151, .16); }
+.gt-127 .gan { cursor: pointer; } .gt-127 .gan circle { fill: var(--ge-bg); stroke: transparent; stroke-width: 1.5; transition: stroke .25s; }
+.gt-127 svg .gan text { font-size: 17px; font-weight: 700; fill: var(--c); } .gt-127 .gan:hover circle { stroke: #6F6781; } .gt-127 .gan.on circle { stroke: var(--c); }
+.gt-127 .xin circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2; } .gt-127 svg .xin text { font-size: 26px; font-weight: 700; fill: var(--c); }
+.gt-127 .hint .gan[data-v="丁"] circle { animation: gui-liang 1.6s ease-in-out .8s 3; }
+@keyframes gui-liang { 50% { stroke: var(--c); } }

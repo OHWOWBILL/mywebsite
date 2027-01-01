@@ -1,0 +1,37 @@
+/* 108 台阶、斧与树、两架梯子 */
+.gt-108 .gt-tabs, .gt-108 .gt-wen { margin-bottom: .4rem; }
+.gt-108 .gt-stage { padding: 0; overflow: hidden; }
+.gt-108 .gt-jie { margin-top: .7rem; min-height: 5rem; } .gt-108 .gt-yuan { margin-top: 0; }
+.gt-108 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-108 .hit { fill: transparent; stroke: none; }
+.gt-108 .di { fill: none; stroke: var(--off); stroke-width: 1.4; }
+.gt-108 .wx { fill: none; stroke: #A79BC4; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-108 .mu { fill: #4E3D33; stroke: #B08E78; stroke-width: 1.8; stroke-linejoin: round; }
+.gt-108 svg .ming { font-size: 16px; fill: var(--ge-fg-2); } .gt-108 svg .zi { font-size: 20px; font-weight: 700; }
+.gt-108 .tuo { cursor: grab; transition: transform .35s; } .gt-108 .tuo.na { cursor: grabbing; transition: none; }
+.gt-108 .ka { fill: #2B2438; stroke: #A79BC4; stroke-width: 1.8; } .gt-108 .tuo:hover .ka, .gt-108 .tuo:focus-visible .ka { stroke: var(--ge-zi); }
+.gt-108 .xuan { cursor: pointer; } .gt-108 svg .xuan text { font-size: 16px; fill: var(--off); } .gt-108 svg .xuan:hover text, .gt-108 svg .xuan:focus-visible text { fill: var(--ge-zi); }
+.gt-108 svg .xuan.on text { fill: var(--ge-fg); font-weight: 700; text-decoration: underline; text-underline-offset: 7px; text-decoration-color: var(--ge-zi); }
+.gt-108 .hint .dou { animation: d-108 1.6s ease-in-out .8s 3; }
+@keyframes d-108 { 45% { transform: translate(var(--dx, 0), var(--dy, -10px)); } }
+.gt-108 .pao { fill: #3F3758; stroke: #A79BC4; stroke-width: 1.8; stroke-linejoin: round; } .gt-108 .jin { fill: none; stroke: #A79BC4; stroke-width: 1.2; opacity: .6; }
+.gt-108 .tou { fill: #E4D3CB; } .gt-108 .fa { fill: #6A5C86; } .gt-108 .mian { fill: none; stroke: #3A2F45; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-108 .jieti { fill: #332B45; stroke: #7C7194; stroke-width: 1.5; stroke-linejoin: round; } .gt-108 svg .zi { pointer-events: none; }
+.gt-108 .jian { fill: none; stroke: var(--ke); stroke-width: 3; } .gt-108 .gt-m-ke { fill: var(--ke); }
+.gt-108 .shen { transition: transform .35s; transform: rotate(var(--r, 0deg)); }
+.gt-108 .zhu .pao { fill: #5C3039; stroke: #E09A8A; }
+.gt-108 .gan { fill: #5E4A3C; stroke: #B08E78; stroke-width: 1.5; } .gt-108 .ye { fill: #3D6148; stroke: #8DBF97; stroke-width: 1.8; } .gt-108 .kou { fill: #241D2F; }
+.gt-108 .bing { fill: #7C6457; stroke: #D8C1B0; stroke-width: 1.3; } .gt-108 .ren1 { fill: #C9CEDC; stroke: #F2F2F8; stroke-width: 1.3; transition: fill .4s; }
+.gt-108 .fu { transition: transform .4s; } .gt-108 .dongz { transform-origin: 76px 172px; animation: kan-108 1.6s ease-in infinite; }
+@keyframes kan-108 { 0%, 100% { transform: rotate(-16deg); } 45%, 55% { transform: rotate(14deg); } }
+.gt-108 .shu { transform-origin: 252px 186px; transition: transform .5s; transform: rotate(6deg); } .gt-108 .guan { transition: transform .5s; transform-origin: 252px 104px; }
+.gt-108 :is(.z-huo, .z-shui) .dongz { animation: none; transform: rotate(6deg); } .gt-108 :is(.z-huo, .z-shui) .shu { transform: none; } .gt-108 :is(.z-huo, .z-shui) .kou { opacity: 0; }
+.gt-108 .z-huo .ren1 { fill: #D98B7C; } .gt-108 .z-huo .fuz { transform: translateY(10px) rotate(4deg); } .gt-108 .z-shui .guan { transform: scale(1.12); }
+.gt-108 .z-tu .ren1 { transform: scale(1.35); transform-origin: 150px 124px; } .gt-108 .z-tu .shu { transform: rotate(24deg); } .gt-108 .z-tu .ye { fill: #5A5A3E; }
+.gt-108 .heliu { opacity: 0; transition: opacity .4s; } .gt-108 .z-shui .heliu { opacity: 1; } .gt-108 .shuil { fill: none; stroke: #7FA3D6; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 12 9; animation: gt-liu 1s linear infinite; }
+.gt-108 .huo { fill: var(--ke); } .gt-108 .xin { fill: #F3C4B2; } .gt-108 .shui { fill: #4B6FA5; stroke: #7FA3D6; stroke-width: 1.5; } .gt-108 .tu { fill: #6E583F; stroke: #C9A578; stroke-width: 1.5; }
+.gt-108 .wu { opacity: .8; } .gt-108 .wu:hover, .gt-108 .wu.on { opacity: 1; } .gt-108 svg .wu.on .zi { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--ge-zi); } .gt-108 svg .wu:focus-visible .zi { fill: var(--ge-zi); }
+.gt-108 .wa { fill: #3A3350; stroke: #A79BC4; stroke-width: 1.8; stroke-linejoin: round; } .gt-108 .qiao { fill: #4E3D33; stroke: #B08E78; stroke-width: 1.5; }
+.gt-108 .ti { fill: none; stroke: #C9A578; stroke-width: 4; stroke-linecap: round; } .gt-108 .pai1 { fill: #2B2438; stroke: #C9A578; stroke-width: 1.5; } .gt-108 svg .pai1 + .ming { fill: var(--ge-fg); }
+.gt-108 .tz { transition: opacity .3s, transform .4s; } .gt-108 .que .tz { opacity: .42; } .gt-108 .que .ti { stroke-dasharray: 2 7; stroke-width: 2; } .gt-108 .que .pai1 { stroke-dasharray: 3 4; } .gt-108 .tizi:is(:hover, :focus-visible) :is(.ti, .pai1) { stroke: #E2C9A4; }
+.gt-108 .shangr { transition: transform .5s; pointer-events: none; } .gt-108 .tizi { transition: none; }

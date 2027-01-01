@@ -1,0 +1,46 @@
+/* 112 一张桌子 */
+.gt-112 .gt-tabs, .gt-112 .gt-wen { margin-bottom: .4rem; }
+.gt-112 .gt-stage { padding: 0; overflow: hidden; }
+.gt-112 .hit { fill: transparent; stroke: none; }
+.gt-112 .di { fill: none; stroke: var(--off); stroke-width: 1.4; }
+.gt-112 .xuan, .gt-112 .zhu { cursor: pointer; } .gt-112 .tui, .gt-112 .pai { cursor: grab; }
+.gt svg .xuan text { font-size: 16px; fill: var(--off); } .gt svg .xuan:hover text, .gt svg .xuan:focus-visible text { fill: var(--ge-zi); }
+.gt svg .xuan.on text { fill: var(--ge-fg); font-weight: 700; text-decoration: underline; text-underline-offset: 7px; text-decoration-color: var(--ge-zi); }
+.gt-112 .mu { fill: #4E3D33; stroke: #B08E78; stroke-width: 1.8; stroke-linejoin: round; }
+.gt svg .tui text { font-size: 16px; font-weight: 700; }
+.gt-112 .tui .d { transition: opacity .3s; }
+.gt-112 .tui.que:not(.na) .mu { fill: none; stroke: var(--off); stroke-dasharray: 4 4; } .gt svg .tui.que:not(.na) text { fill: var(--off); }
+.gt-112 .tui:hover .mu, .gt-112 .tui:focus-visible .mu { stroke: var(--ge-zi); }
+.gt-112 .hint .tui:nth-of-type(2) .d { animation: wj-dou 1.5s ease-in-out .9s 3; }
+@keyframes wj-dou { 40% { transform: translateY(9px); } }
+.gt-112 .mian, .gt-112 .ban, .gt-112 .wu-d { transition: transform .5s cubic-bezier(.5, 0, .7, 1); pointer-events: none; }
+.gt-112 .dao-z .mian { transform: rotate(-20deg); transform-origin: 240px 124px; } .gt-112 .dao-y .mian { transform: rotate(20deg); transform-origin: 120px 124px; }
+.gt-112 .ban.z { transform-origin: 84px 124px; } .gt-112 .ban.y { transform-origin: 276px 124px; }
+.gt-112 .dao-m .ban.z { transform: rotate(32deg); } .gt-112 .dao-m .ban.y { transform: rotate(-32deg); }
+.gt-112 .wu-d { transform-origin: 180px 118px; }
+.gt-112 .dao-z .wu-d { transform: translate(-138px, 86px) rotate(-96deg); } .gt-112 .dao-y .wu-d { transform: translate(138px, 86px) rotate(96deg); } .gt-112 .dao-m .wu-d { transform: translateY(92px) rotate(24deg); }
+.gt-112 .wu { fill: #37304A; stroke: #C9A578; stroke-width: 1.8; stroke-linejoin: round; } .gt-112 .wx { fill: none; stroke: #C9A578; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gt-112 .ye, .gt-112 .yeh { fill: none; stroke: #8DBF97; stroke-width: 1.8; stroke-linecap: round; } .gt-112 .yeh { stroke-width: 3; }
+.gt-112 .xiong :is(.wu, .wx) { stroke: var(--ke); }
+.gt-112 [class*="dao-"] .wu-d { opacity: .6; }
+/* 亭 */
+.gt-112 .ding { transition: transform .5s cubic-bezier(.5, 0, .7, 1); }
+.gt-112 .wa { fill: #3A3350; stroke: #A79BC4; stroke-width: 1.8; stroke-linejoin: round; } .gt-112 .ting .wx { stroke: #A79BC4; opacity: .6; }
+.gt-112 .xie-z .ding { transform: rotate(-9deg); transform-origin: 250px 84px; } .gt-112 .xie-y .ding { transform: rotate(9deg); transform-origin: 110px 84px; } .gt-112 .ta .ding { transform: translateY(84px) rotate(-3deg); transform-origin: 180px 84px; }
+.gt-112 .zhu .huai { opacity: 0; } .gt-112 .zhu.dao .huai { opacity: 1; } .gt-112 .zhu.dao .hao { opacity: 0; } .gt-112 .zhu :is(.hao, .huai) { transition: opacity .3s; }
+.gt-112 .zhu:hover .mu, .gt-112 .zhu:focus-visible .mu { stroke: var(--ge-zi); }
+.gt svg .zhu .zi { font-size: 18px; font-weight: 700; } .gt svg .xiao { font-size: 16px; fill: var(--ge-fg-2); }
+.gt svg .zhu .zhuang { font-size: 20px; font-weight: 700; fill: var(--sheng); } .gt svg .zhu.dao .zhuang { fill: var(--ke); }
+.gt-112 .ren2 { fill: #A79BC4; opacity: .55; pointer-events: none; }
+.gt-112 .hint .zhu[data-k="s"] .zhuang { animation: wj-dou 1.5s ease-in-out .9s 3; }
+/* 先后 */
+.gt-112 .pai { transition: transform .4s; } .gt-112 .ka { fill: #2B2438; stroke: #A79BC4; stroke-width: 1.8; } .gt-112 .pai:hover .ka, .gt-112 .pai:focus-visible .ka { stroke: var(--ge-zi); }
+.gt svg .pai text { font-size: 24px; font-weight: 700; }
+.gt-112 .hint .pai[data-p="b"] .d { animation: wj-dou2 1.5s ease-in-out .9s 3; }
+@keyframes wj-dou2 { 40% { transform: translateX(-12px); } }
+.gt-112 .jt { fill: none; stroke: var(--off); stroke-width: 1.6; }
+.gt-112 :is(.lan, .cang) { opacity: 0; } .gt-112 :is(.lan, .cang).on { opacity: 1; }
+.gt-112 :is(.lan, .cang) :is(.huo, .wei) { transition: opacity .4s, transform .5s; transform-box: fill-box; transform-origin: 50% 100%; }
+.gt-112 .huo { opacity: 0; transform: scale(.6); } .gt-112 .sheng .huo { opacity: 1; transform: none; } .gt-112 .sheng .wei { opacity: 0; }
+.gt-112 .pen { fill: #6E583F; stroke: #C9A578; stroke-width: 1.6; } .gt-112 .hua { fill: #D9CDEB; } .gt-112 .wei .yeh { stroke: #8C8464; }
+.gt-112 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }

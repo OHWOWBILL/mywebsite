@@ -1,0 +1,51 @@
+/* 116 天元赋 · 两干一景 */
+.gt-116 .gt-stage { padding: .4rem; }
+.gt-116 .hit { fill: transparent; }
+.gt-116 .di { fill: var(--ge-bg); }
+.gt-116 .gt-stage svg { border-radius: var(--r-sm); }
+.gt-116 .f { fill: color-mix(in srgb, var(--c) 46%, var(--ge-bg-2)); stroke: var(--c); stroke-width: 1.5; stroke-linejoin: round; }
+.gt-116 .l { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; }
+.gt-116 .xi { fill: none; stroke: var(--c); stroke-width: 1; opacity: .7; stroke-linecap: round; }
+.gt-116 .gan { fill: none; stroke: #94776F; stroke-width: 3; stroke-linecap: round; }
+.gt-116 .xin { fill: var(--ge-bg-2); stroke: none; }
+.gt-116 .hua .f { fill: #C98FA6; stroke: #E3B3C5; }
+.gt-116 .miao { fill: none; stroke: var(--sheng); stroke-width: 1.5; stroke-linecap: round; }
+.gt-116 .shi { fill: #4A4356; stroke: var(--ge-muted); stroke-width: 1.5; }
+.gt-116 .g-丙 .f, .gt-116 .g-丁 .f { fill: var(--c); }
+.gt-116 .wu { transform-box: view-box; transform-origin: 0 0; }
+.gt-116 .nei { transition: opacity .3s; animation: sj-in .35s ease-out; }
+@keyframes sj-in { from { opacity: 0; } }
+.gt-116 .ku { display: none; }
+.gt-116 .shang .ku { display: block; }
+.gt-116 .shang.g-甲 .ye { opacity: .3; }
+.gt-116 .shang.g-乙 .hua { display: none; }
+.gt-116 .shang.g-乙 .ye { opacity: .4; }
+.gt-116 .shang > .nei { opacity: .85; filter: saturate(.55); }
+.gt-116 .shang:is(.g-丙, .g-丁) > .nei { opacity: .32; }
+.gt-116 .piao > .nei { transform: translateY(-14px) rotate(-17deg); }
+.gt-116 .shang:is(.g-庚, .g-辛) > .nei { transform: rotate(-14deg); }
+.gt-116 .yun { fill: var(--c); opacity: .13; }
+.gt-116 .jiang .f { stroke: #7FA3D6; fill: #34507F; }
+.gt-116 .jiang.qian { opacity: .78; }
+.gt-116 .yu .f { fill: #4A4962; stroke: #7FA3D6; }
+.gt-116 .yu .l { stroke: #7FA3D6; }
+.gt-116 .huo .f { fill: var(--ke); stroke: none; opacity: .92; }
+.gt-116 .dao { fill: none; stroke: var(--ge-fg); stroke-width: 3; stroke-linecap: round; }
+.gt-116 .dui { fill: #6B5845; stroke: var(--c); stroke-width: 1.5; opacity: .9; }
+.gt-116 .lie { fill: none; stroke: var(--ke); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.gt svg .ming { font-size: 12px; fill: var(--ge-fg-2); }
+.gt-116 .zi { cursor: grab; }
+.gt-116 .zi.na { cursor: grabbing; }
+.gt-116 .gt-node .dou > circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.5; }
+.gt svg .zi .dou > text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-116 .zi.on .dou > circle { fill: #57496F; stroke: var(--ge-fg); }
+.gt-116 .zi.wo { opacity: .35; }
+.gt-116 .hint .tip .dou { animation: sj-dong 1.5s ease-in-out .8s 2; }
+@keyframes sj-dong { 45% { transform: translateY(-14px); } }
+.gt svg .bt { font-size: 16px; font-weight: 700; fill: var(--c); }
+.gt-116 .ge { transition: opacity .2s; }
+.gt-116 .ge.ji { fill: var(--sheng); opacity: .8; }
+.gt-116 .ge.xi1 { fill: var(--ke); opacity: .5; }
+.gt-116 .ge.kong { fill: var(--ge-bg); }
+.gt-116 .kuang { transition: transform .15s; }
+.gt-116 .kuang rect { fill: none; stroke: var(--ge-fg); stroke-width: 2; }

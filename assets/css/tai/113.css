@@ -1,0 +1,31 @@
+/* 113 三盏灯照着的身份、挨一下、撑屋顶 */
+.gt-113 .gt-tabs, .gt-113 .gt-wen { margin-bottom: .4rem; }
+.gt-113 .gt-stage { padding: 0; overflow: hidden; }
+.gt-113 .gt-jie { margin-top: .7rem; min-height: 5rem; } .gt-113 .gt-yuan { margin-top: 0; }
+.gt-113 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-113 .hit { fill: transparent; stroke: none; }
+.gt-113 .di { fill: none; stroke: var(--off); stroke-width: 1.4; }
+.gt-113 .wx { fill: none; stroke: #A79BC4; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-113 .mu { fill: #4E3D33; stroke: #B08E78; stroke-width: 1.8; stroke-linejoin: round; }
+.gt-113 svg .ming { font-size: 16px; fill: var(--ge-fg-2); } .gt-113 svg .zi { font-size: 20px; font-weight: 700; }
+.gt-113 .tuo { cursor: grab; transition: transform .35s; } .gt-113 .tuo.na { cursor: grabbing; transition: none; }
+.gt-113 .ka { fill: #2B2438; stroke: #A79BC4; stroke-width: 1.8; } .gt-113 .tuo:hover .ka, .gt-113 .tuo:focus-visible .ka { stroke: var(--ge-zi); }
+.gt-113 .xuan { cursor: pointer; } .gt-113 svg .xuan text { font-size: 16px; fill: var(--off); } .gt-113 svg .xuan:hover text, .gt-113 svg .xuan:focus-visible text { fill: var(--ge-zi); }
+.gt-113 svg .xuan.on text { fill: var(--ge-fg); font-weight: 700; text-decoration: underline; text-underline-offset: 7px; text-decoration-color: var(--ge-zi); }
+.gt-113 .hint .dou { animation: d-113 1.6s ease-in-out .8s 3; }
+@keyframes d-113 { 45% { transform: translate(var(--dx, 0), var(--dy, -10px)); } }
+.gt-113 .pao { fill: #3F3758; stroke: #A79BC4; stroke-width: 1.8; stroke-linejoin: round; } .gt-113 .jin { fill: none; stroke: #A79BC4; stroke-width: 1.2; opacity: .6; }
+.gt-113 .tou { fill: #E4D3CB; } .gt-113 .fa { fill: #6A5C86; } .gt-113 .mian { fill: none; stroke: #3A2F45; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-113 .guang { fill: #C9A578; opacity: .09; } .gt-113 .dk { fill: #2B2438; stroke: #C9A578; stroke-width: 1.8; }
+.gt-113 .sf { opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .35s; pointer-events: none; } .gt-113 .sf.on { opacity: 1; transform: none; }
+.gt-113 .yinz { fill: #6A5C86; stroke: #D5CBE6; stroke-width: 1.6; stroke-linejoin: round; } .gt-113 .wan { fill: #55648A; stroke: #A9BCE0; stroke-width: 1.6; } .gt-113 .fan { fill: #DCD3E4; } .gt-113 .mao { fill: #6A5C86; }
+.gt-113 .zuo { fill: #5B4B86; } .gt-113 .lian { opacity: .5; stroke-dasharray: 3 5; } .gt-113 .rz { opacity: .72; } .gt-113 .rz.zai, .gt-113 .rz:hover, .gt-113 .rz.na { opacity: 1; } .gt-113 .rz.zai .pao { fill: #5B4B86; }
+.gt-113 .rz:focus-visible .pao, .gt-113 .zhuw:focus-visible .pao, .gt-113 .zhuw:hover .pao { stroke: var(--ge-fg); } .gt-113 .zhuw { cursor: pointer; }
+.gt-113 svg .kz { font-size: 16px; font-weight: 700; } .gt-113 .da .ka { fill: #5C3039; stroke: #E09A8A; }
+.gt-113 .shoul { transition: transform .4s .15s, opacity .4s; transform-box: fill-box; transform-origin: 100% 100%; } .gt-113 .dao .shoul { transform: rotate(-34deg); opacity: .6; } .gt-113 .dao:not(.you) .shoul { transform: rotate(34deg); transform-origin: 0 100%; } .gt-113 .dao .guang { opacity: 0; } .gt-113 .dao .dk { stroke: var(--ke); } .gt-113 svg .dao .ming { fill: var(--ke); }
+.gt-113 .wa { fill: #3A3350; stroke: #A79BC4; stroke-width: 1.8; stroke-linejoin: round; } .gt-113 .zhul { fill: none; stroke: #B08E78; stroke-width: 5; stroke-dasharray: 2 0; opacity: .35; }
+.gt-113 .wuding { transition: transform .5s; transform-origin: 288px 84px; transform: translateY(26px) rotate(-5deg); } .gt-113 .shenw .wuding { transform: none; }
+.gt-113 .jia { transition: opacity .4s; } .gt-113 .shenw .jia { opacity: 0; } .gt-113 .xiu { fill: none; stroke: #7E6FA4; stroke-width: 9; stroke-linecap: round; }
+.gt-113 .nvz { transition: transform .5s; transform: translate(180px, 205px) scale(.98); } .gt-113 .shenw .nvz { transform: translate(180px, 205px) scale(1.34); } .gt-113 .shenw .nvz .pao { fill: #5B4B86; }
+.gt-113 .guid { stroke: var(--off); stroke-width: 1.4; stroke-dasharray: 3 5; } .gt-113 .tk { cursor: ew-resize; }
+.gt-113 .dao[data-i="0"] .f-女 .shoul { transform: scale(.5); transform-origin: 50% 100%; }

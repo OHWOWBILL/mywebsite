@@ -1,0 +1,28 @@
+/* 088 十干小景 */
+.gt-088 .gt-stage { padding: 0; }
+.gt-088 .gt-tabs, .gt-088 .gt-wen { margin-bottom: .4rem; }
+.gt-088 .gt-jie { margin-top: .6rem; min-height: 4.1rem; }
+.gt-088 .gt-yuan { margin-top: 0; }
+.gt-088 .gt-yuan a { padding-block: .25rem; margin-top: .35rem; }
+.gt-088 .di { fill: #17121F; }
+.gt-088 .xian { stroke: #6A5F82; stroke-width: 1.4; fill: none; }
+.gt-088 .jing > g > g {  animation: tx-in .35s; }
+@keyframes tx-in { from { opacity: 0; } }
+.gt svg .gan { font-size: 20px; font-weight: 700; }
+.gt svg .xiang { font-size: 14px; fill: var(--ge-muted); }
+.gt svg .guo text { font-size: 16px; font-weight: 700; fill: var(--ge-fg-2); }
+.gt svg .guo .hao { fill: var(--sheng); } .gt svg .guo .huai { fill: var(--ke); }
+.gt-088 .tiao { animation: tx-huo 1.4s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes tx-huo { to { transform: scale(1.05, .93) skewX(2deg); } }
+.gt-088 .piao { animation: tx-piao 2.4s ease-in-out infinite alternate; }
+@keyframes tx-piao { from { transform: rotate(-9deg) translateX(-8px); } to { transform: rotate(9deg) translateX(8px); } }
+.gt-088 .yin { opacity: .55; }
+.gt-088 .hit { fill: transparent; }
+.gt-088 .zk { cursor: grab; } .gt-088 .zk.na { cursor: grabbing; }
+.gt svg .zk text { font-size: 16px; fill: var(--ge-fg-2); }
+.gt-088 .zk:hover text { fill: var(--ge-fg); }
+.gt-088 .zk:focus-visible text { text-decoration: underline; }
+.gt-088 .zk.on:not(.na) .dou > g { opacity: .3; }
+.gt svg .zk.on text { fill: var(--ge-zi); }
+.gt-088 .hint .zk:nth-of-type(3) .dou { animation: tx-dou 1.5s ease-in-out .9s 3; }
+@keyframes tx-dou { 40% { transform: translateY(-12px); } }

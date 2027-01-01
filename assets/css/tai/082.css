@@ -1,0 +1,38 @@
+/* 082 一个人的一生 */
+.gt-082 { --mian: #2B2440; }
+.gt-082 .gt-stage { padding: 0; }
+.gt-082 .gt-tabs, .gt-082 .gt-wen { margin-bottom: .4rem; }
+.gt-082 .gt-jie { margin-top: .6rem; min-height: 4.1rem; }
+.gt-082 .gt-jie .pin { font-size: .875rem; color: var(--ge-fg-2); }
+.gt-082 .gt-yuan { margin-top: 0; }
+.gt-082 .gt-yuan a { padding-block: .25rem; margin-top: .35rem; }
+.gt-082 .tian { fill: #211B30; }
+.gt-082 .di { fill: #191222; }
+.gt-082 .xia { fill: var(--ge-bg); }
+.gt-082 .xian { stroke: #6A5F82; stroke-width: 1.6; }
+.gt-082 .lu { fill: none; stroke: #4A4160; stroke-width: 1.4; }
+.gt-082 .ren { --ren: #453A5E; animation: sw-in .3s; }
+.gt-082 .wx-金 { --ren: #5A566A; } .gt-082 .wx-木 { --ren: #35503F; } .gt-082 .wx-水 { --ren: #33496C; } .gt-082 .wx-火 { --ren: #6B382F; } .gt-082 .wx-土 { --ren: #5C4A35; }
+@keyframes sw-in { from { opacity: 0; } }
+.gt-082 .dian, .gt-082 .zhi { cursor: pointer; }
+.gt-082 .di0 { fill: var(--ge-bg-2); }
+.gt-082 .dian text { font-size: 14px; fill: var(--ge-muted); transition: fill .2s; }
+.gt-082 .zhi text { font-size: 16px; fill: var(--ge-muted); transition: fill .2s; }
+.gt-082 :is(.dian, .zhi):hover text, .gt-082 :is(.dian, .zhi).on text { fill: var(--ge-fg); }
+.gt-082 :is(.dian, .zhi, .wj):focus-visible text { text-decoration: underline; }
+.gt-082 .huan { cursor: grab; transition: transform .25s; }
+.gt-082 .huan.na { cursor: grabbing; transition: none; }
+.gt-082 .huan .h { fill: rgba(122, 91, 192, .18); stroke: var(--ge-zi); stroke-width: 2; }
+.gt-082 .hint .huan .dou { animation: sw-h 1.5s ease-in-out .9s 3; }
+@keyframes sw-h { 40% { transform: translate(7px, -14px); } }
+.gt-082 .bu { font-size: 14px; fill: var(--ge-fg-2); }
+.gt-082 .bu.hao { fill: var(--sheng); }
+.gt-082 .wx { font-size: 16px; font-weight: 700; fill: var(--c); }
+.gt-082 .da { font-size: 28px; fill: var(--ge-fg-2); }
+.gt-082 .wj { cursor: grab; } .gt-082 .wj.na { cursor: grabbing; }
+.gt-082 .wj .ming { font-size: 16px; fill: var(--ge-fg-2); text-anchor: start; }
+.gt-082 .wj:hover .ming { fill: var(--ge-fg); }
+.gt-082 .wj.yong:not(.na) .tux { opacity: .3; }
+.gt-082 .wj.yong .ming { fill: var(--ge-zi); }
+.gt-082 .hint .wj .dou { animation: sw-w 1.5s ease-in-out .9s 2; }
+@keyframes sw-w { 40% { transform: translateY(-10px); } }

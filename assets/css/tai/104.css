@@ -1,0 +1,52 @@
+/* 104 炉火与斧。svg 上的 class 是各态：tong 水拿开，kan 砍着，chu dong lin 三种木，cheng3 zhu3 jian3 进炉 */
+.gt-104 .gt-tabs, .gt-104 .gt-wen { margin-bottom: .4rem; }
+.gt-104 .gt-stage { padding: 0; overflow: hidden; }
+.gt-104 .gt-jie { margin-top: .7rem; min-height: 5rem; }
+.gt-104 .gt-yuan { margin-top: 0; }
+.gt-104 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-104 .hit { fill: transparent; }
+.gt-104 .tok { cursor: grab; transition: transform .35s; } .gt-104 .tok.na { cursor: grabbing; transition: none; }
+.gt-104 .tok:focus-visible .hit { stroke: var(--ge-zi); }
+.gt-104 .hint .dou { animation: dou-104 1.6s ease-in-out .8s 3; }
+@keyframes dou-104 { 45% { transform: translate(var(--dx), var(--dy)); } }
+.gt-104 svg .ming { font-size: 14px; fill: var(--ge-fg-2); pointer-events: none; }
+.gt-104 svg .zi { font-size: 20px; font-weight: 700; pointer-events: none; }
+.gt-104 svg .hao { fill: var(--sheng); } .gt-104 svg .huai { fill: var(--ke); }
+.gt-104 .ge { opacity: 0; transition: opacity .35s; }
+.gt-104 .di { fill: #1B1726; }
+.gt-104 .huo { fill: var(--ke); } .gt-104 .xin { fill: #F3C4B2; }
+.gt-104 .mu { fill: #7C6457; stroke: #A58C7C; stroke-width: 1; }
+.gt-104 .jin { fill: #8F8AA0; stroke: #DCD8E6; stroke-width: 1.5; stroke-linejoin: round; transition: fill .4s, stroke .4s; }
+.gt-104 .zhen { fill: #3A3349; stroke: #6F6781; stroke-width: 1.2; }
+.gt-104 .bing { fill: none; stroke: #A58C7C; stroke-width: 5; stroke-linecap: round; }
+.gt-104 .gan { fill: #7C6457; } .gt-104 .zhi { fill: none; stroke: #7C6457; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.gt-104 .ye circle { fill: #557E60; stroke: #8DBF97; stroke-width: 1; }
+.gt-104 .lie { fill: none; stroke: var(--ke); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+/* 隔水 */
+.gt-104 .gang { fill: #2C2639; stroke: #9C93AE; stroke-width: 1.6; } .gt-104 .kou { fill: none; stroke: #9C93AE; stroke-width: 4; stroke-linecap: round; }
+.gt-104 .shui { fill: #4A6FA6; }
+.gt-104 .she { fill: var(--ke); } .gt-104 .tong .she { opacity: .75; }
+.gt-104 .qi { fill: none; stroke: var(--ge-fg-2); stroke-width: 2; stroke-linecap: round; } .gt-104 .ge0 .qi { opacity: .6; }
+.gt-104 .ding { transition: opacity .5s .2s; } .gt-104 .rong { transition: opacity .5s .25s; }
+.gt-104 .tong .ding { opacity: 0; } .gt-104 .tong .rong { opacity: 1; }
+.gt-104 .ye-jin { fill: #F0A07E; stroke: #F8D5C4; stroke-width: 1.5; stroke-linejoin: round; }
+/* 沉水 */
+.gt-104 .tang2 { fill: #1E2A42; } .gt-104 .mian { opacity: .5; stroke: #7FA3D6; stroke-width: 1.5; } .gt-104 .qian { pointer-events: none; }
+.gt-104 .dao { transition: transform .5s ease-in .05s; } .gt-104 .kan .dao { transform: rotate(13deg); }
+.gt-104 .kou2 { fill: #241D31; } .gt-104 .kan .kou2 { opacity: 1; }
+/* 三种木 */
+.gt-104 .dong { fill: #1B1726; }
+.gt-104 .chu .xiu { transform: rotate(72deg); }
+.gt-104 .zhili { transition: opacity .4s; } .gt-104 .dong .zhili { opacity: 0; } .gt-104 .t2.dong .wu { opacity: 1; }
+.gt-104 .liang { fill: none; stroke: #C2A48F; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.gt-104 .t2.dong { fill: inherit; }
+.gt-104 .lin .fu .lie { opacity: 1; } .gt-104 .t2.lin .fu .jin { fill: #6F6A80; }
+/* 一炉火 */
+.gt-104 .lu2 { fill: #2C2639; stroke: #9C93AE; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.gt-104 .shi { fill: #6B667B; stroke: #B5B0C2; stroke-width: 1.5; stroke-linejoin: round; } .gt-104 .wen2 { fill: none; stroke: #B5B0C2; stroke-width: 1.2; }
+.gt-104 .zhu { fill: #E9E4EE; transition: fill .4s; } .gt-104 .wen3 { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.gt-104 .hua { transition: opacity .4s; }
+.gt-104 .cheng3 .k-0 .hua, .gt-104 .jian3 .k-2 .hua { opacity: 0; }
+.gt-104 .cheng3 .cheng, .gt-104 .jian3 .wan, .gt-104 .zhu3 .k-1 .lie { opacity: 1; }
+.gt-104 .zhu3 .zhu { fill: #8C7F88; } .gt-104 .zhu3 .k-1 .lie { stroke: #2A1F2C; }
+.gt-104 .liangj { fill: #DCD8E6; stroke: #fff; } .gt-104 .re { fill: #B56A58; stroke: #F0B79C; }

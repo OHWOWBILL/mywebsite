@@ -1,0 +1,20 @@
+/* 133 坡顶一块石，坡下一口塘，坡中间栽不栽那棵树 */
+.gt-133 .gt-stage:not(.zu-stage) { padding: 0; overflow: hidden; }
+.gt-133 .gt-jie { min-height: 5.3rem; }
+.gt-133 .hit { fill: transparent; }
+.gt-133 .shan { fill: #322B40; } .gt-133 .an { fill: none; stroke: #8F86A3; stroke-width: 1.6; stroke-linejoin: round; }
+.gt-133 .keng { fill: none; stroke: #6F6781; stroke-width: 1.6; stroke-dasharray: 3 4; transition: opacity .3s; } .gt-133 [data-s^="T"] .keng { opacity: 0; }
+.gt-133 .shui { fill: #4A6FA6; fill-opacity: .6; transition: fill-opacity .4s .6s; } .gt-133 .bo { fill: none; stroke: #7FA3D6; stroke-width: 1.8; transition: opacity .4s .6s; }
+.gt-133 svg text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-133 .tang text { transition: opacity .4s .6s; }
+.gt-133 [data-s="R"] .tang text { opacity: 0; } .gt-133 [data-s="R"] .bo { opacity: 0; } .gt-133 [data-s="R"] .shui { fill-opacity: .18; }
+.gt-133 .shitou { cursor: pointer; transform: translate(56px, 68px); transition: transform .8s cubic-bezier(.5, 0, .8, .6); }
+.gt-133 .gun { transition: transform .8s cubic-bezier(.5, 0, .8, .6); } .gt-133 .kuai1 { fill: #5A4B3C; stroke: #C9A578; stroke-width: 1.8; stroke-linejoin: round; }
+.gt-133 [data-s="R"] .shitou { transform: translate(296px, 200px); } .gt-133 [data-s="R"] .gun { transform: rotate(420deg); } .gt-133 [data-s="R"] .kuai1 { stroke: var(--ke); }
+.gt-133 [data-s="TR"] .shitou { transform: translate(147px, 104px); transition-duration: .5s; } .gt-133 [data-s="TR"] .gun { transform: rotate(150deg); transition-duration: .5s; }
+.gt-133 .shu { cursor: grab; transform: translate(52px, 240px); transition: transform .4s; } .gt-133 [data-s^="T"] .shu { transform: translate(180px, 153px); }
+.gt-133 .gan1 { fill: #4A3F36; stroke: #C9A578; stroke-width: 1.4; } .gt-133 .guan1 { fill: #2C3A35; stroke: #8DBF97; stroke-width: 1.8; stroke-linejoin: round; } .gt-133 svg .shu text { font-size: 17px; }
+.gt-133 [data-s="TR"] .guan1 { stroke-width: 2.6; }
+.gt-133 .hint .gun { animation: po-dou 1.5s ease-in-out .7s 3; }
+@keyframes po-dou { 30% { transform: rotate(-10deg); } 65% { transform: rotate(14deg); } }
+.gt-133 :is([data-s=""], [data-s="T"]) :is(.shitou, .gun) { transition-duration: .35s; }

@@ -1,0 +1,45 @@
+/* 121 正财格／偏财格 · 一副担子 */
+.gt-121 .gt-stage { padding: .4rem; }
+.gt-121 .gt-stage svg { border-radius: var(--r-sm); }
+.gt-121 .dz-hit { fill: transparent; stroke: none; }
+.gt-121 .dz-qu { cursor: pointer; }
+.gt-121 .dz-di { stroke: var(--ge-rule); stroke-width: 2; }
+.gt-121 .dz-pan { fill: var(--ge-bg); }
+.gt-121 .dz-ren { stroke: var(--ge-fg); stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.gt-121 .dz-ren circle { fill: var(--ge-fg); stroke: none; }
+.gt-121 .dz-ren.xiong { stroke: #A995C9; }
+.gt-121 .dz-ren.xiong circle { fill: #A995C9; }
+.gt-121 .dz-ren.guan { stroke: var(--sheng); }
+.gt-121 .dz-ren.guan circle { fill: var(--sheng); }
+.gt-121 .dz-ren.tui { opacity: .5; }
+.gt-121 .dz-mao { fill: var(--ge-bg); stroke: var(--sheng); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.gt-121 .dz-dan { fill: none; stroke: #94776F; stroke-width: 6; stroke-linecap: round; }
+.gt-121 .dz-sheng { fill: none; stroke: var(--ge-muted); stroke-width: 1.4; }
+.gt-121 .dz-kuang { fill: #3A2F3C; stroke: #B79A86; stroke-width: 1.8; stroke-linejoin: round; }
+.gt-121 .dz-wen { stroke: #B79A86; stroke-width: 1; opacity: .5; }
+.gt-121 .dz-gai { fill: #57496F; stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linejoin: round; }
+.gt-121 .dz-qian ellipse { fill: #7E6858; stroke: #E0C7AC; stroke-width: 1.4; }
+.gt-121 .dz-qian path { fill: var(--ge-bg-2); }
+.gt-121 .dz-da circle, .gt-121 .dz-da.po path { fill: #7E6858; stroke: #E0C7AC; stroke-width: 2.4; }
+.gt-121 .dz-da > path { fill: var(--ge-bg-2); stroke: #E0C7AC; stroke-width: 1.6; }
+.gt-121 .dz-da.duo circle { stroke: var(--ke); }
+.gt-121 .dz-da.po path { stroke: var(--ke); }
+.gt-121 .dz-ji { fill: none; stroke: var(--ke); stroke-width: 3.5; stroke-linecap: round; }
+.gt-121 .dz-zhu { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 1.5; }
+.gt-121 .dz-zhu.on { stroke: var(--ge-fg); fill: #3B3150; }
+.gt svg .dz-zt { font-size: 16px; font-weight: 700; }
+.gt svg .dz-t { font-size: 12px; fill: var(--ge-fg-2); }
+.gt-121 .dz-yin path { fill: var(--sheng); }
+.gt-121 .dz-yin .tui { fill: none; stroke: var(--sheng); stroke-width: 2.4; stroke-linecap: round; }
+.gt-121 .dz-tok { cursor: grab; }
+.gt-121 .dz-tok:active { cursor: grabbing; }
+.gt-121 .dz-tu { fill: var(--ge-rule); stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.gt-121 :is(.k-cai, .k-财) .dz-tu { fill: #7E6858; stroke: #E0C7AC; }
+.gt-121 .k-冲 .dz-tu { fill: none; stroke: var(--ke); stroke-width: 3.5; }
+.gt-121 :is(.k-xiong, .k-兄) .dz-tu { fill: #6D5C8C; stroke: #C9B8E6; }
+.gt-121 .dz-tu .k { fill: var(--ge-bg); }
+.gt svg .dz-tok text { font-size: 16px; font-weight: 700; }
+.gt-121 .dz-tok .d { transition: opacity .25s; }
+.gt-121 .dz-tok.on .d { opacity: .38; }
+.gt-121 .hint .dz-tok:first-of-type .d { animation: dz-dong 1.5s ease-in-out .8s 2; }
+@keyframes dz-dong { 45% { transform: translateY(-16px); } }

@@ -1,0 +1,41 @@
+/* 106 潮、河与藤、烟与火。jins/tuis 涨退，a0–a11 船在哪宫；ztou zzhong zwei；yyan yhuo yjin */
+.gt-106 .gt-tabs, .gt-106 .gt-wen { margin-bottom: .4rem; }
+.gt-106 .gt-stage { padding: 0; overflow: hidden; }
+.gt-106 .gt-jie { margin-top: .7rem; min-height: 5rem; }
+.gt-106 .gt-yuan { margin-top: 0; }
+.gt-106 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-106 .hit { fill: transparent; }
+.gt-106 .tok { cursor: grab; transition: transform .35s; } .gt-106 .tok.na { cursor: grabbing; transition: none; }
+.gt-106 .tok:focus-visible .hit { stroke: var(--ge-zi); }
+.gt-106 .hint .dou { animation: dou-106 1.6s ease-in-out .8s 3; }
+@keyframes dou-106 { 45% { transform: translate(var(--dx), var(--dy)); } }
+.gt-106 svg .ming { font-size: 14px; fill: var(--ge-fg-2); pointer-events: none; }
+.gt-106 svg .zi { font-size: 20px; font-weight: 700; pointer-events: none; }
+.gt-106 svg .hao { fill: var(--sheng); } .gt-106 svg .huai { fill: var(--ke); }
+.gt-106 .ge { opacity: 0; transition: opacity .35s; }
+.gt-106 .qian { pointer-events: none; } .gt-106 .di { fill: #1B1726; }
+.gt-106 .hai { fill: #35507C; } .gt-106 .xian { fill: none; stroke: #7FA3D6; stroke-width: 2.4; }
+.gt-106 .bo { fill: none; stroke: #9DBBE4; stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
+.gt-106 .chuan { fill: #7C6457; stroke: #D8C1B0; stroke-width: 1.5; stroke-linejoin: round; } .gt-106 .wei0 { fill: none; stroke: #D8C1B0; stroke-width: 2.4; stroke-linecap: round; }
+.gt-106 .fan { fill: #E6DFEA; transition: transform .4s, fill .4s; } .gt-106 .tuis .fan { transform: translate(2px, -6px) scale(.42, .5); fill: #A79BB8; }
+.gt-106 .jt { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.gt-106 .jinl { color: var(--sheng); } .gt-106 .tuil { color: var(--ke); } .gt-106 :is(.jinl, .tuil) { opacity: .28; transition: opacity .3s; } .gt-106 svg :is(.jinl, .tuil) .zi { fill: currentColor; font-size: 28px; }
+.gt-106 .jins .jinl, .gt-106 .tuis .tuil { opacity: 1; }
+.gt-106 svg .gm { opacity: 0; transition: opacity .2s; }
+.gt-106 .a0 .g-0, .gt-106 .a1 .g-1, .gt-106 .a2 .g-2, .gt-106 .a3 .g-3, .gt-106 .a4 .g-4, .gt-106 .a5 .g-5, .gt-106 .a6 .g-6, .gt-106 .a7 .g-7, .gt-106 .a8 .g-8, .gt-106 .a9 .g-9, .gt-106 .a10 .g-10, .gt-106 .a11 .g-11 { opacity: 1; }
+.gt-106 .tok { cursor: ew-resize; }
+/* 源与根 */
+.gt-106 .he { fill: url(#t106a); } .gt-106 .sha circle { fill: #A58C6C; }
+.gt-106 .gen { fill: #C9A578; stroke: #EAD7BC; stroke-width: 1.4; } .gt-106 .xu { fill: none; stroke: #C9A578; stroke-width: 1.6; stroke-linecap: round; }
+.gt-106 .teng { fill: none; stroke: #8DBF97; stroke-width: 3; stroke-linecap: round; } .gt-106 .ye { fill: #456B50; stroke: #8DBF97; stroke-width: 1; }
+.gt-106 .gua { fill: #6C7A3C; stroke: #B9C47A; stroke-width: 1.5; } .gt-106 .you { stroke: #B9C47A; stroke-width: 2.4; stroke-linecap: round; }
+.gt-106 .kuang { fill: rgba(236, 231, 242, .07); stroke: var(--ge-fg); stroke-width: 2; } .gt-106 .ba { stroke: var(--ge-fg); stroke-width: 2; stroke-linecap: round; }
+.gt-106 svg .qian .zi { paint-order: stroke; stroke: #17131F; stroke-width: 5px; stroke-linejoin: round; } .gt-106 svg :is(.at, .aw) { font-size: 28px; }
+.gt-106 .ztou .at, .gt-106 .zwei .aw { opacity: 1; }
+/* 烟与焰 */
+.gt-106 .gui { fill: none; stroke: #6F6781; stroke-width: 1.2; stroke-dasharray: 2 6; } .gt-106 .ri { fill: #E9DDE6; } .gt-106 .mang { stroke: #E9DDE6; stroke-width: 2; stroke-linecap: round; }
+.gt-106 .mu { fill: #7C6457; stroke: #A58C7C; stroke-width: 1; stroke-linejoin: round; }
+.gt-106 .huo { fill: var(--ke); } .gt-106 .xin { fill: #F3C4B2; } .gt-106 .huos > path { transition: transform .5s, opacity .4s; transform: scale(.12); opacity: 0; } .gt-106 .yhuo .huos > path { transform: none; opacity: 1; }
+.gt-106 .yanw { fill: none; stroke: #A79BB8; stroke-width: 9; stroke-linecap: round; opacity: .75; } .gt-106 .yans { opacity: 0; transition: opacity .4s; } .gt-106 .yyan .yans { opacity: 1; }
+.gt-106 .huix { opacity: 0; transition: opacity .5s; } .gt-106 .yjin .huix { opacity: 1; } .gt-106 .chai { transition: opacity .5s; } .gt-106 .yjin .chai { opacity: 0; }
+.gt-106 .hui { fill: #5B5565; } .gt-106 .xing { fill: var(--ke); }

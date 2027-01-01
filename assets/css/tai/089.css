@@ -1,0 +1,35 @@
+/* 089 化气：.xin 的 is-he 合着 is-hua 化成 is-san 搅散 is-du 独 is-cong 从 is-gen 从不成 is-liang 两说 */
+.gt-089 .gt-stage { padding: .6rem 0 .2rem; overflow: hidden; }
+.gt-089 .hit { fill: transparent; }
+.gt-089 .quan { fill: none; stroke: #4A4060; stroke-width: 1.2; }
+.gt-089 .men { fill: #1E1829; transition: fill .4s, stroke .3s; stroke: transparent; stroke-width: 2; }
+.gt-089 .men.on { fill: color-mix(in srgb, var(--c) 30%, #1E1829); } .gt-089 .jin .men { stroke: var(--ge-zi); }
+.gt-089 .ke, .gt-089 .cheng, .gt-089 .shou { transition: transform .45s cubic-bezier(.3, .8, .3, 1), opacity .35s; }
+.gt-089 .ke circle { fill: color-mix(in srgb, var(--c) 24%, var(--ge-bg)); stroke: var(--c); stroke-width: 2; }
+.gt-089 .cheng circle { fill: var(--c); transition: fill .3s; }
+.gt svg .ke text { font-size: 28px; font-weight: 700; fill: var(--c); } .gt svg .cheng text { font-size: 42px; font-weight: 700; fill: #1B1526; }
+.gt-089 .shou path { fill: none; stroke: var(--ge-fg); stroke-width: 3; stroke-linecap: round; }
+.gt-089 .genxian { opacity: 0; transition: opacity .3s; } .gt-089 .genxian path { fill: none; stroke: #8DBF97; stroke-width: 2.4; stroke-linecap: round; }
+.gt-089 .l { transform: translateX(-32px); } .gt-089 .r { transform: translateX(32px); }
+.gt-089 .cheng { opacity: 0; transform: scale(.5); }
+.gt-089 .is-hua .l, .gt-089 .is-hua .r { transform: scale(.9); opacity: 0; } .gt-089 .is-hua .shou { opacity: 0; } .gt-089 .is-hua .cheng { opacity: 1; transform: none; }
+.gt-089 .is-liang .cheng { opacity: .35; transform: none; } .gt-089 .is-liang .shou { opacity: 0; }
+.gt-089 .is-san .l { transform: translateX(-46px) rotate(-10deg); } .gt-089 .is-san .r { transform: translateX(46px) rotate(10deg); } .gt-089 .is-san .shou { opacity: 0; }
+.gt-089 .is-san .ke circle { stroke-dasharray: 5 4; }
+.gt-089 :is(.is-du, .is-cong, .is-gen) .l { transform: none; } .gt-089 :is(.is-du, .is-cong, .is-gen) :is(.r, .shou) { opacity: 0; }
+.gt-089 .is-cong .l { opacity: 0; transform: scale(.5); } .gt-089 .is-cong .cheng { opacity: 1; transform: none; }
+.gt-089 .is-gen .genxian { opacity: 1; }
+.gt-089 .t0 { cursor: grab; }
+.gt svg .wai text { font-size: 16px; fill: var(--ge-muted); } .gt svg .t0 .on text { opacity: 0; }
+.gt-089 .tok { transition: transform .35s; } .gt-089 .tok.na { transition: none; }
+.gt-089 svg:not(.t0) .tok { cursor: grab; }
+.gt-089 .pai { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.5; }
+.gt svg:not(.t0) .wai text { fill: var(--c); font-weight: 700; } .gt svg.t1 .wai text { font-size: 18px; }
+.gt-089 .hao .pai { stroke: var(--sheng); stroke-width: 3; } .gt-089 .huai .pai { stroke: var(--ke); stroke-width: 3; }
+.gt-089 .tok:focus-visible .pai, .gt-089 .yue:focus-visible .q { stroke: var(--ge-zi); stroke-width: 3; }
+.gt-089 .yue { transition: transform .2s; } .gt-089 .yue .q { fill: #3A2F55; stroke: var(--ge-fg); stroke-width: 2; transition: stroke .3s; } .gt-089 .yue.hao .q { stroke: var(--sheng); stroke-width: 3; }
+.gt svg .yue text { font-size: 20px; font-weight: 700; }
+.gt-089 .dui { cursor: pointer; } .gt svg .dui text { font-size: 16px; fill: var(--ge-muted); } .gt svg .dui.on text, .gt svg .dui:hover text { fill: var(--ge-fg); }
+.gt-089 .dui path { stroke: transparent; stroke-width: 1.4; } .gt-089 .dui.on path, .gt-089 .dui:focus-visible path { stroke: var(--ge-zi); }
+.gt-089 .hint .yue .dou { animation: hq-yue 1.6s ease-in-out .9s 3; }
+@keyframes hq-yue { 45% { transform: translate(6px, -15px); } }

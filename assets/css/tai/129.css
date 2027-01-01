@@ -1,0 +1,29 @@
+/* 129 河里一只船：顺流、着锚、触礁 */
+.gt-129 .gt-stage:not(.zu-stage) { padding: .5rem 0; overflow: hidden; }
+.gt-129 .gt-jie { min-height: 5.3rem; }
+.gt-129 .hit { fill: transparent; }
+.gt-129 svg .ming { font-size: 12px; fill: var(--ge-muted); }
+.gt-129 svg .zhu4 text { font-size: 15px; fill: var(--ge-muted); } .gt-129 svg .zhu4 .ri { fill: var(--ke); font-weight: 700; }
+.gt-129 .he { --shui: #DCD8E6; } .gt-129 .cong2 { --shui: #7FA3D6; }
+.gt-129 .shuimian { fill: var(--shui); opacity: .1; } .gt-129 .di { fill: none; stroke: #6F6781; stroke-width: 1.2; }
+.gt-129 .liu { fill: none; stroke: var(--shui); stroke-width: 1.4; opacity: .35; animation: he-liu 5s linear infinite; transition: opacity .4s; }
+.gt-129 .l1, .gt-129 .l3 { animation-duration: 6.4s; }
+.gt-129 :is([data-s="shun"], .cong2[data-s="jiao"]) .liu { opacity: .8; stroke-width: 2; }
+@keyframes he-liu { to { transform: translateX(60px); } }
+.gt-129 .chuan { transform: translate(120px, 126px); transition: transform .8s cubic-bezier(.3, .1, .3, 1); }
+.gt-129 .yao { transition: transform .5s .15s; animation: none; }
+.gt-129 .shen { fill: #5A4B3C; stroke: #C9A578; stroke-width: 1.6; stroke-linejoin: round; } .gt-129 .wei { fill: none; stroke: #C9A578; stroke-width: 2.4; }
+.gt-129 .bu { fill: #3A3249; stroke: #E07A62; stroke-width: 1.6; stroke-linejoin: round; } .gt-129 svg .fan text { font-size: 20px; font-weight: 700; fill: #E07A62; }
+.gt-129 .mao { fill: none; stroke: #9C93AE; stroke-width: 2.4; stroke-linecap: round; transform: translateY(-4px) scaleY(.1); opacity: 0; transition: transform .5s, opacity .3s; }
+.gt-129 .jiao { transform: translateY(92px); transition: transform .5s; } .gt-129 .shi { fill: #3A3249; stroke: var(--ke); stroke-width: 1.8; stroke-linejoin: round; }
+.gt-129 .he .jiao { opacity: 0; } .gt-129 .cong1[data-s="jiao"] .jiao { transform: none; opacity: 1; }
+.gt-129 :is([data-s="shun"], .cong2[data-s="jiao"]) .chuan { transform: translate(262px, 126px); } .gt-129 :is([data-s="shun"], .cong2[data-s="jiao"]) .yao { transform: rotate(-5deg); }
+.gt-129 :is([data-s="shun"], .cong2[data-s="jiao"]) .shen { stroke: var(--sheng); }
+.gt-129 .cong1[data-s="jiao"] .chuan { transform: translate(212px, 126px); } .gt-129 .cong1[data-s="jiao"] .yao { transform: rotate(-16deg); } .gt-129 .cong1[data-s="jiao"] .shen { stroke: var(--ke); }
+.gt-129 [data-s="gen"] .mao { transform: none; opacity: 1; stroke: var(--ke); } .gt-129 [data-s="gen"] .yao { transform: rotate(24deg) translateY(4px); } .gt-129 [data-s="gen"] .shen { stroke: var(--ke); }
+.gt-129 .zi { cursor: grab; } .gt-129 .kuai { fill: var(--ge-bg); stroke: transparent; stroke-width: 1.4; }
+.gt-129 svg .zi text:not(.ming) { font-size: 17px; font-weight: 700; fill: var(--c); } .gt-129 .zi.on .tuo { opacity: .35; }
+.gt-129 .hint [data-t="shun"] .tuo { animation: he-dou 1.7s ease-in-out .7s 3; }
+@keyframes he-dou { 50% { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .gt-129 .liu { animation: none; } }
+@media (min-width: 1080px) { .gt-129 .gt-stage > svg:not(.zu) { width: 440px; margin: auto; } }

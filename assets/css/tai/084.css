@@ -1,0 +1,53 @@
+/* 084 灯与刀。位置在 --x --y */
+.gt-084 .gt-tabs, .gt-084 .gt-wen { margin-bottom: .4rem; }
+.gt-084 .gt-stage { padding: 0; overflow: hidden; }
+.gt-084 .gt-jie { margin-top: .7rem; min-height: 4.5rem; }
+.gt-084 .gt-yuan { margin-top: 0; } .gt-084 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-084 .hit { fill: transparent; }
+.gt-084 .jiao { fill: #14111D; }
+.gt-084 .di { stroke: #9C93AE; stroke-width: 1.6; }
+.gt-084 .liang-m { fill: none; stroke: #6F6781; stroke-width: 4; stroke-linecap: round; }
+.gt-084 svg .ceng { font-size: 14px; fill: var(--ge-muted); }
+.gt-084 .ren { stroke: var(--ge-fg); stroke-width: 2.4; fill: none; stroke-linecap: round; opacity: .55; transition: opacity .4s, stroke .4s; } .gt-084 .ren circle { fill: var(--ge-bg-2); }
+.gt-084 :is(.v-ud, .v-uu, .t1, .v-yi) .ren { opacity: 1; }
+.gt-084 .xian-ren .ren { stroke: #E6A392; }
+.gt-084 .wu { transform: translate(var(--x), var(--y)); transition: transform .35s, opacity .4s; }
+.gt-084 .wu.na { transition: none; } .gt-084 .t0 .wu { cursor: ns-resize; }
+.gt-084 .wu path { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; transition: fill .4s, stroke .4s, opacity .4s; }
+.gt-084 .wu .gai { stroke-width: 4; }
+.gt-084 .wu .zhao { fill: #2F283D; }
+.gt-084 .yun { fill: #FFE9C9; opacity: 0; transition: opacity .5s, r .5s; }
+.gt-084 .deng.up .zhao { fill: #F3DDBB; stroke: #F3DDBB; } .gt-084 .deng.up .yun { opacity: .13; }
+.gt-084 svg .wu text { font-size: 22px; font-weight: 700; transition: fill .4s, opacity .4s; }
+.gt-084 svg .deng.up text { fill: #2A2235; }
+.gt-084 svg .dao text { font-size: 20px; paint-order: stroke; stroke: #2A2235; stroke-width: 4px; }
+.gt-084 .dao .ren { opacity: 1; fill: #4A4358; stroke: var(--ge-fg-2); stroke-width: 1.6; }
+.gt-084 .dao .bing { fill: #4A4358; } .gt-084 .dao .hu { stroke-width: 4; }
+.gt-084 .dao.up .ren { fill: #7A3D38; stroke: var(--ke); } .gt-084 svg .dao.up text { fill: #F3C0B3; }
+.gt-084 .shen { transition: transform .45s, opacity .45s; }
+.gt-084 :is(.t0, .t1, .t2) .dao.up .shen { transform: rotate(24deg); }
+.gt-084 .wu .qiao, .gt-084 .tool .qiao { fill: #3F5547; stroke: var(--sheng); stroke-width: 1.6; stroke-linejoin: round; }
+.gt-084 .wu .qiao { opacity: 0; }
+.gt-084 :is(.v-zhi .dao, .dao.zhi) .qiao { opacity: 1; }
+.gt-084 .v-zhi .dao.up .shen { transform: none; }
+.gt-084 svg :is(.v-zhi .dao, .dao.zhi) text { fill: var(--ge-fg); stroke: #3F5547; }
+.gt-084 .v-you .yun { r: 104px; opacity: .2; }
+.gt-084 .v-you .dao.up :is(.ren, .hu) { stroke: var(--off); fill: #3A3249; }
+.gt-084 .v-bing .deng { --x: 30px !important; opacity: .28; } .gt-084 .v-yi .dao { --x: 326px !important; opacity: .28; }
+.gt-084 .v-yi .dao.up .shen { transform: rotate(-20deg); }
+/* 用具 */
+.gt-084 .tool { cursor: grab; transition: opacity .3s; } .gt-084 .tool.na { cursor: grabbing; } .gt-084 .tool.on { opacity: .3; }
+.gt-084 .hu-y { fill: #4A3E33; stroke: #E4C79C; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.gt-084 .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.8; }
+.gt-084 svg .tool .zi { font-size: 22px; font-weight: 700; fill: var(--c); } .gt-084 svg .tool .ming { font-size: 16px; }
+.gt-084 .hint .dou { animation: dd-ti 1.6s ease-in-out .9s 2; } .gt-084 .hint.t0 .shen > .hit { pointer-events: all; }
+.gt-084 .hint.t0 .deng .shen { animation: dd-ti 1.6s ease-in-out .9s 3; }
+@keyframes dd-ti { 45% { transform: translateY(-14px); } }
+/* 六盏 */
+.gt-084 .t3 .liang-m { stroke-width: 3; }
+.gt-084 .t3 .yun { r: 40px; }
+.gt-084 .mie .zhao { fill: #2F283D !important; stroke: var(--off) !important; } .gt-084 .mie .yun { opacity: 0 !important; }
+.gt-084 svg .mie text { fill: var(--off) !important; } .gt-084 .mie .shen { transform: rotate(9deg); }
+.gt-084 .feng { fill: none; stroke: var(--ke); stroke-width: 2.4; stroke-dasharray: 7 5; animation: gt-liu 1.1s linear infinite; } .gt-084 .feng.hao { stroke: var(--sheng); }
+.gt-084 .fk { cursor: pointer; } .gt-084 svg .fk text { font-size: 17px; fill: var(--ge-fg-2); } .gt-084 svg .fk:is(:hover, :focus-visible, .on) text { fill: var(--ge-fg); font-weight: 700; }
+.gt-084 svg .fk.on text { text-decoration: underline; text-underline-offset: 7px; text-decoration-color: var(--ge-zi); }

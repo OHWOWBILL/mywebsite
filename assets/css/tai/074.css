@@ -1,0 +1,34 @@
+/* 074 一样东西走六处 */
+.gt-074 .gt-stage { padding: 0; background: none; }
+.gt-074 .gt-tabs, .gt-074 .gt-wen { margin-bottom: .4rem; }
+.gt-074 .gt-jie { margin-top: .5rem; min-height: 4.1rem; }
+.gt-074 .gt-yuan { margin-top: 0; }
+.gt-074 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-074 .hj-in { animation: hj-in .35s; }
+@keyframes hj-in { from { opacity: 0; } }
+.gt-074 .hj-xian { fill: none; stroke: var(--off); stroke-width: 1.6; opacity: .7; }
+.gt-074 .hj-wang { font-size: 12px; fill: var(--off); }
+.gt-074 .hj-chu { cursor: pointer; }
+.gt-074 .hj-chu text { font-size: 14px; fill: var(--off); transition: fill .2s; }
+.gt-074 .hj-chu:hover text, .gt-074 .hj-chu.on text { fill: var(--ge-fg); }
+.gt-074 .hj-chu:focus-visible text { text-decoration: underline; }
+.gt-074 .hj-zhu { cursor: grab; transition: transform .3s; }
+.gt-074 .hj-zhu.na { cursor: grabbing; transition: none; }
+.gt-074 .hj-zhu .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; }
+.gt-074 .hj-zhu .zi { font-size: 16px; font-weight: 700; fill: var(--c); }
+.gt-074 .hint .dou { animation: hj-hint 1.6s ease-in-out .9s 3; }
+@keyframes hj-hint { 40% { transform: translateX(16px); } }
+.gt-074 .hj-huo { animation: hj-huo 1.4s ease-in-out infinite alternate; }
+@keyframes hj-huo { to { transform: scale(1.05, .94) skewX(2deg); } }
+.gt-074 .hj-dong { animation: hj-dong 2.6s ease-in-out infinite alternate; }
+@keyframes hj-dong { to { transform: translateY(-5px); } }
+.gt-074 .hj-piao { animation: hj-piao 3.4s ease-in-out infinite alternate; }
+@keyframes hj-piao { to { transform: translate(7px, -7px); } }
+.gt-074 .hj-shan { animation: hj-shan 1.8s ease-in-out infinite alternate; }
+@keyframes hj-shan { from { opacity: 1; } to { opacity: .4; } }
+.gt-074 .hj-shanD { animation: hj-shanD 2.4s infinite; }
+@keyframes hj-shanD { 0%, 88%, 94%, 100% { opacity: 1; } 91%, 97% { opacity: .35; } }
+.gt-074 .hj-liu2 path { animation: hj-liu2 1.6s linear infinite; }
+@keyframes hj-liu2 { to { stroke-dashoffset: -28; } }
+.gt-074 .hj-yu { animation: hj-yu 1s linear infinite; }
+@keyframes hj-yu { from { transform: translateY(-6px); opacity: .3; } 50% { opacity: 1; } to { transform: translateY(8px); opacity: .3; } }

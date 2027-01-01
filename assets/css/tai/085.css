@@ -1,0 +1,29 @@
+/* 085 十字路口 */
+.gt-085 .gt-tabs, .gt-085 .gt-wen { margin-bottom: .4rem; }
+.gt-085 .gt-stage { padding: 0; }
+.gt-085 .gt-jie { margin-top: .7rem; min-height: 4.5rem; }
+.gt-085 .gt-yuan { margin-top: 0; } .gt-085 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-085 .hit { fill: transparent; }
+.gt-085 .lu path { fill: none; transition: stroke .3s, opacity .3s; }
+.gt-085 .lu .mian { stroke: #14111D; stroke-width: 18; } .gt-085 .lu .bian { stroke: #5A5270; stroke-width: 1.2; }
+.gt-085 .lu :is(.xin, .cha) { opacity: 0; stroke-width: 3; stroke-linecap: round; }
+.gt-085 .lu.tong .mian { stroke: #2F4638; } .gt-085 .lu.tong .bian { stroke: var(--sheng); stroke-width: 1.6; }
+.gt-085 .lu.tong .xin { opacity: 1; stroke: var(--sheng); stroke-dasharray: 7 5; animation: lu-zou .9s linear infinite; }
+@keyframes lu-zou { to { stroke-dashoffset: -12; } }
+.gt-085 .lu.duan .mian { stroke: #4A2A30; } .gt-085 .lu.duan .bian { stroke: var(--ke); stroke-dasharray: 5 6; } .gt-085 .lu.duan .cha { opacity: 1; stroke: var(--ke); }
+.gt-085 .lu.liang .bian { stroke: var(--ge-fg-2); stroke-dasharray: 3 4; }
+.gt-085 svg .er { font-size: 14px; opacity: 0; } .gt-085 svg .liang .er { opacity: 1; }
+.gt-085 .fang { opacity: .38; transition: opacity .35s; } .gt-085 .fang:is(.tong, .duan, .liang) { opacity: 1; }
+.gt-085 .fang path { stroke: var(--c); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none; } .gt-085 .fang .wf { fill: var(--ge-bg); }
+.gt-085 .fang.tong .wf { fill: color-mix(in srgb, var(--c) 32%, var(--ge-bg)); }
+.gt-085 svg .fang text { font-size: 18px; font-weight: 700; }
+.gt-085 svg .fang.tong text { fill: var(--sheng); } .gt-085 svg .fang.duan text { fill: var(--ke); }
+.gt-085 .ri circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2.4; } .gt-085 svg .ri text { font-size: 28px; font-weight: 700; fill: var(--c); }
+.gt-085 .gui { cursor: grab; } .gt-085 .gui > path { stroke: #6F6781; stroke-width: 1.6; }
+.gt-085 .gui [data-z] circle { fill: #4A4358; } .gt-085 .gui .you circle { fill: var(--ge-fg); }
+.gt-085 svg .gui [data-z] text { font-size: 15px; opacity: .35; } .gt-085 svg .gui .you text { opacity: .85; } .gt-085 svg .gui .on text { opacity: 1; font-weight: 700; }
+.gt-085 .zhu { transition: transform .25s; } .gt-085 .zhu.na { transition: none; }
+.gt-085 .zhu circle { fill: var(--zi); } .gt-085 .zhu:focus-visible circle { stroke: var(--ge-fg); stroke-width: 1.6; }
+.gt-085 svg .zhu text { font-size: 16px; font-weight: 700; }
+.gt-085 .hint .dou { animation: lu-ti 1.6s ease-in-out .9s 3; }
+@keyframes lu-ti { 45% { transform: translateX(14px); } }

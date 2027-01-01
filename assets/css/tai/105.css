@@ -1,0 +1,46 @@
+/* 105 一个人。jtou syan sfu mfu 四种伤；w0–w4 五种举止；za–zd 照着谁 */
+.gt-105 .gt-tabs, .gt-105 .gt-wen { margin-bottom: .4rem; }
+.gt-105 .gt-stage { padding: 0; overflow: hidden; }
+.gt-105 .gt-jie { margin-top: .7rem; min-height: 5rem; }
+.gt-105 .gt-yuan { margin-top: 0; }
+.gt-105 .gt-yuan a { padding-block: .3rem; margin-top: .4rem; }
+.gt-105 .hit { fill: transparent; }
+.gt-105 .tok { cursor: grab; transition: transform .35s; } .gt-105 .tok.na { cursor: grabbing; transition: none; }
+.gt-105 .tok:focus-visible .hit { stroke: var(--ge-zi); }
+.gt-105 .hint .dou { animation: dou-105 1.6s ease-in-out .8s 3; }
+@keyframes dou-105 { 45% { transform: translate(var(--dx), var(--dy)); } }
+.gt-105 svg .ming { font-size: 14px; fill: var(--ge-fg-2); pointer-events: none; }
+.gt-105 svg .zi { font-size: 20px; font-weight: 700; pointer-events: none; }
+.gt-105 svg .hao { fill: var(--sheng); } .gt-105 svg .huai { fill: var(--ke); }
+.gt-105 .ge { opacity: 0; transition: opacity .35s; }
+.gt-105 .di { fill: #1B1726; }
+.gt-105 .pao { fill: #3E3651; stroke: #9C93AE; stroke-width: 1.5; stroke-linejoin: round; }
+.gt-105 .xiu { fill: none; stroke: #9C93AE; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gt-105 .lian { fill: #E6D9D2; transition: fill .5s; } .gt-105 .fa { fill: #2A2336; stroke: #6F6781; stroke-width: 1.2; }
+.gt-105 .mei { fill: none; stroke: #2A2336; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gt-105 .tong0 { fill: #2A2336; } .gt-105 .yanj { transition: opacity .3s, transform .3s; }
+.gt-105 .q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.8; } .gt-105 svg .tok .zi, .gt-105 svg [class^="wx-"] .zi { fill: var(--c); }
+.gt-105 .ruo { stroke-dasharray: 3 4; }
+.gt-105 .lie { fill: none; stroke: #C0452F; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+/* 病在身上 */
+.gt-105 .wei { fill: #6B5A42; stroke: #C9A578; stroke-width: 1.6; transition: fill .4s; }
+.gt-105 .xian { fill: none; stroke: #6F6781; stroke-width: 1; stroke-dasharray: 2 4; }
+.gt-105 .chu text { transition: fill .3s; } .gt-105 svg .c0 .zi { fill: #8DBF97; } .gt-105 svg .c1 .zi { fill: #E07A62; } .gt-105 svg .c2 .zi { fill: #C9A578; }
+.gt-105 .jtou .lie { opacity: 1; } .gt-105 .jtou .lian { fill: #E8C4B8; }
+.gt-105 .syan .yanj { transform: scaleY(.12); } .gt-105 .syan .lian { fill: #C3CCE0; }
+.gt-105 .sfu .lian { fill: #6F6873; } .gt-105 .sfu .wei { fill: #2B3C5C; stroke-dasharray: 4 4; }
+.gt-105 .mfu .lian, .gt-105 .ren-a .lian { fill: #D9B65C; } .gt-105 .mfu .wei { fill: #33453A; stroke-dasharray: 4 4; }
+.gt-105 :is(.sfu, .mfu) .da .zui { transform: translateY(33px) scaleY(-1); }
+/* 脾气 */
+.gt-105 .shen { opacity: 0; transition: opacity .3s; }
+.gt-105 .t1:not([class*=" w"]) .s0, .gt-105 .w0 .s1, .gt-105 .w1 .s2, .gt-105 .w2 .s3, .gt-105 .w3 .s4, .gt-105 .w4 .s5 { opacity: 1; }
+.gt-105 .s1 .pao { stroke: #8DBF97; fill: #33453A; } .gt-105 .s2 .pao { stroke: #E07A62; fill: #563540; } .gt-105 .s3 .pao { stroke: #C9A578; fill: #4D4238; } .gt-105 .s4 .pao { stroke: #DCD8E6; fill: #4C4760; } .gt-105 .s5 .pao { stroke: #7FA3D6; fill: #30405F; }
+.gt-105 .wu { fill: #A58C7C; stroke: #E8D5C4; stroke-width: 1.2; stroke-linejoin: round; } .gt-105 .shu { fill: #E6DFEA; stroke: #6F6781; stroke-width: 1.5; stroke-linejoin: round; }
+.gt-105 .ren { fill: #DCD8E6; } .gt-105 .qi { fill: none; stroke: var(--ge-fg-2); stroke-width: 2; stroke-linecap: round; }
+.gt-105 .t1 .tok { transition: transform .35s, opacity .3s; } .gt-105 .t1 .tok.on:not(.na) { opacity: 0; }
+/* 倒查 */
+.gt-105 .zhe { fill: #B9B0C6; stroke: #6F6781; }
+.gt-105 [class^="ren-"] { opacity: .5; transition: opacity .3s; } .gt-105 .za .ren-a, .gt-105 .zb .ren-b, .gt-105 .zc .ren-c, .gt-105 .zd .ren-d { opacity: 1; }
+.gt-105 .za .lian-a, .gt-105 .zb .lian-b, .gt-105 .zc .lian-c, .gt-105 .zd .lian-d { opacity: 1; }
+.gt-105 .jing { fill: none; stroke: var(--ge-fg); stroke-width: 3; } .gt-105 .ba { fill: none; stroke: #A58C7C; stroke-width: 7; stroke-linecap: round; }
+.gt-105 .ke0 { fill: none; stroke: var(--ke); stroke-width: 2.4; }

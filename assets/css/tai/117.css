@@ -1,0 +1,64 @@
+/* 117 玉照神应真经 · 字是物，物成象 */
+.gt-117 .gt-stage { padding: .4rem; }
+.gt-117 .gt-stage svg { border-radius: var(--r-sm); }
+.gt-117 .hit { fill: transparent !important; stroke: none !important; }
+.gt-117 .pan { fill: var(--ge-bg); }
+.gt-117 .di { stroke: var(--ge-rule); stroke-width: 2; }
+.gt-117 .xi { fill: none; stroke: var(--ge-muted); stroke-width: 1.2; opacity: .7; }
+.gt-117 .qiang { fill: #1D1826; stroke: var(--ge-fg-2); stroke-width: 1.6; }
+.gt-117 .ding { fill: #3F3550; stroke: var(--ge-fg-2); stroke-width: 1.6; stroke-linejoin: round; }
+.gt-117 .gui { fill: #6B5048; stroke: #B79A86; stroke-width: 1.6; }
+.gt-117 .kong { fill: none; stroke: var(--ge-muted); stroke-dasharray: 3 5; }
+.gt-117 .fan rect { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.gt-117 .fan.on rect { fill: #57496F; stroke: var(--ge-fg); stroke-dasharray: none; }
+.gt svg .fan text { font-size: 28px; font-weight: 700; }
+.gt-117 .fan.on, .gt-117 .ru, .gt-117 .lai { animation: yz-in .35s ease-out; }
+@keyframes yz-in { from { opacity: 0; } }
+.gt-117 .wj { cursor: pointer; }
+.gt-117 .ru path { fill: color-mix(in srgb, var(--c) 32%, var(--ge-bg)); stroke: var(--c); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.gt-117 .ru .x { fill: none; }
+.gt-117 .zi { cursor: grab; }
+.gt-117 .ping { cursor: pointer; }
+.gt svg :is(.zi, .ping) text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt svg :is(.zi, .ping) .sm { font-size: 14px; font-weight: 400; fill: var(--ge-fg-2); }
+.gt-117 .q { fill: var(--ge-bg-2); stroke: var(--c); stroke-width: 1.5; }
+.gt-117 .yong .d { opacity: .3; }
+.gt-117 .hint .zi.tip .d, .gt-117 .hint .ping:nth-child(2) .d { animation: yz-dong 1.5s ease-in-out .8s 2; }
+@keyframes yz-dong { 45% { transform: translateY(-16px); } }
+.gt-117 .shenti { fill: #352B42; stroke: var(--ge-fg-2); stroke-width: 1.8; stroke-linejoin: round; }
+.gt-117 .bw path { fill: color-mix(in srgb, var(--c) 50%, var(--ge-bg)); stroke: var(--c); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: fill .25s, stroke .25s; }
+.gt-117 .bw.wx-金 path { fill: none; stroke-width: 4; opacity: .8; }
+.gt-117 .bw.shang path { fill: var(--ke); stroke: var(--ke); stroke-width: 4; opacity: 1; }
+.gt-117 .bw.shang.wx-金 path { fill: none; stroke-width: 7; }
+.gt-117 .yinx { stroke: var(--ge-rule); stroke-width: 1.2; }
+.gt-117 .yinx.on { stroke: var(--ke); }
+.gt svg .bm { font-size: 14px; fill: var(--ge-fg-2); }
+.gt svg .bm.on { fill: var(--ke); font-weight: 700; }
+.gt svg .bz { font-size: 16px; font-weight: 700; fill: var(--c); }
+.gt-117 .lai circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2; }
+.gt-117 .lai .jian { fill: none; stroke: var(--ke); stroke-width: 3; stroke-linecap: round; }
+.gt svg .lai text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt-117 .deng .guang { fill: var(--ke); opacity: 0; transition: opacity .35s; }
+.gt-117 .deng.on .guang { opacity: .16; }
+.gt-117 .deng .ren { fill: #2C2536; stroke: var(--ge-muted); stroke-width: 1.6; }
+.gt-117 .deng.on .ren { fill: #4B3F5E; stroke: var(--ge-fg); }
+.gt-117 .gan2 { stroke: var(--ge-muted); stroke-width: 1.6; }
+.gt-117 .zhao { fill: var(--ge-bg); stroke: var(--ge-muted); stroke-width: 1.8; stroke-linejoin: round; }
+.gt-117 .deng.on .zhao { stroke: #F0B9A8; }
+.gt-117 .yan { fill: var(--ke); opacity: 0; }
+.gt-117 .deng.on .yan { opacity: 1; }
+.gt svg .deng text { font-size: 20px; font-weight: 700; fill: var(--off); }
+.gt svg .deng.on text { fill: var(--ge-fg); }
+.gt-117 .ping.yin .q { fill: #57496F; }
+.gt-117 .xd { cursor: grab; transition: transform .35s; }
+.gt-117 .xd.na { transition: none; cursor: grabbing; }
+.gt-117 .shen2 { fill: #2F4637; stroke: var(--c); stroke-width: 2; }
+.gt-117 .yi .shen2 { fill: #4A4356; stroke: #C9B8E6; }
+.gt-117 .kua { fill: none; stroke: var(--c); stroke-width: 9; stroke-linecap: round; }
+.gt-117 .yi .kua { stroke: #C9B8E6; }
+.gt svg .xd text { font-size: 20px; font-weight: 700; }
+.gt svg .qian2 { font-size: 14px; fill: var(--ge-muted); }
+.gt-117 .zheng { fill: none; stroke: var(--ke); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gt-117 .hint .jia > g { animation: yz-you 1.5s ease-in-out .8s 2; }
+@keyframes yz-you { 45% { translate: 16px 0; } }
+.gt-117 .bw.wx-火:not(.shang) path { fill: var(--ge-bg); opacity: .7; }
