@@ -6,7 +6,10 @@
 {{- with resources.Get (printf "css/tai/%s.css" .) }}{{ $css = $css | append . }}{{ end }}
 {{- $css = $css | resources.Concat (printf "css/guji-tai-%s.css" .) | minify | fingerprint "sha512" }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-{{- $tjs := slice (resources.Get "js/qj/guji-tai.js") (resources.Get (printf "js/qj/tai/%s.js" .)) | resources.Concat (printf "js/guji-tai-%s.js" .) | minify | fingerprint "sha512" }}
+{{- $tai := resources.Get (printf "js/qj/tai/%s.js" .) }}
+{{- $parts := slice (resources.Get "js/qj/guji-tai.js") }}
+{{- with findRE `^// kit:[^\n]*` $tai.Content 1 }}{{ range split (strings.TrimSpace (strings.TrimPrefix "// kit:" (index . 0))) " " }}{{ $parts = $parts | append (resources.Get (printf "js/qj/tai/kit/%s.js" .)) }}{{ end }}{{ end }}
+{{- $tjs := $parts | append $tai | resources.Concat (printf "js/guji-tai-%s.js" .) | minify | fingerprint "sha512" }}
 <script src="{{ $tjs.RelPermalink }}" integrity="{{ $tjs.Data.Integrity }}" defer></script>
 {{- end }}
 {{- if eq .Params.book "xing-ping-hui-hai" }}
