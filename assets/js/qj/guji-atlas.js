@@ -39,7 +39,7 @@
     '难主': { cat: '十主', wx: '克我', desc: '克制命度主之星，类比子平之官煞。', tab: 'mirror' },
     '拱': { cat: '星命格局', wx: '三合', desc: '三方虚照命宫，《一综星机》云「有夹不如有拱」。', tab: 'surgery', caseId: 'star' },
     '夹': { cat: '星命格局', wx: '邻宫', desc: '左右邻宫并守吉星夹护命宫。', tab: 'surgery', caseId: 'star' },
-    '入庙': { cat: '旺衰', wx: '得地', desc: '星曜居本管或旺地，力量稳固。', href: '/yanli/' },
+    '入庙': { cat: '旺衰', wx: '得地', desc: '星曜居本管或旺地，力量稳固。', href: '/yanli/?exp=tongguan' },
     '太阳': { cat: '七政', wx: '火/昼', desc: '昼生主曜，主父主官；入午宫入庙。', tab: 'mirror' },
     '太阴': { cat: '七政', wx: '水/夜', desc: '夜生主曜，主母主身；所在宫即身宫。', tab: 'mirror' },
     '紫气': { cat: '四余', wx: '木余', desc: '木之余气，缓行吉曜；但缠木度反成「余奴犯木」。', tab: 'limit' },

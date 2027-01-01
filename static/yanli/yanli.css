@@ -16,6 +16,7 @@
      五 右栏：控件、理 象 原文
      六 断年、证事的点选
      七 手机
+     八 全书（quanshu.js）
    =========================================================== */
 
 /* 〇 token ------------------------------------------------- */
@@ -498,5 +499,58 @@ b { font-weight: 600; }
   .yl-steps button.on::after { left: 8px; right: 8px; }
   .yl-mon, .yl-sec.wide .yl-mon { margin: 8px -8px 0; }
   .yl-mon u { display: none; }
+}
+/* 八 全书 -------------------------------------------------- */
+#quanPane { --ge-bg: var(--bg); --ge-bg-2: var(--bg-3); --ge-rule: var(--rule); --ge-fg: var(--fg); --ge-fg-2: var(--fg-2); --ge-muted: var(--muted); --ge-zi: var(--zi-2); font-family: var(--font-body); }
+.yq-bu { display: flex; gap: 0 12px; margin-left: -12px; }
+.yq-bu button { position: relative; min-height: 48px; padding: 0 12px; font-family: var(--font-title); font-size: 16px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; transition: color .16s; }
+.yq-bu small { margin-right: 6px; font-size: 12px; color: var(--faint); }
+.yq-bu button:hover { color: var(--fg); }
+.yq-bu [aria-selected="true"] { color: var(--fg); font-weight: 600; }
+.yq-bu [aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 2px; background: var(--zi-2); }
+.yq-zu { display: grid; grid-template-columns: 144px minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--rule); }
+.yq-bu + .yq-zu { border-top: 0; }
+.yq-zu h2 { padding-top: 8px; font-family: var(--font-title); font-size: 14px; font-weight: 400; line-height: 26px; color: var(--muted); }
+.yq-zu ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; list-style: none; }
+.yq-zu a { position: relative; display: block; padding: 8px 40px 8px 0; color: var(--fg); text-decoration: none; }
+.yq-zu b { display: block; font-family: var(--font-title); font-size: 16px; line-height: 26px; transition: color .16s; }
+.yq-zu b i, .yq-ming i { font-style: normal; font-weight: 400; color: var(--faint); }
+.yq-zu span { display: block; font-size: 14px; line-height: 24px; color: var(--fg-2); }
+.yq-zu small { position: absolute; right: 0; top: 8px; font-family: var(--font-title); font-size: 12px; line-height: 26px; color: var(--faint); }
+.yq-zu a:hover b { color: var(--zi-2); }
+.yq-zu .seen small::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 6px 3px 0; border-radius: 50%; background: var(--zi-2); }   /* 练过 */
+.yq-dao { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; padding: 12px 0; border-top: 1px solid var(--rule); font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+.yq-dao span { width: 120px; }
+.yq-dao a, .yq-lu a, .yq-quan a, .yq-pager a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
+.yq-dao a:hover, .yq-lu a:hover, .yq-quan a:hover, .yq-pager a:hover { color: var(--fg); }
+
+.yq-lu { display: flex; align-items: center; gap: 12px; min-height: 48px; font-family: var(--font-title); font-size: 14px; color: var(--muted); }
+.yq-ming { margin-bottom: 16px; font-family: var(--font-title); font-size: 20px; font-weight: 600; line-height: 1.5; letter-spacing: .04em; }
+.yq-pian { display: grid; grid-template-columns: minmax(0, 496px) minmax(0, 1fr); gap: 24px 64px; align-items: start; min-height: 480px; }
+.yq-pian > .gt { position: sticky; top: calc(var(--top-h) + 16px); max-height: calc(100vh - var(--top-h) - 32px); margin: 0; overflow-y: auto; scrollbar-width: none; }
+body:not(.sky-collapsed) .yq-pian > .gt { position: static; max-height: none; }
+#gj-text p { position: relative; padding-left: 40px; margin-bottom: 16px; font-size: 16px; line-height: 1.9; }
+#gj-text .gj-pid { position: absolute; left: 0; top: 0; min-width: 32px; font-family: var(--font-title); font-size: 12px; line-height: 30px; color: var(--faint); text-decoration: none; }
+#gj-text .gj-pid::after { content: ""; position: absolute; inset: -5px 0; }
+#gj-text .gj-pid:hover { color: var(--zi-2); }
+#gj-text .gj-an { color: var(--muted); }
+#gj-text .yq-quan { display: flex; gap: 24px; font-family: var(--font-title); font-size: 14px; }
+.yq-pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--rule); font-family: var(--font-title); font-size: 14px; }
+.yq-pager a { gap: 8px; } .yq-pager a[rel="next"] { text-align: right; }
+.yq-pager small { flex: none; font-size: 12px; color: var(--muted); }
+.yq-fail { padding: 48px 0; color: var(--muted); }
+.night-vision .gt { filter: sepia(1) hue-rotate(-38deg) saturate(2.2) brightness(.72); }
+@media (max-width: 1080px) { .yq-pian { gap: 24px 32px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .yq-bu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 4px -8px 0; }
+  .yq-bu button { min-height: 44px; padding: 0 8px; letter-spacing: 0; text-align: left; }
+  .yq-bu [aria-selected="true"]::after { left: 8px; right: auto; width: calc(4em + 18px); bottom: 4px; }
+  .yq-zu { display: block; } .yq-zu h2 { padding: 0; }
+  .yq-zu ol { grid-template-columns: minmax(0, 1fr); }
+  .yq-dao span { width: 100%; } .yq-dao { gap: 0 20px; }
+  .yq-lu { min-height: 40px; } .yq-ming { margin-bottom: 8px; }
+  .yq-pian { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .yq-pian > .gt { position: static; max-height: none; overflow: visible; }
+  #gj-text p { padding-left: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

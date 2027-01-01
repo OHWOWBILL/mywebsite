@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17131F">
-<title>观象演理台 · 七政四余：拨星、断年、证事</title>
-<meta name="description" content="上面是照实历推的二十八宿夜空，下面是七政四余的盘。拖动一颗星，看通关、顺逆伏留、晨见夕伏怎么变；换上自己的生辰，一年一年定宫主、辨恩难、看应在哪月。">
+<title>观象演理台 · 《星平会海》逐篇动手，拨星、断年、证事</title>
+<meta name="description" content="《星平会海》一百一十八篇，按由浅入深的六步排好，每篇一张能动手的台面。另有照实历推的二十八宿夜空，拖动一颗星，看通关、顺逆伏留、晨见夕伏怎么变；换上自己的生辰，一年一年断下去。">
 <!-- seo:begin 由 scripts/seo/tool-meta.js 生成，勿手改 -->
 <link rel="canonical" href="https://ohwowbill.com/yanli/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="潜蛟阁" />
-<meta property="og:title" content="观象演理台 · 七政四余：拨星、断年、证事" />
-<meta property="og:description" content="上面是照实历推的二十八宿夜空，下面是七政四余的盘。拖动一颗星，看通关、顺逆伏留、晨见夕伏怎么变；换上自己的生辰，一年一年定宫主、辨恩难、看应在哪月。" />
+<meta property="og:title" content="观象演理台 · 《星平会海》逐篇动手，拨星、断年、证事" />
+<meta property="og:description" content="《星平会海》一百一十八篇，按由浅入深的六步排好，每篇一张能动手的台面。另有照实历推的二十八宿夜空，拖动一颗星，看通关、顺逆伏留、晨见夕伏怎么变；换上自己的生辰，一年一年断下去。" />
 <meta property="og:url" content="https://ohwowbill.com/yanli/" />
 <meta property="og:image" content="https://ohwowbill.com/img/og-card.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -19,7 +19,7 @@
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="stylesheet" href="/fonts/qj.css?v=5eeb78f3">
 <link rel="stylesheet" href="/fonts/qj-rest.css?v=5eeb78f3" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/yanli/yanli.css?v=10">
+<link rel="stylesheet" href="/yanli/yanli.css?v=11">
 </head>
 <body>
 
@@ -31,8 +31,9 @@
   <header class="yl-top">
     <a class="yl-back" id="backLink" href="/qizheng/">← 七政</a>
     <h1 class="yl-name">观象演理台</h1>
-    <nav class="yl-tabs" aria-label="三个阶段">
-      <button type="button" class="on" data-phase="sandbox" aria-current="page">拨星</button>
+    <nav class="yl-tabs" aria-label="演理台四处">
+      <button type="button" data-phase="quan">全书</button>
+      <button type="button" data-phase="sandbox">拨星</button>
       <button type="button" data-phase="blind">断年</button>
       <button type="button" data-phase="retro">证事</button>
     </nav>
@@ -50,6 +51,9 @@
 <!-- 下半：盘在左，理、象、原文在右 -->
 <main class="yl-paper" id="paperPane">
   <div class="yl-in">
+    <!-- 《星平会海》逐篇的台：目录，或其中一篇 -->
+    <div id="quanPane" hidden></div>
+
     <div class="yl-exps" id="expBar">
       <div id="expTabs" role="tablist" aria-label="拨星三题">
         <button type="button" role="tab" class="yl-exp-tab on" data-exp="tongguan" aria-selected="true">通关与贪生忘克</button>
@@ -107,6 +111,8 @@
 <script src="/yanli/sky-dome.js?v=5"></script>
 <script src="/yanli/blind-probe.js?v=8"></script>
 <script src="/yanli/retrospect.js?v=7"></script>
-<script src="/yanli/sandbox.js?v=8"></script>
+<script src="/yanli/quanshu-data.js?v=076870a6"></script>
+<script src="/yanli/quanshu.js?v=bf0a972d"></script>
+<script src="/yanli/sandbox.js?v=9"></script>
 </body>
 </html>
