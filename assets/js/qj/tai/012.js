@@ -419,5 +419,5 @@
       });
     });
   }
-  G.def('012', { ju: ju, init: init, test: test });
+  G.def('012', { zhi: '限走到一步，宫主、度主要分开看，有星来解就不怕。', ju: ju, init: init, test: test });
 })();

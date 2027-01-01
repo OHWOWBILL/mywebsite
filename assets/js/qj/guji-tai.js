@@ -1,7 +1,9 @@
 /* 汲玄楼 · 台面（layouts/guji/pian.html · #gj-tai）
    一篇一台：先动手，再回原文。每篇的台另成一份 assets/js/qj/tai/<篇号>.js，只在那一篇挂。
    台里的一份：
+     // kit: pan zhu                                                  // 首行注明要用的部件 assets/js/qj/tai/kit/*.js
      GJT.def('056', {
+       zhi: '克它的不一定真凶，看有没有人来化、来制。',               // 一句话主旨：这一篇到底在说什么
        ju: { zhi: { at: '056-006', q: '得用以制其克者', go: {…} } },   // 原文句，q 必须逐字见于该段
        init: function (el, api) { …; return { go: function (v) {} }; } // 点原文句 → go(ju.go)
      });
@@ -86,8 +88,8 @@
     var reader = document.getElementById('gj-reader'), box = document.getElementById('gj-tai'), text = document.getElementById('gj-text');
     if (!box || !defs[box.dataset.tai]) return;
     var slug = reader.dataset.gjSlug, def = defs[box.dataset.tai], ju = def.ju || {};
-    box.innerHTML = '<div class="gt-body"></div><div class="gt-yuan" aria-live="polite"></div>';
-    var body = box.firstChild, yuan = box.lastChild, spans = {};
+    box.innerHTML = (def.zhi ? '<p class="gt-zhi">' + esc(typeof def.zhi === 'string' ? def.zhi : def.zhi[slug]) + '</p>' : '') + '<div class="gt-body"></div><div class="gt-yuan" aria-live="polite"></div>';
+    var body = box.querySelector('.gt-body'), yuan = box.lastChild, spans = {};
 
     /* 原文句：在本篇正文里包一层，点得回台面 */
     function wrap(k) {

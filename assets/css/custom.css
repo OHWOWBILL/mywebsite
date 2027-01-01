@@ -1989,6 +1989,9 @@ a.gj-han:hover { border-color: rgba(169, 148, 224, .55); transform: translateY(-
 .gj-juan-tag { margin: 0; font-size: .75rem; color: var(--ge-muted); letter-spacing: 0; }
 .gj-pian-t { margin: .5rem 0 0; font-family: var(--font-title); font-size: 1.75rem; font-weight: 700; letter-spacing: .08em; line-height: 1.5; color: var(--ge-fg); }
 
+.gj-lue { margin: .9rem auto 0; max-width: 30rem; font-size: .875rem; line-height: 1.75; color: var(--ge-fg-2); }
+.gj-lue a { color: var(--ge-zi); text-underline-offset: 3px; white-space: nowrap; }
+
 .gj-text { font-family: var(--font-body); font-size: var(--gj-fs); line-height: 2.05; color: var(--ge-fg); letter-spacing: 0; }
 .gj-p { position: relative; margin: 0 0 .75em; scroll-margin-top: 8rem; border-radius: var(--r-xs); transition: background .4s; }
 .gj-pid {

@@ -1,0 +1,72 @@
+/* 部件 zhu · 四柱台 */
+.zu-stage { padding: .5rem .8rem; }
+.gt svg.zu { max-width: 23.5rem; margin-inline: auto; }
+.gt svg.zu.is-gao { max-width: 21.5rem; }   /* 支下有线、台下有字：收窄一点，免得台太高 */
+.zu-di { fill: var(--ge-bg); stroke: transparent; transition: stroke .3s; }
+.zu-di.is-kong, .zu-kong { fill: none; stroke: var(--off); stroke-dasharray: 3 5; }
+.zu-di.is-good { stroke: var(--sheng); } .zu-di.is-bad, .zu-di.is-hurt { stroke: var(--ke); } .zu-di.is-hurt { stroke-dasharray: 5 4; } .zu-di.is-at { stroke: var(--ge-zi); }
+.zu-ge { stroke: var(--ge-rule); }
+/* 干 */
+.zu-g, .zu-z { transition: opacity .3s; }
+.zu-he { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.5; }
+.zu-ri { fill: none; stroke: var(--ge-fg); stroke-width: 1.2; }
+.gt svg .zu-g text { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt svg .zu-g.is-ri text { font-size: 28px; }
+.zu-g.is-good .zu-he { stroke: var(--sheng); stroke-width: 2.4; }
+.zu-g.is-bad .zu-he { stroke: var(--ke); stroke-width: 2.4; }
+.zu-g.is-at .zu-he { stroke: var(--ge-zi); stroke-width: 2.4; }
+.zu-g.is-hurt .zu-he { stroke: var(--ke); stroke-dasharray: 4 4; }
+.zu-g.is-hurt text { opacity: .5; }
+.zu-g.is-dim, .zu-z.is-dim { opacity: .4; }
+.gt svg .zu-ss { font-size: 12px; fill: var(--ge-fg-2); paint-order: stroke; stroke: var(--ge-bg-2); stroke-width: 4px; stroke-linejoin: round; }
+.gt svg .zu-ss.is-ri { fill: var(--ge-fg); }
+/* 支与藏干 */
+.gt svg .zu-z text { font-size: 28px; font-weight: 700; fill: var(--c); }
+.gt svg .zu-z.is-hurt text { opacity: .55; }
+.gt svg .zu-c { fill: var(--c); opacity: .85; }
+.gt svg .zu-c.is-an { opacity: .6; }
+.gt svg .zu-c.is-lit { opacity: 1; font-weight: 700; }
+.gt svg .zu-c.is-hurt { opacity: .6; text-decoration: line-through; }
+.gt svg .zu-c.is-dim { opacity: .35; }
+.gt svg .zu-ming { font-size: 12px; fill: var(--ge-muted); }
+.zu-huan circle { fill: var(--ge-bg-2); stroke: var(--c); stroke-dasharray: 2 2; }
+.gt svg .zu-huan text { font-size: 12px; fill: var(--c); }
+.zu-hit { fill: transparent; cursor: pointer; }
+.zu-hit:hover { fill: rgba(122, 91, 192, .1); }
+.zu-hit:focus-visible { stroke: var(--ge-zi); }
+/* 线 */
+.zu-l.is-ke path { stroke-width: 2.2; }
+.zu-l.is-he path, .zu-l.is-gong path { stroke: var(--ge-zi); stroke-width: 1.8; }
+.zu-l.is-gong path { stroke-dasharray: 2 4; }
+.zu-l.is-chong path { stroke: var(--ke); stroke-width: 2.2; }
+.zu-l.is-xing path, .zu-l.is-hai path { stroke: var(--ke); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.zu-l.is-off path { stroke: var(--off); stroke-width: 1.3; }
+.gt svg .zu-lab { font-size: 12px; fill: var(--ge-fg); paint-order: stroke; stroke: var(--ge-bg-2); stroke-width: 6px; stroke-linejoin: round; }
+.zu-xu circle { fill: var(--ge-bg-2); stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.gt svg .zu-xu text { font-size: 20px; font-weight: 700; fill: var(--c); opacity: .75; }
+.zu-xu.is-shi circle { fill: var(--ge-bg); stroke-dasharray: none; }
+.gt svg .zu-xu.is-shi text { opacity: 1; }
+/* 台下的字 */
+.zu-tok { cursor: grab; }
+.zu-th { fill: transparent; }
+.zu-tb { fill: var(--ge-bg); stroke: transparent; transition: stroke .2s; }
+.zu-tok:hover .zu-tb, .zu-tok:focus-visible .zu-tb { stroke: var(--ge-zi); }
+.gt svg .zu-tok text { font-size: 16px; font-weight: 700; fill: var(--c, var(--ge-fg)); }
+.gt svg .zu-tok .zu-tl { font-size: 12px; font-weight: 400; fill: var(--ge-fg-2); }
+.zu-tok.is-used .zu-tb { fill: none; stroke: var(--off); stroke-dasharray: 3 4; }
+.gt svg .zu-tok.is-used text { opacity: .55; }
+.zu-tok.is-fly { pointer-events: none; }
+.zu-tok.is-fly .zu-tb { stroke: var(--ge-zi); }
+.gt svg .zu-tok.is-fly .zu-tl { opacity: 0; }
+.zu-luo { fill: none; stroke: var(--ge-zi); stroke-dasharray: 3 5; opacity: .7; }
+.zu-luo.is-on { fill: rgba(122, 91, 192, .2); stroke-dasharray: none; opacity: 1; }
+/* 动 */
+.zu-g.is-new, .zu-z.is-new { transform-box: fill-box; transform-origin: center; animation: zu-ru .35s ease-out; }
+.zu-l.is-new { animation: zu-xian .4s ease-out; }
+.zu-hint { transform-box: fill-box; transform-origin: center; animation: zu-dong 1.1s ease-in-out 2; }
+@keyframes zu-ru { from { opacity: 0; transform: scale(.7); } }
+@keyframes zu-xian { from { opacity: 0; } }
+@keyframes zu-dong { 50% { transform: translateY(-7px); } }
+/* 整台 */
+.gt .zu-note { margin: .5rem 0 0; font-size: .75rem; line-height: 1.6; color: var(--off); }
+.gt .zu-jie { margin-top: .6rem; min-height: 5.3rem; }

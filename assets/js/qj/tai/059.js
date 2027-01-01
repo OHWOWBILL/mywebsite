@@ -359,5 +359,5 @@
     var M = read(ju.miao.go, START); ok(GE.shengdian.pan(M), '庙旺合璧');
     var J = read(ju.jiu.go, START), a = hits(J); ok(GE.hanyue.jiu(J) && a.length, '有救');
   }
-  G.def('059', { ju: ju, init: init, test: test });
+  G.def('059', { zhi: '日月成格，不过是各归其位、昼夜得时、彼此照见。', ju: ju, init: init, test: test });
 })();

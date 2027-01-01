@@ -1,0 +1,33 @@
+/* 080、081 月令分日 */
+.gt-080 .yl-zhi { cursor: pointer; }
+.gt-080 .yl-zhi rect { fill: transparent; transition: fill .2s; }
+.gt svg .yl-zhi text { font-size: 20px; fill: var(--ge-muted); transition: fill .2s; }
+.gt svg .yl-zhi:hover text { fill: var(--ge-fg); }
+.gt-080 .yl-zhi.on rect { fill: rgba(122, 91, 192, .34); }
+.gt svg .yl-zhi.on text { fill: var(--c); font-weight: 700; }
+.gt-080 .yl-zhi:focus-visible rect { stroke: var(--ge-zi); }
+.gt-080 .yl-dai { cursor: ew-resize; }
+.gt-080 .yl-hit { fill: transparent; }
+.gt-080 .yl-seg rect { fill: var(--c); opacity: .22; transition: opacity .25s; }
+.gt-080 .yl-seg.on rect { opacity: 1; }
+.gt-080 .yl-seg.kong rect { fill: none; stroke: var(--off); stroke-dasharray: 3 4; opacity: .6; }
+.gt svg .yl-seg .g { font-size: 20px; font-weight: 700; fill: var(--c); }
+.gt svg .yl-seg.on:not(.kong) .g { fill: #17131F; }
+.gt svg .yl-seg .n { font-size: 13px; fill: var(--ge-muted); }
+.gt svg .yl-seg.on .n { fill: var(--ge-fg); }
+.gt svg .yl-seg.kong .g { font-size: 13px; font-weight: 400; fill: var(--off); }
+.gt-080 .yl-bu { fill: var(--ke); opacity: .2; }
+.gt svg .yl-but { font-size: 13px; fill: var(--ke); }
+.gt-080 .yl-zhen .xian { stroke: var(--ge-fg); stroke-width: 2; }
+.gt-080 .yl-zhen .jian { fill: #17131F; }
+.gt svg .yl-ming { text-anchor: end; font-size: 13px; fill: var(--ge-muted); }
+.gt-080 .gt-jie { margin-top: .6rem; min-height: 5.2rem; }
+.gt-080 .gt-jie .gt-tong { white-space: nowrap; }
+.gt-080 .gt-yuan { margin-top: 0; }
+.gt-080 .gt-yuan a { padding-block: .2rem; margin-top: .4rem; }
+.gt-080 .yl-zhen circle { fill: var(--ge-fg); }
+.gt svg .yl-zhen text { font-size: 14px; }
+.gt-080 .hint .yl-dou { animation: yl-dou 1.5s ease-in-out .9s 2; }
+@keyframes yl-dou { 40% { transform: translateX(14px); } }
+.gt-080 svg :is(.yl-zhi, .yl-dai):focus { outline: none; }
+.gt-080 .yl-dai:focus-visible .yl-zhen circle { stroke: var(--ge-zi); stroke-width: 3; }

@@ -1,0 +1,18 @@
+/* 057 一综星机 */
+.gt-057 .gt-tabs, .gt-057 .gt-wen { margin-bottom: .4rem; }
+.gt-057 .yz-ji { display: flex; justify-content: center; align-items: center; gap: .9rem; min-height: 2.5rem; font-family: var(--font-title); color: var(--ge-muted); }
+.gt-057 .yz-ji:empty { display: none; }
+.gt-057 .yz-ji button { font-size: 1rem; min-width: 2.5rem; min-height: 2.5rem; }
+.gt-057 .yz-ji button[aria-pressed="true"] { font-size: 1.25rem; font-weight: 700; }
+.gt-057 .yz-ji i { font-style: normal; font-size: .75rem; }
+.gt-057 .gt-jie { margin-top: .3rem; }
+.gt-057 .yz-deng { transition: opacity .3s; }
+.gt-057 .yz-deng.is-no { opacity: 0; }
+.gt-057 .zhan { fill: none; stroke: var(--ge-fg-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.gt-057 .yan { fill: var(--ge-fg); transform-origin: 0 3px; transform: scale(0); transition: transform .4s, fill .3s; }
+.gt-057 .guang { fill: var(--ge-fg); opacity: 0; transition: opacity .4s, r .4s; }
+.gt-057 .l1 .yan { transform: scale(.42); } .gt-057 .l1 .guang { opacity: .03; }
+.gt-057 .l2 .yan { transform: scale(.75); } .gt-057 .l2 .guang { opacity: .08; }
+.gt-057 .l3 .yan { transform: scale(1.15); } .gt-057 .l3 .guang { opacity: .16; }
+.gt-057 .is-sha .yan { fill: none; stroke: var(--ke); stroke-width: 3; transform: scale(.55); }
+.gt-057 .is-sha .guang { opacity: 0; }

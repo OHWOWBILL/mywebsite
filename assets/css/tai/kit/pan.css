@@ -1,0 +1,76 @@
+/* 星盘部件（assets/js/qj/tai/kit/pan.js） */
+.gt svg.pn { max-width: 22.5rem; margin-inline: auto; }
+.pn-di { fill: var(--ge-bg-2); }
+.pn .pn-sky .ye { fill: var(--ge-bg); }
+.pn .pn-sky .zhou { fill: var(--ge-fg); opacity: .09; }
+.pn.has-sky .pn-xin rect { fill: none; }
+.pn .pn-sky .ping { fill: none; stroke: var(--ge-muted); stroke-width: 1; }
+.pn-gong > path { fill: var(--ge-fg); fill-opacity: .035; stroke: var(--ge-bg); stroke-width: 2; transition: fill .3s, fill-opacity .3s; }
+.gt svg .pn-zhi { font-size: 16px; font-weight: 700; fill: var(--ge-fg-2); transition: opacity .3s, fill .3s; pointer-events: none; }
+.gt svg .pn-lord { font-size: 12px; fill: var(--c); pointer-events: none; transition: opacity .3s; }
+.pn-gong.is-dian { cursor: pointer; }
+.pn-gong.is-dian:hover > path, .pn-gong.is-hover > path { fill-opacity: .14; }
+.pn-gong:is(.m-good, .m-good1, .m-good2, .m-good3) > path { fill: var(--sheng); fill-opacity: .4; }
+.pn-gong:is(.m-bad, .m-bad1, .m-bad2, .m-bad3) > path { fill: var(--ke); fill-opacity: .42; }
+.pn-gong:is(.m-good1, .m-bad1) > path { fill-opacity: .2; }
+.pn-gong:is(.m-good3, .m-bad3) > path { fill-opacity: .72; }
+.pn-gong.m-at > path { fill: var(--zi); fill-opacity: .6; }
+.pn-gong.m-on > path { fill-opacity: .12; }
+.gt svg .pn-gong:is(.m-good, .m-good1, .m-good2, .m-good3, .m-bad, .m-bad1, .m-bad2, .m-bad3, .m-at, .m-on) .pn-zhi { fill: var(--ge-fg); }
+.pn-gong.m-dim > text { opacity: .45; }
+.pn-gong:focus-visible > path { stroke: var(--ge-zi); }
+.pn-xius path { stroke: var(--ge-rule); stroke-width: 1; }
+.gt svg .pn-xius text { font-size: 12px; fill: var(--c); }
+.gt svg .pn-ren text { font-size: 12px; fill: var(--ge-muted); }
+.pn-gongs:has(.is-dian) ~ .pn-ren text { cursor: pointer; }
+.pn.no-ren .pn-ren, .pn.no-lord .pn-lord { opacity: 0; pointer-events: none; }
+.pn-ren, .pn-lord { transition: opacity .3s; }
+/* 命 */
+.pn-hit { fill: transparent; stroke: none; }
+.pn-ming :is(rect, .pn-mq) { fill: var(--ge-fg); }
+.gt svg .pn-ming text { font-size: 12px; font-weight: 700; fill: var(--ge-bg); pointer-events: none; }
+.pn-ming.is-tuo, .pn-star.is-tuo { cursor: grab; }
+.pn.is-zhua, .pn.is-zhua * { cursor: grabbing; }
+.pn-ming:focus-visible :is(rect, .pn-mq) { stroke: var(--ge-zi); stroke-width: 2.5; }
+/* 星 */
+.pn-b { transition: transform .25s; }
+.pn-star .pn-q { fill: var(--ge-bg); stroke: var(--c); stroke-width: 1.5; transition: opacity .25s, stroke-width .2s; }
+.pn-star.is-tuo .pn-q { stroke-width: 2.4; }
+.pn-star.is-tuo:hover .pn-q, .pn-star.is-na .pn-q { stroke-width: 3.2; }
+.pn-star:not(.is-tuo):not([role]) { pointer-events: none; }
+.pn-zhu { display: none; fill: none; stroke: var(--ge-fg); stroke-width: 1; }
+.pn-star.is-zhu .pn-zhu { display: inline; }
+.gt svg .pn-t { font-size: 20px; font-weight: 700; fill: var(--c); transition: opacity .25s; pointer-events: none; }
+.gt svg .pn-qian .pn-t { font-size: 16px; }
+.gt svg .pn-t.er { font-size: 14px; }
+.gt svg .pn-star > .pn-lab { font-weight: 400; font-size: 12px; fill: var(--ge-fg-2); paint-order: stroke; stroke: var(--ge-bg-2); stroke-width: 3px; pointer-events: none; }
+.pn-star.is-shang .pn-q { stroke-dasharray: 5 4; opacity: .6; }
+.pn-star.is-shang .pn-t { opacity: .5; }
+.pn-star.is-ying .pn-q { stroke-dasharray: 2 4; opacity: .55; }
+.pn-star.is-ying .pn-t { opacity: .5; }
+.pn-star.is-dim { opacity: .45; }
+.pn-star { transition: opacity .25s; }
+.pn-star:focus-visible .pn-q { stroke: var(--ge-zi); }
+.pn-slots circle { fill: none; stroke: var(--ge-muted); stroke-width: 1.2; stroke-dasharray: 3 5; }
+.pn-tray circle { fill: var(--ge-rule); }
+.pn-star.is-hint .pn-b, .pn-ming.is-hint { animation: pn-dong 2.2s ease-in-out .8s 3; }
+.pn-ming.is-hint { animation-name: pn-liang; }
+@keyframes pn-dong { 0%, 50%, 100% { transform: none; } 15% { transform: translate(-7px, -3px); } 35% { transform: translate(7px, 3px); } }
+@keyframes pn-liang { 0%, 50%, 100% { opacity: 1; } 25% { opacity: .45; } }
+/* 线 */
+.pn-l { pointer-events: none; transition: opacity .25s; }
+.pn-l path { fill: none; stroke: var(--sheng); stroke-width: 2; stroke-linecap: round; }
+.pn-l.c-ke path { stroke: var(--ke); stroke-width: 2.4; }
+.pn-l.is-chong path { stroke-dasharray: 9 5; }
+.pn-l.is-sheng path { stroke-dasharray: 7 5; animation: gt-liu 1.1s linear infinite; }
+.pn-l:is(.c-off, .c-dim) path { stroke: var(--off); stroke-width: 1.3; }
+.pn-l.is-off path { stroke-dasharray: 3 5; animation: none; }
+.pn-l.is-off path.x { stroke-dasharray: none; stroke-width: 1.6; }
+.pn-l.is-dim path { stroke: var(--off); stroke-width: 1.2; opacity: .7; animation: none; }
+.pn-l.is-dim.is-chong path { stroke-dasharray: 4 5; }
+/* 盘心 */
+.pn-xin { pointer-events: none; }
+.pn-xin rect { fill: var(--ge-bg-2); }
+.gt svg .pn-xin text { font-size: 20px; font-weight: 700; }
+.gt svg .pn-xin .xiao { font-size: 12px; font-weight: 400; fill: var(--ge-fg-2); }
+.gt svg .pn-xin .good { fill: var(--sheng); } .gt svg .pn-xin .bad { fill: var(--ke); } .gt svg .pn-xin .dim { fill: var(--off); }

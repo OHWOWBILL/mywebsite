@@ -20,10 +20,10 @@
 {{- $prev := cond (gt $n 0) (index $d.pian (sub $n 1)) nil -}}
 {{- $next := cond (lt (add $n 1) $total) (index $d.pian (add $n 1)) nil -}}
 
-{{- /* 台面：assets/js/qj/tai/<篇号>.js 有一份，这篇就有台；080、081 与 097 共用双生镜 */ -}}
+{{- /* 台面：assets/js/qj/tai/<篇号>.js 有一份，这篇就有台；081 与 080 共用一台 */ -}}
 {{- $tai := "" -}}
 {{- if eq $slug "xing-ping-hui-hai" -}}
-  {{- $tai = index (dict "080" "097" "081" "097") $pian.slug | default $pian.slug -}}
+  {{- $tai = index (dict "081" "080") $pian.slug | default $pian.slug -}}
   {{- if not (resources.Get (printf "js/qj/tai/%s.js" $tai)) }}{{ $tai = "" }}{{ end -}}
 {{- end -}}
 
@@ -112,6 +112,9 @@
 <header class="gj-pian-head">
   <p class="gj-juan-tag">{{ $pian.juan }} · 第 {{ $n }} 篇</p>
   <h1 class="gj-pian-t">{{ range $i, $t := split $pian.title "／" }}{{ if $i }}<br>{{ end }}{{ $t }}{{ end }}</h1>
+  {{- if eq $slug "xing-ping-hui-hai" }}{{ with index hugo.Data.guji_lue $pian.slug }}
+  <p class="gj-lue">{{ .t }}{{ with .u }} <a href="{{ index . 1 }}">{{ index . 0 }}</a>{{ end }}</p>
+  {{- end }}{{ end }}
 </header>
 
 <article class="gj-text" id="gj-text" lang="{{ $bookPage.Params.lang | default "zh-Hans" }}">
