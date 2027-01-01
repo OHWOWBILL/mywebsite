@@ -80,3 +80,4 @@
 @media (prefers-reduced-motion: reduce) { .gt *, .gt *::after { animation: none !important; transition: none !important; } }
 .gt svg [tabindex]:focus-visible { outline: none; }
 .gt svg .gt-node:focus-visible > circle { stroke: var(--ge-zi); }
+.gt svg [tabindex]:focus { outline: none; }

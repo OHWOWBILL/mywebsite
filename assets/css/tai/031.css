@@ -1,0 +1,4 @@
+/* 031 步天警句：星盘四周的空白收一收 */
+.gt-031 .gt-stage { padding: 0; overflow: hidden; }
+.gt-031 .gt-stage svg.pn { margin-block: -1.1rem; }
+@media (min-width: 600px) { .gt-031 .gt-stage svg.pn { max-width: 20.5rem; } }

@@ -1,0 +1,9 @@
+/* 029 四十四看法 */
+.gt-029 .kf-ceng { display: flex; justify-content: space-between; margin-bottom: .2rem; }
+.gt-029 .kf-ceng button { min-height: 2.5rem; display: grid; justify-items: center; align-content: center; gap: .3rem; font-family: var(--font-title); font-size: .875rem; color: var(--ge-muted); border-bottom: 1px solid transparent; }
+.gt-029 .kf-ceng button:hover, .gt-029 .kf-ceng button[aria-selected="true"] { color: var(--ge-fg); }
+.gt-029 .kf-ceng button[aria-selected="true"] { border-bottom-color: var(--ge-zi); }
+.gt-029 .kf-ceng i { width: 6px; height: 6px; border-radius: 50%; background: var(--ge-rule); transition: background .3s; }
+.gt-029 .kf-ceng .good i { background: var(--sheng); } .gt-029 .kf-ceng .bad i { background: var(--ke); }
+.gt-029 .gt-wen { margin-bottom: .3rem; }
+.gt-029 .gt-jie { margin-top: .4rem; }

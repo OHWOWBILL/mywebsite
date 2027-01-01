@@ -1,324 +1,246 @@
-/* 097 寒暖燥湿 · 双生镜（080 藏干日数、081 节气用事共用）
-   左为天：太阳走十二宫；右为地：四柱月令。下面一根年轴，从立春到大寒。
-   轴自立春起，年柱才可以始终不动（081-018「此以立春日为始」）。每节作十五日，约数。
-   过宫照 002「约太阳行度诗」的日数，不照中气当日。书中日数有短有溢，照录，不补。 */
+/* 097 气象篇 · 一棵树，两个季节
+   整篇只证一件事：同一个字，冬天是救，夏天是害。画面建一次，之后只换 class，靠过渡自己走。
+   s = { tab, k }：tab 0 k∈''|deng|yu；1 k∈0..3（立冬 大雪 冬至后 小寒）；2 k∈''|shui；3 k∈''|deng
+   八字全是虚拟。 */
 (function () {
   'use strict';
   var G = window.GJT, GAN = G.GAN, ZHI = G.ZHI;
-  var JQ = ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑', '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒'];
-  var NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-  function han(n) { return n <= 10 ? NUM[n] : n < 20 ? '十' + NUM[n - 10] : NUM[Math.floor(n / 10)] + '十' + NUM[n % 10]; }
 
-  /* 太阳入宫：[宫, 中气, 第几日]，002-009 至 002-015 */
-  var RU = [['亥', '雨水', 5], ['戌', '春分', 7], ['酉', '谷雨', 9], ['申', '小满', 10], ['未', '夏至', 9], ['午', '大暑', 8],
-    ['巳', '处暑', 9], ['辰', '秋分', 11], ['卯', '霜降', 13], ['寅', '小雪', 12], ['丑', '冬至', 8], ['子', '大寒', 5]];
-  var RUD = RU.map(function (r) { return JQ.indexOf(r[1]) * 15 + r[2] - 1; });
-
-  /* 080 各支藏干日数，次序照诀文。0 是「余」，算到三十日 */
-  var CANG = { 子: '壬10 癸20', 丑: '癸9 辛3 己0', 寅: '戊7 丙7 甲16', 卯: '甲10 乙20', 辰: '乙9 癸3 戊0', 巳: '庚9 丙16 戊5', 午: '丙10 丁10 己9', 未: '丁9 乙3 己0', 申: '己7 戊3 壬3 庚17', 酉: '庚10 辛20', 戌: '辛9 丁3 戊0', 亥: '戊7 甲5 壬0' };
-  var ZI = { 午: '三项相加只有二十九日，少一日，照书。', 巳: '诀文先庚、次丙、后戊，这里照它的次序排。', 丑: '己土收尾，书里只说「余」。', 辰: '戊土收尾，书里只说「余」。', 未: '己土收尾，书里只说「余」。', 戌: '戊土写明十八日。', 亥: '壬水收尾，书里只说「余」。' };
-  function cang(z) {
-    var sum = 0;
-    return CANG[z].split(' ').map(function (s) { var n = +s.slice(1), yu = !n; if (yu) n = 30 - sum; sum += n; return { g: s[0], n: n, yu: yu }; });
-  }
-  /* 081 一节一格：干+日数；「-」是书里没说的日子，0 是说了归谁、没说几日。寅月两节连写 */
-  var YONG = {
-    立春: '丙23 甲0', 惊蛰: '-15', 春分: '乙0', 清明: '乙10 癸8', 谷雨: '戊0', 立夏: '戊0', 小满: '-5 丙10', 芒种: '己7 -8', 夏至: '丙丁0',
-    小暑: '丁10 乙3 己3', 大暑: '己15', 立秋: '壬10 -5', 处暑: '庚15', 白露: '庚7 辛8', 秋分: '-15', 寒露: '辛7 丁8', 霜降: '己15',
-    立冬: '癸7 壬8', 小雪: '-15', 大雪: '壬7 -8', 冬至: '癸0', 小寒: '癸7 辛8', 大寒: '己10 -5' };
-  var YZ = {
-    惊蛰: '书说乙木「未用事」，没说这几日归谁。', 清明: '乙十日、癸八日，合十八日，比一节多出三日，照书。', 谷雨: '书说「前三戊土盛」，和清明多出的癸水撞在一处，照书。',
-    小满: '书说过五日才到丙火，前五日没说。', 芒种: '书只说己土「中停七日」。', 小暑: '三项合十六日，多一日，照书。', 立秋: '书只说壬水十日，余五日没说。', 秋分: '书里没有秋分这一句。',
-    霜降: '诀文写的是己土，不是戊土，照书。', 小雪: '书里没有小雪这一句。', 大雪: '书只说壬水七日，余下没说。', 大寒: '书只说己土十日，余五日没说。' };
-  function seg(s) { return s.split(' ').map(function (x) { var m = /^(\D+)(\d+)$/.exec(x); return { g: m[1] === '-' ? '' : m[1], n: +m[2] || (m[1] === '甲' ? 7 : 15), yu: m[1] === '甲', wu: !+m[2] }; }); }
-  function pick(segs, n) { for (var i = 0, a = 0; i < segs.length; i++) { a += segs[i].n; if (n <= a) return segs[i].g; } return ''; }
-
-  /* ---- 一日的天与地 ---- */
-  function at(d) {
-    var t = Math.floor(d / 15), m = Math.floor(d / 30), k = 11;
-    for (var i = 0; i < 12; i++) if (d >= RUD[i]) k = i;
-    var a = RUD[k], b = k === 11 ? RUD[0] + 360 : RUD[k + 1], dd = d < RUD[0] ? d + 360 : d;
-    return { jq: JQ[t], t: t, day: d % 15 + 1, zhi: ZHI[(m + 2) % 12], m: m, md: d % 30 + 1, gong: RU[k][0], k: k, f: (dd - a) / (b - a) };
-  }
-  function yong(d) { var w = at(d); return w.m === 0 ? pick(seg(YONG.立春), w.md) : pick(seg(YONG[w.jq]), w.day); }
-
-  /* ---- 三局，八字虚拟。时柱三换，都合五鼠遁 ---- */
-  var JU = {
-    乙: { n: '乙木', nian: '辛未', ri: '乙卯', shi: { 火: '丁亥', 水: '癸未', 无: '己卯' } },
-    丙: { n: '丙火', nian: '丙午', ri: '丙午', shi: { 火: '丁酉', 水: '壬辰', 无: '甲午' } },
-    庚: { n: '庚金', nian: '辛亥', ri: '庚申', shi: { 火: '丙戌', 水: '癸未', 无: '庚辰' } }
-  };
-  function yue(nian, zhi) { return GAN[(GAN.indexOf(nian[0]) % 5 * 2 + 2 + (ZHI.indexOf(zhi) + 10) % 12) % 10] + zhi; }   // 五虎遁
-  function shu(ri, zhi) { return GAN[(GAN.indexOf(ri[0]) % 5 * 2 + ZHI.indexOf(zhi)) % 10] + zhi; }                       // 五鼠遁
-  function zhu(s) { var J = JU[s.ri]; return [J.nian, yue(J.nian, at(s.d).zhi), J.ri, J.shi[s.shi]]; }
-
-  function duanq(d) { return d < 90 ? '春' : d < 135 ? '至前' : d < 150 ? '夏至' : d < 180 ? '伏' : d < 270 ? '秋' : d < 300 ? '亥' : d < 315 ? '大雪' : '至后'; }
-  /* 断。good 1 得 0 失，缺则不论；huo/shui 这一颗是救(1)是害(0)还是不着力(-)；g 是通用推断 */
-  function duan(s) {
-    var z = zhu(s), q = duanq(s.d), gs = [z[0][0], z[1][0], z[3][0]], w = at(s.d);
-    var shui = gs.filter(function (g) { return G.GWX[g] === '水'; })[0], huo = gs.filter(function (g) { return G.GWX[g] === '火'; })[0];
-    var x = shui ? shui + '水' : '', h = huo ? huo + '火' : '';
-    if (q === '春' || q === '秋') return { b: '不在寒暖两头', s: '这几象只讲冬夏，' + (q === '春' ? '春' : '秋') + '月的寒暖书里没写。往两头拖。', j: ['wang'] };
-    var xia = q === '至前' || q === '夏至' || q === '伏';
-    if (s.ri === '乙') {
-      if (xia) return x ? { good: 1, shui: 1, huo: 0, g: 1, b: x + '来救', s: '夏木怕焚，' + x + '浇得住。水在夏天力弱，又要金来生它。书举的是甲日，乙日照推。', j: ['jia', 'jia2'] }
-        : h ? { good: 0, huo: 0, g: 1, b: h + '成了害', s: '冬天救它的那颗火，到夏天只会再烧一层。书举的是甲日，乙日照推。', j: ['jia'] }
-          : { good: 0, g: 1, b: '木怕火焚', s: '月令火旺，天干没有水。换上癸水看看。', j: ['jia'] };
-      if (q === '亥') return { good: 0, huo: '-', shui: '-', b: x ? '全阴，另有水制' : '过于寒薄', s: '八字干支全阴，又在亥月。' + (x ? '有水制的，书里另作温和看，不照寒薄断。' : '书说遇暖也难发，但要日干衰弱才全合；这里乙坐卯有根，只合一半。'), j: x ? ['han', 'wen'] : ['han'] };
-      if (q === '大雪') return { good: 0, huo: '-', shui: 0, b: x ? '寒上加寒' : h ? '火来早了' : '水凝成冰', s: x ? '阴气正深，天干又透' + x + '。' : h ? '丁火已透，可一阳未动，还解不了冻。四柱不换，再拖过冬至。' : '阴气正深，天干没有火。', j: ['dax'] };
-      return h ? { good: 1, huo: 1, b: '一阳解冻', s: (w.zhi === '子' ? '和大雪时八字一字不差，只是过了冬至。' : '至后阳气渐长。') + '丁火透出，没有壬癸来克，合这一象。', j: ['ru'] }
-        : x ? { good: 0, shui: 0, b: '冻解不开', s: '至后要见丙丁、不见壬癸，这里恰好相反。', j: ['ru'] }
-          : { good: 0, b: '有阳无火', s: '一阳虽动，天干不见丙丁，这一象还不成。', j: ['ru'] };
-    }
-    if (s.ri === '丙') {
-      if (q === '至前') return x ? { good: 0, shui: 0, huo: 0, g: 1, b: '水激反凶', s: '火势还在往上，' + x + '压不住，反把它激怒。书说的是岁运逢水，原局透水照此推。', j: ['ji'] }
-        : { good: 0, huo: 0, b: '过于燥烈', s: '夏至之前，火势只升不降，最怕岁运撞上水。', j: ['zao'] };
-      if (q === '夏至') return x ? { shui: '-', huo: 0, b: '一阴才生', s: x + '开始站得住了。书要到六月，才作三伏生寒。', j: ['yin'] }
-        : { good: 0, huo: 0, b: '阳极无济', s: '阴气虽生，天干没有水接它，火仍太过。', j: ['ji2'] };
-      if (q === '伏') return x ? { good: 1, shui: 1, huo: 0, b: '三伏生寒', s: '同是' + x + '，夏至前是激，到六月成了济。只怕戊己透出来克住它。', j: ['fu'] }
-        : { good: 0, huo: 0, b: '火太过', s: '六月暑深，该有壬癸来济，天干却不见。', j: ['ji2'] };
-      return x ? { good: 0, shui: 0, huo: 1, g: 1, b: '水又成了害', s: '六月救它的那颗水，冬天正当令，只会压住丙火。书里没写丙日冬生。', j: [q === '至后' ? 'yang' : q === '大雪' ? 'dax' : 'wang'] }
-        : { good: q === '至后' ? 1 : undefined, huo: q === '至后' ? 1 : '-', g: 1, b: q === '至后' ? '火可用了' : '火还弱', s: q === '至后' ? '一阳已动，火能解冻。书里没写丙日冬生，照这句推。' : '冬水当令，一阳未动。书里没写丙日冬生。', j: [q === '至后' ? 'yang' : q === '大雪' ? 'dax' : 'wang'] };
-    }
-    if (xia) return x ? { good: 1, shui: 1, huo: 0, g: 1, b: '水来降火', s: '夏火克金，' + x + '制得住火。书里这几象没写庚日夏生。', j: ['wang'] }
-      : { good: 0, huo: 0, g: 1, b: h ? '火上加火' : '金怕夏火', s: '夏火克金，' + (h ? '天干再透' + h + '，更重。' : '天干没有水来挡。') + '书里这几象没写庚日夏生。', j: ['wang'] };
-    return x ? { good: 0, shui: 0, b: '金寒水冷', s: '庚生冬月，金的气都泄给水，又透' + x + '，是子多母苦。', j: ['leng', 'geng'] }
-      : h ? { good: 1, huo: 1, g: 1, b: '有火暖局', s: h + '透出，寒气可解。书里讲的是行东南暖运，也只许安身，家里仍有忧；原局见火照此推。', j: ['dong'] }
-        : { good: 0, b: '过于清冷', s: '庚生冬月，天干不见火，只等运里来暖。', j: ['qing'] };
-  }
-
-  /* ---- 原文句 ---- go: [小题, 日主, 第几日, 时上] */
-  function D(jq, n) { return JQ.indexOf(jq) * 15 + (n || 1) - 1; }
   var ju = {
-    wang: { at: '097-007', q: '春木旺寅卯辰，夏火旺巳午未，秋金旺申酉戌，冬水旺亥子丑', go: [0, '乙', D('春分'), '火'] },
-    yang: { at: '097-018', q: '火得用，则虽坚冰寒冻，亦可解矣', go: [0, '丙', D('冬至', 3), '火'] },
-    ru:   { at: '097-018', q: '如乙日坐亥卯未之神生于至后，见丙丁，无壬癸透克者，当合此象', go: [0, '乙', D('冬至', 3), '火'] },
-    dax:  { at: '097-020', q: '大雪时过寒更增，六阳深处水凝冰', go: [0, '乙', D('大雪', 8), '火'] },
-    yin:  { at: '097-023', q: '夏以阳极，至后则一阴发生', go: [0, '丙', D('夏至', 3), '水'] },
-    fu:   { at: '097-023', q: '生于六月，坐下寅午戌之神，见壬癸为官印，不有戊己透克者', go: [0, '丙', D('大暑'), '水'] },
-    ji2:  { at: '097-027', q: '阳极阴生夏用丙丁，则太过得壬水，济之为贵', go: [0, '丙', D('大暑'), '无'] },
-    han:  { at: '097-048', q: '四柱纯阴，生于十月，空绝五阳之根，日干又见衰弱', go: [0, '乙', D('小雪'), '火'] },
-    wen:  { at: '097-052', q: '有水制者，作温和之性，不在此论', go: [0, '乙', D('小雪'), '水'] },
-    zao:  { at: '097-053', q: '四柱纯火，生于夏至之前，其性炎烈', go: [0, '丙', D('芒种', 8), '无'] },
-    ji:   { at: '097-055', q: '夏火炎炎势不衰，一逢水激便为灾', go: [0, '丙', D('芒种', 8), '水'] },
-    qing: { at: '097-061', q: '此言金本过于清寒，不遇和暖运', go: [0, '庚', D('冬至', 3), '无'] },
-    leng: { at: '097-063', q: '金水无成寒到底，清凉难免岁时忧', go: [0, '庚', D('小寒'), '水'] },
-    dong: { at: '097-064', q: '东南赖有资身策，犹恐伤妻抱子愁', go: [0, '庚', D('冬至', 3), '火'] },
-    geng: { at: '097-065', q: '如庚金生于亥子丑之地，子多母苦之状为太过', go: [0, '庚', D('大雪', 8), '水'] },
-    jia:  { at: '097-152', q: '假如甲日夏生，遭火焚化，得壬癸亥子相我为救', go: [0, '乙', D('大暑'), '水'] },
-    jia2: { at: '097-152', q: '但水先受火土耗克，不能为我之福，必欲求金，转生水旺', go: [0, '乙', D('小暑'), '水'] }
+    gang: { at: '097-006', q: '是必先观气象规模，乃富贵贫穷之纲领。次论用神出处', go: [0, ''] },
+    jie:  { at: '097-018', q: '火得用，则虽坚冰寒冻，亦可解矣', go: [0, 'deng'] },
+    jia:  { at: '097-152', q: '假如甲日夏生，遭火焚化，得壬癸亥子相我为救', go: [0, 'yu'] },
+    jin:  { at: '097-152', q: '但水先受火土耗克，不能为我之福，必欲求金，转生水旺', go: [0, 'yu'] },
+    han:  { at: '097-048', q: '四柱纯阴，生于十月，空绝五阳之根，日干又见衰弱', go: [1, 0] },
+    dax:  { at: '097-020', q: '大雪时过寒更增，六阳深处水凝冰', go: [1, 1] },
+    ru:   { at: '097-018', q: '乙日坐亥卯未之神生于至后，见丙丁，无壬癸透克者', go: [1, 2] },
+    dong: { at: '097-021', q: '一阳动处冬炎热', go: [1, 2] },
+    er:   { at: '097-022', q: '冬至一阳生，十二月为二阳', go: [1, 3] },
+    zao:  { at: '097-053', q: '四柱纯火，生于夏至之前，其性炎烈', go: [2, ''] },
+    guo:  { at: '097-027', q: '阳极阴生夏用丙丁，则太过得壬水，济之为贵', go: [2, ''] },
+    ji:   { at: '097-055', q: '夏火炎炎势不衰，一逢水激便为灾', go: [2, 'shui'] },
+    cheng: { at: '097-026', q: '相逢壬癸能成用，季月休言水受伤', go: [2, 'shui'] },
+    leng: { at: '097-063', q: '金水无成寒到底，清凉难免岁时忧', go: [3, ''] },
+    geng: { at: '097-065', q: '如庚金生于亥子丑之地，子多母苦之状为太过', go: [3, ''] },
+    nan:  { at: '097-064', q: '东南赖有资身策，犹恐伤妻抱子愁', go: [3, 'deng'] }
   };
-  /* 080：一支一句；081：一节一句；002：一宫一句 */
-  [['子', '002', '假如子上十日壬，中旬下旬方是癸'], ['丑', '003', '丑宫九日癸之余，除却三辛皆属己'], ['寅', '004', '寅宫戊丙各七朝，十六甲木方堪器'], ['卯', '005', '卯宫阳木朝初旬，中下两旬阴木是'],
-    ['辰', '006', '三月九朝尤是乙，三日癸库余戊奇'], ['巳', '007', '初夏九日生庚金，十六丙火五戊时'], ['午', '008', '午宫阳火属上旬，丁火十日九日己'], ['未', '009', '未宫九日丁火明，三朝是乙余是己'],
-    ['申', '010', '孟秋己七戊三朝，三壬十七庚金备'], ['酉', '011', '酉宫还有十日庚，二十辛金属旺地'], ['戌', '012', '戌宫九日辛金胜，三丁十八戊土具'], ['亥', '013', '亥宫七戊五日甲，余皆壬旺君须记']
-  ].forEach(function (x) { ju['c' + x[0]] = { at: '080-' + x[1], q: x[2], go: [1, '乙', (ZHI.indexOf(x[0]) + 10) % 12 * 30 + 4, '火'] }; });
-  ju.he = { at: '080-015', q: '每月三十日合而成数', go: [1, '乙', D('夏至', 15), '火'] };
-  var JL = {};   // 节气 → 句
-  [['001', '立春念三丙火用，余日甲木旺提纲', '立春 雨水'], ['002', '惊蛰乙木未用事，春分乙木正相当', '惊蛰 春分'], ['003', '清明乙木十日管，后来八日癸水洋', '清明'], ['004', '谷雨前三戊土盛，其中土旺要消详', '谷雨'],
-    ['005', '立夏又伏戊土取，小满过五丙火光', '立夏 小满'], ['006', '芒种己土相当好，中停七日土高强', '芒种'], ['007', '夏至阴生阳极利，丙丁火旺有主张', '夏至'], ['008', '小暑十日丁火旺，后来三日乙木芳', '小暑'],
-    ['009', '己土三日威风胜，大暑十五己土黄', '大暑'], ['010', '立秋十日壬水涨，处暑十五庚金良', '立秋 处暑'], ['011', '白露七日庚金旺，八日辛兮福独行', '白露'], ['012', '寒露七日辛金管，八日丁火又来临', '寒露'],
-    ['013', '霜降己土十五日，其中杂气取无妨', '霜降'], ['014', '立冬七日癸水旺，壬水八日更流忙', '立冬'], ['015', '大雪七日壬水管，冬至癸水更潺江', '大雪 冬至'], ['016', '小寒七日癸水养，八日辛金丑库藏', '小寒'], ['017', '大寒十日己土旺，术者精究仔细详', '大寒']
-  ].forEach(function (x) { x[2].split(' ').forEach(function (t, i) { JL[t] = 'j' + x[0]; if (!i) ju['j' + x[0]] = { at: '081-' + x[0], q: x[1], go: [2, '乙', D(t, 3), '火'] }; }); });
-  ju.shi = { at: '081-018', q: '此以立春日为始', go: [2, '乙', 0, '火'] };
-  ju.hou = { at: '081-019', q: '且立春为节，雨水为候，又为中气，余仿此', go: [2, '乙', D('雨水'), '火'] };
-  ['大寒五日子相迎', '雨水五日居亥上', '春分初七戌分明', '谷雨九晨临酉位', '小满十日便过申', '夏至九晨归未上', '大暑八日午运行', '处暑当加九日巳', '秋分十一始来辰', '霜降十三乌出卯', '小雪十二始居寅', '冬至八日来丑位']
-    .forEach(function (q, i) { ju['r' + (i + 11) % 12] = { at: '002-0' + ('0' + (9 + Math.ceil(i / 2))).slice(-2), q: q, go: [2, '乙', RUD[(i + 11) % 12], '火'] }; });
 
-  /* ---- 画 ---- viewBox 340 × 250 */
-  var CX = 80, CY = 82, X0 = 20, XW = 316, T = ['寒暖', '司令', '节气'];
-  function X(d) { return X0 + d / 360 * XW; }
-  function f(n) { return n.toFixed(1); }
-  function wx(c) { return 'wx-' + (G.GWX[c[0]] || G.ZWX[c]); }
-  function pol(r, deg) { var a = deg * Math.PI / 180; return f(CX + r * Math.cos(a)) + ' ' + f(CY + r * Math.sin(a)); }
-  function shan(i) { var c = 90 + i * 30; return 'M' + pol(76, c - 15) + 'A76 76 0 0 1 ' + pol(76, c + 15) + 'L' + pol(43, c + 15) + 'A43 43 0 0 0 ' + pol(43, c - 15) + 'Z'; }
+  /* 柱：数组里 '' 是空着等人放的那一柱，名在 kong */
+  var TONG = '<span class="gt-tong">三伏添火，通用</span>';
+  var T = [
+    { t: '一字两用', w: '给它一盏灯，还是一场雨？拖进空着的时柱。', kong: '时', tool: ['deng', 'yu'], zi: { deng: '丁卯', yu: '癸酉' },
+      zhu: [['辛酉', '庚子', '甲寅', ''], ['辛酉', '乙未', '甲寅', '']],
+      r: {
+        '':   { zi: ['冻', '焦'], b: '两边都苦', p: '同一个甲木，只差一个月令。该给它什么，先看它冷还是热。', j: ['gang'] },
+        deng: { zi: ['救', '害'], ok: [1, 0], b: '丁火：冬天救，夏天害', g: TONG, p: '冬至后阳气已动，见火就解冻。三伏的木本来怕焚，再添一把火，叶子全焦。', j: ['jie'] },
+        yu:   { zi: ['害', '救'], ok: [0, 1], b: '癸水：夏天救，冬天害', p: '木被火焚，得水才活；夏天水弱，还要靠酉金生它。冬天要解冻，偏怕壬癸透出来。', j: ['jia', 'jin'] } } },
+    { t: '早一步晚一步', w: '灯一直点着。拖动日子，看哪一天冰才肯化。',
+      zhou: ['立冬', '大雪', '冬至后', '小寒'], yang: [0, 0, 1, 2], yn: ['六阴', '六阴', '一阳', '二阳'],
+      zhu: [['辛酉', '己亥', '乙未', '丁亥'], ['辛酉', '庚子', '乙未', '丁亥'], ['辛酉', '庚子', '乙未', '丁亥'], ['辛酉', '辛丑', '乙未', '丁亥']],
+      r: [
+        { zi: ['无用'], ok: [0], b: '底下没有阳气', p: '生在十月，四柱全阴，灯点着也接不上。书里还要日干衰弱，才算全合这一象。', j: ['han'] },
+        { zi: ['无用'], ok: [0], b: '灯来早了', p: '丁火已经透出，可是一阳未动，冰照样冻着。再往后拖一步。', j: ['dax'] },
+        { zi: ['解冻'], ok: [1], b: '一阳动，冰就化', p: '四柱和大雪时一字不差，只过了一个冬至，同一盏灯就有了用。', j: ['ru', 'dong'] },
+        { zi: ['解冻'], ok: [1], b: '二阳，灯更得力', p: '十二月阳气又长一层。火能不能用，先看底下有没有阳气接它。', j: ['er'] }] },
+    { t: '夏天的火', w: '两炉火都太旺。把这瓢水浇下去。', kong: '时', tool: ['shui'], zi: { shui: '壬辰' }, yin: [0, 2],
+      zhu: [['丙午', '甲午', '丙午', '甲午', ''], ['丙午', '乙未', '丙午', '']],
+      r: {
+        '':   { zi: ['燥', '燥'], b: '都是火太过', p: '看着一样旺。差别在地下：夏至前全是阳，到六月，阴气已经生出来了。', j: ['zao', 'guo'] },
+        shui: { zi: ['激', '济'], ok: [0, 1], b: '同一瓢水，早是激，晚是济', p: '夏至前火势正往上冲，岁运来水，反把它激怒。六月阴气已生，壬水来了正好相济，只怕戊己透出来克水。', j: ['ji', 'cheng'] } } },
+    { t: '冬天的金', w: '剑冻在冰水里。给它一盏灯，看能暖到几分。', kong: '运', tool: ['deng'], zi: { deng: '丙午' }, ming: '丙火',
+      zhu: [['辛亥', '庚子', '庚申', '庚辰', '']],
+      r: {
+        '':   { zi: ['寒'], ok: [0], b: '寒到底', p: '金本来就凉，生在冬月，气又都泄给水，叫子多母苦。四柱里没有火，只能等运。', j: ['leng', 'geng'] },
+        deng: { zi: ['半暖'], b: '能安身，忧还在', p: '运走东南，木火来暖，身子安得住，书里仍说有忧。树遇暖能发芽，金寒过了头，只暖得一半。', j: ['nan'] } } }
+  ];
+
+  /* ---------- 画 ---------- viewBox 360×270：景 0–182，四柱 200，手边的东西 246 */
+  function P(c, d) { return '<path class="' + c + '" d="' + d + '"/>'; }
+  var ZHI0 = [   // 枝：d，粗
+    ['M0 2C-3 -18 4 -36 0 -56', 7], ['M0 -54C-3 -74 6 -84 4 -104', 4], ['M0 -44C-12 -58 -26 -62 -40 -78', 3.6], ['M1 -52C14 -64 26 -68 42 -76', 3.6],
+    ['M-22 -62C-26 -74 -24 -84 -30 -94', 2.2], ['M20 -65C24 -78 22 -88 28 -98', 2.2], ['M-34 -71C-44 -73 -48 -68 -58 -70', 2.2], ['M34 -72C44 -71 50 -66 60 -68', 2.2],
+    ['M3 -86C-4 -94 -8 -98 -12 -110', 1.8], ['M4 -92C10 -100 12 -104 14 -114', 1.8]];
+  var YE = [[-58, -70, 190], [-50, -70, 120], [-48, -71, 235], [-40, -78, 215], [-40, -77, 290], [-34, -71, 130], [-30, -94, 250], [-29, -90, 190], [-26, -80, 335], [-24, -72, 200], [-12, -110, 240], [-10, -104, 185], [-5, -96, 320], [4, -104, 275],
+    [14, -114, 300], [12, -106, 350], [8, -98, 215], [28, -98, 285], [27, -92, 350], [23, -82, 190], [22, -74, 330], [42, -76, 300], [38, -74, 245], [60, -68, 350], [52, -67, 60], [46, -70, 290], [30, -69, 70], [-14, -60, 120], [1, -72, 340], [0, -66, 195]];
+  function tree(x, y, k) {
+    var b = ZHI0.map(function (z) { return '<path d="' + z[0] + '" stroke-width="' + z[1] + '"/>'; }).join('');
+    var c = ZHI0.map(function (z) { return '<path d="' + z[0] + '" stroke-width="' + (z[1] + 4) + '"/>'; }).join('');
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><g class="qx-shuang">' + c + '</g><g class="qx-gan">' + b + '</g>' +
+      '<g class="qx-bing">' + [[-52, -69, 11], [-38, -74, 15], [-25, -63, 10], [-12, -55, 14], [14, -60, 13], [26, -67, 10], [36, -71, 16], [55, -66, 11]].map(function (i) { return '<path d="M' + (i[0] - 2.4) + ' ' + i[1] + 'h4.8l-2.4 ' + i[2] + 'z"/>'; }).join('') + '</g>' +
+      YE.map(function (l, i) { return '<g transform="translate(' + l[0] + ' ' + l[1] + ') rotate(' + l[2] + ')"><path class="qx-ye n' + i % 3 + '" d="M0 0Q6 -6.5 15 0Q6 6.5 0 0Z"/></g>'; }).join('') + '</g>';
+  }
+  /* 灯：挂绳、灯笼骨、一点火；原点在灯心 */
+  var DENG = '<circle class="qx-guang" r="34"/><path class="qx-xian" d="M0 -13V-20M-5 -13H5M-5 13H5M-5 -13C-14 -7 -14 7 -5 13M5 -13C14 -7 14 7 5 13"/><path class="qx-xin" d="M0 -8C5 -2 5 3 3 6C1 9 -1 9 -3 6C-5 3 -3 -1 0 -8Z"/>';
+  var YUN = '<path class="qx-yun" d="M-14 2C-21 2 -21 -8 -13 -8C-12 -16 0 -18 3 -11C10 -15 17 -9 14 -4C20 -3 19 2 14 2Z"/>';
+  var PIAO = '<path class="qx-piao" d="M-16 -4H8C8 7 2 11 -4 11C-10 11 -16 7 -16 -4ZM8 -3L22 -11"/><path class="qx-shui" d="M-14 -1H6C5 6 1 9 -4 9C-9 9 -13 6 -14 -1Z"/>';
+  function dots(c, n, x, w, y, h) { var o = ''; for (var i = 0; i < n; i++) o += '<' + (c === 'qx-xue' ? 'circle r="1.5"' : 'path d="M0 0l-2 8"') + ' style="--x:' + (x + (i * 61 % 100) / 100 * w).toFixed(0) + 'px;--y:' + (y + (i * 37 % 100) / 100 * h).toFixed(0) + 'px;animation-delay:-' + (i * 0.37 % 3).toFixed(2) + 's"/>'; return '<g class="' + c + '">' + o + '</g>'; }
+  function strata(x, y, w, n, yin) {   // 地下六层：自下而上，n 层已换
+    var o = '';
+    for (var i = 0; i < 6; i++) { var yy = y - i * 5.4, on = i < n; o += '<g class="qx-ceng' + (on ? ' on' : '') + '">' + P('a', 'M' + (x - w) + ' ' + yy + 'H' + (x + w)) + P('b', 'M' + (x - w) + ' ' + yy + 'H' + (x - 6) + 'M' + (x + 6) + ' ' + yy + 'H' + (x + w)) + '</g>'; }
+    return '<g class="qx-di6 ' + (yin ? 'yin' : 'yang') + '">' + o + '</g>';
+  }
+  function jing(i, x, w, c, ming, body) {
+    return '<g class="qx-jing ' + c + '" data-i="' + i + '" transform="translate(' + x + ' 0)"><clipPath id="qx-c' + i + '"><rect width="' + w + '" height="182" rx="8"/></clipPath><g clip-path="url(#qx-c' + i + ')"><rect class="qx-tian" width="' + w + '" height="182"/>' + body + '</g>' +
+      '<text class="qx-ming" x="12" y="18">' + ming + '</text><text class="qx-zi" x="' + (w - 12) + '" y="24"></text></g>';
+  }
+  function dong(cx, gy, k, w) {
+    return dots('qx-xue', 22, 0, w, 0, gy) + P('qx-tu', 'M0 ' + gy + 'H' + w + 'V182H0Z') + P('qx-xuedi', 'M0 ' + (gy + 1) + 'C' + w * .2 + ' ' + (gy - 9) + ' ' + w * .36 + ' ' + (gy - 3) + ' ' + w / 2 + ' ' + (gy - 6) + 'S' + w * .84 + ' ' + (gy - 9) + ' ' + w + ' ' + (gy - 2) + 'V' + (gy + 5) + 'H0Z') +
+      '<g transform="translate(' + cx + ' ' + (gy + 8) + ')"><ellipse class="qx-chi" rx="56" ry="7"/>' + P('qx-lie', 'M-40 -1L-22 2L-12 -2M14 3L26 -1L42 1M-4 4L6 0') + P('qx-bo', 'M-36 0q6 -3 12 0t12 0M12 2q6 -3 12 0t12 0') + '</g>' + tree(cx, gy, k);
+  }
+  function xia(cx, gy, w) {
+    return '<g class="qx-ri"><circle r="30" cx="46" cy="52"/><circle class="in" r="17" cx="46" cy="52"/></g>' + P('qx-tu', 'M0 ' + gy + 'H' + w + 'V182H0Z') + P('qx-gui', 'M18 ' + gy + 'l7 10l-5 8l8 9M58 ' + gy + 'l-5 8l9 9l-3 12M126 ' + gy + 'l-7 11l8 6l-4 12M156 ' + gy + 'l5 9l-8 7M25 ' + (gy + 10) + 'l13 4M119 ' + (gy + 11) + 'l-15 5') +
+      '<g transform="translate(' + cx + ' ' + (gy + 8) + ')"><ellipse class="qx-run" rx="56" ry="7"/>' + P('qx-bo', 'M-36 0q6 -3 12 0t12 0M12 2q6 -3 12 0t12 0') + '</g>' + tree(cx, gy, 1) +
+      '<g class="qx-luo">' + [[40, 144, 20], [64, 152, 160], [112, 150, 10], [136, 145, 140], [124, 156, 60]].map(function (l) { return '<path transform="translate(' + l[0] + ' ' + l[1] + ') rotate(' + l[2] + ')" d="M0 0Q5 -5 11 0Q5 3 0 0Z"/>'; }).join('') + '</g>';
+  }
+  function lai(cx, gy, k) {   // 灯与雨来了之后的样子
+    return '<g class="qx-lai-deng" transform="translate(' + (cx + 46 * k) + ' ' + (gy - 51 * k) + ')">' + DENG + '</g><g class="qx-lai-yu"><g transform="translate(' + (cx + 6) + ' 24) scale(1.5 1.1)">' + YUN + '</g>' + dots('qx-yu', 20, cx - 62, 124, 34, 100) + '</g>';
+  }
+  var YAN = 'M0 0C-22 -4 -20 -24 -8 -36C-9 -27 -3 -25 -2 -31C-1 -42 6 -46 4 -56C16 -42 24 -26 20 -12C18 -4 10 0 0 0Z';
+  function lu(i) {
+    var gy = 146;
+    return P('qx-tu', 'M0 ' + gy + 'H176V182H0Z') + strata(88, 177, 46, T[2].yin[i], 1) +
+      P('qx-jia', 'M54 76L44 ' + gy + 'M122 76L132 ' + gy) + '<g class="qx-huo h">' + [[62, .8], [88, 1.06], [114, .8]].map(function (f, n) { return '<g transform="translate(' + f[0] + ' ' + (gy - 3) + ') scale(' + f[1] + ')"><path class="n' + n + '" d="' + YAN + '"/></g>'; }).join('') + '</g>' +
+      P('qx-chai', 'M58 ' + (gy - 2) + 'L118 ' + (gy - 9) + 'M58 ' + (gy - 9) + 'L118 ' + (gy - 2)) +
+      '<g class="qx-qi">' + P('', 'M74 58c-6 -8 6 -12 0 -22M88 56c-6 -8 6 -14 0 -26M102 58c-6 -8 6 -12 0 -22') + '</g>' +
+      P('qx-guo', 'M50 70H126C124 92 108 101 88 101C68 101 52 92 50 70Z') + P('qx-tang', 'M54 76H122C118 91 104 97 88 97C72 97 58 91 54 76Z') + P('qx-po', 'M100 70l-7 9l8 6l-6 15') +
+      '<g class="qx-huo q">' + [[64, .9], [90, 1.15], [114, .85]].map(function (f, n) { return '<g transform="translate(' + f[0] + ' 74) scale(' + f[1] + ')"><path class="n' + n + '" d="' + YAN + '"/></g>'; }).join('') + '</g>' +
+      '<g class="qx-jian">' + P('', 'M40 52l-9 -8M34 70l-12 -1M46 36l-6 -11M136 52l9 -8M142 70l12 -1M130 36l6 -11') + '</g>';
+  }
+  function jian() {
+    var gy = 138, j = 'M-6 -74V4L0 14L6 4V-74Z', h = 'M-20 -76H20M0 -78V-98M-20 -76l-3 5M20 -76l3 5';
+    return dots('qx-xue', 30, 0, 360, 0, gy) + P('qx-tu', 'M0 ' + gy + 'H360V182H0Z') + P('qx-hebing', 'M0 ' + (gy - 2) + 'C80 ' + (gy - 8) + ' 120 ' + (gy + 3) + ' 180 ' + (gy - 3) + 'S290 ' + (gy - 8) + ' 360 ' + (gy - 2) + 'V182H0Z') +
+      P('qx-lie', 'M20 152l30 6l14 -5l26 8M100 170l28 -6l16 6M150 152l-14 6') + '<g class="r">' + P('qx-lie', 'M212 154l24 6l18 -6l26 6M270 172l28 -7l22 5M330 152l-20 6') + '</g>' +
+      '<ellipse class="qx-rong" cx="246" cy="158" rx="76" ry="13"/>' + P('qx-bo', 'M196 156q8 -4 16 0t16 0t16 0M236 164q8 -4 16 0t16 0t16 0') +
+      '<g transform="translate(180 ' + gy + ')"><clipPath id="qx-zuo"><rect x="-40" y="-120" width="40" height="150"/></clipPath><clipPath id="qx-you"><rect x="0" y="-120" width="40" height="150"/></clipPath>' +
+      P('qx-ren', j) + P('qx-bing1', h) + P('qx-ji', 'M0 -70V4') + '<circle class="qx-bing1" cy="-103" r="4.5"/>' +
+      ['zuo', 'you'].map(function (c) { return '<g class="qx-shuangj ' + c + '" clip-path="url(#qx-' + c + ')"><path d="' + j + 'M-20 -76H20M0 -78V-98" /><path class="z" d="M-18 -74h5l-2.5 15zM-11 -74h4l-2 22zM8 -74h4l-2 17zM14 -74h5l-2.5 21z"/></g>'; }).join('') + '</g>' +
+      '<g class="qx-lai-deng" transform="translate(236 122)">' + DENG + '</g>';
+  }
+
+  function tu(n) {
+    var t = T[n], h = '';
+    if (n === 0) h = jing(0, 0, 176, 'dong', '冬至后', dong(88, 148, 1, 176) + lai(88, 148, 1)) + jing(1, 184, 176, 'xia', '三伏', xia(88, 148, 176) + lai(88, 148, 1));
+    if (n === 1) h = jing(0, 0, 360, 'dong deng', '', dong(180, 124, .96, 360) + strata(180, 176, 62, 0) + '<text class="qx-yn" x="256" y="163"></text>' + lai(180, 124, .96));
+    if (n === 2) h = jing(0, 0, 176, 'lu', '夏至前', lu(0)) + jing(1, 184, 176, 'lu', '六月', lu(1));
+    if (n === 3) h = jing(0, 0, 360, 'jin', '冬月', jian());
+    // 四柱一行
+    t.zhu.forEach(function (z, i) {
+      if (n === 1 && i) return;
+      var two = n === 0 || n === 2, w = z.length === 5 && two ? 35 : 44, W = two ? 176 : 360, x0 = (two ? i * 184 : 0) + (W - w * z.length) / 2 + w / 2;
+      z.forEach(function (c, k) {
+        var x = x0 + k * w, kong = !c, nm = n === 2 && i === 0 ? '运' : t.kong;
+        h += '<g class="qx-zhu' + (w < 40 ? ' zhai' : '') + (k === 1 ? ' yue' : k === 2 ? ' ri wx-' + G.GWX[c[0]] : '') + (kong ? ' kong' : '') + '" data-z="' + i + k + '">' + (kong ? '<rect x="' + (x - (w < 40 ? 16 : 19)) + '" y="187" width="' + (w < 40 ? 32 : 38) + '" height="26" rx="5"/><text class="ming" x="' + x + '" y="200.5">' + nm + '</text>' : '') + '<text class="v" x="' + x + '" y="200.5">' + c + '</text></g>';
+      });
+    });
+    if (t.tool) t.tool.forEach(function (k, i) {
+      var x = t.tool.length === 2 ? 108 + i * 124 : 168, nm = t.ming || { deng: '丁火', yu: '癸水', shui: '壬水' }[k];
+      h += '<g class="qx-tool wx-' + (k === 'deng' ? '火' : '水') + '" data-k="' + k + '" role="button" tabindex="0" aria-label="' + nm + '"><rect class="qx-hit" x="' + (x - 30) + '" y="218" width="96" height="52"/><g class="qx-tuo"><g class="qx-dou"><g transform="translate(' + x + ' ' + (k === 'yu' ? 245 : 246) + ')">' +
+        (k === 'deng' ? DENG : k === 'yu' ? YUN + P('qx-dian', 'M-9 7l-2 7M0 7l-2 7M9 7l-2 7') : PIAO) + '</g></g></g><text x="' + (x + 42) + '" y="246">' + nm + '</text></g>';
+    });
+    else h += '<g class="qx-zhou" role="slider" tabindex="0" aria-label="生日节令" aria-valuemin="1" aria-valuemax="4"><rect class="qx-hit" x="0" y="214" width="360" height="56"/>' + P('leng', 'M45 232H180') + P('nuan', 'M180 232H315') +
+      t.zhou.map(function (c, i) { return '<circle class="ke" cx="' + (45 + i * 90) + '" cy="232" r="3.5"/><text data-n="' + i + '" x="' + (45 + i * 90) + '" y="256">' + c + '</text>'; }).join('') + '<g class="qx-ba"><g class="qx-dou"><circle r="10" cy="232"/></g></g></g>';
+    return h;
+  }
 
   function init(el, api) {
-    var s = { tab: 0, ri: '乙', d: D('大雪', 8), shi: '火' }, old = {};
-    if (api.slug === '080') { s.tab = 1; s.d = D('大雪', 4); }
-    if (api.slug === '081') s.tab = 2;
-    var h = '<defs><linearGradient id="sj-hn">' + [[0, '#7FA3D6', .5], [45, '#968FA6', .3], [140, '#E07A62', .6], [175, '#E07A62', .6], [230, '#968FA6', .3], [315, '#7FA3D6', .7], [360, '#7FA3D6', .6]].map(function (x) {
-      return '<stop offset="' + (x[0] / 360).toFixed(3) + '" stop-color="' + x[1] + '" stop-opacity="' + x[2] + '"/>';
-    }).join('') + '</linearGradient></defs>';
-    // 天盘
-    h += '<g class="sj-pan"><circle class="sj-hit" cx="80" cy="82" r="84"/>';
-    for (var i = 0; i < 12; i++) { var p = G.ring(i, CX, CY, 53); h += '<path class="sj-shan" data-g="' + ZHI[i] + '" d="' + shan(i) + '"/><text class="sj-gong" data-g="' + ZHI[i] + '" x="' + f(p.x) + '" y="' + f(p.y) + '">' + ZHI[i] + '</text>'; }
-    h += '<text class="sj-jq" x="80" y="72"></text><text class="sj-s" data-t="ri" x="80" y="91"></text><text class="sj-s" data-t="gong" x="80" y="107"></text>' +
-      '<g class="sj-ri"><circle r="9"/><circle class="in" r="5"/></g></g>';
-    h += '<g class="sj-di"></g>';
-    // 年轴
-    h += '<g class="sj-zhou" role="slider" tabindex="0" aria-label="出生时令" aria-valuemin="1" aria-valuemax="360"><rect class="sj-hit" x="0" y="174" width="340" height="78"/>' +
-      '<text class="sj-s" x="8" y="184">天</text><text class="sj-s" x="8" y="239">地</text>' +
-      '<rect x="' + X0 + '" y="196" width="' + XW + '" height="25" fill="url(#sj-hn)"/><g class="sj-tiao"></g>';
-    RUD.forEach(function (d, i) { h += '<path class="sj-ke" d="M' + f(X(d)) + ' 178V196"/>'; var e = i === 11 ? 360 : RUD[i + 1]; if (i < 11) h += '<text class="sj-k" data-g="' + RU[i][0] + '" x="' + f(X((d + e) / 2)) + '" y="186">' + RU[i][0] + '</text>'; });
-    h += '<text class="sj-k" data-g="子" x="' + f(X(RUD[0] / 2)) + '" y="186">子</text>';
-    for (i = 0; i < 12; i++) { h += '<text class="sj-k sj-yk" data-z="' + ZHI[(i + 2) % 12] + '" x="' + f(X(i * 30 + 15)) + '" y="238">' + ZHI[(i + 2) % 12] + '</text>' + (i ? '<path class="sj-ke" d="M' + f(X(i * 30)) + ' 226V246"/>' : ''); }
-    for (i = 0; i < 24; i += 3) h += '<path class="sj-ke" d="M' + f(X(i * 15)) + ' 196V221"/><text class="sj-l" x="' + f(X(i * 15) + 3) + '" y="208">' + JQ[i] + '</text>';
-    h += '<g class="sj-biao"><path d="M0 193V229"/><circle cy="208.5" r="8"/></g></g>';
-    el.innerHTML = '<div class="sj-tou"><div class="sj-tabs"></div><div class="sj-rz gt-row" role="group" aria-label="日主"></div></div><p class="gt-wen"></p><div class="gt-stage"><svg viewBox="0 0 340 250" role="group" aria-label="天盘与四柱">' + h +
-      '</svg></div><div class="gt-jie" aria-live="polite"></div>';
-    var $ = function (q) { return el.querySelector(q); }, $$ = function (q) { return [].slice.call(el.querySelectorAll(q)); };
-    var di = $('.sj-di'), zhou = $('.sj-zhou'), pan = $('.sj-pan');
+    var s = { tab: 0, k: '' }, built = -1, dongguo = false;
+    el.innerHTML = '<div class="qx-tabs"></div><p class="gt-wen"></p><div class="gt-stage"><svg viewBox="0 0 360 270" role="group" aria-label="寒暖对照"></svg></div><div class="gt-jie" aria-live="polite"></div>';
+    var $ = function (q) { return el.querySelector(q); }, $$ = function (q) { return [].slice.call(el.querySelectorAll(q)); }, svg = $('svg');
 
-    function bar(segs, x, w, y, sum, now, num) {
-      var o = '', a = 0;
-      segs.forEach(function (c) {
-        var l = x + a / sum * w, ww = c.n / sum * w; a += c.n;
-        var on = c.g && c.g === now;
-        o += '<g class="sj-seg' + (on ? ' on' : '') + (c.g ? ' ' + wx(c.g) : ' kong') + '"><rect x="' + f(l + .7) + '" y="' + y + '" width="' + f(ww - 1.4) + '" height="19" rx="2"/>' +
-          (c.g ? '<text x="' + f(l + ww / 2) + '" y="' + (y + 10) + '">' + c.g + '</text>' : '') + (num && ww > 11 ? '<text class="sj-n" x="' + f(l + ww / 2) + '" y="' + (y + 27) + '">' + (c.g ? c.yu ? '余' : c.wu ? '' : han(c.n) : '未言') + '</text>' : '') + '</g>';
-      });
-      return o;
-    }
-    function drawDi(w, R) {
-      var z = zhu(s), xs = [190, 232, 274, 316], BX = 170, BW = 166, o = '';
-      var mark = function (g) { if (s.tab) return ''; var v = R[{ 火: 'huo', 水: 'shui' }[G.GWX[g]]]; return v === 1 ? 'jiu' : v === 0 ? 'hai' : v === '-' ? 'ping' : ''; };
-      z.forEach(function (c, i) {
-        var mk = i % 2 ? mark(c[0]) : '';
-        o += '<g class="sj-z' + (i === 1 && old.zhi && old.zhi !== w.zhi || i === 3 && old.shi && old.shi !== c ? ' xin' : '') + '"><text class="sj-s" x="' + xs[i] + '" y="8">' + (i === 2 ? '日主' : '年月日时'[i]) + '</text>' +
-          (mk ? '<circle class="sj-mk ' + mk + '" cx="' + xs[i] + '" cy="33" r="15.5"/>' : '') +
-          '<text class="sj-gz ' + wx(c[0]) + '" x="' + xs[i] + '" y="34">' + c[0] + '</text><text class="sj-gz ' + wx(c[1]) + '" x="' + xs[i] + '" y="65">' + c[1] + '</text></g>';
-      });
-      var cs = cang(w.zhi), now = pick(cs, w.md), sum = cs.reduce(function (a, c) { return a + c.n; }, 0);
-      if (sum < 30) cs = cs.concat([{ g: '', n: 30 - sum }]);
-      o += '<path class="sj-lian" d="M232 78V81M' + BX + ' 84V81H' + (BX + BW) + 'V84"/>' + bar(cs, BX, BW, 84, 30, now, 1);
-      var cx = BX + (w.md - .5) / 30 * BW;
-      o += '<path class="sj-zhen" d="M' + f(cx) + ' 82V105"/>';
-      if (s.tab) {
-        var y = 138;
-        if (w.m === 0) o += bar(seg(YONG.立春), BX, BW, y, 30, yong(s.d), 1);
-        else [0, 1].forEach(function (i) {
-          var t = JQ[w.m * 2 + i], g = seg(YONG[t]), n = g.reduce(function (a, c) { return a + c.n; }, 0);
-          o += bar(g, BX + i * (BW / 2 + 1), BW / 2 - 1, y, n, t === w.jq ? yong(s.d) : 'x', 1);
+    function build() {
+      svg.innerHTML = tu(s.tab); built = s.tab;
+      $('.qx-tabs').innerHTML = api.tabs(T.map(function (t) { return t.t; }), s.tab, 'data-j');
+      $('.gt-wen').textContent = T[s.tab].w;
+      svg.classList.toggle('hint', !dongguo);
+      $$('.qx-tool').forEach(function (g) {
+        var k = g.getAttribute('data-k'), tuo = g.querySelector('.qx-tuo'), p0, far;
+        api.drag(g, {
+          start: function (p) { p0 = p; far = 0; dongguo = true; svg.classList.remove('hint'); g.classList.add('tuo'); },
+          move: function (p) { var x = p.x - p0.x, y = p.y - p0.y; far = Math.max(far, Math.abs(x) + Math.abs(y)); if (far > 6) { svg.classList.add('deng-fang'); tuo.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); } },
+          end: function (p, e) {
+            g.classList.remove('tuo'); svg.classList.remove('deng-fang'); tuo.removeAttribute('transform');
+            if (e.type === 'pointercancel') return;
+            if (far <= 6) set(s.k === k ? '' : k); else if (p.y < 218) set(k);
+          }
         });
-        o += '<text class="sj-s sj-z0" x="' + BX + '" y="130">' + (s.tab === 1 ? '081 另一诀' : JQ[w.m * 2]) + '</text>' + (s.tab === 2 ? '<text class="sj-s sj-z0" x="' + (BX + BW / 2 + 1) + '" y="130">' + JQ[w.m * 2 + 1] + '</text>' : '');
+      });
+      var z = $('.qx-zhou');
+      if (z) {
+        var mv = function (p) { dongguo = true; svg.classList.remove('hint'); set(Math.max(0, Math.min(3, Math.round((p.x - 45) / 90)))); };
+        api.drag(z, { start: mv, move: mv });
+      }
+    }
+    function set(k) { if (s.k !== k) { s.k = k; draw(); } }
+    function draw() {
+      if (built !== s.tab) { build(); svg.getBoundingClientRect(); }
+      var t = T[s.tab], r = t.r[s.k];
+      $$('.qx-jing').forEach(function (g, i) {
+        ['deng', 'yu', 'shui'].forEach(function (c) { g.classList.toggle(c, s.tab === 1 ? c === 'deng' : s.k === c); });
+        if (s.tab === 1) { g.classList.toggle('wei', s.k < 2); g.classList.toggle('er', s.k === 3); }
+        if (s.tab === 2) g.classList.toggle('chou', !i);   // 左：被激
+        var z = g.querySelector('.qx-zi'); z.textContent = r.zi[i];
+        z.setAttribute('class', 'qx-zi' + (r.ok ? r.ok[i] ? ' hao' : ' huai' : ''));
+      });
+      if (s.tab === 1) {
+        t.zhu[s.k].forEach(function (c, k) { $('[data-z="0' + k + '"] .v').textContent = c; });
+        $('.qx-ming').textContent = t.zhou[s.k]; $('.qx-yn').textContent = t.yn[s.k];
+        $$('.qx-ceng').forEach(function (c, i) { c.classList.toggle('on', i < t.yang[s.k]); });
+        $('.qx-ba').style.transform = 'translateX(' + (45 + s.k * 90) + 'px)';
+        $$('.qx-zhou [data-n]').forEach(function (e, i) { e.classList.toggle('on', i === s.k); });
+        var z = $('.qx-zhou'); z.setAttribute('aria-valuenow', s.k + 1); z.setAttribute('aria-valuetext', t.zhou[s.k]);
       } else {
-        o += '<text class="sj-s" x="186" y="144">换时上</text>';
-        ['火', '水', '无'].forEach(function (k, i) {
-          var g = JU[s.ri].shi[k][0], x = 230 + i * 43, on = s.shi === k;
-          o += '<g class="gt-node ' + wx(g) + (on ? ' on' : ' is-ying') + '" data-s="' + k + '" role="button" tabindex="0" aria-pressed="' + on + '" aria-label="时柱换' + JU[s.ri].shi[k] + '"><rect class="sj-hit" x="' + (x - 21.5) + '" y="122" width="43" height="46"/><circle cx="' + x + '" cy="144" r="16"/><text x="' + x + '" y="144.5">' + g + '</text></g>';
-        });
+        $$('.kong').forEach(function (g) { g.classList.toggle('man', !!s.k); if (s.k) { g.querySelector('.v').textContent = t.zi[s.k]; g.classList.remove('wx-火', 'wx-水'); g.classList.add(s.k === 'deng' ? 'wx-火' : 'wx-水'); } });
+        $$('.qx-tool').forEach(function (g) { var on = g.getAttribute('data-k') === s.k; g.classList.toggle('yong', on); g.setAttribute('aria-pressed', on); });
       }
-      di.innerHTML = o;
-      old.zhi = w.zhi; old.shi = z[3];
+      var ok = r.ok, c = ok && ok.length === 1 ? ok[0] ? 'good' : 'bad' : '';
+      $('.gt-jie').innerHTML = '<b class="' + c + '">' + r.b + '</b>' + (r.g || '') + '<p>' + r.p + '<span class="gt-tong">八字虚拟</span></p>';
+      api.light(r.j);
     }
-    function tiao() {   // 轴上一条细线：时上这个字，这一节里得失如何
-      var o = '';
-      if (!s.tab) for (var i = 0; i < 24; i++) {
-        var R = duan({ ri: s.ri, d: i * 15 + 7, shi: s.shi });
-        var v = R[{ 火: 'huo', 水: 'shui', 无: 'good' }[s.shi]];
-        if (v !== undefined) o += '<rect class="' + (v === 1 ? 'jiu' : v === 0 ? 'hai' : 'ping') + '" x="' + f(X(i * 15)) + '" y="221.5" width="' + f(XW / 24 + .2) + '" height="3.5"/>';
-      }
-      $('.sj-tiao').innerHTML = o;
-    }
-    function draw(all) {
-      var w = at(s.d), R = duan(s), key = [s.tab, s.ri, s.shi, s.d].join();
-      if (all) {
-        $('.sj-tabs').innerHTML = api.tabs(T, s.tab, 'data-j');
-        $('.sj-rz').innerHTML = s.tab ? '' : Object.keys(JU).map(function (k) { return '<button type="button" data-r="' + k + '" aria-pressed="' + (k === s.ri) + '">' + JU[k].n + '</button>'; }).join('');
-        $('.gt-wen').textContent = ['拖年轴：时上这一字，几时是救，几时是害？', '拖年轴，看月支藏干逐日换班，轮到谁？', '慢慢拖过一个月：月支和太阳，哪个先换？'][s.tab];
-        tiao();
-      }
-      // 太阳：本宫从后一支那边进，往前一支那边出
-      var a = 90 + ZHI.indexOf(w.gong) * 30 + 15 - w.f * 30;
-      $('.sj-ri').setAttribute('transform', 'translate(' + pol(76, a) + ')');
-      $('.sj-biao').setAttribute('transform', 'translate(' + f(X(s.d + .5)) + ')');
-      $('.sj-jq').textContent = w.jq;
-      $('[data-t="ri"]').textContent = '第' + han(w.day) + '日';
-      $('[data-t="gong"]').textContent = '日在' + w.gong;
-      $$('[data-g]').forEach(function (e) { e.classList.toggle('on', e.getAttribute('data-g') === w.gong); });
-      $$('[data-z]').forEach(function (e) { e.classList.toggle('on', e.getAttribute('data-z') === w.zhi); });
-      zhou.setAttribute('aria-valuenow', s.d + 1); zhou.setAttribute('aria-valuetext', w.jq + '第' + han(w.day) + '日');
-      if (old.key === key) return;
-      old.key = key;
-      drawDi(w, R);
-      var b, p, j, c = '', tong = '', sl = pick(cang(w.zhi), w.md), ys = yong(s.d);
-      if (s.tab === 0) { b = R.b; p = R.s; j = R.j; c = R.good === 1 ? 'good' : R.good === 0 ? 'bad' : ''; tong = R.g ? '<span class="gt-tong">通用</span>' : ''; }
-      else if (s.tab === 1) {
-        b = sl ? sl + G.GWX[sl] + '司令' : '书未言';
-        p = w.zhi + '月第' + han(w.md) + '日。' + (ZI[w.zhi] || '') + (!ys ? '081 这一日没说。' : ys.indexOf(sl) >= 0 && sl ? '081 也归' + ys + '，两诀相合。' : '081 说归' + ys + '，两诀不同，并存。');
-        j = w.zhi === '午' ? ['c午', 'he'] : ['c' + w.zhi];
-      } else {
-        var k = w.m, guo = s.d >= RUD[k], r = RU[k];
-        b = guo ? '天也换了' : '地先换，天未换';
-        p = JQ[k * 2] + '是节，一到就换' + w.zhi + '月；太阳' + (guo ? '到' + r[1] + '第' + han(r[2]) + '日已进' + r[0] + '宫。' : '还在' + w.gong + '宫，要等' + r[1] + '第' + han(r[2]) + '日才进' + r[0] + '宫。') + (YZ[w.jq] || (ys ? '用事的是' + ys + '。' : ''));
-        j = ['r' + k, JL[w.jq]];
-      }
-      var html = '<b class="' + c + '">' + b + '</b>' + tong + '<small class="sj-zhu">八字虚拟，每节约作十五日</small><p>' + p + '</p>';
-      if (html !== old.html) { $('.gt-jie').innerHTML = html; old.html = html; }
-      if (j.join() !== old.j) { api.light(j); old.j = j.join(); }
-    }
-    function set(d) { d = Math.round(d); d = Math.max(0, Math.min(359, d)); if (d !== s.d) { s.d = d; draw(); } }
-    var mvz = function (p) { set((p.x - X0) / XW * 360 - .5); };
-    api.drag(zhou, { start: mvz, move: mvz });
-    function mvp(p) {   // 盘上拖太阳：角度反查入宫
-      var x = p.x - CX, y = p.y - CY;
-      if (x * x + y * y < 200) return;
-      var a = (Math.atan2(y, x) * 180 / Math.PI - 75 + 720) % 360, i = Math.floor(a / 30), fr = 1 - (a - i * 30) / 30;
-      var k = RU.findIndex(function (r) { return r[0] === ZHI[i]; }), b = k === 11 ? RUD[0] + 360 : RUD[k + 1];
-      set(Math.min(b - 1, Math.round(RUD[k] + fr * (b - RUD[k]))) % 360);
-    }
-    api.drag(pan, { start: mvp, move: mvp });
-    function shi(k) { s.shi = k; draw(true); var e = $('[data-s="' + k + '"]'); if (e) e.focus({ preventScroll: true }); }
     el.addEventListener('click', function (ev) {
-      var t = ev.target.closest('[data-j],[data-r],[data-s]');
+      var t = ev.target.closest('[data-j]');
       if (!t) return;
-      if (t.hasAttribute('data-s')) return shi(t.getAttribute('data-s'));
-      var q = t.hasAttribute('data-j') ? 'data-j' : 'data-r', v = t.getAttribute(q);
-      if (q === 'data-j') s.tab = +v; else s.ri = v;
-      draw(true);
-      $('[' + q + '="' + v + '"]').focus({ preventScroll: true });
+      var n = +t.getAttribute('data-j');
+      go([n, n === 1 ? 1 : '']);
+      $('[data-j="' + n + '"]').focus({ preventScroll: true });
     });
-    el.addEventListener('keydown', function (ev) {
-      var t = ev.target.closest('[data-s]');
-      if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); shi(t.getAttribute('data-s')); }
-      if (ev.target === zhou && /^Arrow(Left|Right)$/.test(ev.key)) { ev.preventDefault(); set(s.d + (ev.key === 'ArrowLeft' ? -1 : 1)); }
+    svg.addEventListener('keydown', function (ev) {
+      var t = ev.target.closest('.qx-tool');
+      if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); var k = t.getAttribute('data-k'); set(s.k === k ? '' : k); }
+      if (ev.target.closest('.qx-zhou') && /^Arrow(Left|Right)$/.test(ev.key)) { ev.preventDefault(); set(Math.max(0, Math.min(3, s.k + (ev.key === 'ArrowLeft' ? -1 : 1)))); }
     });
-    draw(true);
-    return { go: function (v) { s.tab = v[0]; s.ri = v[1]; s.d = v[2]; s.shi = v[3]; draw(true); } };
+    function go(v) { s.tab = v[0]; s.k = v[1]; draw(); }
+    draw();
+    return { go: go };
   }
 
-  function test(ok, text) {
-    var HU = { 甲: '丙', 己: '丙', 乙: '戊', 庚: '戊', 丙: '庚', 辛: '庚', 丁: '壬', 壬: '壬', 戊: '甲', 癸: '甲' };
-    Object.keys(HU).forEach(function (g) { ok(yue(g + '子', '寅')[0] === HU[g], g + '年寅月五虎遁不合'); });
-    ok(yue('辛未', '子') === '庚子' && yue('辛未', '未') === '乙未' && yue('辛未', '丑') === '辛丑' && yue('丙午', '午') === '甲午', '月柱');
-    Object.keys(JU).forEach(function (r) {
-      var J = JU[r];
-      [J.nian, J.ri].concat(Object.keys(J.shi).map(function (k) { return J.shi[k]; })).forEach(function (c) { ok(GAN.indexOf(c[0]) % 2 === ZHI.indexOf(c[1]) % 2, c + ' 不成干支'); });
-      Object.keys(J.shi).forEach(function (k) {
-        ok(shu(J.ri, J.shi[k][1]) === J.shi[k], J.shi[k] + ' 五鼠遁不合');
-        ok(k === '无' ? '火水'.indexOf(G.GWX[J.shi[k][0]]) < 0 : G.GWX[J.shi[k][0]] === k, J.shi[k] + ' 五行');
-        for (var d = 0; d < 360; d++) {
-          var R = duan({ ri: r, d: d, shi: k });
-          ok(R.b && R.s && R.j.length && R.j.length < 3 && R.j.every(function (x) { return ju[x]; }), r + k + d + ' 断缺');
-        }
+  function test(ok) {
+    function yue(n, z) { return GAN[(GAN.indexOf(n[0]) % 5 * 2 + 2 + (ZHI.indexOf(z) + 10) % 12) % 10] + z; }   // 五虎遁
+    function shi(r, z) { return GAN[(GAN.indexOf(r[0]) % 5 * 2 + ZHI.indexOf(z)) % 10] + z; }                     // 五鼠遁
+    ok(yue('甲子', '寅') === '丙寅' && yue('戊子', '寅') === '甲寅' && shi('甲子', '子') === '甲子' && shi('癸丑', '子') === '壬子', '遁法');
+    var YUE = ['子未', '亥子子丑', '午未', '子'];
+    T.forEach(function (t, n) {
+      t.zhu.forEach(function (z, i) {
+        z.filter(Boolean).forEach(function (c) { ok(GAN.indexOf(c[0]) % 2 === ZHI.indexOf(c[1]) % 2, c + ' 不成干支'); });
+        ok(z[1][1] === YUE[n][i] && yue(z[0], z[1][1]) === z[1], t.t + z[1] + ' 月柱');
+        if (z[3]) ok(shi(z[2], z[3][1]) === z[3], t.t + z[3] + ' 时柱');
+        if (!z[3]) Object.keys(t.zi).forEach(function (k) { ok(shi(z[2], t.zi[k][1]) === t.zi[k], t.zi[k] + ' 时柱'); });
+      });
+      Object.keys(t.r).forEach(function (k) {
+        var r = t.r[k];
+        ok(r.j.length < 3 && r.j.every(function (x) { return ju[x]; }), t.t + k + ' 无句');
+        ok(r.zi.length === (n === 1 ? 1 : t.zhu.length) && (!r.ok || r.ok.length === r.zi.length), t.t + k + ' 结果字数');
       });
     });
-    ok('卯' === JU.乙.ri[1] && '寅午戌'.indexOf(JU.丙.ri[1]) >= 0, '坐支不合书');
-    // 与原文吉凶相合
-    var q = function (r, d, k) { return duan({ ri: r, d: d, shi: k }).good; };
-    ok(q('乙', 330, '火') === 1 && q('乙', 320, '火') === 1 && q('乙', 320, '水') === 0 && q('乙', 320, '无') === 0, '一阳解冻');
-    ok(q('乙', 307, '火') === 0 && q('乙', 165, '火') === 0 && q('乙', 165, '水') === 1, '乙局冬夏');
-    ok(q('丙', 125, '水') === 0 && q('丙', 125, '无') === 0 && q('丙', 165, '水') === 1 && q('丙', 165, '无') === 0, '丙局夏至前后');
-    ok(zhu({ ri: '丙', d: 165, shi: '水' }).every(function (c) { return '戊己'.indexOf(c[0]) < 0; }), '三伏局不可透戊己');
-    ok(zhu({ ri: '乙', d: 285, shi: '火' }).every(function (c) { return GAN.indexOf(c[0]) % 2 && ZHI.indexOf(c[1]) % 2; }), '亥月纯阴');
-    ok(zhu({ ri: '乙', d: 314, shi: '火' }).join() === zhu({ ri: '乙', d: 315, shi: '火' }).join(), '冬至前后八字应同');
-    // 日数与诀文
-    Object.keys(CANG).forEach(function (z) {
-      var c = cang(z), n = c.reduce(function (a, x) { return a + x.n; }, 0);
-      ok(n === (z === '午' ? 29 : 30), z + '日数 ' + n);
-      c.forEach(function (x) { ok(x.g === '乙' && z === '卯' || x.g === '甲' && z === '卯' || x.g === '丙' && z === '午' || ju['c' + z].q.indexOf(x.g) >= 0, z + ' 无' + x.g); });
-    });
-    JQ.forEach(function (t, i) { ok(JL[t] || /秋分|小雪/.test(t), t + ' 无句'); ok(YONG[t] || t === '雨水', t + ' 无用事'); });
-    Object.keys(YONG).forEach(function (t) {
-      var line = text['081-' + (JL[t] || '').slice(1)] || '';
-      seg(YONG[t]).forEach(function (x) { ok(!x.g || x.g.split('').every(function (g) { return line.indexOf(g) >= 0 || t === '小暑' && text['081-009'].indexOf(g) === 0; }), t + ' 无' + x.g); });
-    });
-    RU.forEach(function (r, i) { ok(ju['r' + i].q.indexOf(r[0]) >= 0 && ju['r' + i].q.indexOf(r[1]) === 0 && ju['r' + i].q.indexOf(han(r[2])) >= 0, r[0] + ' 入宫句'); ok(at(RUD[i]).gong === r[0] && at(RUD[i] - 1).gong !== r[0], r[0] + ' 入宫日'); });
-    Object.keys(ju).forEach(function (k) {
-      var g = ju[k].go; ok(g[0] < 3 && JU[g[1]] && g[2] >= 0 && g[2] < 360 && JU[g[1]].shi[g[3]], k + ' 去处');
-      if (!g[0]) ok(duan({ ri: g[1], d: g[2], shi: g[3] }).j.indexOf(k) >= 0, k + ' 去了不亮');
-    });
+    var gan = function (z) { return z.map(function (c) { return c[0] || ''; }).join(''); }, a = T[0].zhu, b = T[1].zhu, c = T[2].zhu, d = T[3].zhu[0];
+    ok([0, 2, 3].every(function (k) { return a[0][k] === a[1][k]; }) && a[0][1] !== a[1][1], '两边只许差月柱');
+    ok(a[0][2][0] === '甲' && !/[丙丁壬癸]/.test(gan(a[0]) + gan(a[1])), '甲日，原局天干不先见水火');
+    ok(G.ZWX[T[0].zi.yu[1]] === '金', '癸水要有金生');
+    ok(b[0].every(function (x) { return GAN.indexOf(x[0]) % 2; }), '十月四柱纯阴');
+    ok(b[1].join() === b[2].join(), '冬至前后八字应同');
+    ok(b[2][2][0] === '乙' && '亥卯未'.indexOf(b[2][2][1]) >= 0 && /[丙丁]/.test(gan(b[2])) && !/[壬癸]/.test(gan(b[2])), '一阳解冻条件');
+    ok('寅午戌'.indexOf(c[1][2][1]) >= 0 && !/[戊己]/.test(gan(c[1]) + T[2].zi.shui[0]), '三伏生寒条件');
+    ok(d[2][0] === '庚' && !/[丙丁]/.test(gan(d)) && !/[巳午]/.test(d.join('')), '金寒局不见火');
+    Object.keys(ju).forEach(function (k) { var g = ju[k].go, r = T[g[0]].r[g[1]]; ok(r && r.j.indexOf(k) >= 0, k + ' 去了不亮'); });
   }
-  G.def('097', { ju: ju, init: init, test: test });
+  G.def('097', { zhi: '同一个字，冬天是救，夏天是害。先看寒暖，再谈用神。', ju: ju, init: init, test: test });
 })();

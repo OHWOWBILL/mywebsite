@@ -3,6 +3,7 @@
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 {{- with .tai }}
 {{- $css := slice (resources.Get "css/guji-tai.css") }}
+{{- with resources.Match "css/tai/kit/*.css" }}{{ $css = $css | append . }}{{ end }}
 {{- with resources.Get (printf "css/tai/%s.css" .) }}{{ $css = $css | append . }}{{ end }}
 {{- $css = $css | resources.Concat (printf "css/guji-tai-%s.css" .) | minify | fingerprint "sha512" }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">

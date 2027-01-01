@@ -1,0 +1,54 @@
+/* 部件 yan：断语区与十神衡 */
+.yn { margin-top: .6rem; }
+.yn-zhu { height: 6.1rem; }
+@media (min-width: 600px) { .yn-zhu { height: 5rem; } }
+.yn-zhu > b { font-family: var(--font-title); font-size: 1.25rem; font-weight: 700; line-height: 1.5; margin-right: .7rem; }
+.yn-zhu p { margin: .25rem 0 0; font-size: .875rem; line-height: 1.6; color: var(--ge-fg-2); }
+.yn-zhu .gt-tong { white-space: nowrap; }
+.yn-tiao { display: inline-flex; flex-wrap: wrap; gap: 0 .6rem; font-size: .875rem; line-height: 1.4; color: var(--ge-fg-2); }
+.yn-tiao i { font-style: normal; white-space: nowrap; background: linear-gradient(var(--ke), var(--ke)) 0 52% / 0 1.5px no-repeat; }
+.yn-tiao i.is-que { color: var(--ke); background-size: 100% 1.5px; animation: yn-hua .4s ease-out; }
+@keyframes yn-hua { from { background-size: 0 1.5px; } }
+.gt .yn-po { color: var(--off); text-decoration: line-through; text-decoration-thickness: 1px; }
+.yn-cha { height: calc(var(--n) * 2.5rem); margin-top: .2rem; }
+.yn-cha button { display: flex; align-items: center; gap: .7rem; width: 100%; height: 2.5rem; text-align: left; }
+.yn-cha small { flex: none; font-size: .75rem; color: var(--off); }
+.yn-cha q { flex: none; margin-left: auto; quotes: none; font-family: var(--font-title); font-size: .875rem; }
+.yn-cha button:hover .yn-tiao { color: var(--ge-fg); }
+.yn-cha button:hover small { color: var(--ge-zi); }
+
+.gt-stage > .yn-heng { max-width: 20rem; margin: -.4rem auto; }
+.yn-heng .yn-wu { transition: transform .3s; }
+.yn-heng.no-yun .yn-wu { transform: translateY(24px); }
+.yn-shen { cursor: pointer; }
+.yn-shen .hit { fill: transparent; }
+.yn-shen .he { fill: var(--ge-bg); stroke: var(--ge-fg-2); stroke-width: 1.5; transition: r .3s, fill .25s; }
+.yn-shen .yun { fill: var(--zi); opacity: 0; transition: r .35s, opacity .25s; }
+.yn-shen.is-yun .yun { opacity: 1; }
+.yn-shen.t0 .he { stroke: var(--off); stroke-dasharray: 2 4; }
+.yn-shen.t2 .he { fill: var(--ge-fg-2); }
+.yn-shen:hover .he, .yn-shen:focus-visible .he { stroke: var(--ge-zi); stroke-width: 2.4; }
+.gt svg .yn-shen text { font-size: 18px; font-weight: 700; pointer-events: none; }
+.gt svg .yn-shen.t0 text { fill: var(--off); font-weight: 400; }
+.gt svg .yn-shen.t2 text { font-size: 24px; fill: var(--ge-bg); }
+.gt svg .yn-shen text.tai { font-size: 14px; font-weight: 400; fill: var(--ge-fg-2); }
+.gt svg .yn-shen.t0 text.tai { fill: var(--off); }
+.yn-shen.is-no { pointer-events: none; }
+.yn-shen.is-no .he { fill: var(--ge-rule); stroke: none; }
+.gt svg .yn-shen.is-no text { opacity: 0; }
+.yn-gui { cursor: pointer; transition: opacity .25s; }
+.no-yun .yn-gui { opacity: 0; pointer-events: none; }
+.yn-gui rect { fill: transparent; }
+.yn-gui > path { fill: none; stroke: var(--ge-rule); stroke-width: 2; }
+.yn-gui [data-y] circle { fill: var(--off); }
+.gt svg .yn-gui [data-y] text { font-size: 15px; fill: var(--ge-muted); }
+.gt svg .yn-gui [data-y][aria-pressed="true"] text, .gt svg .yn-gui [data-y]:focus-visible text { fill: var(--ge-fg); font-weight: 700; }
+.yn-bead { transition: transform .25s; }
+.yn-bead.is-tuo { transition: none; }
+.yn-bead circle { fill: var(--zi); }
+.gt svg .yn-bead text { font-size: 16px; font-weight: 700; }
+/* 头一回进来，该动的那一颗自己动两下 */
+.yn-bead.is-ti > g { animation: yn-bai 1.3s ease-in-out .8s 2; }
+.yn-shen.is-ti .he { animation: yn-hu 1.3s ease-in-out .8s 2; }
+@keyframes yn-bai { 40% { transform: translateX(14px); } }
+@keyframes yn-hu { 40% { transform: scale(1.22); } }

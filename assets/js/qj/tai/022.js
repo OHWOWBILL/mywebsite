@@ -393,5 +393,5 @@
     Object.keys(LI).forEach(function (k) { ok(M[k], k + ' 无此格'); });
     Object.keys(ju).forEach(function (k) { var g = ju[k].go; ok(M[g[1]] && (!g[0] || M[g[1]].li), k + ' 去处不存在'); });
   }
-  G.def('022', { ju: ju, init: init, test: test });
+  G.def('022', { zhi: '星进哪一宫好，先看宫主生不生它；不合的再单记。', ju: ju, init: init, test: test });
 })();

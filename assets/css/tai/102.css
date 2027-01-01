@@ -1,0 +1,30 @@
+/* 102 中和：物象与一条轨 */
+.gt-102 .gt-stage { padding: .6rem .4rem .3rem; }
+.gt-102 .gt-stage svg { max-width: 23rem; margin-inline: auto; }
+.gt-102 .zh-wu path, .gt-102 .zh-wu ellipse, .gt-102 .zh-wu circle { fill: none; stroke: var(--c, var(--off)); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.gt-102 .zh-wu path.shi { fill: color-mix(in srgb, var(--c) 18%, var(--ge-bg-2)); }
+.gt-102 .zh-wu path.cu { stroke-width: 5; }
+.gt-102 .zh-wu path.bing { stroke-width: 3.5; }
+.gt-102 .zh-wu .hui path { stroke: var(--off); stroke-width: 1.4; }
+.gt-102 .zh-in { animation: zh-xian .35s ease-out; }
+@keyframes zh-xian { from { opacity: 0; } }
+.gt-102 .zh-di { stroke: var(--ge-rule); stroke-width: 1.5; }
+.gt-102 .zh-hit { fill: transparent; cursor: pointer; }
+.gt-102 .zh-w { cursor: pointer; }
+.gt-102 .zh-w rect, .gt-102 .zh-gui rect { fill: transparent; }
+.gt-102 .zh-w path { stroke: transparent; stroke-width: 1.5; }
+.gt-102 svg .zh-w text { font-size: 16px; fill: var(--ge-muted); }
+.gt-102 svg .zh-w[aria-pressed="true"] text { font-weight: 700; fill: var(--ge-fg); }
+.gt-102 .zh-w[aria-pressed="true"] path, .gt-102 .zh-w:focus-visible path { stroke: var(--ge-zi); }
+.gt-102 .zh-gui { cursor: pointer; }
+.gt-102 .zh-gui > path { stroke: var(--ge-rule); stroke-width: 2; }
+.gt-102 .zh-gui [data-k] circle { fill: var(--off); }
+.gt-102 svg .zh-gui [data-k] text { font-size: 15px; fill: var(--ge-muted); }
+.gt-102 svg .zh-gui [data-k][aria-pressed="true"] text, .gt-102 svg .zh-gui [data-k]:focus-visible text { fill: var(--ge-fg); font-weight: 700; }
+.gt-102 .zh-zhu { --c: var(--ge-fg-2); transition: transform .25s; }
+.gt-102 .zh-zhu.wx-木 { --c: #8DBF97; } .gt-102 .zh-zhu.wx-火 { --c: #E07A62; } .gt-102 .zh-zhu.wx-土 { --c: #C9A578; } .gt-102 .zh-zhu.wx-金 { --c: #DCD8E6; } .gt-102 .zh-zhu.wx-水 { --c: #7FA3D6; }
+.gt-102 .zh-zhu.is-tuo { transition: none; }
+.gt-102 .zh-zhu circle { fill: var(--ge-bg); stroke: var(--c); stroke-width: 2; }
+.gt-102 svg .zh-zhu text { font-size: 17px; font-weight: 700; fill: var(--c); }
+.gt-102 .zh-zhu.is-ti > g { animation: zh-bai 1.3s ease-in-out .8s 2; }
+@keyframes zh-bai { 40% { transform: translateX(18px); } }

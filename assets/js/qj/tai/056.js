@@ -147,5 +147,5 @@
     });
     Object.keys(ju).forEach(function (k) { var g = ju[k].go; ok(JU[g[0]].r[g[1]], k + ' 去处不存在'); });
   }
-  G.def('056', { ju: ju, init: init, test: test });
+  G.def('056', { zhi: '克它的未必真凶，要看有没有人来化、来制。', ju: ju, init: init, test: test });
 })();

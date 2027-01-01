@@ -250,5 +250,5 @@
       var g = ju[x[0]].go; ok(duan(g[0], g[1], g[2]).c === x[1], x[0] + ' 吉凶与原文不合');
     });
   }
-  G.def('087', { ju: ju, init: init, test: test });
+  G.def('087', { zhi: '弱到没有根，反而可以从；留一点根，才最为难。', ju: ju, init: init, test: test });
 })();
