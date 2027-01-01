@@ -3,7 +3,8 @@
 //   1. 二十八宿距星 J2000 赤经赤纬转黄经后，必须与 QZ.XIU[i].lon0 严格对齐（容差 <= 0.05°）；
 //   2. 星官连线顶点下标全部有效、星等与坐标无非法值；
 //   3. 《星曜缠度歌》28 宿 × 11 曜抽取覆盖率与原文完整性校验；
-//   4. 实验一（通关/断通关）、实验二（真实留逆窗口与缠度）、实验三（2026 金水晨见夕伏与太阳高度）理法断言。
+//   4. 实验一（通关/断通关）、实验二（真实留逆窗口与缠度）、实验三（2026 金水晨见夕伏与太阳高度）理法断言；
+//   5. 「全书」次第（quanshu.js）是最新的。
 'use strict';
 
 const QZ = require('../../static/qizheng/qizheng.js');
@@ -278,6 +279,10 @@ const src = ['blind-probe.js', 'retrospect.js', 'sandbox.js', 'index.html'].map(
 const oldWord = src.match(/反事实|沙盘|盲推|溯盘|受力|强信号|托底|实压|活跃度|结构检视|诱因|对照组|反附会|屏蔽|封存|展卷|抬头观星|暗红夜视|骨架|权重|主干分|★/);
 check(!oldWord, '页面脚本里没有旧措辞', oldWord ? oldWord[0] : '');
 check(['yanli.blind.notes.v1', 'yanli.blind.prereg.v1', 'yanli.retro.calib.v1', 'yanli.retro.prereg.v1', 'mingbu.birth.v1', 'yanli.nv', 'yanli.skyPref.v1'].every(k => src.includes(`'${k}'`)), '记过的几样还是原来的键');
+
+// 5. 全书次第：118 篇恰好各排一次，主旨与台同步
+const quan = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, 'quanshu.js'), '--check'], { encoding: 'utf8' });
+check(quan.status === 0, '全书次第与各篇台同步', (quan.stdout + quan.stderr).trim());
 
 console.log(`\n${ok} 过，${bad} 错`);
 process.exit(bad ? 1 : 0);

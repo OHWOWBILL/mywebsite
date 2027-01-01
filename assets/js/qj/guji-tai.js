@@ -121,7 +121,7 @@
       keys.forEach(function (k) { (spans[k] || []).forEach(function (e) { e.classList.add('is-lit'); lit.push(e); }); });
       yuan.innerHTML = keys.map(function (k) {
         var j = ju[k], here = j.at.slice(0, 3) === slug;
-        return '<a href="' + (here ? '' : '../' + j.at.slice(0, 3) + '/') + '#' + j.at + '"' + (here ? ' data-to="' + esc(k) + '"' : '') + '><q>' + esc(j.q) + '</q><small>' + (here ? '' : j.at.slice(0, 3) + ' · ') + '第 ' + (+j.at.slice(4)) + ' 段</small></a>';
+        return '<a href="' + (here ? '#' + j.at : reader.dataset.gjBase ? reader.dataset.gjBase + j.at.slice(0, 3) : '../' + j.at.slice(0, 3) + '/#' + j.at) + '"' + (here ? ' data-to="' + esc(k) + '"' : '') + '><q>' + esc(j.q) + '</q><small>' + (here ? '' : j.at.slice(0, 3) + ' · ') + '第 ' + (+j.at.slice(4)) + ' 段</small></a>';
       }).join('');
     }
     yuan.addEventListener('click', function (ev) {
@@ -148,6 +148,7 @@
 
     /* 收起：静读时只留原文，记在本机 */
     var btn = reader.querySelector('[data-gj-tai]');
+    if (!btn) return;                            // 演理台里没有这一收
     function fold(off) {
       reader.classList.toggle('is-tai-off', off);
       btn.setAttribute('aria-pressed', String(!off));

@@ -19,8 +19,8 @@ showPagination: false
 showEdit: false
 # 能对着这部书练手的法宝：接在目录之后，一件一行。
 yan:
+  - { name: "演理台", href: "/yanli/", text: "一百一十八篇逐篇动手，由浅入深" }
   - { name: "演道台", href: "/xingping/", text: "对着八字盘练取用" }
-  - { name: "演理台", href: "/yanli/", text: "对着天星盘看行限" }
 # 各卷提要：接在导读之后。q 是读前自问的两句。
 juan:
   - name: "序"

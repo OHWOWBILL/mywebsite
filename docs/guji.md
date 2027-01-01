@@ -40,6 +40,7 @@
 | 共用样式 | `assets/css/guji-tai.css` |
 | 引文逐字核对、各台自核 | `node scripts/guji/check.js [篇号]` |
 
+- 同一份台也在演理台「全书」里用（`/yanli/?pian=056`，`static/yanli/quanshu.js`）：它去取阅读器那一页，只留台上引到的段。次第在 `scripts/yanli/quanshu.js` 里排；添了台或改了主旨，跑一次它，再跑 `scripts/pwa/gen-sw.js`。
 - `zhi` 一句主旨，说这一篇的道理，放在台顶；每个小题的问句说清动哪样东西、看什么。
 - `ju` 里每句原文写段号与逐字引文，`go` 是点这句时台面要去的状态。台面调 `api.light([...])` 点亮原文并在台下引出。
 - 原文没有、五行通用的说法（贪生忘克、母慈灭子）标「通用」，不和引文混在一起。

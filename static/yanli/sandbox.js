@@ -18,7 +18,8 @@
   var params = new URLSearchParams(location.search);
   var fromUrl = params.get('from');
   if (!(fromUrl && fromUrl.charAt(0) === '/' && fromUrl.charAt(1) !== '/')) fromUrl = null;
-  var phase = /^(blind|retro)$/.test(params.get('phase')) ? params.get('phase') : 'sandbox';
+  var QUAN = window.YL_QUAN;
+  var phase = /^(blind|retro|sandbox)$/.test(params.get('phase')) ? params.get('phase') : params.get('exp') ? 'sandbox' : 'quan';
   var exp = /^(tongguan|chandu|chenxi)$/.test(params.get('exp')) ? params.get('exp') : 'tongguan';
 
   var skyDome = new window.SkyDome($('skyCanvas'), { data: SKY_DATA, logic: LOGIC, QZ: QZ, onFrame: drawTether });
@@ -49,7 +50,9 @@
     if (skyOpen) requestAnimationFrame(function () { if (skyDome._resize) skyDome._resize(); drawTether(); });
     else drawTether();
   }
-  function skyGroup() { return phase === 'sandbox' ? 'sandbox' : 'deduce'; }
+  function skyGroup() { return phase === 'sandbox' ? 'sandbox' : phase === 'quan' ? (QUAN.pian ? 'pian' : 'quan') : 'deduce'; }
+  // 练一篇时先收起天幕，把地方让给台；手机上的目录也是
+  function skyDefault() { var g = skyGroup(); return g === 'pian' ? false : g === 'quan' ? innerWidth > 860 : true; }
   $('skyToggle').onclick = function () {
     skyPref[skyGroup()] = !skyOpen; U.save('yanli.skyPref.v1', skyPref); applySky(!skyOpen);
   };
@@ -463,15 +466,22 @@
   function render() {
     hover = null; tether = null;
     skyDome.setState({ hoverXiu: -1 });
-    applySky(skyPref[skyGroup()] !== false);
-    var dan = phase === 'sandbox';
-    document.body.classList.toggle('deduce', !dan);
-    $('expBar').hidden = !dan; $('birthStrip').hidden = dan;
+    applySky(skyPref[skyGroup()] === undefined ? skyDefault() : skyPref[skyGroup()]);
+    var dan = phase === 'sandbox', quan = phase === 'quan';
+    document.body.classList.toggle('deduce', !dan && !quan);
+    $('expBar').hidden = !dan; $('birthStrip').hidden = dan || quan;
+    $('quanPane').hidden = !quan; $('paperStage').parentNode.hidden = quan;
     document.querySelectorAll('[data-phase]').forEach(function (b) {
       var on = b.dataset.phase === phase; b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     document.querySelectorAll('[data-exp]').forEach(function (b) { var on = b.dataset.exp === exp; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    if (quan) {
+      CAP.innerHTML = '';
+      setRead(QUAN.pian ? QUAN.pian + '/' : '');
+      QUAN.show();
+      return;
+    }
     if (dan) {
       setRead(exp === 'tongguan' ? '056/' : exp === 'chandu' ? '023/' : '055/');
       (exp === 'tongguan' ? open1 : exp === 'chandu' ? open2 : open3)();
@@ -482,12 +492,13 @@
     }
     try {
       var u = new URL(location.href);
+      u.searchParams.delete('pian'); u.searchParams.delete('bu');
       if (dan) { u.searchParams.delete('phase'); u.searchParams.set('exp', exp); } else { u.searchParams.set('phase', phase); u.searchParams.delete('exp'); }
       history.replaceState(null, '', u.pathname + u.search);
     } catch (e) {}
   }
   $('expTabs').onclick = function (e) { var b = e.target.closest('[data-exp]'); if (b && b.dataset.exp !== exp) { exp = b.dataset.exp; render(); } };
-  document.querySelectorAll('[data-phase]').forEach(function (b) { b.onclick = function () { if (b.dataset.phase !== phase) { phase = b.dataset.phase; render(); scrollTo(0, 0); } }; });
+  document.querySelectorAll('[data-phase]').forEach(function (b) { b.onclick = function () { if (b.dataset.phase === 'quan') { if (phase !== 'quan' || QUAN.pian) location.href = '/yanli/'; return; } if (b.dataset.phase !== phase) { phase = b.dataset.phase; render(); scrollTo(0, 0); } }; });
 
   render();
   // 头一帧直接停在该看的地方，不从别处甩过来
